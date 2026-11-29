@@ -17,7 +17,7 @@ orime の iOS 1.0.2（ビルド 11）を作って App Store Connect に上げま
 1. 最新にする
    - `cd ~/Documents/leverage-reading && git status --short` で、手で直したファイルが無いかを見ます（あれば一覧を報告して止まる）。
    - `git pull` で main の最新にします。
-   - `git log --oneline -1 -- src/lib/brainSystem.js` に「相談の答えを本と話している言葉に」が出ること（2026-11-29 の直しまで入っているかの確かめ。出なければ止めて報告）。
+   - `git log --oneline -- src/lib/brainSystem.js | grep -c 本と話している言葉` → `1` 以上（2026-11-29 の直しまで入っているかの確かめ。`0` なら止めて報告）。
    - `grep -E 'MARKETING_VERSION|CURRENT_PROJECT_VERSION' ios/App/App.xcodeproj/project.pbxproj | sort -u` → `MARKETING_VERSION = 1.0.2;` と `CURRENT_PROJECT_VERSION = 11;` だけが出ること。
 
 2. 値を確かめる（違う結果なら止めて報告）
