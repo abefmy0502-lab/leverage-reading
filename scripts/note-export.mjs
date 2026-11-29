@@ -9,6 +9,10 @@ import { readdirSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 const DIR = 'company/note/manual';
 const OUT = `${DIR}/publish`;
 mkdirSync(OUT, { recursive: true });
+// サイトにも同じ貼る用のページを置く（Claude in Chrome は file:// を開けない・2026-11-29）。検索には出さない（noindex・robots.txt）。
+// 画像の見本はサイトの説明書の webp（/guide/img/）。note に入れる画像は、オーナーが Finder の images/ からドラッグする。
+const KIT = 'public/note-kit';
+mkdirSync(KIT, { recursive: true });
 
 import { esc, toNote } from './noteMd.mjs';
 
@@ -45,7 +49,13 @@ ${html}
 ${images.map((im) => `<img src="../images/${im}" alt=""><p>${im}</p>`).join('\n')}
 </aside></div></body></html>`;
   writeFileSync(`${OUT}/${n}.html`, page);
+  const kit = page
+    .replace('<meta charset="utf-8">', '<meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width, initial-scale=1">')
+    .replace(/src="\.\.\/images\/([\w.-]+)\.(?:png|jpg)"/g, 'src="/guide/img/$1.webp"');
+  writeFileSync(`${KIT}/${n}.html`, kit);
   console.log(`✓ ${OUT}/${n}.html  ${title}`);
 }
-writeFileSync(`${OUT}/index.html`, `<!doctype html><html lang="ja"><head><meta charset="utf-8"><title>note の説明書</title></head><body style="font-family:sans-serif;padding:24px;line-height:2">
-<h1 style="font-size:20px">note の説明書（貼る用）</h1><ol start="0">${index.map((x) => `<li><a href="${x.n}.html">${esc(x.title)}</a></li>`).join('')}</ol></body></html>`);
+const indexHtml = `<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><title>note の説明書</title></head><body style="font-family:sans-serif;padding:24px;line-height:2">
+<h1 style="font-size:20px">note の説明書（貼る用）</h1><ol start="0">${index.map((x) => `<li><a href="${x.n}.html">${esc(x.title)}</a></li>`).join('')}</ol></body></html>`;
+writeFileSync(`${OUT}/index.html`, indexHtml);
+writeFileSync(`${KIT}/index.html`, indexHtml);
