@@ -1,0 +1,88 @@
+diff --git a/src/pages/LpFlow.jsx b/src/pages/LpFlow.jsx
+index 2c29152..9878ca7 100644
+--- a/src/pages/LpFlow.jsx
++++ b/src/pages/LpFlow.jsx
+@@ -31,7 +31,7 @@ export const FLOW_STEPS = [
+   },
+   {
+     name: 'flow-step',
+-    title: '明日の一歩が決まる',
++    title: '話しながら、明日の一歩を決める',
+     body: '答えの最後に、明日からできる一歩。押せば行動リストに入ります。',
+     alt: '答えの最後の「明日からできる一歩」。営業活動の前日の夜と当日の朝の計 10 分間で試す工夫を手帳に書き、営業後に 3 行メモして 1 週間続ける。下に「行動に追加」のボタンと「あなたのメモ 4 件から答えました」',
+   },
+diff --git a/src/pages/landing.css b/src/pages/landing.css
+index 99444da..fae2ccb 100644
+--- a/src/pages/landing.css
++++ b/src/pages/landing.css
+@@ -1248,6 +1248,10 @@ body.lp-active {
+ @media (min-width: 1024px) {
+   .lp-feat { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--space-8); }
+ }
++/* メモがゼロでも、今日から。は 4 つ（2026-11-29 本棚の写真を足した）＝広い画面も 2 列（3 列だと 1 つだけ次の行に余る） */
++@media (min-width: 1024px) {
++  .lp-start-list { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-16); }
++}
+ 
+ /* 有料プランの 2 つはイメージの絵つきで上に（2026-11-12） */
+ .lp-feat-big { list-style: none; margin: 0 0 var(--space-8); padding: 0; display: grid; gap: var(--space-6); }
+diff --git a/src/pages/lpCopy.js b/src/pages/lpCopy.js
+index 2cf119c..b461dd2 100644
+--- a/src/pages/lpCopy.js
++++ b/src/pages/lpCopy.js
+@@ -116,7 +116,7 @@ export const TALK = {
+       question: '仕事に自信が持てないと感じるのは、どんな場面がいちばん多いですか？',
+     },
+     {
+-      title: '明日の一歩が決まる',
++      title: '話しながら、明日の一歩を決める',
+       // 2026-11-21 LP の見直し: 約 150 字の 1 段落を 3 段落に（吹き出しの中で読み切れる長さに）
+       action: [
+         '課題が見えないときは、大きな答えを探すより、小さな工夫を 1 つ試すほうが、道が開けやすくなります。',
+@@ -151,7 +151,7 @@ export const SOCIAL = {
+   items: [
+     { icon: 'book', title: 'この本を共有', body: '書名・表紙・評価と、あなたのまとめを、1 ページで見せられます。' },
+     { icon: 'shelf', title: '本棚を見せる', body: '読んだ本が、本棚の形で並びます。' },
+-    { icon: 'follow', title: 'フォロー', body: 'フォローが承認されると、相手の本棚とまとめをいつでも見られます。' },
++    { icon: 'follow', title: '読書仲間の本棚を、のぞいてみる', body: 'フォローが承認されると、相手の本棚とまとめをいつでも見られます。次に読む本のヒントに。' },
+   ],
+ };
+ 
+@@ -160,6 +160,8 @@ export const SOCIAL = {
+ export const ZERO = {
+   h2: ['メモがゼロでも、', '今日から。'],
+   items: [
++    // 2026-11-29 App Store のプレビュー（1.0.2）と同じ言い方に・本棚の写真からまとめて追加を足した
++    { icon: 'shelf', title: '本棚を撮るだけで、まとめて登録', body: '家の本棚を撮ると、背表紙から読み取って、何冊もまとめて入れられます。' },
+     { icon: 'import', title: 'これまでの記録を取り込む', body: 'Kindle のハイライト、ブクログ・読書メーターの記録を、メモごと取り込めます。' },
+     { icon: 'photo', title: 'ページを撮って、メモに', body: '気になったページを撮ると、その文字をメモにできます。' },
+     { icon: 'memo', title: '一行から相談する', body: 'メモが 1 件あれば相談できます。増えるほど、答えはあなたに合っていきます。' },
+@@ -177,11 +179,12 @@ export const DAY1 = [
+ // 🧩 ほかにできること（2026-11-12 オーナー「わかりにくすぎる・実際の画面を使わずに抽象化」）: 6 つを同じ形（線の絵＋題＋1 行）で
+ export const FEATURES = [
+   { key: 'plan', plan: true, title: '読む前に、読み方が決まる', body: 'この本から得たいことを書くと、AI が「ここを重点的に、ここは流し読みで」と読み方を書いてくれます。' },
+-  { key: 'advisor', plan: true, title: '次に読む本を、相談して選ぶ', body: 'AI がいまの悩みを聞き取り、読ん\u2060できた本と評価から、おすすめの本と読む順番を出します。' },
++  // 2026-11-29: AI 選書は 2026-11-25 から無料プランでも使える（plan の印を外した）・見出しは App Store のプレビューと同じ
++  { key: 'advisor', title: '次に読む 1 冊も、AI と探す', body: 'AI がいまの悩みを聞き取り、あなたに合う本を、読む順番まで出します。無料プランでも使えます。' },
+   // 2026-11-23 LP の仕上げ: 目標の節を 1 行に（相談の話を途中で切らない）。本棚を見せ合う・本棚を撮って登録は、出ている iPhone のアプリに入ってから戻す
+-  { key: 'goal', title: '目標から逆算して読む', body: '1・3・5 年後の目標を書くと、必要なことと読む本の順番が 1 本の道のりになります。' },
++  { key: 'goal', title: '1 年後の目標から、読む本を決める', body: '目標から、いまの課題と取り組むことを分けて、読む本と順番を決めます。' },
+   { key: 'focus', title: '時間を決めて読む', body: 'タイマーをかけると表紙と残り時間だけの画面に。読んだ時間は本ごとに残ります。' },
+-  { key: 'share', title: '心に残った一文を、1 枚の画像に', body: '写真や表紙に一文と書名をのせて、SNS に投稿できます。' },
++  { key: 'share', title: '心に残った一文を、1 枚の写真に', body: '撮った写真に、書名と一文を重ねて、SNS で共有できます。' },
+   { key: 'library', title: '読書記録の基本もそろう', body: 'バーコードでの登録、フォルダ分け、\u2060★\u2060の\u2060評価。' },
+ ];
+ 
+diff --git a/src/pages/lpCopy.test.js b/src/pages/lpCopy.test.js
+index c04627c..9924310 100644
+--- a/src/pages/lpCopy.test.js
++++ b/src/pages/lpCopy.test.js
+@@ -226,7 +226,7 @@ describe('「その本の考え方で答える」にそろえる', () => {
+     // コメント（// と {/* */}）は見ない＝経緯に前の言葉が残る
+     const flow = readFileSync(new URL('./LpFlow.jsx', import.meta.url), 'utf8').replace(/\{\/\*[\s\S]*?\*\/\}/g, '').replace(/^\s*\/\/.*$/gm, '').replace(/\/\/[^'\n]*$/gm, '');
+     expect(flow).toContain("title: 'メモを根拠に、AI が答える'");
+-    expect(flow).toContain("title: '明日の一歩が決まる'");
++    expect(flow).toContain("title: '話しながら、明日の一歩を決める'");
+     expect(flow).not.toMatch(/語り口|口調/);
+     for (const t of [LP_DESCRIPTION, LP_OG_DESCRIPTION, JSON.stringify(buildLpCopy({}).faq)]) {
+       expect(t).not.toMatch(/語り口|口調/);
