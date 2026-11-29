@@ -1,6 +1,6 @@
 --- a/src/pages/Landing.jsx
 +++ b/src/pages/Landing.jsx
-@@ -751,6 +751,7 @@
+@@ -753,6 +753,7 @@
                    {/* li は flex（印と文を横に並べる）なので、文は 1 つの span に包む */}
                    <li><Check size="1.1em" strokeWidth={2.4} aria-hidden="true" /><span className="lp-wbr"><Phrases>本とメモは何件でも残せて、AI を使わない機能はすべて無料</Phrases></span></li>
                    <li><Check size="1.1em" strokeWidth={2.4} aria-hidden="true" /><span>AI の相談：<span className="lp-nb">はじめの 2 か月は毎月 {FIRST_TALKS}、</span><wbr /><span className="lp-nb">そのあとは毎月 {FREE_TALKS}</span></span></li>
@@ -8,7 +8,7 @@
                    <li><Check size="1.1em" strokeWidth={2.4} aria-hidden="true" /><span className="lp-wbr"><Phrases>使い切った月も、関係するメモを並べて表示（AI なし）</Phrases></span></li>
                    <li><Check size="1.1em" strokeWidth={2.4} aria-hidden="true" /><span>写真から書き起こす：<span className="lp-nb">毎月 {FREE_OCR_PER_MONTH} 回</span></span></li>
                  </ul>
-@@ -760,7 +761,6 @@
+@@ -762,7 +763,6 @@
                  <ul className="lp-included" aria-label="プランに含まれるもの">
                    <li><Check size="1.1em" strokeWidth={2.4} aria-hidden="true" /><span>AI の相談：<span className="lp-nb">毎月 {PAID_TALKS}</span></span></li>
                    <li><Check size="1.1em" strokeWidth={2.4} aria-hidden="true" /><span className="lp-wbr"><Phrases>読む前に、AI が読み方を書いてくれる</Phrases></span></li>
@@ -31,11 +31,11 @@
 +++ b/src/pages/landing.css
 @@ -1558,7 +1558,8 @@
  /* メモがゼロでも、今日から。は、広い画面だけ 3 つを 1 段に。1024 未満は 1 列（820 で 3 列にすると語の途中で割れた・ui-critic） */
- .lp-root .lp-start-list { grid-template-columns: minmax(0, 1fr); }
+ .lp-root .lp-zero-sec .lp-start-list { grid-template-columns: minmax(0, 1fr); }
  @media (min-width: 1024px) {
--  .lp-root .lp-start-list { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--space-8); }
+-  .lp-root .lp-zero-sec .lp-start-list { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--space-8); }
 +  /* 1.0.2 で本棚の写真を足して 4 つ＝2 列 × 2 段（3 列だと 1 つ余る） */
-+  .lp-root .lp-start-list { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-16); }
++  .lp-root .lp-zero-sec .lp-start-list { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-16); }
  }
  /* 薦めたい本: 右の 3 つは札の上端にそろえる・スマホの横送りは 2 枚目の縁だけをのぞかせる */
  @media (min-width: 1024px) { .lp-social-body { align-items: start; } }

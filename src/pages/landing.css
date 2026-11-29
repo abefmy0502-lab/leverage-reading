@@ -1520,7 +1520,7 @@ body.lp-active {
 
 /* 🌍 プレビューと同じ世界の写真（2026-11-29・LpWorld.jsx）: 本物の写真と表紙。角丸 1 種・影なし。
    1 画面に 1 枚まで・見出しより先に置かない（最後の入口の締めの 1 枚だけ例外）・元の写真の大きさを超えて引き伸ばさない（ui-critic）。 */
-.lp-root { --lp-world-col: 420px; --lp-world-final: 600px; }
+.lp-root { --lp-world-col: 420px; --lp-world-final: 600px; --lp-social-shot-w: 320px; }
 .lp-world { margin: 0; }
 .lp-world img { display: block; width: 100%; height: auto; border-radius: var(--radius); background: var(--fill); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .lp-world img { filter: brightness(0.78); } }
@@ -1556,16 +1556,26 @@ body.lp-active {
   .lp-flow-sec.is-talk .lp-sec-head { margin-bottom: var(--space-8); }
 }
 /* メモがゼロでも、今日から。は、広い画面だけ 3 つを 1 段に。1024 未満は 1 列（820 で 3 列にすると語の途中で割れた・ui-critic） */
-.lp-root .lp-start-list { grid-template-columns: minmax(0, 1fr); }
+.lp-root .lp-zero-sec .lp-start-list { grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 1024px) {
-  .lp-root .lp-start-list { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--space-8); }
+  .lp-root .lp-zero-sec .lp-start-list { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--space-8); }
 }
 /* 薦めたい本: 右の 3 つは札の上端にそろえる・スマホの横送りは 2 枚目の縁だけをのぞかせる */
 @media (min-width: 1024px) { .lp-social-body { align-items: start; } }
-/* タブレットも 2 枚は元の大きさ（引き伸ばさない） */
-@media (min-width: 768px) { .lp-social-shots { grid-template-columns: repeat(2, var(--lp-shot-w)); } }
+/* タブレット以上は、2 枚を描いた大きさ（320）のまま並べる＝中の文字が 12 を下回らない（ui-critic） */
+@media (min-width: 768px) { .lp-social-shots { grid-template-columns: repeat(2, var(--lp-social-shot-w)); } }
+@media (min-width: 1024px) { .lp-social-shots { grid-template-columns: repeat(2, var(--lp-social-shot-w)); } }
+/* スマホの横送りだけ、札の上に題（何の画面かを送る前に分かるように・SPEC §1-4）。768 以上は右の一覧と同じなので出さない */
+@media (min-width: 768px) { .lp-root .lp-social-cap { display: none; } }
 @media (max-width: 767px) { .lp-social-shots { grid-auto-columns: calc(100% - var(--space-12)); } }
 /* 答えのもと: 説明と「聞く相手は、選べます。」の間は見出しの下の 48 だけ（48＋32 が重なって空いていた） */
 .lp-root .lp-basis-sec .lp-partner { margin-top: 0; }
 /* 答えのもとの説明は、最後の行に 1 語だけ落ちないように */
 .lp-basis-sec .lp-sec-lead { text-wrap: balance; }
+/* 答えのもと（広い画面）: 説明 → 小見出しの空きは見出しの下の 48 の 1 つだけ（grid では余白が相殺されず 104 になっていた） */
+@media (min-width: 1024px) {
+  .lp-root .lp-basis-sec .lp-sec-lead { margin-bottom: 0; }
+  .lp-root .lp-basis-sec .lp-partner-h { margin-top: 0; }
+}
+/* 答えのもと（タブレット）: 写真とカードは中央に（左に寄って右が空いていた） */
+@media (min-width: 768px) and (max-width: 1023px) { .lp-world-basis { margin-inline: auto; } }

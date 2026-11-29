@@ -690,7 +690,9 @@ export default function Landing() {
               <ul className="lp-social-shots">
                 {SOCIAL.shots.map((s) => (
                   <li key={s.name}>
-                    <Shot name={s.name} alt={s.alt} ratio={[320, s.h]} className="lp-web-shot" sizes="(min-width: 768px) 300px, 80vw" />
+                    {/* スマホの横送りだけ札の上に題（768 以上は右の一覧と同じなので CSS で隠す） */}
+                    <p className="lp-social-cap">{s.caption}</p>
+                    <Shot name={s.name} alt={s.alt} ratio={[320, s.h]} className="lp-web-shot" sizes="(min-width: 768px) 320px, 80vw" />
                   </li>
                 ))}
               </ul>
