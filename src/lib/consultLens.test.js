@@ -43,7 +43,7 @@ describe('turnHint（LENS の頼み方）', () => {
     expect(o.text).toContain('メモに無い役職・工程・人物・数字を作らない');
     expect(o.text).toContain('【あなたに聞きたいこと】');
     expect(o.text).toContain('最後は問いにしない');
-    expect(o.text).toContain('【結論】に書名を書かない');
+    expect(o.text).toContain('【結論】に書名を書くのは、本を話し手として出すときだけ');
     expect(o.text).toContain('1 冊');
     expect(o.text).not.toContain('ACTION_REQUEST');
   });
