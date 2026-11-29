@@ -209,6 +209,60 @@ export const REELS = [
     ],
   },
   {
+    // 2026-11-29 オーナー「毎日分の動画を切らさない」: メモの書き方（note 2 と同じ日）。線を引いても残らない → 一行のメモが、あとで答えのもとに。
+    name: 'concept-memo',
+    title: '線を引いても残らない → 一行のメモが、あとで答えのもとに',
+    caption: [
+      '線を引いたのに、何が書いてあったか覚えていない。',
+      '',
+      '読書メモのアプリ orime のメモは、心に残った一文を、一行だけ残すもの。',
+      'ページ番号も写真も、あとから足せます。',
+      'これからは、残した一行が、困った日の答えのもとになる。',
+      '',
+      '無料プラン（ずっと無料）で試せます。プロフィールのリンクから。',
+    ].join('\n'),
+    hashtags: ['#読書', '#読書メモ', '#読書記録', '#ビジネス書', '#orime'],
+    scenes: [
+      {
+        sec: 4.8,
+        items: [
+          { type: 'text', text: '線を引いたのに', y: 290, size: 72, at: 0.1 },
+          { type: 'box', text: '覚えていない', y: 400, size: 104, at: 0.4 },
+          { type: 'art', name: 'problemForget', x: 200, y: 600, w: 680, at: 0.8, dur: 1.8 },
+        ],
+      },
+      DEFINE_SCENE,
+      {
+        sec: 5.4,
+        items: [
+          { type: 'text', text: 'メモは', y: 300, size: 72, at: 0.1 },
+          { type: 'box', text: '一行でいい', y: 420, size: 104, at: 0.4 },
+          { type: 'art', name: 'pageHighlight', x: 90, y: 680, w: 300, at: 0.9, dur: 1.0 },
+          { type: 'art', name: 'arrow', x: 420, y: 820, w: 130, at: 1.8, dur: 0.5 },
+          { type: 'art', name: 'memoStack', x: 580, y: 700, w: 300, at: 2.2, dur: 1.2 },
+          { type: 'sub', text: '心に残った一文を、\n本ごとに残しておく。', y: 1230, at: 3.0 },
+        ],
+      },
+      {
+        sec: 5.4,
+        items: [
+          { type: 'text', text: 'これからは', y: 300, size: 72, at: 0.1 },
+          { type: 'box', text: '残した一行が', y: 420, size: 104, at: 0.4 },
+          { type: 'text', text: '困った日の答えのもとに。', y: 580, size: 80, at: 0.8 },
+          { type: 'art', name: 'talk', x: 330, y: 760, w: 420, at: 1.4, dur: 1.2 },
+        ],
+      },
+      {
+        sec: 3.6,
+        items: [
+          { type: 'box', text: '無料プランで', y: 520, size: 104, at: 0.1 },
+          { type: 'text', text: '今日から試せます。', y: 680, size: 88, at: 0.5 },
+        ],
+      },
+      { sec: 3.4, items: [{ type: 'end' }] },
+    ],
+  },
+  {
     name: 'read-change-3',
     title: '読んでも変わらない人の特徴 3選',
     caption: [
