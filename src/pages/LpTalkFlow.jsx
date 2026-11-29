@@ -5,7 +5,7 @@
 //   2026-11-22 オーナー「LP の UI が悪い・特にこのチャットの場面」: 本の吹き出しをアイコンの列から外して全幅に（狭くて語の途中で割れていた）、
 //   アイコンと名前は吹き出しの上の 1 行に。「相談する本」は会話の上の 1 行へ。答え・根拠・問いを区切り、文は文節でだけ折り返す（Phrases＋.lp-wbr・数と単位も割らない＝語の途中で割れるのがオーナーの不満の本体だった）。
 import { BookOpen, Target, Circle, NotebookPen } from 'lucide-react';
-import { TALK as T, TALK_NOTE } from './lpCopy';
+import { TALK as T } from './lpCopy';
 import Phrases from './LpPhrases';
 
 export function Me({ children }) {
@@ -83,8 +83,6 @@ export default function LpTalkFlow() {
           </div>
         </li>
       </ol>
-      {/* 注記は 1 か所だけ・会話の真下（広い画面でも右の列＝見出しと重ならない・2026-11-23） */}
-      <p className="lp-shot-note lp-shot-note--lines">{TALK_NOTE.map((t) => <span key={t}>{t}</span>)}</p>
       </div>
     </>
   );
