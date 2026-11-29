@@ -10,6 +10,6 @@ body{margin:0}
 .cap{position:absolute;left:112px;right:112px;top:170px}
 .h{font-family:var(--serif);font-weight:700;font-size:100px;line-height:1.32;color:var(--ink);margin:0;letter-spacing:.01em}
 .s{font-size:44px;color:var(--ink2);margin:34px 0 0;letter-spacing:.06em;line-height:1.5}
-.scr{position:absolute;top:1000px;width:1192px;height:1900px;border-radius:44px;overflow:hidden;background:#f6f5f2;box-shadow:18px 26px 40px rgba(60,40,15,.30),4px 6px 8px rgba(60,40,15,.18)}
+.scr{position:absolute;border-radius:44px;overflow:hidden;background:#f6f5f2;box-shadow:18px 26px 40px rgba(60,40,15,.30),4px 6px 8px rgba(60,40,15,.18)}
 .scr img{display:block;width:100%}
-.scr.r,.scr.l{left:64px}
+

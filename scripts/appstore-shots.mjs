@@ -332,6 +332,23 @@ async function shoot(browser) {
       const type = /png$/i.test(f) ? 'image/png' : /webp$/i.test(f) ? 'image/webp' : 'image/jpeg';
       return COVER_FILES.includes(f) ? r.fulfill({ contentType: type, body: readFileSync(`${COVERS_DIR}/${f}`) }) : r.fulfill({ status: 404, body: '' });
     });
+    // 字（2026-11-29）: Linux で撮ると和文の字が無く、英数字だけ別の字（明朝）になる（「1on1」）。FONT_DIR（@fontsource の
+    //   node_modules/@fontsource）があれば Noto Sans JP / Noto Serif JP を読み込む（アプリの字の並びにある名前＝iPhone の見え方に近い）。
+    if (process.env.FONT_DIR) {
+      const FONT_HOST = 'https://fonts.orime-shot.invalid/';
+      await ctx.route(`${FONT_HOST}**`, (r) => {
+        const rel = decodeURIComponent(r.request().url().slice(FONT_HOST.length).split('?')[0]);
+        const file = resolve(process.env.FONT_DIR, rel);
+        if (!file.startsWith(resolve(process.env.FONT_DIR)) || !existsSync(file)) return r.fulfill({ status: 404, body: '' });
+        const type = file.endsWith('.css') ? 'text/css' : file.endsWith('.woff2') ? 'font/woff2' : 'application/octet-stream';
+        return r.fulfill({ contentType: type, body: readFileSync(file), headers: { 'Access-Control-Allow-Origin': '*' } });
+      });
+      await ctx.addInitScript((host) => {
+        const add = () => ['noto-sans-jp/400.css', 'noto-sans-jp/600.css', 'noto-sans-jp/700.css', 'noto-serif-jp/400.css', 'noto-serif-jp/700.css']
+          .forEach((f) => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = host + f; document.head.appendChild(l); });
+        if (document.head) add(); else document.addEventListener('DOMContentLoaded', add);
+      }, FONT_HOST);
+    }
     const page = await ctx.newPage();
     try {
       await page.goto(`${BASE}${SHOT_URL[name] || '/?lpshot=1'}`, { waitUntil: 'networkidle' });
