@@ -4,7 +4,7 @@
 // 本番と同じ書式（【結論】…REFS_START/END）で答えるので、画面の流れを確かめられる。
 
 import { goalInterviewAnswer, goalRoadmapAnswer, goalRoadmapUpdateAnswer, goalPhaseBooksAnswer } from './demoGoals';
-import { SEARCH_CATALOG, DEMO_BOOK_INFO, DEMO_GENRES, DEMO_AI_FIELDS, DEMO_MESSY_RELATED, DEMO_BOOKS, coverSvg } from './seed';
+import { SEARCH_CATALOG, DEMO_BOOK_INFO, DEMO_GENRES, DEMO_AI_FIELDS, DEMO_MESSY_RELATED, DEMO_BOOKS, coverSvg, realDemoCover } from './seed';
 import { appNow } from '../lib/appNow';
 import { classifyBookDetailed } from '../../api/_bookFieldsCore.js';
 
@@ -952,6 +952,7 @@ function googleBooks(url) {
     .map(([title, author, i, publisher, year]) => ({
       volumeInfo: {
         title, authors: [author], publisher, publishedDate: year, pageCount: 256,
+        ...(realDemoCover(title) ? { imageLinks: { thumbnail: realDemoCover(title) } } : {}),
         industryIdentifiers: [{ type: 'ISBN_13', identifier: i }],
       },
     }));
@@ -1181,10 +1182,10 @@ export function installDemoFetch(store) {
         // &verify=mixed: 1 冊目だけ確かめられない（カードごとの「確認できませんでした」の確認用）。
         if (mode === 'mixed' && title === '大事なことに集中する') return json({ cover: '', isbn: '', candidates: [], verified: null }, 200);
         const exact = title && SEARCH_CATALOG.find(([t]) => t === title);
-        return json(exact ? { cover: null, isbn: exact[2], candidates: [], verified: true } : { cover: '', isbn: '', candidates: [], verified: false });
+        return json(exact ? { cover: realDemoCover(exact[0]), isbn: exact[2], candidates: [], verified: true } : { cover: '', isbn: '', candidates: [], verified: false });
       }
       const hit = title && SEARCH_CATALOG.find(([t]) => t === title || t.includes(title) || title.includes(t));
-      return json(hit ? { cover: null, isbn: hit[2] } : { cover: null });
+      return json(hit ? { cover: realDemoCover(hit[0]), isbn: hit[2] } : { cover: null });
     }
     // 自前の /api/ だけを止める（NDL の /api/opensearch まで止めると、該当なしが常にエラーに見える）。
     const isOwnApi = url.startsWith('/api/') || url.startsWith(`${window.location.origin}/api/`);

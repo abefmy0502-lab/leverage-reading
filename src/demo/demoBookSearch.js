@@ -1,3 +1,4 @@
+import { realDemoCover } from './seed';
 // 🧪 お試しモードの本の検索（2026-10-02・開発専用）。
 //
 // - /api/cover?search=…（サーバーの本の検索）: 楽天の売上順を模した手元のカタログから、本番と同じ
@@ -63,7 +64,7 @@ export function demoServerSearch(q) {
     .filter((b) => (seen.has(b.isbn) ? false : seen.add(b.isbn)))
     .map((b) => ({
       title: b.title, subtitle: b.subtitle, author: formatAuthors(b.author), publisher: b.publisher,
-      pubdate: b.pubdate, pubYear: b.pubYear, isbn: b.isbn, cover: b.cover, pages: 0,
+      pubdate: b.pubdate, pubYear: b.pubYear, isbn: b.isbn, cover: realDemoCover(b.title) || b.cover, pages: 0,
       sales: b.salesRank + 1, review: b.reviewCount, genreIds: DEMO_GENRES[b.isbn] || [], source: 'rakuten',
     }));
   return { results };

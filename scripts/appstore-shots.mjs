@@ -18,7 +18,7 @@
 //   答えを返す＝相手の名前が「2 冊の本と自分の学び」になり、実在の著者が話し手に見えない）。
 //   お試しモードの注記（「お試しモードの応答です」）は写さない。価格はどの画像にも入れない。
 
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright-core';
@@ -33,6 +33,13 @@ const RAW = IPAD ? 'ui-shots/appstore-raw-ipad' : 'ui-shots/appstore-raw';
 const OUT = 'company/launch-2026-11/screenshots';
 const GEN = 'company/appstore-screenshots/index.html';
 const [mode = 'all', ...only] = process.argv.slice(2);
+const COVERS_DIR = 'company/appstore-screenshots/covers';
+const DEMO_COVERS = existsSync(COVERS_DIR)
+  ? Object.fromEntries(readdirSync(COVERS_DIR).filter((f) => /\.(jpe?g|png|webp)$/i.test(f)).map((f) => {
+    const type = /png$/i.test(f) ? 'png' : /webp$/i.test(f) ? 'webp' : 'jpeg';
+    return [f.replace(/\.[^.]+$/, ''), `data:image/${type};base64,${readFileSync(`${COVERS_DIR}/${f}`).toString('base64')}`];
+  }))
+  : {};
 const nav = (n) => `nav button[aria-label="${n}"]`;
 const Q = '部下が報告をくれなくて困っています';
 // 1 冊の本に相談（本の語り口の答え・LP のヒーローと同じ・2026-10-29）。名前の行の著者名は隠す（実在の著者が話しているように見せない）。
@@ -320,6 +327,8 @@ async function shoot(browser) {
       viewport: IPAD ? { width: 1032, height: 1376 } : { width: 440, height: 902 }, deviceScaleFactor: IPAD ? 2 : 3, isMobile: true, hasTouch: true,
       locale: 'ja-JP', colorScheme: 'light',
     });
+    // 本物の表紙（company/appstore-screenshots/covers/<書名>.jpg）をお試しモードに渡す（src/demo/seed.js の realDemoCover・2026-11-29）
+    await ctx.addInitScript((m) => { window.__ORIME_DEMO_COVERS = m; }, DEMO_COVERS);
     const page = await ctx.newPage();
     try {
       await page.goto(`${BASE}${SHOT_URL[name] || '/?lpshot=1'}`, { waitUntil: 'networkidle' });

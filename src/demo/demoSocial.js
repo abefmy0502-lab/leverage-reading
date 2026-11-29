@@ -1,3 +1,4 @@
+import { realDemoCover } from './seed';
 // 🧪 お試しモードのフォロー（&social=1・2026-11-21）。supabase_follows.sql の関数と同じ形で答える（メモリだけ）。
 const people = {
   k7mna2pqrs: { public_id: 'k7mna2pqrs', nickname: 'さくら', avatar: 'leaf', bio: '人事の仕事。組織づくりと習慣の本が好きです。', fav_title: '7つの習慣', fav_author: 'スティーブン・R・コヴィー', fav_cover: '', fav_line: '主体的であれ。反応を選ぶ自由は自分にある。' },
@@ -84,7 +85,7 @@ export function demoSocialRpc(name, args = {}) {
       // 本物と同じ: 自己紹介と好きな本は、公開している人か承認済みのときだけ（supabase_follows.sql の profile_preview）。
       const p = people[id];
       if (!p.is_public && relation !== 'accepted' && id !== 'k7mna2pqrs') return { public_id: p.public_id, nickname: p.nickname, avatar: p.avatar, relation };
-      return { ...p, relation, ...(p.is_public ? { done_count: 18, summary_count: 6 } : {}) };
+      return { ...p, fav_cover: p.fav_cover || realDemoCover(p.fav_title) || '', relation, ...(p.is_public ? { done_count: 18, summary_count: 6 } : {}) };
     }
     case 'report_profile':
       // &report=fail で送れなかったときの画面
@@ -92,7 +93,8 @@ export function demoSocialRpc(name, args = {}) {
       return people[id] ? 'ok' : 'not_found';
     case 'followee_shelf':
       if (!state.following.includes(id)) return null;
-      return { profile: people[id], books: shelves[id] || [] };
+      // 🏪 ストアの画像を撮るときは本物の表紙（realDemoCover）
+      return { profile: { ...people[id], fav_cover: people[id].fav_cover || realDemoCover(people[id].fav_title) || '' }, books: (shelves[id] || []).map((b) => ({ ...b, cover: b.cover || realDemoCover(b.title) || '' })) };
     default:
       return undefined;
   }
