@@ -325,7 +325,7 @@ ${line ? `<figure class="quote" style="margin-left:0;margin-right:0"><blockquote
 ${renderShelf(shelf, { publicId, links: social, filter, self })}
 ${social && !self && shelf?.total ? `<a class="cta" style="margin-top:48px" href="${followUrl}">フォロー</a>` : ''}
 ${self ? '' : `<a class="${social ? 'cta2' : 'cta'}" ${social ? `style="margin-top:${shelf?.total ? 32 : 48}px" ` : ''}href="${esc(site)}/lp">orime で読書メモをはじめる</a>
-<p class="note">読んだ本と、会話できる。<br>答えのもとは、あなたが残したメモ。</p>`}
+<p class="note">読んだ本と、会話できる。<br>今日の一行が、いつかのあなたの答えになる。</p>`}
 ${self ? '' : `<details><summary>このページを通報する</summary>
 <form method="post" action="/api/profile-report"><input type="hidden" name="id" value="${esc(publicId)}">
 <label for="reason">理由（任意・500 字まで）</label><textarea id="reason" name="reason" maxlength="${REPORT_MAX}"></textarea>

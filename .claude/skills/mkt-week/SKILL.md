@@ -11,7 +11,7 @@ description: 今週の投稿キット（X 10 本・Threads 7 本・Instagram 3 �
 > 2026-11-23 に読む順を今の正に合わせた。前の正（`marketing-master-plan-2026-10.md`・`sns-daily-system-2026-10.md`）とぶつかるときは、下の 1・2 を優先する。
 1. **`company/sns-strategy-2026-11-22.md`**（SNS の正: 目的は入手・誰に＝入口 A/B/C・1 本は「ビフォー → きっかけ（機能 1 つ）→ アフター → 入手への道」・§3-3 の 4 週で回す機能・§4 の場ごとの頻度）
 2. **`company/sns-playbooks-2026-11.md`**（場ごとの勝ち筋と機械の点検: X＝会話を起こす・本文にリンクなし・1 行目 25 字・ハッシュタグ 0／Threads＝問い・トピック 1 つ／Instagram＝送りたくなる 1 枚・ハッシュタグ 3〜5（上限 5）／TikTok＝1 秒目のビフォー・「orime」の検索の言葉／note＝題 15〜25 字・見出し画像・できないこと）
-3. `company/lp-axis-2026-11-15.md`（芯「読んだ本と、会話できる。答えのもとは、あなたが残したメモ。」）・`company/brand-guardrails.md`・`docs/ai-marketing-automation.md` §1（画面は見本・著者を主役にしない・AI の印・ステマ）
+3. `company/lp-axis-2026-11-15.md`（芯「読んだ本と、会話できる。今日の一行が、いつかのあなたの答えになる。」）・`company/brand-guardrails.md`・`docs/ai-marketing-automation.md` §1（画面は見本・著者を主役にしない・AI の印・ステマ）
 4. `company/sns-quality-guide-2026-11.md` §0・§2・§3（1 行目・具体 1 つ・保存版・決まり文句・60 秒チェック）
 5. 手本: `company/sns-prep/`（x-threads-week1.md・instagram-week1.md・note-01-consult.md）
 6. `src/lib/releaseNotes.js` の **直近 14 日**の `quiet` でない項目（`node scripts/marketing/weekly-drafts.mjs --dry` が `marketing-out/drafts/<日付>/prompt.md` に材料をまとめる）

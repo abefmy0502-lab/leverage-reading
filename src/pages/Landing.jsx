@@ -1,6 +1,6 @@
 // 🌱 Landing Page — orime（2026-10-02 作り直し → 2026-10-05 → 2026-10-11 公開している前提・新しい訴求で作り直し）
 //
-// 訴求の正は company/marketing-master-plan-2026-10.md（§0）: 読書を、受け身から会話へ。見出しは「読んだ本と、会話しよう。」
+// 訴求の正は company/lp-axis-2026-11-15.md（2026-11-29 から芯は「読んだ本と、会話できる。今日の一行が、いつかのあなたの答えになる。」）
 //   心に響いた一行から、AI が本の語り口で答える（要約ではなく、あなたのメモから・本とページを添えて）→ 成果へ。
 //   「著者と話せる」とは書かない（「本の語り口で答える」「本と会話する」まで）。語り口の注記はヒーローの写真の下の 1 か所。
 // 相手: 読書の成果を最大にしたい人・読書を習慣にしたい人・意識の高い社会人・大学生（立場では絞らない）。
@@ -572,11 +572,12 @@ export default function Landing() {
             <div className="lp-hero-text">
               {/* 会話そのもののヒーロー（?hero=talk・2026-11-11）は見出しを約束の形に。ほかは 2026-10-17 指示書の見出しのまま */}
               <h1 className="lp-h1">
-                {heroVariant === 'talk' ? HERO_TALK.h1.map((t) => <span key={t}>{t}</span>) : <><span>読んだ本と、</span><span>会話しよう。</span></>}
+                {HERO_TALK.h1.map((t) => <span key={t}>{t}</span>)}
               </h1>
               {/* 2026-10-17 指示書（見出しは同日オーナー裁定で「会話しよう。」のまま）: 補足は体験が思い浮かぶ 2 行（残す → 相談する） */}
               <p className="lp-lead lp-lead-lines lp-wbr">
-                {heroVariant === 'talk' ? HERO_TALK.lead.map((t) => <span key={t}>{t.split(/(?<=[」。、])/).map((c) => <span key={c} className="lp-nb">{c}</span>)}</span>) : <><span>心に残った一行を、本ごとにメモしておく。</span><span>迷ったとき、その本に相談できます。</span></>}
+                {/* 2026-11-29 オーナー「全体統一」: どの形のヒーローも同じ 2 行（読んだ本と、会話できる。／今日の一行が、…） */}
+                {HERO_TALK.lead.map((t) => <span key={t}>{t.split(/(?<=[」。、])/).map((c) => <span key={c} className="lp-nb">{c}</span>)}</span>)}
               </p>
               <div className="lp-cta-block" ref={heroCtaRef}>
                 {/* QR は最後の案内だけ（ヒーローの主ボタンの横の黒い四角がいちばん重く見えた・2026-10-16 ui-critic） */}

@@ -2,7 +2,7 @@
   "id": "/",
   "name": "orime",
   "short_name": "orime",
-  "description": "読んだ本と、会話できる読書メモアプリ。答えのもとは、あなたが残したメモ。",
+  "description": "読んだ本と、会話できる読書メモアプリ。今日の一行が、いつかのあなたの答えになる。",
   "lang": "ja",
   "dir": "ltr",
   "categories": ["books", "education", "productivity"],

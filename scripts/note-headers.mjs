@@ -9,7 +9,7 @@ import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright-core';
 
 export const NOTE_HEADERS = [
-  { n: '00', p: 'P1', pos: 'center', covers: 1, no: 'orime の説明書｜はじめに', h: '読んだ本と、/会話できる。', s: '答えのもとは、あなたが残したメモ。' },
+  { n: '00', p: 'P1', pos: 'center', covers: 1, no: 'orime の説明書｜はじめに', h: '読んだ本と、/会話できる。', s: '今日の一行が、いつかのあなたの答えになる。' },
   { n: '01', p: 'P4', pos: 'center 30%', no: 'orime の説明書 1｜相談', h: '答えのもとは、/あなたのメモ', s: '迷ったとき、読んだ本に聞ける。' },
   { n: '02', p: 'P4', pos: 'center 75%', no: 'orime の説明書 2｜メモの書き方', h: 'メモは、/一行でいい', s: '心に残った一文が、相談相手を育てる。' },
   { n: '03', p: 'P2', pos: 'center 30%', no: 'orime の説明書 3｜本を入れる', h: '本棚を撮るだけで、/まとめて登録', s: '検索・バーコード・ほかのアプリからも。' },
