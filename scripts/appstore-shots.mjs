@@ -28,7 +28,7 @@ const [mode0 = 'all'] = process.argv.slice(2);
 // iPad 13 インチ（2026-11-15・iPad 対応のまま出すため）: node scripts/appstore-shots.mjs ipad
 //   → iPad の大きさ（1032×1376pt・@2x）で基本の 6 枚の画面を撮り、2064×2752 の PNG を書き出す（…-ipad13-2064x2752.png）。
 const IPAD = mode0 === 'ipad';
-const IPAD_SHOTS = ['voice', 'sources', 'action', 'goal-plan', 'focus', 'consult-start'];
+const IPAD_SHOTS = ['voice', 'shelf-scan', 'dialogue', 'sources', 'action', 'map'];
 const RAW = IPAD ? 'ui-shots/appstore-raw-ipad' : 'ui-shots/appstore-raw';
 const OUT = 'company/launch-2026-11/screenshots';
 const GEN = 'company/appstore-screenshots/index.html';
@@ -52,7 +52,10 @@ const ask = async (p) => {
   await p.locator(nav('相談')).click(); await p.waitForTimeout(800);
   await p.locator('textarea[aria-label="相談したいこと"]').fill(Q);
   await p.locator('button[aria-label="送信"]').click();
-  await p.waitForTimeout(7000);
+  // 指で使う端末は、入力欄にカーソルがある間は返事の候補の行を隠す（キーボードを閉じた形で撮る）
+  await p.waitForTimeout(300);
+  await p.evaluate(() => document.activeElement && document.activeElement.blur());
+  await p.waitForTimeout(6700);
   await hideDemoNote(p);
 };
 const scrollToText = (p, re, offset = 0) => p.evaluate(({ src, offset }) => {
@@ -91,7 +94,7 @@ const openBook = async (p, title) => {
   await p.locator(`.lvg-page button:has-text("${title}")`).first().click(); await p.waitForTimeout(1000);
 };
 const openImport = async (p) => {
-  await p.locator('button[aria-label="アカウント設定を開く"]').click(); await p.waitForTimeout(600);
+  await p.locator('button[aria-label="設定を開く"]').click(); await p.waitForTimeout(600);
   await p.locator('button:has-text("ほかのアプリから取り込む")').click(); await p.waitForTimeout(600);
   await p.locator('[role=dialog] input[type=file]').first().setInputFiles('scripts/fixtures/booklog-store.csv'); await p.waitForTimeout(1500);
 };
@@ -129,7 +132,7 @@ const SHOTS = {
   },
   // ほかのアプリから取り込む（はじめの画面＝どのアプリから選べるか）
   'import-pick': async (p) => {
-    await p.locator('button[aria-label="アカウント設定を開く"]').click(); await p.waitForTimeout(600);
+    await p.locator('button[aria-label="設定を開く"]').click(); await p.waitForTimeout(600);
     await p.locator('button:has-text("ほかのアプリから取り込む")').click(); await p.waitForTimeout(900);
   },
   // ほかのアプリから取り込む（確かめる画面・見本のブクログの書き出し＝scripts/fixtures/booklog-store.csv）
@@ -168,8 +171,7 @@ const SHOTS = {
   // 写真で共有の「雑誌」（読了の本から・写真を敷く）
   magazine: async (p) => {
     await openBook(p, 'イシューからはじめよ');
-    await p.locator('button[aria-label="その他の操作"]').click(); await p.waitForTimeout(500);
-    await p.locator('[role=menu] [role=menuitem]:has-text("写真で共有")').click(); await p.waitForTimeout(1200);
+    await p.locator('.lvg-page button:has-text("写真で共有")').first().click(); await p.waitForTimeout(1200);
     await p.locator('[role=dialog] input[type=file]').first().setInputFiles('scripts/fixtures/share-photo.jpg'); await p.waitForTimeout(1500);
     await p.locator('[role=dialog] [role=radiogroup][aria-label="見せ方"] [role=radio]:has-text("雑誌")').click(); await p.waitForTimeout(1800);
   },
@@ -206,6 +208,34 @@ const SHOTS = {
     await p.locator('[role=dialog] input[type=file]').first().setInputFiles('scripts/fixtures/share-photo.jpg');
     await p.locator('button:has-text("冊を本棚に入れる")').waitFor({ timeout: 40000 }); await p.waitForTimeout(1200);
     await hideDemoNote(p);
+  },
+  // 🌐 相談の最初の画面の「本と話す」（2026-11-29 無料会員を増やすための作り直し）。表紙の列と「2 冊を選んで、考えをぶつける」を上に。
+  //   「著者と話す」の行は実在の著者名が話し相手に見えるので、画面の下に外す（写さない＝見出しの文で伝える）。
+  dialogue: async (p) => {
+    await p.locator(nav('相談')).click(); await p.waitForTimeout(1500);
+    await p.evaluate(() => {
+      const h = document.getElementById('dw-rediscover-h') || document.getElementById('dw-books-h');
+      if (!h) return;
+      let sc = h.parentElement;
+      while (sc && !(sc.scrollHeight > sc.clientHeight + 10 && /auto|scroll/.test(getComputedStyle(sc).overflowY))) sc = sc.parentElement;
+      if (sc) sc.scrollTop += h.getBoundingClientRect().top - sc.getBoundingClientRect().top - 16;
+    });
+    await p.waitForTimeout(500);
+  },
+  // 🗺 振り返り › 記録の「知識の地図」（本の表紙を点・似たメモを線に）
+  map: async (p) => {
+    await p.locator(nav('振り返り')).click(); await p.waitForTimeout(800);
+    await p.locator('button[role=tab]:has-text("記録")').click();
+    await p.locator('[data-knowledge-map]').waitFor({ timeout: 20000 }); await p.waitForTimeout(2500);
+    await p.evaluate(() => {
+      const el = document.querySelector('[data-knowledge-map]');
+      if (!el) return;
+      el.scrollIntoView({ block: 'start' });
+      const sc = [...document.querySelectorAll('*')].find((e) => e.contains(el) && e.scrollHeight > e.clientHeight + 10 && /auto|scroll/.test(getComputedStyle(e).overflowY));
+      const bars = [...document.querySelectorAll('.sub-tabs')].map((b) => b.getBoundingClientRect().bottom);
+      const top = Math.max(0, ...bars);
+      if (sc) sc.scrollTop -= top + 12; else window.scrollBy(0, -(top + 12));
+    });
   },
   // 振り返り › 記録の「読書の時間」
   readtime: async (p) => {
