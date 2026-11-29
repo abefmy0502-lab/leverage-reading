@@ -1,0 +1,40 @@
+<!doctype html>
+<!-- 📘 note の説明書の見出し画像（1280×670・2026-11-29 オーナー「今回のプレビューでの情報を参考に」）。
+     App Store のプレビュー（company/appstore-screenshots/v2）と同じ組み: 本物の写真（../../../appstore-screenshots/photos/P<n>.webp）に紙の帯・墨の色の明朝・左寄せ・飾りなし。
+     書き出し: node scripts/note-headers.mjs -->
+<html lang="ja"><head><meta charset="utf-8">
+<style>
+:root{--paper:#f7f3ec;--ink:#2f2a23;--ink2:#5d5446;--ink3:#7a705f;--serif:"Noto Serif JP","Hiragino Mincho ProN",serif;--sans:"Noto Sans JP","Hiragino Sans",sans-serif}
+html,body{margin:0}
+.st{width:1280px;height:670px;position:relative;overflow:hidden;background:var(--paper);font-family:var(--sans)}
+.photo{position:absolute;top:0;right:0;width:620px;height:670px;background-size:cover;background-repeat:no-repeat;filter:saturate(.86) brightness(1.02)}
+.band{position:absolute;left:0;top:0;bottom:0;width:660px;background:var(--paper)}
+.cap{position:absolute;left:88px;top:0;bottom:0;width:540px;display:flex;flex-direction:column;justify-content:center}
+.no{font-size:22px;color:var(--ink3);letter-spacing:.08em;margin:0 0 28px}
+.h{font-family:var(--serif);font-weight:700;font-size:60px;white-space:nowrap;line-height:1.38;color:var(--ink);margin:0;letter-spacing:.01em}
+.s{font-size:24px;line-height:1.7;color:var(--ink2);margin:28px 0 0;letter-spacing:.05em}
+.h.long{font-size:50px}
+.book{position:absolute;border-radius:3px;box-shadow:2px 2px 0 #efe8da,3px 3px 0 #e2d9c7,4px 5px 0 #cfc4ae,12px 16px 18px rgba(70,45,15,.30),3px 5px 5px rgba(70,45,15,.22)}
+.book img{display:block;width:100%;height:100%;object-fit:cover;border-radius:3px}
+</style></head><body>
+<div class="st">
+  <div class="photo" id="photo"></div>
+  <div id="covers" hidden>
+    <div class="book" style="left:780px;top:150px;width:200px;height:284px;transform:rotate(-8deg)"><img src="../../../appstore-screenshots/first/cover-1.jpg" alt=""></div>
+    <div class="book" style="left:960px;top:200px;width:184px;height:286px;transform:rotate(5deg)"><img src="../../../appstore-screenshots/first/cover-2.jpg" alt=""></div>
+  </div>
+  <div class="band"></div>
+  <div class="cap"><p class="no" id="no"></p><p class="h" id="h"></p><p class="s" id="s"></p></div>
+</div>
+<script>
+const q = new URLSearchParams(location.search);
+document.getElementById('photo').style.backgroundImage = `url(../../../appstore-screenshots/photos/${q.get('p')}.webp)`;
+document.getElementById('photo').style.backgroundPosition = q.get('pos') || 'center';
+document.getElementById('no').textContent = q.get('no') || '';
+const lines = (q.get('h') || '').split('/');
+document.getElementById('h').innerHTML = lines.join('<br>');
+if (Math.max(...lines.map((l) => l.length)) > 8) document.getElementById('h').classList.add('long');
+if (q.get('covers')) document.getElementById('covers').hidden = false;
+document.getElementById('s').textContent = q.get('s') || '';
+</script>
+</body></html>
