@@ -1518,23 +1518,20 @@ body.lp-active {
   word-break: keep-all;
 }
 
-/* 🌍 プレビューと同じ世界の写真（2026-11-29・LpWorld.jsx）: 本物の写真と表紙。角丸 1 種・影なし。暗い画面では少し落とす */
+/* 🌍 プレビューと同じ世界の写真（2026-11-29・LpWorld.jsx）: 本物の写真と表紙。角丸 1 種・影なし。
+   1 画面に 1 枚まで・見出しより先に置かない・元の写真の大きさ（幅 1024）を超えて引き伸ばさない＝幅 720 まで（ui-critic）。 */
 .lp-world { margin: 0; }
-.lp-world img { display: block; width: 100%; height: auto; border-radius: var(--radius); }
-@media (prefers-color-scheme: dark) { .lp-world img { filter: brightness(0.86); } }
-:root[data-theme="dark"] .lp-world img { filter: brightness(0.86); }
-/* 節の頭の帯の写真（答えのもと・メモがゼロでも）: スマホは 16:10・広い画面は横長に切る */
-.lp-world-band { margin-bottom: var(--space-8); }
+.lp-world img { display: block; width: 100%; height: auto; border-radius: var(--radius); background: var(--fill); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .lp-world img { filter: brightness(0.78); } }
+:root[data-theme="dark"] .lp-world img { filter: brightness(0.78); }
+/* 答えのもとの説明の下（16:10・説明と同じ幅・本がまるごと見える） */
+.lp-world-band { margin-top: var(--space-8); margin-bottom: var(--space-8); max-width: 560px; }
 .lp-world-band img { aspect-ratio: 16 / 10; object-fit: cover; }
-@media (min-width: 768px) {
-  .lp-world-band { margin-bottom: var(--space-12); }
-  .lp-world-band img { aspect-ratio: 21 / 8; }
-}
 /* 会話の見本の左の列（広い画面だけ・スマホは会話が主役なので出さない） */
 .lp-world-scene { display: none; }
 @media (min-width: 1024px) {
   .lp-world-scene { display: block; margin-top: var(--space-8); max-width: 420px; }
 }
-/* 最後の入口の上 */
-.lp-world-final { margin-bottom: var(--space-8); }
+/* 最後の入口の上（見出し・ボタンと同じ中央に） */
+.lp-world-final { margin: 0 auto var(--space-8); max-width: 600px; }
 .lp-world-final img { aspect-ratio: 16 / 9; object-fit: cover; }

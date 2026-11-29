@@ -46,8 +46,9 @@ const OUT = path.resolve('public/lp');
 // スマホでも中の文字がほぼ実寸で読めるよう、狭い幅で上の大事な所だけ（2026-11-23 ui-critic round 7）
 const W = 320;
 const H0 = 660;
+// 2 枚の高さ（本棚のページの最初の段の下＋16 にそろえる）
+const SAME_H = 664;
 // ブラウザの住所の行（リンクで開く Web のページだと分かるように・LP の部品に見せない）
-const URLS = { book: 'orime.vercel.app/u/misaki/b/…', shelf: 'orime.vercel.app/u/misaki' };
 const tmp = mkdtempSync(path.join(tmpdir(), 'lp-social-'));
 const browser = await chromium.launch();
 try {
@@ -61,13 +62,12 @@ try {
     for (const [name, html] of Object.entries(pages)) {
       await p.setContent(html, { waitUntil: 'load' });
       await p.evaluate(() => Promise.all([...document.images].map((im) => { im.loading = 'eager'; return im.complete ? 0 : new Promise((r) => { im.onload = im.onerror = r; }); })));
-      await p.evaluate((u) => {
+      // 2026-11-29 オーナー「謎の URL みたいのは不要」: 住所の行はやめた（上の余白だけ）
+      // 札の下に出る通報と注記は、見本の画面には要らない（2026-11-29 オーナー「もっと細かいところを」）
+      await p.evaluate(() => {
         document.querySelector('main').style.paddingTop = '16px';
-        const bar = document.createElement('div');
-        bar.textContent = u;
-        bar.setAttribute('style', 'position:sticky;top:0;z-index:9;height:28px;display:flex;align-items:center;justify-content:center;background:var(--fill);color:var(--text-3);font:13px/1 -apple-system,system-ui,sans-serif;border-bottom:1px solid var(--separator)');
-        document.body.prepend(bar);
-      }, URLS[name]);
+        document.querySelectorAll('details, .foot').forEach((el) => { el.style.display = 'none'; });
+      });
       await p.waitForTimeout(200);
       // 区切りの良い所で切る（下をふわっと消さない・札の 4 辺を閉じる・2026-11-23 ui-critic round 8）:
       //   1 冊のページは Amazon／楽天ブックスの行の下 16、本棚のページは最初の段（読書中）の本の行の下 16
@@ -76,7 +76,8 @@ try {
         const el = n === 'book' ? document.querySelector('.tl') : document.querySelector('.shelfgrp');
         return el ? Math.ceil(el.getBoundingClientRect().bottom + window.scrollY + 16) : 0;
       }, name);
-      const H = cutH || H0;
+      // 2026-11-29 オーナー「縦の長さが違う」: 2 枚を同じ高さに（高いほうに合わせ、短いページは下の地をそのまま）
+      const H = Math.max(cutH || H0, SAME_H);
       console.log(name, scheme, 'height', H);
       const png = path.join(tmp, `${name}-${scheme}.png`);
       await p.screenshot({ path: png, clip: { x: 0, y: clipY, width: W, height: H }, fullPage: true });

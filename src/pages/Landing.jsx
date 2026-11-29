@@ -635,7 +635,7 @@ export default function Landing() {
               {/* 2026-11-23 LP の仕上げ: ヒーローのすぐ下に会話の見本を 1 本だけ（前は「たとえば、こんな相談。」と 2 本続いていた・4 段の図は会話と同じ流れなのでやめた） */}
               <h2 className="lp-h2" id="lp-grow">{heroVariant === 'talk' ? 'たとえば、こんな相談。' : <><span>使い方は、</span><span>3 つだけ。</span></>}</h2>
               {/* 2026-11-29 オーナー「プレビューの世界線に」: 広い画面の左の列（空いていた）に、会話の相手の本が机にある写真 */}
-              {heroVariant === 'talk' && <LpWorld name="scene" ratio={[1440, 1800]} className="lp-world-scene" sizes="(min-width: 1024px) 420px, 1px" />}
+              {heroVariant === 'talk' && <LpWorld name="scene" ratio={[1024, 1280]} className="lp-world-scene" sizes="(min-width: 1024px) 420px, 1px" />}
             </div>
             {/* 2026-11-11 オーナー「スマホ画面を再現しなくてもいい」: 画面写真 3 枚（LpFlow）の代わりに、実際の相談を会話として組む */}
             {heroVariant === 'talk' ? <LpTalkFlow /> : <LpFlow onEvent={lpTrack} note={false} />}
@@ -645,12 +645,12 @@ export default function Landing() {
         {/* ============ 答えのもとは、あなたのメモ（2026-11-23 LP の仕上げ: 訴求の軸の 2 文目。忘却曲線・研究の名前・読書の輪の図はやめた＝効果をほのめかさない） ============ */}
         <section className="lp-sec lp-basis-sec" aria-labelledby="lp-basis" data-lp-sec="basis">
           <div className="lp-wrap">
-            {/* 2026-11-29 プレビューの 4 枚目と同じ写真（付箋と鉛筆の線の入った本） */}
-            <LpWorld name="basis" ratio={[1440, 1080]} className="lp-world-band" />
             <div className="lp-narrow lp-sec-head">
               <h2 className="lp-h2" id="lp-basis">{BASIS.h2.map((t) => <span key={t}>{t}</span>)}</h2>
               <p className="lp-lead lp-sec-lead lp-lines lp-wbr">{BASIS.lead.map((t) => <span key={t}><Phrases phrase>{t}</Phrases></span>)}</p>
             </div>
+            {/* 2026-11-29 プレビューの 4 枚目と同じ写真（付箋と鉛筆の線の入った本）・プレビューと同じ順＝見出し → 説明 → 写真 */}
+            <LpWorld name="basis" ratio={[1024, 640]} className="lp-narrow lp-world-band" />
             <div className="lp-narrow lp-partner">
               <h3 className="lp-partner-h">{BASIS.modesTitle}</h3>
               <LpPartnerDiagram />
@@ -662,8 +662,6 @@ export default function Landing() {
         {/* ============ メモがゼロでも、今日から（2026-11-23 LP の仕上げ: 初めて来た人は全員メモ 0 件） ============ */}
         <section className="lp-sec lp-band lp-zero-sec" aria-labelledby="lp-zero" data-lp-sec="zero">
           <div className="lp-wrap">
-            {/* 2026-11-29 プレビューの 2 枚目と同じ写真（家の本棚） */}
-            <LpWorld name="zero" ratio={[1440, 1080]} className="lp-world-band" />
             <div className="lp-narrow lp-sec-head">
               <h2 className="lp-h2" id="lp-zero">{ZERO.h2.map((t) => <span key={t}>{t}</span>)}</h2>
             </div>
@@ -857,7 +855,7 @@ export default function Landing() {
         <section className="lp-final" aria-labelledby="lp-final" data-lp-sec="final">
           <div className={`lp-wrap lp-narrow lp-final-inner${PRELAUNCH ? '' : ' is-live'}`}>
             {/* 2026-11-29 プレビューの 7 枚目と同じ写真（窓ぎわの席の本とカップ） */}
-            <LpWorld name="final" ratio={[1440, 810]} className="lp-world-final" sizes="(min-width: 768px) 720px, 100vw" />
+            <LpWorld name="final" ratio={[1024, 576]} className="lp-world-final" />
             <h2 className="lp-h2" id="lp-final">
               {/* 2026-10-22 オーナー: メモは本に書いてある一文を写すもの＝ヒーローの「心に残った一行」と同じ言い方に */}
               {/* 2026-11-15 オーナー「インパクトのある締めの言葉を」: 一番の価値（読んで、忘れかけていたことが答えになる）を 1 文に。前の「まずは、読んだ本の一行から。」は下の 1 行へ */}

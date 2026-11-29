@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // 🌍 LP の写真を、App Store のプレビュー（1.0.2）と同じ世界で書き出す（2026-11-29 オーナー「全体的にプレビューの際に統一した世界線に合わせにいきたい」）。
-//   FONT_DIR=<@fontsource の置き場> node scripts/lp-world.mjs [名前…]  → public/lp/world-<名前>-<480|960|1440>.webp
+//   FONT_DIR=<@fontsource の置き場> node scripts/lp-world.mjs [名前…]  → public/lp/world-<名前>-<480|960>.webp
 //   hero はプレビューの 1 枚目（company/appstore-screenshots/v2/1b.html）の写真の所だけ（本 2 冊と会話）。
 //   ほかは company/appstore-screenshots/v2/world.html（本物の写真＋本物の表紙・文字なし）。
 import { existsSync, mkdtempSync, rmSync } from 'node:fs';
@@ -12,19 +12,14 @@ import { chromium } from 'playwright-core';
 
 const V2 = resolve('company/appstore-screenshots/v2');
 // w×h は書き出す元の大きさ（1440 幅で書き出せるよう、元は 1440 以上）。
+// 元の写真は約 1024 幅なので、引き伸ばさない大きさ（幅 1024 まで）で書き出す（2026-11-29 ui-critic「引き伸ばしたぼけ」）。
 export const LP_WORLD = [
-  // 1 枚目と同じ: 机の上の『嫌われる勇気』『イシューからはじめよ』と、自分 → 2 冊 → 自分 の会話。
-  { name: 'hero', src: '1b.html', clip: { x: 40, y: 700, w: 1240, h: 1640 }, outW: 1240 },
-  // たとえば、こんな相談。: 会話の相手の『考え方』が机に。
-  { name: 'scene', w: 1440, h: 1800, p: 'P1', pos: 'center 30%', books: '考え方.jpg@430,520,560,-6' },
-  // 答えのもとは、あなたのメモ。: 付箋と鉛筆の線の入った、開いた本（プレビューの 4 枚目）。
-  { name: 'basis', w: 1440, h: 1080, p: 'P4', pos: 'center 20%' },
-  // メモがゼロでも、今日から。: 家の本棚（プレビューの 2 枚目）。
-  { name: 'zero', w: 1440, h: 1080, p: 'P2', pos: 'center 35%' },
-  // 薦めたい本は、リンク 1 つで。: 2 人の机（プレビューの 8 枚目）に、薦めたい本。
-  { name: 'social', w: 1440, h: 1080, p: 'P8', pos: 'center', books: '考え方.jpg@560,330,300,8' },
-  // 最後: 窓ぎわの席の本とカップ（プレビューの 7 枚目）。
-  { name: 'final', w: 1440, h: 810, p: 'P7', pos: 'center 70%' },
+  // たとえば、こんな相談。: 会話の相手の『考え方』が机に（広い画面の左の列・420 幅）。
+  { name: 'scene', w: 1024, h: 1280, p: 'P1', pos: 'center 30%', books: '考え方.jpg@300,360,400,-6' },
+  // 答えのもとは、あなたのメモ。: 付箋と鉛筆の線の入った、開いた本（プレビューの 4 枚目）。説明の下・16:10（本がまるごと見える）。
+  { name: 'basis', w: 1024, h: 640, p: 'P4', pos: 'center 0%' },
+  // 最後: 窓ぎわの席の本とカップ（プレビューの 7 枚目）。16:9。
+  { name: 'final', w: 1024, h: 576, p: 'P7', pos: 'center 72%' },
 ];
 
 const only = process.argv.slice(2);
@@ -58,8 +53,7 @@ try {
     const png = path.join(tmp, `${x.name}.png`);
     await page.screenshot({ path: png, clip });
     await page.close();
-    for (const w of [480, 960, 1440]) {
-      if (w > outW && w !== 480) continue;
+    for (const w of [480, 960]) {
       execFileSync('convert', [png, '-resize', `${w}x`, '-quality', '80', '-define', 'webp:method=6', path.resolve(`public/lp/world-${x.name}-${w}.webp`)]);
     }
     console.log(`✓ world-${x.name} ${clip.width}×${clip.height}`);

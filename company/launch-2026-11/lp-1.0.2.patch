@@ -1,8 +1,24 @@
-diff --git a/src/pages/LpFlow.jsx b/src/pages/LpFlow.jsx
-index 2c29152..9878ca7 100644
+--- a/src/pages/Landing.jsx
++++ b/src/pages/Landing.jsx
+@@ -745,6 +745,7 @@
+                   {/* li は flex（印と文を横に並べる）なので、文は 1 つの span に包む */}
+                   <li><Check size="1.1em" strokeWidth={2.4} aria-hidden="true" /><span className="lp-wbr"><Phrases>本とメモは何件でも残せて、AI を使わない機能はすべて無料</Phrases></span></li>
+                   <li><Check size="1.1em" strokeWidth={2.4} aria-hidden="true" /><span>AI の相談：<span className="lp-nb">はじめの 2 か月は毎月 {FIRST_TALKS}、</span><wbr /><span className="lp-nb">そのあとは毎月 {FREE_TALKS}</span></span></li>
++                  <li><Check size="1.1em" strokeWidth={2.4} aria-hidden="true" /><span className="lp-wbr"><Phrases>次に読む 1 冊を探す AI 選書も、同じ量から</Phrases></span></li>
+                   <li><Check size="1.1em" strokeWidth={2.4} aria-hidden="true" /><span className="lp-wbr"><Phrases>使い切った月も、関係するメモを並べて表示（AI なし）</Phrases></span></li>
+                   <li><Check size="1.1em" strokeWidth={2.4} aria-hidden="true" /><span>写真から書き起こす：<span className="lp-nb">毎月 {FREE_OCR_PER_MONTH} 回</span></span></li>
+                 </ul>
+@@ -754,7 +755,6 @@
+                 <ul className="lp-included" aria-label="プランに含まれるもの">
+                   <li><Check size="1.1em" strokeWidth={2.4} aria-hidden="true" /><span>AI の相談：<span className="lp-nb">毎月 {PAID_TALKS}</span></span></li>
+                   <li><Check size="1.1em" strokeWidth={2.4} aria-hidden="true" /><span className="lp-wbr"><Phrases>読む前に、AI が読み方を書いてくれる</Phrases></span></li>
+-                  <li><Check size="1.1em" strokeWidth={2.4} aria-hidden="true" /><span className="lp-wbr"><Phrases>次に読む本を、相談して選べる</Phrases></span></li>
+                   {TRIAL_NOTE && (
+                     <li><Check size="1.1em" strokeWidth={2.4} aria-hidden="true" /><span>最初の 7 日間は無料（そのあいだも <span className="lp-nb">AI の相談 {TRIAL_TALKS}</span>）</span></li>
+                   )}
 --- a/src/pages/LpFlow.jsx
 +++ b/src/pages/LpFlow.jsx
-@@ -31,7 +31,7 @@ export const FLOW_STEPS = [
+@@ -31,7 +31,7 @@
    },
    {
      name: 'flow-step',
@@ -11,11 +27,9 @@ index 2c29152..9878ca7 100644
      body: '答えの最後に、明日からできる一歩。押せば行動リストに入ります。',
      alt: '答えの最後の「明日からできる一歩」。営業活動の前日の夜と当日の朝の計 10 分間で試す工夫を手帳に書き、営業後に 3 行メモして 1 週間続ける。下に「行動に追加」のボタンと「あなたのメモ 4 件から答えました」',
    },
-diff --git a/src/pages/landing.css b/src/pages/landing.css
-index 99444da..fae2ccb 100644
 --- a/src/pages/landing.css
 +++ b/src/pages/landing.css
-@@ -1248,6 +1248,10 @@ body.lp-active {
+@@ -1248,6 +1248,10 @@
  @media (min-width: 1024px) {
    .lp-feat { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--space-8); }
  }
@@ -26,11 +40,9 @@ index 99444da..fae2ccb 100644
  
  /* 有料プランの 2 つはイメージの絵つきで上に（2026-11-12） */
  .lp-feat-big { list-style: none; margin: 0 0 var(--space-8); padding: 0; display: grid; gap: var(--space-6); }
-diff --git a/src/pages/lpCopy.js b/src/pages/lpCopy.js
-index 2cf119c..b461dd2 100644
 --- a/src/pages/lpCopy.js
 +++ b/src/pages/lpCopy.js
-@@ -116,7 +116,7 @@ export const TALK = {
+@@ -116,7 +116,7 @@
        question: '仕事に自信が持てないと感じるのは、どんな場面がいちばん多いですか？',
      },
      {
@@ -39,7 +51,7 @@ index 2cf119c..b461dd2 100644
        // 2026-11-21 LP の見直し: 約 150 字の 1 段落を 3 段落に（吹き出しの中で読み切れる長さに）
        action: [
          '課題が見えないときは、大きな答えを探すより、小さな工夫を 1 つ試すほうが、道が開けやすくなります。',
-@@ -151,7 +151,7 @@ export const SOCIAL = {
+@@ -151,7 +151,7 @@
    items: [
      { icon: 'book', title: 'この本を共有', body: '書名・表紙・評価と、あなたのまとめを、1 ページで見せられます。' },
      { icon: 'shelf', title: '本棚を見せる', body: '読んだ本が、本棚の形で並びます。' },
@@ -48,7 +60,7 @@ index 2cf119c..b461dd2 100644
    ],
  };
  
-@@ -160,6 +160,8 @@ export const SOCIAL = {
+@@ -160,6 +160,8 @@
  export const ZERO = {
    h2: ['メモがゼロでも、', '今日から。'],
    items: [
@@ -57,7 +69,7 @@ index 2cf119c..b461dd2 100644
      { icon: 'import', title: 'これまでの記録を取り込む', body: 'Kindle のハイライト、ブクログ・読書メーターの記録を、メモごと取り込めます。' },
      { icon: 'photo', title: 'ページを撮って、メモに', body: '気になったページを撮ると、その文字をメモにできます。' },
      { icon: 'memo', title: '一行から相談する', body: 'メモが 1 件あれば相談できます。増えるほど、答えはあなたに合っていきます。' },
-@@ -177,11 +179,12 @@ export const DAY1 = [
+@@ -177,11 +179,12 @@
  // 🧩 ほかにできること（2026-11-12 オーナー「わかりにくすぎる・実際の画面を使わずに抽象化」）: 6 つを同じ形（線の絵＋題＋1 行）で
  export const FEATURES = [
    { key: 'plan', plan: true, title: '読む前に、読み方が決まる', body: 'この本から得たいことを書くと、AI が「ここを重点的に、ここは流し読みで」と読み方を書いてくれます。' },
@@ -73,11 +85,9 @@ index 2cf119c..b461dd2 100644
    { key: 'library', title: '読書記録の基本もそろう', body: 'バーコードでの登録、フォルダ分け、\u2060★\u2060の\u2060評価。' },
  ];
  
-diff --git a/src/pages/lpCopy.test.js b/src/pages/lpCopy.test.js
-index c04627c..9924310 100644
 --- a/src/pages/lpCopy.test.js
 +++ b/src/pages/lpCopy.test.js
-@@ -226,7 +226,7 @@ describe('「その本の考え方で答える」にそろえる', () => {
+@@ -226,7 +226,7 @@
      // コメント（// と {/* */}）は見ない＝経緯に前の言葉が残る
      const flow = readFileSync(new URL('./LpFlow.jsx', import.meta.url), 'utf8').replace(/\{\/\*[\s\S]*?\*\/\}/g, '').replace(/^\s*\/\/.*$/gm, '').replace(/\/\/[^'\n]*$/gm, '');
      expect(flow).toContain("title: 'メモを根拠に、AI が答える'");
