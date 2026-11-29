@@ -54,7 +54,7 @@ import LpPartnerDiagram from './LpPartnerDiagram';
 import LpIllust from './LpIllust';
 import LpArt, { hasArt } from './LpArt';
 import Phrases, { Sentences } from './LpPhrases';
-import { buildLpCopy, storeHrefOf, HERO_TALK, BASIS, SOCIAL, ZERO, WHY, PLAN, CONSULT_ANSWERS_NOTE, MONTHLY, ANNUAL, DEFAULT_LAUNCH_LABEL, LP_TITLE, LP_DESCRIPTION, LP_OG_DESCRIPTION, VOICE_NOTE, SAMPLE_NOTE, FEATURES, BRAND_LINE } from './lpCopy';
+import { buildLpCopy, storeHrefOf, HERO_TALK, BASIS, BASIS_CARD, SOCIAL, ZERO, WHY, PLAN, CONSULT_ANSWERS_NOTE, MONTHLY, ANNUAL, DEFAULT_LAUNCH_LABEL, LP_TITLE, LP_DESCRIPTION, LP_OG_DESCRIPTION, VOICE_NOTE, SAMPLE_NOTE, FEATURES, BRAND_LINE } from './lpCopy';
 import qrcode from 'qrcode-generator';
 import { lpTrack, lpVariant, storeUrlFor, isWidePointer } from '../lib/lpTrack';
 import './landing.css';
@@ -634,8 +634,6 @@ export default function Landing() {
             <div className="lp-narrow lp-sec-head">
               {/* 2026-11-23 LP の仕上げ: ヒーローのすぐ下に会話の見本を 1 本だけ（前は「たとえば、こんな相談。」と 2 本続いていた・4 段の図は会話と同じ流れなのでやめた） */}
               <h2 className="lp-h2" id="lp-grow">{heroVariant === 'talk' ? 'たとえば、こんな相談。' : <><span>使い方は、</span><span>3 つだけ。</span></>}</h2>
-              {/* 2026-11-29 オーナー「プレビューの世界線に」: 広い画面の左の列（空いていた）に、会話の相手の本が机にある写真 */}
-              {heroVariant === 'talk' && <LpWorld name="scene" ratio={[1024, 1280]} className="lp-world-scene" sizes="(min-width: 1024px) 420px, 1px" />}
             </div>
             {/* 2026-11-11 オーナー「スマホ画面を再現しなくてもいい」: 画面写真 3 枚（LpFlow）の代わりに、実際の相談を会話として組む */}
             {heroVariant === 'talk' ? <LpTalkFlow /> : <LpFlow onEvent={lpTrack} note={false} />}
@@ -649,8 +647,18 @@ export default function Landing() {
               <h2 className="lp-h2" id="lp-basis">{BASIS.h2.map((t) => <span key={t}>{t}</span>)}</h2>
               <p className="lp-lead lp-sec-lead lp-lines lp-wbr">{BASIS.lead.map((t) => <span key={t}><Phrases phrase>{t}</Phrases></span>)}</p>
             </div>
-            {/* 2026-11-29 プレビューの 4 枚目そのもの（開いた本の上に「根拠を見る」）・スマホは説明の下・広い画面は右の列（ui-critic「ぼけた頁だけでは何も語らない」） */}
-            <LpWorld name="basis" ratio={[960, 1338]} className="lp-world-basis" sizes="(min-width: 1024px) 400px, (min-width: 768px) 420px, 100vw" />
+            {/* 2026-11-29 プレビューの 4 枚目と同じ: 開いた本の写真の上に「根拠を見る」（カードは HTML＝明暗と文字の大きさに追従）。スマホは説明の下・広い画面は右の列 */}
+            <LpWorld name="basis" ratio={[1024, 880]} className="lp-world-basis" sizes="(min-width: 768px) 420px, 100vw">
+              <figcaption className="lp-basis-card">
+                <p className="lp-basis-card-title">{BASIS_CARD.title}</p>
+                <p className="lp-basis-card-label">{BASIS_CARD.label}</p>
+                <ul>
+                  {BASIS_CARD.memos.map((m) => (
+                    <li key={m.from}><span className="lp-basis-card-from">{m.from}</span><span className="lp-basis-card-text lp-wbr"><Phrases phrase>{m.text}</Phrases></span></li>
+                  ))}
+                </ul>
+              </figcaption>
+            </LpWorld>
             <div className="lp-narrow lp-partner">
               <h3 className="lp-partner-h">{BASIS.modesTitle}</h3>
               <LpPartnerDiagram />

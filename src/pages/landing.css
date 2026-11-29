@@ -1519,25 +1519,29 @@ body.lp-active {
 }
 
 /* 🌍 プレビューと同じ世界の写真（2026-11-29・LpWorld.jsx）: 本物の写真と表紙。角丸 1 種・影なし。
-   1 画面に 1 枚まで・見出しより先に置かない・元の写真の大きさ（幅 1024）を超えて引き伸ばさない＝幅 720 まで（ui-critic）。 */
+   1 画面に 1 枚まで・見出しより先に置かない（最後の入口の締めの 1 枚だけ例外）・元の写真の大きさを超えて引き伸ばさない（ui-critic）。 */
+.lp-root { --lp-world-col: 420px; --lp-world-final: 600px; }
 .lp-world { margin: 0; }
 .lp-world img { display: block; width: 100%; height: auto; border-radius: var(--radius); background: var(--fill); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .lp-world img { filter: brightness(0.78); } }
 :root[data-theme="dark"] .lp-world img { filter: brightness(0.78); }
-/* 答えのもと: プレビューの 4 枚目（本の上に「根拠を見る」）。スマホは説明の下、広い画面は右の列 */
-.lp-world-basis { margin: var(--space-8) 0; max-width: 420px; }
+/* 答えのもと: 開いた本の写真の下側に「根拠を見る」のカード（HTML・明暗と文字の大きさに追従）を少し重ねる。スマホは説明の下・広い画面は右の列 */
+.lp-world-basis { margin: var(--space-8) 0; max-width: var(--lp-world-col); }
+.lp-world-basis img { aspect-ratio: 16 / 11; object-fit: cover; }
+.lp-basis-card { position: relative; margin: calc(-1 * var(--space-16)) var(--space-4) 0; padding: var(--space-4); border-radius: var(--radius); background: var(--surface); border: 1px solid var(--separator); }
+.lp-root .lp-basis-card-title { margin: 0 0 var(--space-3); font-size: var(--text-body); font-weight: 600; color: var(--text); }
+.lp-root .lp-basis-card-label { margin: 0 0 var(--space-2); font-size: var(--text-sub); font-weight: 600; color: var(--text-2); }
+.lp-basis-card ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); }
+.lp-basis-card li { display: grid; gap: var(--space-1); }
+.lp-basis-card-from { font-size: var(--text-sub); color: var(--text-2); }
+.lp-basis-card-text { font-family: var(--font-read); font-size: var(--text-sub); line-height: 1.7; color: var(--text); }
 @media (min-width: 1024px) {
-  .lp-basis-sec .lp-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 400px; grid-template-rows: auto auto 1fr; column-gap: var(--space-16); align-items: start; }
+  .lp-basis-sec .lp-wrap { display: grid; grid-template-columns: minmax(0, 1fr) var(--lp-world-col); grid-template-rows: auto auto auto 1fr; column-gap: var(--space-16); align-items: start; align-content: start; }
   .lp-basis-sec .lp-wrap > * { grid-column: 1; }
-  .lp-basis-sec .lp-world-basis { grid-column: 2; grid-row: 1 / span 3; margin: 0; }
-}
-/* 会話の見本の左の列（広い画面だけ・スマホは会話が主役なので出さない） */
-.lp-world-scene { display: none; }
-@media (min-width: 1024px) {
-  .lp-world-scene { display: block; margin-top: var(--space-8); max-width: 420px; }
+  .lp-basis-sec .lp-world-basis { grid-column: 2; grid-row: 1 / span 4; margin: 0; }
 }
 /* 最後の入口の上（見出し・ボタンと同じ中央に） */
-.lp-world-final { margin: 0 auto var(--space-8); max-width: 600px; }
+.lp-world-final { margin: 0 auto var(--space-8); max-width: var(--lp-world-final); }
 .lp-world-final img { aspect-ratio: 16 / 9; object-fit: cover; }
 
 /* 2026-11-29 ui-critic round 2 */
@@ -1548,14 +1552,20 @@ body.lp-active {
 /* 会話の見本は 1024 未満は 1 列（写真が出ない幅で左の列が空いていた） */
 @media (min-width: 768px) and (max-width: 1023px) {
   .lp-flow-sec.is-talk .lp-wrap { display: block; }
+  .lp-flow-sec.is-talk .lp-chat { max-width: 36em; }
   .lp-flow-sec.is-talk .lp-sec-head { margin-bottom: var(--space-8); }
 }
-/* メモがゼロでも、今日から。は 3 つを 1 段に（2 列だと 1 つ余る） */
-@media (min-width: 768px) {
-  .lp-start-list { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--space-8); }
+/* メモがゼロでも、今日から。は、広い画面だけ 3 つを 1 段に。1024 未満は 1 列（820 で 3 列にすると語の途中で割れた・ui-critic） */
+.lp-root .lp-start-list { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 1024px) {
+  .lp-root .lp-start-list { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--space-8); }
 }
 /* 薦めたい本: 右の 3 つは札の上端にそろえる・スマホの横送りは 2 枚目の縁だけをのぞかせる */
 @media (min-width: 1024px) { .lp-social-body { align-items: start; } }
+/* タブレットも 2 枚は元の大きさ（引き伸ばさない） */
+@media (min-width: 768px) { .lp-social-shots { grid-template-columns: repeat(2, var(--lp-shot-w)); } }
 @media (max-width: 767px) { .lp-social-shots { grid-auto-columns: calc(100% - var(--space-12)); } }
 /* 答えのもと: 説明と「聞く相手は、選べます。」の間は見出しの下の 48 だけ（48＋32 が重なって空いていた） */
 .lp-root .lp-basis-sec .lp-partner { margin-top: 0; }
+/* 答えのもとの説明は、最後の行に 1 語だけ落ちないように */
+.lp-basis-sec .lp-sec-lead { text-wrap: balance; }
