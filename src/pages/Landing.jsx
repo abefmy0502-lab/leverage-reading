@@ -56,7 +56,6 @@ import Phrases, { Sentences } from './LpPhrases';
 import { buildLpCopy, storeHrefOf, HERO_TALK, BASIS, SOCIAL, ZERO, WHY, PLAN, CONSULT_ANSWERS_NOTE, MONTHLY, ANNUAL, DEFAULT_LAUNCH_LABEL, LP_TITLE, LP_DESCRIPTION, LP_OG_DESCRIPTION, VOICE_NOTE, SAMPLE_NOTE, FEATURES, BRAND_LINE } from './lpCopy';
 import qrcode from 'qrcode-generator';
 import { lpTrack, lpVariant, storeUrlFor, isWidePointer } from '../lib/lpTrack';
-import { inject as injectVercelAnalytics } from '@vercel/analytics';
 import './landing.css';
 
 // 🌱 ヒーローの 3D（three.js）は別チャンクで、写真を出したあとに読み込む（広い画面・マウスの端末だけ）。
@@ -456,8 +455,12 @@ export default function Landing() {
       document.querySelectorAll('[data-lp-sec]').forEach((el) => secIo.observe(el));
     }
 
-    // Vercel Web Analytics（閲覧数・参照元・端末。Cookie なし）。LP でだけ読み込み、開発中は出さない。
-    if (!import.meta.env.DEV) { try { injectVercelAnalytics({ mode: 'production' }); } catch { /* 無くても LP は動く */ } }
+    // Vercel Web Analytics（閲覧数・参照元・端末。Cookie なし）。LP でだけ・開発中は出さない。
+    //   Vercel のプロジェクトで Web Analytics を有効にしたときだけ VITE_VERCEL_ANALYTICS=on を入れる（2026-11-29）。
+    //   無効のまま読むと /_vercel/insights/script.js が毎回 404 になり、何も記録されないまま通信とエラーだけが残っていた。
+    if (!import.meta.env.DEV && String(import.meta.env.VITE_VERCEL_ANALYTICS || '').trim() === 'on') {
+      import('@vercel/analytics').then((m) => m.inject({ mode: 'production' })).catch(() => { /* 無くても LP は動く */ });
+    }
     // 記録: 表示 1 回（創業メンバー価格を出しているか・公開済みか）と、読み進めた深さ（25/50/75/100%）。
     lpTrack('lp_view', { offer: OFFER.active, live: isAppStoreLive, pre: PRELAUNCH });
     const depthSent = new Set();
