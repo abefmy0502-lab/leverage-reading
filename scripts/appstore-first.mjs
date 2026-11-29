@@ -8,7 +8,10 @@ import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright-core';
 
-const SRC = resolve('company/appstore-screenshots/first/index.html');
+// 引数: [型の HTML] [書き出す名前]（既定は 1 枚目の見本 B）。作り直しの型は company/appstore-screenshots/v2/<番号>.html。
+const [srcArg, nameArg] = process.argv.slice(2);
+const SRC = resolve(srcArg || 'company/appstore-screenshots/first/index.html');
+const NAME = nameArg || 'base-1-first';
 const OUT = 'company/launch-2026-11/screenshots';
 const SIZES = [{ name: '6.9in-1320x2868', w: 1320, h: 2868 }, { name: '6.5in-1284x2778', w: 1284, h: 2778 }];
 const exe = process.env.PW_EXE || (existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined);
@@ -24,7 +27,7 @@ for (const s of SIZES) {
   await page.evaluate((k) => document.documentElement.style.setProperty('--k', String(k)), s.w / 1320);
   await page.evaluate(() => document.fonts.ready);
   await page.waitForTimeout(600);
-  const file = `${OUT}/base-1-first-${s.name}.png`;
+  const file = `${OUT}/${NAME}-${s.name}.png`;
   await page.locator('.f').screenshot({ path: file });
   console.log(`✓ ${file}`);
   await page.close();

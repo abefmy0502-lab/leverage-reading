@@ -1,0 +1,33 @@
+<!doctype html>
+<!-- 🏪 App Store の 1 枚目・作り直し（2026-11-29 オーナー「AI 感をなくしたい」・plan-2026-11-29.md）。
+     本物の写真（../photos/P1.webp）の机に、本物の表紙 2 冊（../first/cover-*.jpg）と本物の画面（ui-shots/appstore-raw/voice.png）を置く。
+     見出しは紙の帯に墨の色の明朝・左寄せ（1 語だけの色変えをしない）。グラデーション・端末の枠は使わない。
+     書き出し: node scripts/appstore-first.mjs company/appstore-screenshots/v2/1.html base-1-first -->
+<html lang="ja"><head><meta charset="utf-8">
+<style>
+:root{--paper:#f7f3ec;--ink:#2f2a23;--ink2:#5d5446;--serif:"Noto Serif JP","Hiragino Mincho ProN",serif;--sans:"Noto Sans JP","Hiragino Sans",sans-serif;--k:1}
+body{margin:0}
+.f{width:calc(1320px * var(--k));height:calc(2868px * var(--k));overflow:hidden}
+.st{width:1320px;height:2868px;position:relative;transform:scale(var(--k));transform-origin:0 0;background:var(--paper);font-family:var(--sans);overflow:hidden}
+.photo{position:absolute;left:-40px;top:700px;width:1400px;height:2200px;background:url(../photos/P1.webp) center top/cover no-repeat;filter:saturate(.86) brightness(1.02)}
+.band{position:absolute;left:0;right:0;top:0;height:720px;background:var(--paper)}
+.cap{position:absolute;left:112px;right:112px;top:190px}
+.h{font-family:var(--serif);font-weight:700;font-size:104px;line-height:1.32;color:var(--ink);margin:0;letter-spacing:.01em}
+.s{font-size:44px;color:var(--ink2);margin:36px 0 0;letter-spacing:.06em}
+/* 机に置いた本（光は左上から＝影は右下へ短く） */
+.book{position:absolute;overflow:hidden;border-radius:4px;box-shadow:14px 18px 22px rgba(70,45,15,.28),3px 4px 5px rgba(70,45,15,.25)}
+.book img{display:block;width:100%;height:100%;object-fit:cover}
+.book:after{content:"";position:absolute;inset:0;background:linear-gradient(120deg,rgba(255,250,235,.10),rgba(0,0,0,.04))}
+/* 本物の画面（枠なし・角丸と影だけ・下へはみ出す） */
+.scr{position:absolute;right:80px;top:1700px;width:780px;height:1300px;border-radius:44px;overflow:hidden;background:#f6f5f2;box-shadow:18px 26px 40px rgba(60,40,15,.30),4px 6px 8px rgba(60,40,15,.18)}
+.scr img{display:block;width:100%;margin-top:-10px}
+</style></head><body>
+<div class="f"><div class="st">
+  <div class="photo"></div>
+  <div class="band"></div>
+  <div class="cap"><p class="h">あの著者なら、<br>どう考える？</p><p class="s">読んだ本と、会話できる。</p></div>
+  <div class="book" style="left:120px;top:1010px;width:390px;height:554px;transform:rotate(-7deg)"><img src="../first/cover-1.jpg" alt=""></div>
+  <div class="book" style="left:470px;top:1110px;width:356px;height:553px;transform:rotate(5deg)"><img src="../first/cover-2.jpg" alt=""></div>
+  <div class="scr"><img src="../../../ui-shots/appstore-raw/voice.png" alt=""></div>
+</div></div>
+</body></html>
