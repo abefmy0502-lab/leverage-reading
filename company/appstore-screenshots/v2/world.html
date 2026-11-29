@@ -1,0 +1,32 @@
+<!doctype html>
+<!-- 🌍 LP の写真（2026-11-29 オーナー「全体的にプレビューの際に統一した世界線に合わせにいきたい」）。
+     App Store のプレビューと同じ本物の写真（../photos/P<n>.webp）に、本物の表紙（../covers/<書名>）を机に置いたように重ねる。文字は入れない（LP の見出しは HTML で）。
+     ?w=&h=&p=P1&pos=center&books=考え方.jpg@x,y,w,deg;…  書き出し: node scripts/lp-world.mjs -->
+<html lang="ja"><head><meta charset="utf-8">
+<style>
+html,body{margin:0;background:#f7f3ec}
+.st{position:relative;overflow:hidden}
+.photo{position:absolute;inset:0;background-size:cover;background-repeat:no-repeat;filter:saturate(.86) brightness(1.02)}
+.book{position:absolute;border-radius:3px;box-shadow:2px 2px 0 #efe8da,4px 4px 0 #e2d9c7,5px 6px 0 #cfc4ae,16px 20px 24px rgba(70,45,15,.30),4px 6px 6px rgba(70,45,15,.22)}
+.book img{display:block;width:100%;height:auto;border-radius:3px}
+.book:before{content:'';position:absolute;inset:0;border-radius:3px;background:linear-gradient(115deg,rgba(255,248,230,.16) 0%,rgba(255,248,230,0) 40%,rgba(40,25,5,.10) 100%);z-index:1}
+</style></head><body>
+<div class="st" id="st"><div class="photo" id="photo"></div></div>
+<script>
+const q = new URLSearchParams(location.search);
+const st = document.getElementById('st');
+st.style.width = q.get('w') + 'px'; st.style.height = q.get('h') + 'px';
+const ph = document.getElementById('photo');
+ph.style.backgroundImage = `url(../photos/${q.get('p')}.webp)`;
+ph.style.backgroundPosition = q.get('pos') || 'center';
+for (const spec of (q.get('books') || '').split(';').filter(Boolean)) {
+  const [file, geo] = spec.split('@');
+  const [x, y, w, deg] = geo.split(',').map(Number);
+  const d = document.createElement('div');
+  d.className = 'book';
+  d.style.cssText = `left:${x}px;top:${y}px;width:${w}px;transform:rotate(${deg}deg)`;
+  d.innerHTML = `<img src="../covers/${encodeURIComponent(file)}" alt="">`;
+  st.appendChild(d);
+}
+</script>
+</body></html>

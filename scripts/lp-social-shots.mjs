@@ -7,21 +7,26 @@
 import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)('playwright');
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, rmSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { renderBook, renderProfile, buildShelf } from '../api/_profilePage.js';
 
 const SUMMARY = '能力より先に、考え方の向きを整える。朝会では、まず「どうすればできるか」から話すことにした。';
+// 2026-11-29 オーナー「プレビューの世界線に」: 表紙を本物に（company/appstore-screenshots/covers・App Store のプレビューと同じ）。
+//   公開のページが通す表紙の置き場（楽天の画像）の URL にして、撮るときだけ手元のファイルを返す。
+const COVER_HOST = 'https://thumbnail.image.rakuten.co.jp/orime-demo-covers/';
+const COVER_DIR = path.resolve('company/appstore-screenshots/covers');
+const cv = (file) => COVER_HOST + encodeURIComponent(file);
 const BOOKS = [
-  { id: '11111111-1111-4111-8111-111111111111', title: '考え方', author: '稲盛和夫', status: 'done', rating: 5, leverage_memo: SUMMARY },
-  { id: '22222222-2222-4222-8222-222222222222', title: 'イシューからはじめよ', author: '安宅和人', status: 'done', rating: 5, leverage_memo: '解く前に、解くべき問いを選ぶ。' },
-  { id: '33333333-3333-4333-8333-333333333333', title: 'エッセンシャル思考', author: 'グレッグ・マキューン', status: 'done', rating: 4, leverage_memo: 'やらないことを先に決める。' },
-  { id: '44444444-4444-4444-8444-444444444444', title: '人を動かす', author: 'D・カーネギー', status: 'done', rating: 4 },
-  { id: '55555555-5555-4555-8555-555555555555', title: '嫌われる勇気', author: '岸見一郎', status: 'reading' },
-  { id: '66666666-6666-4666-8666-666666666666', title: 'チームが機能するとはどういうことか', author: 'エイミー・C・エドモンドソン', status: 'reading' },
-  { id: '77777777-7777-4777-8777-777777777777', title: '1分で話せ', author: '伊藤羊一', status: 'before' },
-  { id: '88888888-8888-4888-8888-888888888888', title: '問いのデザイン', author: '安斎勇樹', status: 'want' },
+  { id: '11111111-1111-4111-8111-111111111111', title: '考え方', author: '稲盛和夫', status: 'done', rating: 5, leverage_memo: SUMMARY, cover: cv('考え方.jpg') },
+  { id: '22222222-2222-4222-8222-222222222222', title: 'イシューからはじめよ', author: '安宅和人', status: 'done', rating: 5, leverage_memo: '解く前に、解くべき問いを選ぶ。', cover: cv('イシューからはじめよ.jpg') },
+  { id: '33333333-3333-4333-8333-333333333333', title: '7つの習慣', author: 'スティーブン・R・コヴィー', status: 'done', rating: 4, leverage_memo: '重要だが緊急でないことに、先に時間を取る。', cover: cv('7つの習慣.jpg') },
+  { id: '44444444-4444-4444-8444-444444444444', title: '1兆ドルコーチ', author: 'エリック・シュミット', status: 'done', rating: 4, cover: cv('1兆ドルコーチ.jpg') },
+  { id: '55555555-5555-4555-8555-555555555555', title: '嫌われる勇気', author: '岸見一郎', status: 'reading', cover: cv('嫌われる勇気.jpg') },
+  { id: '66666666-6666-4666-8666-666666666666', title: 'HIGH OUTPUT MANAGEMENT', author: 'アンドリュー・S・グローブ', status: 'reading', cover: cv('HIGH OUTPUT MANAGEMENT.jpg') },
+  { id: '77777777-7777-4777-8777-777777777777', title: '伝え方が9割', author: '佐々木圭一', status: 'before', cover: cv('伝え方が9割.jpg') },
+  { id: '88888888-8888-4888-8888-888888888888', title: '数値化の鬼', author: '安藤広大', status: 'want', cover: cv('数値化の鬼.jpg') },
 ];
 const PROFILE = {
   nickname: 'みさき',
@@ -49,8 +54,13 @@ try {
   for (const scheme of ['light', 'dark']) {
     const ctx = await browser.newContext({ viewport: { width: W, height: H0 }, deviceScaleFactor: 2, colorScheme: scheme });
     const p = await ctx.newPage();
+    await p.route(`${COVER_HOST}**`, (route) => {
+      const file = decodeURIComponent(route.request().url().slice(COVER_HOST.length));
+      route.fulfill({ status: 200, contentType: /\.png$/i.test(file) ? 'image/png' : 'image/jpeg', body: readFileSync(path.join(COVER_DIR, file)) });
+    });
     for (const [name, html] of Object.entries(pages)) {
       await p.setContent(html, { waitUntil: 'load' });
+      await p.evaluate(() => Promise.all([...document.images].map((im) => { im.loading = 'eager'; return im.complete ? 0 : new Promise((r) => { im.onload = im.onerror = r; }); })));
       await p.evaluate((u) => {
         document.querySelector('main').style.paddingTop = '16px';
         const bar = document.createElement('div');
