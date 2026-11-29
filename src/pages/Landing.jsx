@@ -665,7 +665,7 @@ export default function Landing() {
         <section className="lp-sec lp-band lp-social-sec" aria-labelledby="lp-social" data-lp-sec="social">
           <div className="lp-wrap">
             <div className="lp-narrow lp-sec-head">
-              <p className="lp-soon">{SOCIAL.soon}</p>
+              {SOCIAL.soon && <p className="lp-soon">{SOCIAL.soon}</p>}
               <h2 className="lp-h2" id="lp-social">{SOCIAL.h2.map((t) => <span key={t}>{t}</span>)}</h2>
               <p className="lp-lead lp-sec-lead lp-lines lp-wbr">{SOCIAL.lead.map((t) => <span key={t}><Phrases phrase>{t}</Phrases></span>)}</p>
             </div>
