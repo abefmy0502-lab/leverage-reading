@@ -1,0 +1,44 @@
+<!doctype html>
+<!-- 📘 note の説明書を Instagram のストーリーに載せる画像（1080×1920・2026-11-29 オーナー「インスタのストーリーに note の投稿を載せて、ハイライトで貯める」）。
+     見出し画像（company/note/manual/header/header.html）と同じ組み＝紙・墨の明朝・本物の写真（実在の本の表紙は載せない）。
+     下のあいた所にリンクのスタンプを置く。上 250・下 300 は Instagram の名前と返信の欄が重なるので文字を置かない。
+     ?k=cover でハイライトの表紙（まん中の円に印）。書き出し: node scripts/note-stories.mjs -->
+<html lang="ja"><head><meta charset="utf-8">
+<style>
+:root{--paper:#f7f3ec;--ink:#2f2a23;--ink2:#5d5446;--ink3:#7a705f;--line:#d9cfbd;--serif:"Noto Serif JP","Hiragino Mincho ProN",serif;--sans:"Noto Sans JP","Hiragino Sans",sans-serif}
+html,body{margin:0}
+[hidden]{display:none!important}
+.st{width:1080px;height:1920px;position:relative;overflow:hidden;background:var(--paper);font-family:var(--sans);color:var(--ink)}
+.cap{position:absolute;left:96px;right:96px;top:300px}
+.no{font-size:32px;color:var(--ink3);letter-spacing:.08em;margin:0 0 36px}
+.h{font-family:var(--serif);font-weight:700;font-size:92px;line-height:1.38;margin:0;letter-spacing:.01em;white-space:nowrap}
+.h.long{font-size:76px}
+.s{font-size:36px;line-height:1.7;color:var(--ink2);margin:32px 0 0;letter-spacing:.04em}
+.photo{position:absolute;left:96px;right:96px;top:860px;height:560px;border-radius:12px;background-size:cover;background-repeat:no-repeat;filter:saturate(.86) brightness(1.02)}
+.hint{position:absolute;left:0;right:0;top:1500px;text-align:center;font-size:30px;color:var(--ink3);letter-spacing:.08em;margin:0}
+.logo{position:absolute;left:0;right:0;top:1580px;display:flex;justify-content:center}
+.logo img{height:44px}
+.cover{display:flex;align-items:center;justify-content:center}
+.cover img{width:440px}
+</style></head><body>
+<div class="st" id="story">
+  <div class="cap"><p class="no" id="no"></p><p class="h" id="h"></p><p class="s" id="s"></p></div>
+  <div class="photo" id="photo"></div>
+  <p class="hint">リンクから読めます</p>
+  <div class="logo"><img src="../../../public/brand/orime-lockup.svg" alt=""></div>
+</div>
+<div class="st cover" id="cover" hidden><img src="../../../public/brand/orime-mark.svg" alt=""></div>
+<script>
+const q = new URLSearchParams(location.search);
+if (q.get('k') === 'cover') { document.getElementById('story').hidden = true; document.getElementById('cover').hidden = false; }
+else {
+  document.getElementById('photo').style.backgroundImage = `url(../../appstore-screenshots/photos/${q.get('p')}.webp)`;
+  document.getElementById('photo').style.backgroundPosition = q.get('pos') || 'center';
+  document.getElementById('no').textContent = q.get('no') || '';
+  const lines = (q.get('h') || '').split('/');
+  document.getElementById('h').innerHTML = lines.join('<br>');
+  if (Math.max(...lines.map((l) => l.length)) > 9) document.getElementById('h').classList.add('long');
+  document.getElementById('s').textContent = q.get('s') || '';
+}
+</script>
+</body></html>
