@@ -1,0 +1,36 @@
+<!doctype html>
+<!-- 🏪 App Store の 1 枚目（2026-11-29 オーナー決定＝見本 B）。概念の 1 枚：「あの著者なら、どう考える？」＋ 2 冊の本が問いかける ＋ 実際の答えの画面。
+     差し替えるもの（同じフォルダに置く）:
+       cover-1.jpg … 『嫌われる勇気』の表紙（無ければ仮の絵）
+       cover-2.jpg … 『イシューからはじめよ』の表紙（無ければ仮の絵）
+       screen.png  … 実際のアプリで『嫌われる勇気』に相談した答えの画面（iPhone のスクリーンショット・時計の行ごと）
+     書き出し: node scripts/appstore-first.mjs → company/launch-2026-11/screenshots/base-1-first-6.9in-1320x2868.png（と 6.5 インチ）
+     決まり: 「著者が答える」とは書かない（問いの形で置く）・吹き出しは本の文をそのまま写さない・価格・「AI の解釈です」の注記は入れない（オーナー）。 -->
+<html lang="ja"><head><meta charset="utf-8">
+<style>
+:root{--ink:#3d362c;--ink2:#5a4f3e;--brand:#8b4a2b;--serif:"Noto Serif JP","Hiragino Mincho ProN",serif;--sans:"Noto Sans JP","Hiragino Sans",sans-serif;--k:1}
+body{margin:0}
+.f{width:calc(1320px * var(--k));height:calc(2868px * var(--k));overflow:hidden}
+.st{width:1320px;height:2868px;position:relative;transform:scale(var(--k));transform-origin:0 0;background:linear-gradient(180deg,#faf7f2 0%,#efe5d3 100%);font-family:var(--sans)}
+.cap{position:absolute;top:150px;left:0;right:0;text-align:center}
+.h{font-family:var(--serif);font-weight:700;font-size:96px;line-height:1.35;color:var(--ink);margin:0;letter-spacing:.02em}
+.h .em{color:var(--brand)}
+.s{font-size:46px;color:var(--ink2);margin:28px 0 0;letter-spacing:.04em}
+.cover{position:absolute;width:380px;height:540px;border-radius:10px;overflow:hidden;box-shadow:0 30px 60px rgba(40,30,20,.35)}
+.cover img{width:100%;height:100%;object-fit:cover;display:block}
+.ph{width:100%;height:100%;display:flex;flex-direction:column;justify-content:space-between;padding:34px 28px;box-sizing:border-box;font-family:var(--serif);font-weight:700;font-size:54px;line-height:1.3}
+.ph1{background:linear-gradient(160deg,#5c86a8,#3f6684);color:#fff}.ph2{background:linear-gradient(160deg,#f2efe8,#e2dccf);color:#b5532a}
+.bub{position:absolute;background:#fff;color:var(--ink);font-family:var(--serif);font-weight:700;font-size:44px;line-height:1.45;padding:30px 38px;border-radius:40px;box-shadow:0 20px 50px rgba(60,48,30,.18);white-space:nowrap}
+.bub:after{content:"";position:absolute;width:40px;height:40px;background:#fff;transform:rotate(45deg);left:50%;margin-left:-20px;bottom:-16px}
+.dev{position:absolute;left:50%;top:1700px;width:760px;margin-left:-380px;background:#1d1813;border-radius:84px;padding:16px;box-shadow:0 60px 110px rgba(60,48,30,.32)}
+.dev img{display:block;width:100%;border-radius:70px}
+</style></head><body>
+<div class="f"><div class="st">
+  <div class="cap"><p class="h">あの著者なら、<br><span class="em">どう考える？</span></p><p class="s">読んだ本と、会話できる。</p></div>
+  <div class="bub" style="left:110px;top:640px">それは、<br>誰の課題ですか？</div>
+  <div class="bub" style="right:110px;top:700px">答えを出すべき<br>問いは、何？</div>
+  <div class="cover" style="left:160px;top:960px"><img src="cover-1.jpg" alt="" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'ph ph1',innerHTML:'嫌われる<br>勇気'}))"></div>
+  <div class="cover" style="right:160px;top:1020px"><img src="cover-2.jpg" alt="" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'ph ph2',innerHTML:'イシューから<br>はじめよ'}))"></div>
+  <div class="dev"><img src="screen.png" alt="" onerror="this.src='../../../ui-shots/appstore-raw/voice.png'"></div>
+</div></div>
+</body></html>
