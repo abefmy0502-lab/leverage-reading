@@ -13,3 +13,7 @@ dist/
 *.mov
 *.zip
 *.ipa
+node_modules/
+.git/
+.claude/
+scripts/marketing/
