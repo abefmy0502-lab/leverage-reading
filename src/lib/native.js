@@ -15,6 +15,8 @@ import { Capacitor } from '@capacitor/core';
 
 // ネイティブのキーボードが開いた／閉じたの知らせ（detail: { open, height }）。
 export const NATIVE_KEYBOARD_EVENT = 'orime:native-keyboard';
+// キーボードが開ききった（アプリの高さが縮み終えた）知らせ。入力欄を見える所へ送るのに使う（lib/keepFocusVisible.js・2026-11-29）。
+export const NATIVE_KEYBOARD_SHOWN_EVENT = 'orime:native-keyboard-shown';
 
 export async function initNative() {
   if (!Capacitor.isNativePlatform()) return;
@@ -42,6 +44,9 @@ export async function initNative() {
     };
     await Keyboard.addListener('keyboardWillShow', (info) => tell(true, info?.keyboardHeight || 0));
     await Keyboard.addListener('keyboardWillHide', () => tell(false));
+    await Keyboard.addListener('keyboardDidShow', () => {
+      try { window.dispatchEvent(new CustomEvent(NATIVE_KEYBOARD_SHOWN_EVENT)); } catch { /* ignore */ }
+    });
   } catch {
     /* Keyboard 未対応プラットフォームでは無視 */
   }

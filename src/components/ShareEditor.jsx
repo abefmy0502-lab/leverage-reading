@@ -32,7 +32,6 @@ import {
   newPhrase, clampScale, phrasePositionFrom, PHRASE_MAX, PHRASE_STYLES, PHRASE_STYLE_LABELS, PHRASE_SCALE_MIN, PHRASE_SCALE_MAX,
 } from '../lib/sharePhrase';
 import { btnGhost, btnLink, groupTitle, input as inputStyle } from '../styles/ui';
-import { setKeyboardAccessoryBar } from '../lib/native';
 
 // 文字の大きさの設定が大きいとき（ルートの文字 22px 以上・ShareSheet と同じ目安）。
 const rootTextLarge = () => {
@@ -128,12 +127,8 @@ export default function ShareEditor({
     window.addEventListener('resize', on);
     return () => window.removeEventListener('resize', on);
   }, []);
-  // 打っている間は iOS の入力補助バー（∧ ∨ 完了）を出さない（ネイティブで効くときだけ・効かなくても「言葉を入れる」の
-  // 画面は入力欄がいちばん上なので見える＝これに頼らない・2026-10-09）。
-  useEffect(() => {
-    setKeyboardAccessoryBar(!inputFocused);
-    return () => { if (inputFocused) setKeyboardAccessoryBar(true); };
-  }, [inputFocused]);
+  // iOS の入力補助バー（∧ ∨ 完了）は、アプリ全体でいつも出さない（lib/native.js の initNative・2026-10-08）。
+  //   前はここで「打っていない間は出す」に戻していたので、この画面を開いただけで、ほかの画面にもバーが出るようになっていた（2026-11-29）。
 
   // ---- Esc はこの画面だけを閉じる（下のシートの Esc まで届かせない）
   useEffect(() => {
