@@ -31,8 +31,9 @@ export function readNoteLinks(raw) {
   return out;
 }
 
-export function buildLlmsTxt({ site, note }) {
+export function buildLlmsTxt({ site, note, guide = [] }) {
   const links = readNoteLinks(note);
+  const pages = (Array.isArray(guide) ? guide : []).filter((g) => g && typeof g.path === 'string' && /^\/guide\/[a-z0-9-]*$/.test(g.path) && typeof g.title === 'string');
   const lines = [
     '# orime',
     '',
@@ -63,7 +64,12 @@ export function buildLlmsTxt({ site, note }) {
     `- [利用規約](${site}/legal/terms)`,
     `- [プライバシーポリシー](${site}/legal/privacy)`,
   ];
+  if (pages.length) lines.push(`- [使い方の説明書](${site}/guide/)`);
   if (links.home) lines.push(`- [使い方の説明書（note）](${links.home})`);
+  if (pages.length) {
+    lines.push('', '## 使い方の説明書（機能ごと）', '');
+    for (const g of pages) lines.push(`- [${g.title}](${site}${g.path})`);
+  }
   const guideKeys = Object.keys(links.guides);
   if (guideKeys.length) {
     lines.push('', '## 機能ごとのくわしい説明（note）', '');

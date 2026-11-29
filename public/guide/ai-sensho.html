@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AI 選書：実在する本だけをすすめる｜orime の説明書 6</title>
+<meta name="description" content="orime の AI 選書は、悩みを書くと、AI が話を聞いて次に読む本をすすめる機能です。すすめるのは、書店で実在を確かめた本だけ。読んだ本に聞く「相談」とは別の、次の 1 冊を探す場所です。次に読む 1 冊も、AI と探せます。">
+<link rel="canonical" href="https://orime.vercel.app/guide/ai-sensho">
+<meta property="og:type" content="article"><meta property="og:site_name" content="orime"><meta property="og:title" content="AI 選書：実在する本だけをすすめる｜orime の説明書 6"><meta property="og:description" content="orime の AI 選書は、悩みを書くと、AI が話を聞いて次に読む本をすすめる機能です。すすめるのは、書店で実在を確かめた本だけ。読んだ本に聞く「相談」とは別の、次の 1 冊を探す場所です。次に読む 1 冊も、AI と探せます。"><meta property="og:url" content="https://orime.vercel.app/guide/ai-sensho"><meta property="og:image" content="https://orime.vercel.app/guide/img/06-header.webp"><meta property="og:locale" content="ja_JP"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f7f3ec" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#1f1c19" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon-32.png" sizes="32x32"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style>:root{--bg:#f7f3ec;--surface:#fffdf9;--text:#2f2a23;--text-2:#5d5446;--text-3:#7a705f;--line:#e2d9c7;--accent:#8a4b2a;--accent-ink:#fffdf9;--fill:#efe8dc;--serif:"Hiragino Mincho ProN","Noto Serif JP","Yu Mincho",serif;--sans:-apple-system,"Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif;color-scheme:light dark}@media (prefers-color-scheme:dark){:root{--bg:#1f1c19;--surface:#2a2622;--text:#f1ebe2;--text-2:#cfc5b6;--text-3:#a89e8e;--line:#3d3730;--accent:#d9a27c;--accent-ink:#1f1c19;--fill:#2f2a25}}*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:17px;line-height:1.9;word-break:auto-phrase;line-break:strict;overflow-wrap:anywhere}a{color:var(--accent);text-underline-offset:3px}.bar{max-width:760px;margin:0 auto;padding:16px;display:flex;align-items:center;justify-content:space-between;gap:16px}.bar a.logo{display:inline-flex;min-height:44px;align-items:center}.bar img{height:24px;width:auto;display:block}.bar .get{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:12px;color:var(--text);text-decoration:none;font-size:15px;font-weight:600}main{max-width:760px;margin:0 auto;padding:0 16px 48px}.crumb{margin:8px 0 16px;font-size:13px;color:var(--text-3)}.crumb a{color:var(--text-3)}h1{font-family:var(--serif);font-weight:700;font-size:28px;line-height:1.5;margin:0 0 8px;text-wrap:balance}.meta{margin:0 0 24px;font-size:13px;color:var(--text-3)}h2{font-family:var(--serif);font-weight:700;font-size:22px;line-height:1.55;margin:48px 0 12px;padding-top:16px;border-top:1px solid var(--line);text-wrap:balance}h3{font-size:18px;line-height:1.6;margin:32px 0 8px}p{margin:0 0 12px}ul,ol{margin:0 0 16px;padding-left:1.4em}li{margin:4px 0}strong{font-weight:700}figure{margin:24px 0}figure img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line);background:var(--fill)}.hero{margin:0 0 24px}.note{font-size:13px;color:var(--text-3);margin:-12px 0 24px}hr{border:0;border-top:1px solid var(--line);margin:32px 0}.cta{margin:32px 0 8px}.cta a{display:flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;border-radius:12px;background:var(--accent);color:var(--accent-ink);font-weight:700;text-decoration:none}.closing{font-family:var(--serif);font-size:20px;line-height:1.7;margin:32px 0 0}.toc{margin:48px 0 0;padding:24px;background:var(--surface);border:1px solid var(--line);border-radius:12px}.toc h2{margin:0 0 8px;padding:0;border:0;font-size:18px}.toc ol{margin:0;padding-left:1.6em}.toc li{margin:8px 0;line-height:1.6}.toc [aria-current]{font-weight:700;color:var(--text);text-decoration:none}.pager{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:24px 0 0}.pager a{display:block;padding:12px 16px;min-height:44px;border:1px solid var(--line);border-radius:12px;text-decoration:none;color:var(--text);font-size:15px;line-height:1.6}.pager span{display:block;font-size:12px;color:var(--text-3)}.pager .next{text-align:right;grid-column:2}footer{max-width:760px;margin:0 auto;padding:24px 16px 48px;font-size:13px;color:var(--text-3);border-top:1px solid var(--line)}footer a{color:var(--text-3);display:inline-block;min-height:44px;line-height:44px;margin-right:16px}@media (min-width:768px){h1{font-size:34px}main,.bar,footer{padding-left:32px;padding-right:32px}}</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"AI 選書：実在する本だけをすすめる","description":"orime の AI 選書は、悩みを書くと、AI が話を聞いて次に読む本をすすめる機能です。すすめるのは、書店で実在を確かめた本だけ。読んだ本に聞く「相談」とは別の、次の 1 冊を探す場所です。次に読む 1 冊も、AI と探せます。","image":"https://orime.vercel.app/guide/img/06-header.webp","datePublished":"2026-11-29","dateModified":"2026-11-29","inLanguage":"ja","mainEntityOfPage":"https://orime.vercel.app/guide/ai-sensho","author":{"@type":"Organization","name":"orime","url":"https://orime.vercel.app/lp"},"publisher":{"@type":"Organization","name":"orime","logo":{"@type":"ImageObject","url":"https://orime.vercel.app/logo-lockup.png"}},"about":{"@type":"SoftwareApplication","name":"orime","applicationCategory":"LifestyleApplication","operatingSystem":"iOS"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"orime","item":"https://orime.vercel.app/lp"},{"@type":"ListItem","position":2,"name":"orime の説明書","item":"https://orime.vercel.app/guide/"},{"@type":"ListItem","position":3,"name":"AI 選書：実在する本だけをすすめる","item":"https://orime.vercel.app/guide/ai-sensho"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"相談と、何が違いますか？","acceptedAnswer":{"@type":"Answer","text":"相談は、読んだ本のメモから答えます。\nAI 選書は、まだ読んでいない本から、次に読む本を探します。\n下のタブの「相談」を開き、上の「AI 選書」に切り替えます。\n最近の相談も、選ぶときの参考にします。"}},{"@type":"Question","name":"どうやって始めますか？","acceptedAnswer":{"@type":"Answer","text":"入力欄に、悩みをそのまま書いて送ります。\n「部下との 1on1 がうまくいかない。参考になる本は？」\n「本を読む習慣をつけたい。薄くて読みやすい 1 冊は？」\n「たとえば」の例を押すと、そのまま送られます。"}},{"@type":"Question","name":"すぐに本が出ないのは、なぜですか？","acceptedAnswer":{"@type":"Answer","text":"先に、話を聞くからです。\nAI は 1 回に 1 つだけ、問いを出します。\n前の答えの言葉を引いて、少しずつ深めます。\n悩みの芯が見えたら、問いは止まります。"}},{"@type":"Question","name":"問いには、どう答えますか？","acceptedAnswer":{"@type":"Answer","text":"問いのすぐ下の欄に、自分の言葉で答えます。\n答えの候補も出ます。押すと入力欄に入るので、そのまま送っても、直しても、書き足してもかまいません。\n候補は、いくつでも選べます。\n合わないときは、次の 3 つがあります。\nどれも少し違う：問いが「どこが違いますか？」に変わります\nまだ言葉にできない：答えやすい聞き方で、聞き直します\nこのくらいで探して：いつでも、ここまでの言葉で本を探します"}},{"@type":"Question","name":"探す前に、何を確かめますか？","acceptedAnswer":{"@type":"Answer","text":"AI が受け取った悩みです。\n「あなたの悩みを、こう受け取りました」と、まとめが出ます。\n合っていれば「合っている」。\n違えば「少し違う（直す）」で、違うところを自分の言葉で書きます。\n直した言葉を、いちばん優先して本を選びます。\nここで、本の探し方も選べます。\n読む本の難しさ：おまかせ・やさしめ・ふつう・難しめ。おまかせは、読み終えた本の冊数から決めます\n本の選び方：おまかせ・名著・新しい本・いま話題。選ぶのは、その相談のときだけです"}},{"@type":"Question","name":"本当にある本だけですか？","acceptedAnswer":{"@type":"Answer","text":"はい。書店の検索で実在を確かめた本だけを、カードにします。\n確かめられなかった本は、出しません。\n確かめている間は、カードの形だけが先に出ます。\n読み終えた本は、すすめません。\nすすめる本は、まだ本棚に無い本です。本棚の本が合うときは、前置きで一言触れることがあります。\n受賞や、長く読まれていることなど、確かな理由があれば添えます。\nカードには、なぜあなたに合うか・この本の核心・注目ポイント・読む時間の目安が並びます。\n1 枚のカードに、本は 1 冊です。"}},{"@type":"Question","name":"気になった本は、どうしますか？","acceptedAnswer":{"@type":"Answer","text":"カードの「読みたいに追加」を押します。本棚の「読みたい」に入ります。\nそのとき、聞き取りで話したことが、本の読書準備に引き継がれます。\n現在の課題：確かめた悩み\nこの本から得たいこと：どうなりたいかの答え\nAI の選書理由：なぜあなたに合うか・この本の核心\n仮説の欄は、空のままです。読む前に、自分で書く欄だからです。\nくわしくは「積読と読書計画シート」の回で。\nカードの下には、Amazon・楽天ブックスへのリンクと「共有」もあります。\n共有する文に、あなたの悩みは入りません。"}},{"@type":"Question","name":"前の AI 選書は、見返せますか？","acceptedAnswer":{"@type":"Answer","text":"見返せます。右上の時計から開きます。\nそのときのおすすめが、同じ並びで出ます。そこからも「読みたいに追加」できます。\n本を探している途中にほかのタブへ移っても、止まらずに続きます。\nやり直したいときは、いちばん下の「別の条件で探す」を押します。"}},{"@type":"Question","name":"ほかの画面から、AI 選書に入れますか？","acceptedAnswer":{"@type":"Answer","text":"入れます。\n振り返り › 記録の分野の「まだ本がない分野」\n目標のロードマップの「この 3 か月に読む本を探す」「本を探す」\nどれも下書きが入るだけです。送るのは自分です。"}},{"@type":"Question","name":"無料プランでも使えますか？","acceptedAnswer":{"@type":"Answer","text":"使えます（アプリの版 1.0.2 から）。相談と同じ、毎月の無料のトークンの範囲で使えます。それより前の版では「（プラン）」と出るので、App Store でアプリを新しくしてください。\n本を 1 回探すと、相談の答えより多くのトークンを使います。\n無料プランでは、探す前に入力欄の上に「探すと、相談の答えは ◯ → ◯」と出ます。確かめてから送れます。\nトークンの量は、アプリの設定で見られます。くわしくは「無料プランとプラン・トークン」の回で。"}}]}</script>
+</head><body>
+<header class="bar"><a class="logo" href="/lp?utm_source=guide&amp;utm_medium=manual&amp;utm_campaign=logo" aria-label="orime のトップ"><picture><source srcset="/brand/orime-lockup-dark.svg" media="(prefers-color-scheme: dark)"><img src="/brand/orime-lockup.svg" alt="orime" width="96" height="24"></picture></a><a class="get" href="https://apps.apple.com/jp/app/id6821277760?ct=guide_aiAdvisor">App Store で入手</a></header>
+<main>
+<p class="crumb"><a href="/lp">orime</a> › <a href="/guide/">説明書</a> › AI 選書：実在する本だけをすすめる</p>
+<article>
+<h1>AI 選書：実在する本だけをすすめる</h1>
+<p class="meta">orime の説明書 6</p>
+<figure class="hero"><img src="/guide/img/06-header.webp" width="1280" height="670" alt="見出しの画像：AI 選書：実在する本だけをすすめる" fetchpriority="high" decoding="async"></figure>
+<p>orime の AI 選書は、悩みを書くと、AI が話を聞いて次に読む本をすすめる機能です。</p>
+<p>すすめるのは、書店で実在を確かめた本だけ。</p>
+<p>読んだ本に聞く「相談」とは別の、次の 1 冊を探す場所です。次に読む 1 冊も、AI と探せます。</p>
+<h2>この記事のポイント</h2>
+<ul>
+<li>AI 選書は、悩みを聞いて、次に読む 1 冊を探す機能です</li>
+<li>すすめるのは、書店で実在を確かめた本だけです</li>
+<li>アプリの版 1.0.2 から、無料プランでも毎月の無料のトークンの範囲で使えます</li>
+</ul>
+<figure><img src="/guide/img/pv-5.webp" width="900" height="1955" alt="orime の画面の見本（この記事のポイント）" loading="lazy" decoding="async"></figure>
+<p class="note">画面は見本です。</p>
+<h2>相談と、何が違いますか？</h2>
+<p>相談は、読んだ本のメモから答えます。</p>
+<p>AI 選書は、まだ読んでいない本から、次に読む本を探します。</p>
+<figure><img src="/guide/img/fig-advisor.webp" width="1280" height="823" alt="図：次に読む 1 冊も、AI と探す。" loading="lazy" decoding="async"></figure>
+<p>下のタブの「相談」を開き、上の「AI 選書」に切り替えます。</p>
+<p>最近の相談も、選ぶときの参考にします。</p>
+<h2>どうやって始めますか？</h2>
+<p>入力欄に、悩みをそのまま書いて送ります。</p>
+<ul>
+<li>「部下との 1on1 がうまくいかない。参考になる本は？」</li>
+<li>「本を読む習慣をつけたい。薄くて読みやすい 1 冊は？」</li>
+</ul>
+<p>「たとえば」の例を押すと、そのまま送られます。</p>
+<figure><img src="/guide/img/06-start.webp" width="780" height="1688" alt="orime の画面の見本：どうやって始めますか？" loading="lazy" decoding="async"></figure>
+<p class="note">画面は見本です。</p>
+<h2>すぐに本が出ないのは、なぜですか？</h2>
+<p>先に、話を聞くからです。</p>
+<p>AI は 1 回に 1 つだけ、問いを出します。</p>
+<p>前の答えの言葉を引いて、少しずつ深めます。</p>
+<p>悩みの芯が見えたら、問いは止まります。</p>
+<h2>問いには、どう答えますか？</h2>
+<p>問いのすぐ下の欄に、自分の言葉で答えます。</p>
+<p>答えの候補も出ます。押すと入力欄に入るので、そのまま送っても、直しても、書き足してもかまいません。</p>
+<p>候補は、いくつでも選べます。</p>
+<p>合わないときは、次の 3 つがあります。</p>
+<ul>
+<li><strong>どれも少し違う</strong>：問いが「どこが違いますか？」に変わります</li>
+<li><strong>まだ言葉にできない</strong>：答えやすい聞き方で、聞き直します</li>
+<li><strong>このくらいで探して</strong>：いつでも、ここまでの言葉で本を探します</li>
+</ul>
+<figure><img src="/guide/img/06-question.webp" width="780" height="1688" alt="orime の画面の見本：問いには、どう答えますか？" loading="lazy" decoding="async"></figure>
+<p class="note">画面は見本です。</p>
+<h2>探す前に、何を確かめますか？</h2>
+<p>AI が受け取った悩みです。</p>
+<p>「あなたの悩みを、こう受け取りました」と、まとめが出ます。</p>
+<p>合っていれば「合っている」。</p>
+<p>違えば「少し違う（直す）」で、違うところを自分の言葉で書きます。</p>
+<p>直した言葉を、いちばん優先して本を選びます。</p>
+<p>ここで、本の探し方も選べます。</p>
+<ul>
+<li><strong>読む本の難しさ</strong>：おまかせ・やさしめ・ふつう・難しめ。おまかせは、読み終えた本の冊数から決めます</li>
+<li><strong>本の選び方</strong>：おまかせ・名著・新しい本・いま話題。選ぶのは、その相談のときだけです</li>
+</ul>
+<h2>本当にある本だけですか？</h2>
+<p>はい。書店の検索で実在を確かめた本だけを、カードにします。</p>
+<p>確かめられなかった本は、出しません。</p>
+<p>確かめている間は、カードの形だけが先に出ます。</p>
+<p>読み終えた本は、すすめません。</p>
+<p>すすめる本は、まだ本棚に無い本です。本棚の本が合うときは、前置きで一言触れることがあります。</p>
+<p>受賞や、長く読まれていることなど、確かな理由があれば添えます。</p>
+<p>カードには、なぜあなたに合うか・この本の核心・注目ポイント・読む時間の目安が並びます。</p>
+<p>1 枚のカードに、本は 1 冊です。</p>
+<figure><img src="/guide/img/06-recs.webp" width="780" height="1688" alt="orime の画面の見本：本当にある本だけですか？" loading="lazy" decoding="async"></figure>
+<p class="note">画面は見本です。</p>
+<h2>気になった本は、どうしますか？</h2>
+<p>カードの「読みたいに追加」を押します。本棚の「読みたい」に入ります。</p>
+<p>そのとき、聞き取りで話したことが、本の読書準備に引き継がれます。</p>
+<ul>
+<li><strong>現在の課題</strong>：確かめた悩み</li>
+<li><strong>この本から得たいこと</strong>：どうなりたいかの答え</li>
+<li><strong>AI の選書理由</strong>：なぜあなたに合うか・この本の核心</li>
+</ul>
+<p>仮説の欄は、空のままです。読む前に、自分で書く欄だからです。</p>
+<p>くわしくは「積読と読書計画シート」の回で。</p>
+<p>カードの下には、Amazon・楽天ブックスへのリンクと「共有」もあります。</p>
+<p>共有する文に、あなたの悩みは入りません。</p>
+<h2>前の AI 選書は、見返せますか？</h2>
+<p>見返せます。右上の時計から開きます。</p>
+<p>そのときのおすすめが、同じ並びで出ます。そこからも「読みたいに追加」できます。</p>
+<p>本を探している途中にほかのタブへ移っても、止まらずに続きます。</p>
+<p>やり直したいときは、いちばん下の「別の条件で探す」を押します。</p>
+<h2>ほかの画面から、AI 選書に入れますか？</h2>
+<p>入れます。</p>
+<ul>
+<li>振り返り › 記録の分野の「まだ本がない分野」</li>
+<li>目標のロードマップの「この 3 か月に読む本を探す」「本を探す」</li>
+</ul>
+<p>どれも下書きが入るだけです。送るのは自分です。</p>
+<h2>無料プランでも使えますか？</h2>
+<p>使えます（アプリの版 1.0.2 から）。相談と同じ、毎月の無料のトークンの範囲で使えます。それより前の版では「（プラン）」と出るので、App Store でアプリを新しくしてください。</p>
+<p>本を 1 回探すと、相談の答えより多くのトークンを使います。</p>
+<p>無料プランでは、探す前に入力欄の上に「探すと、相談の答えは ◯ → ◯」と出ます。確かめてから送れます。</p>
+<p>トークンの量は、アプリの設定で見られます。くわしくは「無料プランとプラン・トークン」の回で。</p>
+<hr>
+<p class="closing">今日の一行が、いつかのあなたの答えになる。</p>
+<p class="cta"><a href="https://apps.apple.com/jp/app/id6821277760?ct=guide_aiAdvisor">App Store で orime を入手</a></p>
+<p class="meta">書いた日：2026年11月29日／アプリの版：11月29日の更新</p>
+
+</article>
+<nav class="pager" aria-label="前後の記事"><a class="prev" href="/guide/furikaeri"><span>前の記事</span>振り返り：忘れた頃に、戻ってくる</a><a class="next" href="/guide/tsundoku"><span>次の記事</span>積読と読書計画シート：読む前に、得たいことを 1 行</a></nav>
+<nav class="toc" aria-label="orime の説明書の目次"><h2>orime の説明書</h2><ol start="0"><li><a href="/guide/">orime とは？ 読んだ本と、会話できる読書メモアプリ</a></li><li><a href="/guide/soudan">相談：読んだ本に、自分のメモから答えてもらう</a></li><li><a href="/guide/memo">メモの書き方：一行でいい</a></li><li><a href="/guide/hon-wo-ireru">本を入れる：検索・バーコード・本棚の写真・引越し</a></li><li><a href="/guide/koudou">行動：読んだら、一歩</a></li><li><a href="/guide/furikaeri">振り返り：忘れた頃に、戻ってくる</a></li><li><a aria-current="page">AI 選書：実在する本だけをすすめる</a></li><li><a href="/guide/tsundoku">積読と読書計画シート：読む前に、得たいことを 1 行</a></li><li><a href="/guide/dokushochu">読書中：集中モードと読書の時間</a></li><li><a href="/guide/dokuryo">読了：3 つの問いと答え合わせ</a></li><li><a href="/guide/plan">無料プランとプラン・トークン</a></li></ol></nav>
+</main>
+<footer><a href="/lp">orime</a><a href="/legal/terms">利用規約</a><a href="/legal/privacy">プライバシーポリシー</a></footer>
+</body></html>

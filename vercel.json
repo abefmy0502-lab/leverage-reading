@@ -27,6 +27,9 @@
     { "source": "/api/stripe-checkout", "destination": "/api/stripe?op=checkout" },
     { "source": "/api/stripe-portal", "destination": "/api/stripe?op=portal" },
     { "source": "/lp", "destination": "/lp.html" },
+    { "source": "/guide", "destination": "/guide/index.html" },
+    { "source": "/guide/", "destination": "/guide/index.html" },
+    { "source": "/guide/:slug([a-z0-9-]+)", "destination": "/guide/:slug.html" },
     { "source": "/((?!api/|assets/|mcp/|_vercel/|\\.well-known/).*)", "destination": "/index.html" }
   ],
   "headers": [
@@ -68,6 +71,12 @@
     },
     {
       "source": "/icons/(.*)",
+      "headers": [
+        { "key": "Cross-Origin-Resource-Policy", "value": "cross-origin" }
+      ]
+    },
+    {
+      "source": "/guide/img/(.*)",
       "headers": [
         { "key": "Cross-Origin-Resource-Policy", "value": "cross-origin" }
       ]

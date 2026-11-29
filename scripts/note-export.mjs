@@ -10,55 +10,7 @@ const DIR = 'company/note/manual';
 const OUT = `${DIR}/publish`;
 mkdirSync(OUT, { recursive: true });
 
-const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-function inline(s) {
-  let t = esc(s);
-  t = t.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
-  t = t.replace(/(https:\/\/[^\s）)]+)/g, '<a href="$1">$1</a>');
-  t = t.replace(/【([^】]*)】/g, '<mark class="todo">【$1】</mark>');
-  return t;
-}
-
-export function toNote(md) {
-  const lines = md.split('\n');
-  let title = '';
-  const tagLine = lines.find((l) => l.startsWith('**ハッシュタグ（案）**'));
-  const tags = tagLine ? tagLine.replace(/^\*\*ハッシュタグ（案）\*\*[:：]\s*/, '').trim() : '';
-  const tl = lines.find((l) => l.startsWith('**題（案）**'));
-  if (tl) title = tl.replace(/^\*\*題（案）\*\*[:：]\s*/, '').trim();
-  // 本文は 2 つめの「---」の後から
-  let i = 0, rules = 0;
-  for (; i < lines.length; i++) { if (lines[i].trim() === '---') { rules++; if (rules === 2) { i++; break; } } }
-  const body = lines.slice(i);
-  const out = [];
-  const images = [];
-  let list = null;
-  const close = () => { if (list) { out.push(`</${list}>`); list = null; } };
-  for (const raw of body) {
-    const l = raw.trimEnd();
-    if (!l.trim()) { close(); continue; }
-    if (l.trim() === '---') { close(); out.push('<hr>'); continue; }
-    const img = l.match(/^【(?:画像|画面)：(.+)】$/);
-    if (img) {
-      close();
-      const files = [...img[1].matchAll(/images\/([\w.-]+\.(?:png|jpg))/g)].map((m) => m[1]);
-      files.forEach((f) => images.push(f));
-      out.push(`<p class="img">📷 ここに画像：${files.length ? files.join('・') : esc(img[1])}</p>`);
-      continue;
-    }
-    const md = l.match(/^!\[[^\]]*\]\(images\/([\w.-]+\.(?:png|jpg))\)$/);
-    if (md) { close(); images.push(md[1]); out.push(`<p class="img">📷 ここに画像：${md[1]}</p>`); continue; }
-    let m;
-    if ((m = l.match(/^###\s+(.*)/))) { close(); out.push(`<h3>${inline(m[1])}</h3>`); continue; }
-    if ((m = l.match(/^##\s+(.*)/))) { close(); out.push(`<h2>${inline(m[1])}</h2>`); continue; }
-    if ((m = l.match(/^[-*]\s+(.*)/))) { if (list !== 'ul') { close(); out.push('<ul>'); list = 'ul'; } out.push(`<li>${inline(m[1])}</li>`); continue; }
-    if ((m = l.match(/^\d+\.\s+(.*)/))) { if (list !== 'ol') { close(); out.push('<ol>'); list = 'ol'; } out.push(`<li>${inline(m[1])}</li>`); continue; }
-    close();
-    out.push(`<p>${inline(l)}</p>`);
-  }
-  close();
-  return { title, tags, html: out.join('\n'), images: [...new Set(images)] };
-}
+import { esc, toNote } from './noteMd.mjs';
 
 const files = readdirSync(DIR).filter((f) => /^\d\d-.*\.md$/.test(f)).sort();
 const index = [];

@@ -280,7 +280,11 @@ function noteLinksFile() {
   try { return JSON.parse(fs.readFileSync(path.resolve('public/note-links.json'), 'utf8')); } catch { return null; }
 }
 
-// 🤖 /llms.txt（AI の検索・回答エンジン向けの orime の説明・2026-11-25）。note の記事があれば出典として並べる。
+function guideIndexFile() {
+  try { return JSON.parse(fs.readFileSync(path.resolve('public/guide/guide.json'), 'utf8')); } catch { return []; }
+}
+
+// 🤖 /llms.txt（AI の検索・回答エンジン向けの orime の説明・2026-11-25）。note の記事があれば出典として並べる。サイトの説明書（/guide/・2026-11-29）も並べる。
 function llmsTxt() {
   let site = (process.env.VITE_SITE_URL || 'https://orime.vercel.app').replace(/\/+$/, '');
   return {
@@ -293,11 +297,11 @@ function llmsTxt() {
     configureServer(server) {
       server.middlewares.use('/llms.txt', (_req, res) => {
         res.setHeader('Content-Type', 'text/plain; charset=utf-8');
-        res.end(buildLlmsTxt({ site, note: noteLinksFile() }));
+        res.end(buildLlmsTxt({ site, note: noteLinksFile(), guide: guideIndexFile() }));
       });
     },
     generateBundle() {
-      this.emitFile({ type: 'asset', fileName: 'llms.txt', source: buildLlmsTxt({ site, note: noteLinksFile() }) });
+      this.emitFile({ type: 'asset', fileName: 'llms.txt', source: buildLlmsTxt({ site, note: noteLinksFile(), guide: guideIndexFile() }) });
     },
   };
 }

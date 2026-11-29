@@ -1,0 +1,46 @@
+[
+ {
+  "path": "/guide/",
+  "title": "orime とは？ 読んだ本と、会話できる読書メモアプリ"
+ },
+ {
+  "path": "/guide/soudan",
+  "title": "相談：読んだ本に、自分のメモから答えてもらう"
+ },
+ {
+  "path": "/guide/memo",
+  "title": "メモの書き方：一行でいい"
+ },
+ {
+  "path": "/guide/hon-wo-ireru",
+  "title": "本を入れる：検索・バーコード・本棚の写真・引越し"
+ },
+ {
+  "path": "/guide/koudou",
+  "title": "行動：読んだら、一歩"
+ },
+ {
+  "path": "/guide/furikaeri",
+  "title": "振り返り：忘れた頃に、戻ってくる"
+ },
+ {
+  "path": "/guide/ai-sensho",
+  "title": "AI 選書：実在する本だけをすすめる"
+ },
+ {
+  "path": "/guide/tsundoku",
+  "title": "積読と読書計画シート：読む前に、得たいことを 1 行"
+ },
+ {
+  "path": "/guide/dokushochu",
+  "title": "読書中：集中モードと読書の時間"
+ },
+ {
+  "path": "/guide/dokuryo",
+  "title": "読了：3 つの問いと答え合わせ"
+ },
+ {
+  "path": "/guide/plan",
+  "title": "無料プランとプラン・トークン"
+ }
+]

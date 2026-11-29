@@ -892,6 +892,7 @@ export default function Landing() {
             <a href="/legal/terms" onClick={footerLink('terms')}>利用規約</a>
             <a href="/legal/privacy" onClick={footerLink('privacy')}>プライバシーポリシー</a>
             <a href="/legal/sct" onClick={footerLink('sct')}>特定商取引法に基づく表記</a>
+            <a href="/guide/" onClick={footerLink('guide')}>使い方の説明書</a>
             {NOTE_HOME && <a href={NOTE_HOME} target="_blank" rel="noopener noreferrer" onClick={footerLink('note')}>使い方（note）</a>}
             <a href={`mailto:${SUPPORT_EMAIL}`} onClick={footerLink('mail')}>お問い合わせ</a>
           </nav>

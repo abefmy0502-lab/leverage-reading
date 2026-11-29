@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>無料プランとプラン・トークン｜orime の説明書 10</title>
+<meta name="description" content="orime は、無料プラン（ずっと無料）で、本・メモ・行動・振り返りをすべて使えます。AI の機能は、毎月の「トークン」の範囲で使います。プラン（月額・年額）にすると、使えるトークンが増え、すべての AI 機能が使えます。">
+<link rel="canonical" href="https://orime.vercel.app/guide/plan">
+<meta property="og:type" content="article"><meta property="og:site_name" content="orime"><meta property="og:title" content="無料プランとプラン・トークン｜orime の説明書 10"><meta property="og:description" content="orime は、無料プラン（ずっと無料）で、本・メモ・行動・振り返りをすべて使えます。AI の機能は、毎月の「トークン」の範囲で使います。プラン（月額・年額）にすると、使えるトークンが増え、すべての AI 機能が使えます。"><meta property="og:url" content="https://orime.vercel.app/guide/plan"><meta property="og:image" content="https://orime.vercel.app/guide/img/10-header.webp"><meta property="og:locale" content="ja_JP"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f7f3ec" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#1f1c19" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon-32.png" sizes="32x32"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style>:root{--bg:#f7f3ec;--surface:#fffdf9;--text:#2f2a23;--text-2:#5d5446;--text-3:#7a705f;--line:#e2d9c7;--accent:#8a4b2a;--accent-ink:#fffdf9;--fill:#efe8dc;--serif:"Hiragino Mincho ProN","Noto Serif JP","Yu Mincho",serif;--sans:-apple-system,"Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif;color-scheme:light dark}@media (prefers-color-scheme:dark){:root{--bg:#1f1c19;--surface:#2a2622;--text:#f1ebe2;--text-2:#cfc5b6;--text-3:#a89e8e;--line:#3d3730;--accent:#d9a27c;--accent-ink:#1f1c19;--fill:#2f2a25}}*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:17px;line-height:1.9;word-break:auto-phrase;line-break:strict;overflow-wrap:anywhere}a{color:var(--accent);text-underline-offset:3px}.bar{max-width:760px;margin:0 auto;padding:16px;display:flex;align-items:center;justify-content:space-between;gap:16px}.bar a.logo{display:inline-flex;min-height:44px;align-items:center}.bar img{height:24px;width:auto;display:block}.bar .get{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:12px;color:var(--text);text-decoration:none;font-size:15px;font-weight:600}main{max-width:760px;margin:0 auto;padding:0 16px 48px}.crumb{margin:8px 0 16px;font-size:13px;color:var(--text-3)}.crumb a{color:var(--text-3)}h1{font-family:var(--serif);font-weight:700;font-size:28px;line-height:1.5;margin:0 0 8px;text-wrap:balance}.meta{margin:0 0 24px;font-size:13px;color:var(--text-3)}h2{font-family:var(--serif);font-weight:700;font-size:22px;line-height:1.55;margin:48px 0 12px;padding-top:16px;border-top:1px solid var(--line);text-wrap:balance}h3{font-size:18px;line-height:1.6;margin:32px 0 8px}p{margin:0 0 12px}ul,ol{margin:0 0 16px;padding-left:1.4em}li{margin:4px 0}strong{font-weight:700}figure{margin:24px 0}figure img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line);background:var(--fill)}.hero{margin:0 0 24px}.note{font-size:13px;color:var(--text-3);margin:-12px 0 24px}hr{border:0;border-top:1px solid var(--line);margin:32px 0}.cta{margin:32px 0 8px}.cta a{display:flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;border-radius:12px;background:var(--accent);color:var(--accent-ink);font-weight:700;text-decoration:none}.closing{font-family:var(--serif);font-size:20px;line-height:1.7;margin:32px 0 0}.toc{margin:48px 0 0;padding:24px;background:var(--surface);border:1px solid var(--line);border-radius:12px}.toc h2{margin:0 0 8px;padding:0;border:0;font-size:18px}.toc ol{margin:0;padding-left:1.6em}.toc li{margin:8px 0;line-height:1.6}.toc [aria-current]{font-weight:700;color:var(--text);text-decoration:none}.pager{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:24px 0 0}.pager a{display:block;padding:12px 16px;min-height:44px;border:1px solid var(--line);border-radius:12px;text-decoration:none;color:var(--text);font-size:15px;line-height:1.6}.pager span{display:block;font-size:12px;color:var(--text-3)}.pager .next{text-align:right;grid-column:2}footer{max-width:760px;margin:0 auto;padding:24px 16px 48px;font-size:13px;color:var(--text-3);border-top:1px solid var(--line)}footer a{color:var(--text-3);display:inline-block;min-height:44px;line-height:44px;margin-right:16px}@media (min-width:768px){h1{font-size:34px}main,.bar,footer{padding-left:32px;padding-right:32px}}</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"無料プランとプラン・トークン","description":"orime は、無料プラン（ずっと無料）で、本・メモ・行動・振り返りをすべて使えます。AI の機能は、毎月の「トークン」の範囲で使います。プラン（月額・年額）にすると、使えるトークンが増え、すべての AI 機能が使えます。","image":"https://orime.vercel.app/guide/img/10-header.webp","datePublished":"2026-11-29","dateModified":"2026-11-29","inLanguage":"ja","mainEntityOfPage":"https://orime.vercel.app/guide/plan","author":{"@type":"Organization","name":"orime","url":"https://orime.vercel.app/lp"},"publisher":{"@type":"Organization","name":"orime","logo":{"@type":"ImageObject","url":"https://orime.vercel.app/logo-lockup.png"}},"about":{"@type":"SoftwareApplication","name":"orime","applicationCategory":"LifestyleApplication","operatingSystem":"iOS"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"orime","item":"https://orime.vercel.app/lp"},{"@type":"ListItem","position":2,"name":"orime の説明書","item":"https://orime.vercel.app/guide/"},{"@type":"ListItem","position":3,"name":"無料プランとプラン・トークン","item":"https://orime.vercel.app/guide/plan"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"無料プランで、何ができますか？","acceptedAnswer":{"@type":"Answer","text":"AI を使わない機能は、すべて使えます。\n本を入れる（検索・バーコード・ほかのアプリから取り込む）\nメモ・この本のまとめ\n行動・振り返り・記録\n読む（集中モード）\n写真で共有\n期限はありません。無料プランのまま、ずっと使い続けられます。"}},{"@type":"Question","name":"無料プランで使える AI は、どれですか？","acceptedAnswer":{"@type":"Answer","text":"次のとおりです。\n相談\nAI 選書（アプリの版 1.0.2 から）\nこの本で学べること\n目標のロードマップ（「達成するには？」とロードマップづくり）\n重ねて考える\n写真から書き起こしと本棚の写真から追加（毎月決まった回数まで・本棚の写真はアプリの版 1.0.2 から）\n相談・AI 選書・この本で学べること・ロードマップ・重ねて考えるは、同じ毎月のトークンから使います。\n写真から書き起こしと本棚の写真から追加は、トークンとは別に、同じ回数から数えます。\n使う方がとても多い月は、無料の AI が全体の上限に達して、月の途中で休むことがあります。その間も、相談はメモから探して答えます。"}},{"@type":"Question","name":"トークンとは、何ですか？","acceptedAnswer":{"@type":"Answer","text":"AI を使える量の単位です。\n相談の答え 1 回、AI 選書の 1 回など、使うたびに少しずつ減ります。\n毎月 1 日に、その月の分に戻ります。余った分は繰り越しません。\n無料プランでは、トークンを使い切っても、相談は送れます。そのときは AI の代わりに、あなたのメモから関係する一節を本ごとに並べて答えます。このときトークンは使いません。"}},{"@type":"Question","name":"毎月、どれくらい使えますか？","acceptedAnswer":{"@type":"Answer","text":"2026年11月29日の時点では、次のとおりです。\n無料プラン：毎月 30 トークン（アカウントを作った月と翌月は 130 トークン）・写真から書き起こし 毎月 10 回\nプラン：毎月 800 トークン\n7 日間無料：無料期間まるごとで 150 トークン\n量は変わることがあります。いまの量は、アプリの設定で見られます。"}},{"@type":"Question","name":"残りのトークンは、どこで見られますか？","acceptedAnswer":{"@type":"Answer","text":"設定の「今月の残り」の行か、相談の上に出る残りの数を押します。\n「トークンの使い方」のシートが開きます。\n今月の残りと、AI の答えがあと何回ぐらいか\n次に戻る日\n追加分の残り（買い足した方）\n今月の相談（AI の答えの回数・完了した行動）\n今月の使い道（相談・AI 選書・読書計画シート など）\n何にどれだけ使ったかが、ひと目で分かります。"}},{"@type":"Question","name":"プランにすると、何が増えますか？","acceptedAnswer":{"@type":"Answer","text":"使えるトークンが増え、すべての AI 機能が使えるようになります。\n無料プランの AI に加えて、次のものが使えます。\n読書計画シート（作る・直す）\nメモの凝縮・この本のまとめの下書き\n写真から書き起こし（回数の決まりなく・トークンから）\nほかに、「AI への指示文」で 2 冊以上の本をまとめて選べるのも、プランの機能です。"}},{"@type":"Question","name":"料金は、いくらですか？","acceptedAnswer":{"@type":"Answer","text":"2026年11月29日の時点で、月額 ¥1,480（税込）・年額 ¥12,800（税込）です。\nお支払いは App Store を通じて行います。\n正しい料金は、アプリの有料プランの画面と App Store の表示で確かめてください。"}},{"@type":"Question","name":"7 日間無料とは、何ですか？","acceptedAnswer":{"@type":"Answer","text":"プランの最初の 7 日間を、料金なしで試せるしくみです。無料プランとは別のものです。\n1 つの Apple ID につき、1 回まで\n終わる 24 時間前までに解約すれば、料金はかかりません\n解約しなければ、そのままプランに自動で更新されます\n7 日間無料が付いているかどうかは、時期によって変わります。\n有料プランの画面に「7 日間無料で試す」が出ているときに使えます。"}},{"@type":"Question","name":"トークンが足りないときは、買い足せますか？","acceptedAnswer":{"@type":"Answer","text":"プランの方は、「トークンを追加」で買い足せます。\n買い足した分に、期限はありません。\n使われる順は、毎月の分を使い切ってから、追加分です。追加分は買った順に使われます。\nプランをやめたあとも、追加分は相談に使えます。\n量と値段は、「トークンを追加」のシートと App Store の表示で確かめてください。\n無料プランの方は、トークンの買い足しはできません。"}},{"@type":"Question","name":"解約やプランの変更は、どうしますか？","acceptedAnswer":{"@type":"Answer","text":"設定の「プラン・お支払い」の「プランを管理（App Store）」から行います。\n次の更新の 24 時間前までに解約すれば、次の料金はかかりません。\n解約しても、無料プランで使い続けられます。本・メモ・行動はそのまま残ります。\n月額プランの方は、設定の「年額プランに変える」から年額にできます。\n機種を変えたときは、有料プランの画面の「購入を復元」でプランを引き継げます。\n紹介などでオファーコードを受け取ったときは、設定の「コードを使う」から入れます。iPhone のアプリだけの機能です。"}},{"@type":"Question","name":"登録せずに始めた場合は、どうなりますか？","acceptedAnswer":{"@type":"Answer","text":"登録しないままでも、無料プランとプランのどちらも使えます。\nほかの端末でも同じ本・メモ・プランを使うには、設定のいちばん上から「アカウントを作る」を選びます。「Appleで登録」か「メールアドレスで作る」で作れます。\nアカウントを作らないままアプリを消すと、元に戻せません。\nまた、無料プランのはじめの 2 か月の多めのトークンは、アカウントを作ってから使えます。"}},{"@type":"Question","name":"いつもの AI（Claude など）とつなぐと、トークンは減りますか？","acceptedAnswer":{"@type":"Answer","text":"減りません。\n設定の「AI と連携」の「Claude・ChatGPT とつなぐ」で「接続キーを作る」を押し、「URL をコピー」して、いつもの AI に登録します。\nすると、その AI から自分の本・メモ・行動を呼べます。\nこのとき、orime のトークンは使いません。\nつないだ AI は、同じ画面の「取り消す」でいつでも外せます。"}}]}</script>
+</head><body>
+<header class="bar"><a class="logo" href="/lp?utm_source=guide&amp;utm_medium=manual&amp;utm_campaign=logo" aria-label="orime のトップ"><picture><source srcset="/brand/orime-lockup-dark.svg" media="(prefers-color-scheme: dark)"><img src="/brand/orime-lockup.svg" alt="orime" width="96" height="24"></picture></a><a class="get" href="https://apps.apple.com/jp/app/id6821277760?ct=guide_billing">App Store で入手</a></header>
+<main>
+<p class="crumb"><a href="/lp">orime</a> › <a href="/guide/">説明書</a> › 無料プランとプラン・トークン</p>
+<article>
+<h1>無料プランとプラン・トークン</h1>
+<p class="meta">orime の説明書 10</p>
+<figure class="hero"><img src="/guide/img/10-header.webp" width="1280" height="670" alt="見出しの画像：無料プランとプラン・トークン" fetchpriority="high" decoding="async"></figure>
+<p>orime は、無料プラン（ずっと無料）で、本・メモ・行動・振り返りをすべて使えます。</p>
+<p>AI の機能は、毎月の「トークン」の範囲で使います。</p>
+<p>プラン（月額・年額）にすると、使えるトークンが増え、すべての AI 機能が使えます。</p>
+<h2>この記事のポイント</h2>
+<ul>
+<li>無料プラン（ずっと無料）で、本・メモ・行動・振り返りはすべて使えます</li>
+<li>相談・AI 選書・この本で学べることは、毎月の無料のトークンの範囲で使えます</li>
+<li>無料プランでは、トークンを使い切っても、相談はあなたのメモから答えます</li>
+</ul>
+<h2>無料プランで、何ができますか？</h2>
+<p>AI を使わない機能は、すべて使えます。</p>
+<figure><img src="/guide/img/fig-plan.webp" width="1280" height="1039" alt="図：無料プランで、どこまで使える？" loading="lazy" decoding="async"></figure>
+<ul>
+<li>本を入れる（検索・バーコード・ほかのアプリから取り込む）</li>
+<li>メモ・この本のまとめ</li>
+<li>行動・振り返り・記録</li>
+<li>読む（集中モード）</li>
+<li>写真で共有</li>
+</ul>
+<p>期限はありません。無料プランのまま、ずっと使い続けられます。</p>
+<h2>無料プランで使える AI は、どれですか？</h2>
+<p>次のとおりです。</p>
+<ul>
+<li><strong>相談</strong></li>
+<li><strong>AI 選書</strong>（アプリの版 1.0.2 から）</li>
+<li><strong>この本で学べること</strong></li>
+<li><strong>目標のロードマップ</strong>（「達成するには？」とロードマップづくり）</li>
+<li><strong>重ねて考える</strong></li>
+<li><strong>写真から書き起こし</strong>と<strong>本棚の写真から追加</strong>（毎月決まった回数まで・本棚の写真はアプリの版 1.0.2 から）</li>
+</ul>
+<p>相談・AI 選書・この本で学べること・ロードマップ・重ねて考えるは、同じ毎月のトークンから使います。</p>
+<p>写真から書き起こしと本棚の写真から追加は、トークンとは別に、同じ回数から数えます。</p>
+<p>使う方がとても多い月は、無料の AI が全体の上限に達して、月の途中で休むことがあります。その間も、相談はメモから探して答えます。</p>
+<h2>トークンとは、何ですか？</h2>
+<p>AI を使える量の単位です。</p>
+<p>相談の答え 1 回、AI 選書の 1 回など、使うたびに少しずつ減ります。</p>
+<p>毎月 1 日に、その月の分に戻ります。余った分は繰り越しません。</p>
+<p>無料プランでは、トークンを使い切っても、相談は送れます。そのときは AI の代わりに、あなたのメモから関係する一節を本ごとに並べて答えます。このときトークンは使いません。</p>
+<h2>毎月、どれくらい使えますか？</h2>
+<p>2026年11月29日の時点では、次のとおりです。</p>
+<ul>
+<li><strong>無料プラン</strong>：毎月 30 トークン（アカウントを作った月と翌月は 130 トークン）・写真から書き起こし 毎月 10 回</li>
+<li><strong>プラン</strong>：毎月 800 トークン</li>
+<li><strong>7 日間無料</strong>：無料期間まるごとで 150 トークン</li>
+</ul>
+<p>量は変わることがあります。いまの量は、アプリの設定で見られます。</p>
+<h2>残りのトークンは、どこで見られますか？</h2>
+<p>設定の「今月の残り」の行か、相談の上に出る残りの数を押します。</p>
+<p>「トークンの使い方」のシートが開きます。</p>
+<ul>
+<li>今月の残りと、AI の答えがあと何回ぐらいか</li>
+<li>次に戻る日</li>
+<li>追加分の残り（買い足した方）</li>
+<li>今月の相談（AI の答えの回数・完了した行動）</li>
+<li>今月の使い道（相談・AI 選書・読書計画シート など）</li>
+</ul>
+<p>何にどれだけ使ったかが、ひと目で分かります。</p>
+<figure><img src="/guide/img/10-usage.webp" width="780" height="1688" alt="orime の画面の見本：残りのトークンは、どこで見られますか？" loading="lazy" decoding="async"></figure>
+<p class="note">画面は見本です。</p>
+<h2>プランにすると、何が増えますか？</h2>
+<p>使えるトークンが増え、すべての AI 機能が使えるようになります。</p>
+<p>無料プランの AI に加えて、次のものが使えます。</p>
+<ul>
+<li><strong>読書計画シート</strong>（作る・直す）</li>
+<li><strong>メモの凝縮・この本のまとめの下書き</strong></li>
+<li><strong>写真から書き起こし</strong>（回数の決まりなく・トークンから）</li>
+</ul>
+<p>ほかに、「AI への指示文」で 2 冊以上の本をまとめて選べるのも、プランの機能です。</p>
+<h2>料金は、いくらですか？</h2>
+<p>2026年11月29日の時点で、月額 ¥1,480（税込）・年額 ¥12,800（税込）です。</p>
+<p>お支払いは App Store を通じて行います。</p>
+<p>正しい料金は、アプリの有料プランの画面と App Store の表示で確かめてください。</p>
+<h2>7 日間無料とは、何ですか？</h2>
+<p>プランの最初の 7 日間を、料金なしで試せるしくみです。無料プランとは別のものです。</p>
+<ul>
+<li>1 つの Apple ID につき、1 回まで</li>
+<li>終わる 24 時間前までに解約すれば、料金はかかりません</li>
+<li>解約しなければ、そのままプランに自動で更新されます</li>
+</ul>
+<p>7 日間無料が付いているかどうかは、時期によって変わります。</p>
+<p>有料プランの画面に「7 日間無料で試す」が出ているときに使えます。</p>
+<h2>トークンが足りないときは、買い足せますか？</h2>
+<p>プランの方は、「トークンを追加」で買い足せます。</p>
+<p>買い足した分に、期限はありません。</p>
+<p>使われる順は、毎月の分を使い切ってから、追加分です。追加分は買った順に使われます。</p>
+<p>プランをやめたあとも、追加分は相談に使えます。</p>
+<p>量と値段は、「トークンを追加」のシートと App Store の表示で確かめてください。</p>
+<p>無料プランの方は、トークンの買い足しはできません。</p>
+<h2>解約やプランの変更は、どうしますか？</h2>
+<p>設定の「プラン・お支払い」の「プランを管理（App Store）」から行います。</p>
+<p>次の更新の 24 時間前までに解約すれば、次の料金はかかりません。</p>
+<p>解約しても、無料プランで使い続けられます。本・メモ・行動はそのまま残ります。</p>
+<p>月額プランの方は、設定の「年額プランに変える」から年額にできます。</p>
+<p>機種を変えたときは、有料プランの画面の「購入を復元」でプランを引き継げます。</p>
+<p>紹介などでオファーコードを受け取ったときは、設定の「コードを使う」から入れます。iPhone のアプリだけの機能です。</p>
+<h2>登録せずに始めた場合は、どうなりますか？</h2>
+<p>登録しないままでも、無料プランとプランのどちらも使えます。</p>
+<p>ほかの端末でも同じ本・メモ・プランを使うには、設定のいちばん上から「アカウントを作る」を選びます。「Appleで登録」か「メールアドレスで作る」で作れます。</p>
+<p>アカウントを作らないままアプリを消すと、元に戻せません。</p>
+<p>また、無料プランのはじめの 2 か月の多めのトークンは、アカウントを作ってから使えます。</p>
+<h2>いつもの AI（Claude など）とつなぐと、トークンは減りますか？</h2>
+<p>減りません。</p>
+<p>設定の「AI と連携」の「Claude・ChatGPT とつなぐ」で「接続キーを作る」を押し、「URL をコピー」して、いつもの AI に登録します。</p>
+<p>すると、その AI から自分の本・メモ・行動を呼べます。</p>
+<p>このとき、orime のトークンは使いません。</p>
+<p>つないだ AI は、同じ画面の「取り消す」でいつでも外せます。</p>
+<h2>まず、何から始めればいいですか？</h2>
+<p>無料プランのまま、メモを 1 件書いて、相談を 1 回送ってみてください。</p>
+<p>自分のメモから答えが返ってきて、もっと話したいと感じたら、プランを考えるのはそれからで十分です。</p>
+<p>相談のしくみは、くわしくは「相談：読んだ本に、自分のメモから答えてもらう」の回で。</p>
+<hr>
+<p class="closing">今日の一行が、いつかのあなたの答えになる。</p>
+<p class="cta"><a href="https://apps.apple.com/jp/app/id6821277760?ct=guide_billing">App Store で orime を入手</a></p>
+<p class="meta">書いた日：2026年11月29日／アプリの版：11月29日の更新</p>
+
+</article>
+<nav class="pager" aria-label="前後の記事"><a class="prev" href="/guide/dokuryo"><span>前の記事</span>読了：3 つの問いと答え合わせ</a></nav>
+<nav class="toc" aria-label="orime の説明書の目次"><h2>orime の説明書</h2><ol start="0"><li><a href="/guide/">orime とは？ 読んだ本と、会話できる読書メモアプリ</a></li><li><a href="/guide/soudan">相談：読んだ本に、自分のメモから答えてもらう</a></li><li><a href="/guide/memo">メモの書き方：一行でいい</a></li><li><a href="/guide/hon-wo-ireru">本を入れる：検索・バーコード・本棚の写真・引越し</a></li><li><a href="/guide/koudou">行動：読んだら、一歩</a></li><li><a href="/guide/furikaeri">振り返り：忘れた頃に、戻ってくる</a></li><li><a href="/guide/ai-sensho">AI 選書：実在する本だけをすすめる</a></li><li><a href="/guide/tsundoku">積読と読書計画シート：読む前に、得たいことを 1 行</a></li><li><a href="/guide/dokushochu">読書中：集中モードと読書の時間</a></li><li><a href="/guide/dokuryo">読了：3 つの問いと答え合わせ</a></li><li><a aria-current="page">無料プランとプラン・トークン</a></li></ol></nav>
+</main>
+<footer><a href="/lp">orime</a><a href="/legal/terms">利用規約</a><a href="/legal/privacy">プライバシーポリシー</a></footer>
+</body></html>

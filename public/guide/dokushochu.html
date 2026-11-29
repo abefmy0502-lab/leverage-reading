@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>読書中：集中モードと読書の時間｜orime の説明書 8</title>
+<meta name="description" content="orime の「読む」は、時間を決めて本に向き合うための画面です。画面に出るのは、表紙と書名と時間だけ。読む時間を終えたら、その場で一行メモを残せます。読んだ時間は、本ごとに記録に残ります。">
+<link rel="canonical" href="https://orime.vercel.app/guide/dokushochu">
+<meta property="og:type" content="article"><meta property="og:site_name" content="orime"><meta property="og:title" content="読書中：集中モードと読書の時間｜orime の説明書 8"><meta property="og:description" content="orime の「読む」は、時間を決めて本に向き合うための画面です。画面に出るのは、表紙と書名と時間だけ。読む時間を終えたら、その場で一行メモを残せます。読んだ時間は、本ごとに記録に残ります。"><meta property="og:url" content="https://orime.vercel.app/guide/dokushochu"><meta property="og:image" content="https://orime.vercel.app/guide/img/08-header.webp"><meta property="og:locale" content="ja_JP"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f7f3ec" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#1f1c19" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon-32.png" sizes="32x32"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style>:root{--bg:#f7f3ec;--surface:#fffdf9;--text:#2f2a23;--text-2:#5d5446;--text-3:#7a705f;--line:#e2d9c7;--accent:#8a4b2a;--accent-ink:#fffdf9;--fill:#efe8dc;--serif:"Hiragino Mincho ProN","Noto Serif JP","Yu Mincho",serif;--sans:-apple-system,"Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif;color-scheme:light dark}@media (prefers-color-scheme:dark){:root{--bg:#1f1c19;--surface:#2a2622;--text:#f1ebe2;--text-2:#cfc5b6;--text-3:#a89e8e;--line:#3d3730;--accent:#d9a27c;--accent-ink:#1f1c19;--fill:#2f2a25}}*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:17px;line-height:1.9;word-break:auto-phrase;line-break:strict;overflow-wrap:anywhere}a{color:var(--accent);text-underline-offset:3px}.bar{max-width:760px;margin:0 auto;padding:16px;display:flex;align-items:center;justify-content:space-between;gap:16px}.bar a.logo{display:inline-flex;min-height:44px;align-items:center}.bar img{height:24px;width:auto;display:block}.bar .get{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:12px;color:var(--text);text-decoration:none;font-size:15px;font-weight:600}main{max-width:760px;margin:0 auto;padding:0 16px 48px}.crumb{margin:8px 0 16px;font-size:13px;color:var(--text-3)}.crumb a{color:var(--text-3)}h1{font-family:var(--serif);font-weight:700;font-size:28px;line-height:1.5;margin:0 0 8px;text-wrap:balance}.meta{margin:0 0 24px;font-size:13px;color:var(--text-3)}h2{font-family:var(--serif);font-weight:700;font-size:22px;line-height:1.55;margin:48px 0 12px;padding-top:16px;border-top:1px solid var(--line);text-wrap:balance}h3{font-size:18px;line-height:1.6;margin:32px 0 8px}p{margin:0 0 12px}ul,ol{margin:0 0 16px;padding-left:1.4em}li{margin:4px 0}strong{font-weight:700}figure{margin:24px 0}figure img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line);background:var(--fill)}.hero{margin:0 0 24px}.note{font-size:13px;color:var(--text-3);margin:-12px 0 24px}hr{border:0;border-top:1px solid var(--line);margin:32px 0}.cta{margin:32px 0 8px}.cta a{display:flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;border-radius:12px;background:var(--accent);color:var(--accent-ink);font-weight:700;text-decoration:none}.closing{font-family:var(--serif);font-size:20px;line-height:1.7;margin:32px 0 0}.toc{margin:48px 0 0;padding:24px;background:var(--surface);border:1px solid var(--line);border-radius:12px}.toc h2{margin:0 0 8px;padding:0;border:0;font-size:18px}.toc ol{margin:0;padding-left:1.6em}.toc li{margin:8px 0;line-height:1.6}.toc [aria-current]{font-weight:700;color:var(--text);text-decoration:none}.pager{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:24px 0 0}.pager a{display:block;padding:12px 16px;min-height:44px;border:1px solid var(--line);border-radius:12px;text-decoration:none;color:var(--text);font-size:15px;line-height:1.6}.pager span{display:block;font-size:12px;color:var(--text-3)}.pager .next{text-align:right;grid-column:2}footer{max-width:760px;margin:0 auto;padding:24px 16px 48px;font-size:13px;color:var(--text-3);border-top:1px solid var(--line)}footer a{color:var(--text-3);display:inline-block;min-height:44px;line-height:44px;margin-right:16px}@media (min-width:768px){h1{font-size:34px}main,.bar,footer{padding-left:32px;padding-right:32px}}</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"読書中：集中モードと読書の時間","description":"orime の「読む」は、時間を決めて本に向き合うための画面です。画面に出るのは、表紙と書名と時間だけ。読む時間を終えたら、その場で一行メモを残せます。読んだ時間は、本ごとに記録に残ります。","image":"https://orime.vercel.app/guide/img/08-header.webp","datePublished":"2026-11-29","dateModified":"2026-11-29","inLanguage":"ja","mainEntityOfPage":"https://orime.vercel.app/guide/dokushochu","author":{"@type":"Organization","name":"orime","url":"https://orime.vercel.app/lp"},"publisher":{"@type":"Organization","name":"orime","logo":{"@type":"ImageObject","url":"https://orime.vercel.app/logo-lockup.png"}},"about":{"@type":"SoftwareApplication","name":"orime","applicationCategory":"LifestyleApplication","operatingSystem":"iOS"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"orime","item":"https://orime.vercel.app/lp"},{"@type":"ListItem","position":2,"name":"orime の説明書","item":"https://orime.vercel.app/guide/"},{"@type":"ListItem","position":3,"name":"読書中：集中モードと読書の時間","item":"https://orime.vercel.app/guide/dokushochu"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"読書中の本の画面で、何ができますか？","acceptedAnswer":{"@type":"Answer","text":"読みながら、心が動いた一行をメモに残せます。いちばん大事なのは「メモを書く」です。\nほかに、こんなことができます。\n読む：集中モードで、時間を決めて読む\nこの本から得たいこと：積読のときに書いた目的が、メモの上に出ます。押すと読書計画で直せます\n読んだところ：どのページまで読んだかを残せます。電子書籍は%でも残せます\nこの本に相談する：その 1 冊に絞って相談します\nメモの書き方は「メモの書き方：一行でいい」の回でくわしく説明しています。"}},{"@type":"Question","name":"「読む」は、どこにありますか？","acceptedAnswer":{"@type":"Answer","text":"2 か所にあります。\n読書中の本の詳細の、表紙と書名の下\nホームの「いま読んでいる本」の行の、「メモを書く」の右\n押すと、始める前のシートが開きます。上に書名が出るので、何冊か並行して読んでいても、どの本か分かります。"}},{"@type":"Question","name":"タイマーと計測は、どう違いますか？","acceptedAnswer":{"@type":"Answer","text":"タイマーは、時間を決めて読みます。計測は、決めずに読みます。\nタイマー：15・30・45・60 分から選びます\n時刻まで：おわる時刻を決めます。「21 分 読めます」のように、読める時間がすぐ下に出ます\n計測：時間を決めずに、読んだ時間だけを測ります\n選んだら「はじめる」を押します。\n前に選んだ形を覚えているので、2 回目からは「はじめる」を押すだけで始まります。\nたとえば、電車で乗り換えの駅まで読みたいとき。\n「時刻まで」で着く時刻を入れておけば、その時刻まで読めます。"}},{"@type":"Question","name":"読んでいる間は、どんな画面ですか？","acceptedAnswer":{"@type":"Answer","text":"暗く落ち着いた画面に、表紙・書名・時間だけが出ます。\n時間は分単位です。秒は出しません。\nタイマーは細い輪がゆっくり減り、計測は淡い光がゆっくり明滅します。\n読んでいる間、画面は暗くなりません。"}},{"@type":"Question","name":"読みながら、メモは書けますか？","acceptedAnswer":{"@type":"Answer","text":"書けます。下の「メモ」を押すと、メモを書くシートが開きます。\nメモを書いている間も、時間は止まりません。\n保存すると、集中モードに戻ります。"}},{"@type":"Question","name":"おわるときは、どうしますか？","acceptedAnswer":{"@type":"Answer","text":"「おわる」を、約 1 秒長く押します。\n押している間、ボタンの周りの輪が一周します。軽く触れただけでは止まりません。\n読んでいる途中で、うっかり終わらせないためです。\n止めたいだけなら「一時停止」を押します。一時停止中は、「おわる」を 1 回押すだけで終われます。"}},{"@type":"Question","name":"タイマーが終わったら、どうなりますか？","acceptedAnswer":{"@type":"Answer","text":"音は鳴らず、間をあけて 3 回、端末が震えます。画面の地も、少しだけ明るくなります。\nそのまま続けたいときは「続けて読む」を押すと、計測に切り替わって続きから測ります。"}},{"@type":"Question","name":"おわったあとは、何が出ますか？","acceptedAnswer":{"@type":"Answer","text":"「今日 N 分 読みました」と出ます。その日にこの本を読んだ時間の合計です。\n前の日にも読んでいれば、その下に小さく「この本で これまで …」も出ます。\nその下に 3 つの操作があります。\nメモを書く：「いま読んだところで、心に残った 1 行は？」と聞かれます\n写真で共有：読んだ記録を 1 枚の画像にします\n閉じる\n読んでいる間にメモを書いた回は、「メモ N 件」が出て、主ボタンが「閉じる」になります。\n30 秒より短いときは、記録しません。\n計測で 2 時間を超えた回は、「止め忘れていたら、この回を記録から外す」も出ます。"}},{"@type":"Question","name":"途中でアプリを閉じても、大丈夫ですか？","acceptedAnswer":{"@type":"Answer","text":"大丈夫です。時間は始めた時刻から数えるので、裏に回しても正しく測れます。\nアプリを開き直すと、続きから再開します。\n1 回に測れるのは 6 時間までです。"}},{"@type":"Question","name":"読んだ時間は、どこで見られますか？","acceptedAnswer":{"@type":"Answer","text":"2 か所で見られます。\n本の詳細：開始日の下に「読書の時間 2 時間 5 分」のように、その本の合計が出ます\n振り返り › 記録：「読書の時間」で、週ごとの棒・今月とこれまでの合計・分野ごと・本ごとの時間が見られます\nどんな分野に、どの本に、どれだけ時間をかけたか。後から落ち着いて見返せます。\n記録の見方は「振り返り：忘れた頃に、戻ってくる」の回でくわしく説明しています。"}},{"@type":"Question","name":"読む時間の目安とは、何ですか？","acceptedAnswer":{"@type":"Answer","text":"この本に、どのくらいの時間をかけるかの目安です。\n「読む」の右の「読む時間の目安 ▾」から、1・2・3・5・8 時間で選べます。\n決めると、本の詳細に「読書の時間 4 時間 20 分 / 目安 5 時間」のように並んで出ます。\n並べて見るだけです。%や「あと N 分」、届いたときの知らせは出しません。"}},{"@type":"Question","name":"連続日数や目標は、出ませんか？","acceptedAnswer":{"@type":"Answer","text":"出しません。\n連続日数・順位・バッジ・%は、どの画面にもありません。\n読書は、時間を積むことが目的ではないからです。\n読んで、一行を残して、行動に移す。時間の記録は、そのための振り返りの材料です。"}}]}</script>
+</head><body>
+<header class="bar"><a class="logo" href="/lp?utm_source=guide&amp;utm_medium=manual&amp;utm_campaign=logo" aria-label="orime のトップ"><picture><source srcset="/brand/orime-lockup-dark.svg" media="(prefers-color-scheme: dark)"><img src="/brand/orime-lockup.svg" alt="orime" width="96" height="24"></picture></a><a class="get" href="https://apps.apple.com/jp/app/id6821277760?ct=guide_bookDetailReading">App Store で入手</a></header>
+<main>
+<p class="crumb"><a href="/lp">orime</a> › <a href="/guide/">説明書</a> › 読書中：集中モードと読書の時間</p>
+<article>
+<h1>読書中：集中モードと読書の時間</h1>
+<p class="meta">orime の説明書 8</p>
+<figure class="hero"><img src="/guide/img/08-header.webp" width="1280" height="670" alt="見出しの画像：読書中：集中モードと読書の時間" fetchpriority="high" decoding="async"></figure>
+<p>orime の「読む」は、時間を決めて本に向き合うための画面です。</p>
+<p>画面に出るのは、表紙と書名と時間だけ。</p>
+<p>読む時間を終えたら、その場で一行メモを残せます。読んだ時間は、本ごとに記録に残ります。</p>
+<h2>この記事のポイント</h2>
+<ul>
+<li>「読む」で、時間を決めて（タイマー）か、決めずに（計測）読めます</li>
+<li>読んでいる間は、表紙と時間だけの静かな画面になります</li>
+<li>読んだ時間は本ごとに残り、記録で見返せます</li>
+</ul>
+<figure><img src="/guide/img/fig-focus.webp" width="1280" height="924" alt="図：時間を決めて、読む。 読んでいる間の画面は、表紙と書名と時間だけ。" loading="lazy" decoding="async"></figure>
+<h2>読書中の本の画面で、何ができますか？</h2>
+<p>読みながら、心が動いた一行をメモに残せます。いちばん大事なのは「メモを書く」です。</p>
+<p>ほかに、こんなことができます。</p>
+<ul>
+<li><strong>読む</strong>：集中モードで、時間を決めて読む</li>
+<li><strong>この本から得たいこと</strong>：積読のときに書いた目的が、メモの上に出ます。押すと読書計画で直せます</li>
+<li><strong>読んだところ</strong>：どのページまで読んだかを残せます。電子書籍は%でも残せます</li>
+<li><strong>この本に相談する</strong>：その 1 冊に絞って相談します</li>
+</ul>
+<p>メモの書き方は「メモの書き方：一行でいい」の回でくわしく説明しています。</p>
+<figure><img src="/guide/img/08-detail.webp" width="780" height="1688" alt="orime の画面の見本：読書中の本の画面で、何ができますか？" loading="lazy" decoding="async"></figure>
+<p class="note">画面は見本です。</p>
+<h2>「読む」は、どこにありますか？</h2>
+<p>2 か所にあります。</p>
+<ul>
+<li>読書中の本の詳細の、表紙と書名の下</li>
+<li>ホームの「いま読んでいる本」の行の、「メモを書く」の右</li>
+</ul>
+<p>押すと、始める前のシートが開きます。上に書名が出るので、何冊か並行して読んでいても、どの本か分かります。</p>
+<h2>タイマーと計測は、どう違いますか？</h2>
+<p>タイマーは、時間を決めて読みます。計測は、決めずに読みます。</p>
+<ul>
+<li><strong>タイマー</strong>：15・30・45・60 分から選びます</li>
+<li><strong>時刻まで</strong>：おわる時刻を決めます。「21 分 読めます」のように、読める時間がすぐ下に出ます</li>
+<li><strong>計測</strong>：時間を決めずに、読んだ時間だけを測ります</li>
+</ul>
+<p>選んだら「はじめる」を押します。</p>
+<p>前に選んだ形を覚えているので、2 回目からは「はじめる」を押すだけで始まります。</p>
+<p>たとえば、電車で乗り換えの駅まで読みたいとき。</p>
+<p>「時刻まで」で着く時刻を入れておけば、その時刻まで読めます。</p>
+<h2>読んでいる間は、どんな画面ですか？</h2>
+<p>暗く落ち着いた画面に、表紙・書名・時間だけが出ます。</p>
+<p>時間は分単位です。秒は出しません。</p>
+<p>タイマーは細い輪がゆっくり減り、計測は淡い光がゆっくり明滅します。</p>
+<p>読んでいる間、画面は暗くなりません。</p>
+<figure><img src="/guide/img/08-focus.webp" width="780" height="1688" alt="orime の画面の見本：読んでいる間は、どんな画面ですか？" loading="lazy" decoding="async"></figure>
+<p class="note">画面は見本です。</p>
+<h2>読みながら、メモは書けますか？</h2>
+<p>書けます。下の「メモ」を押すと、メモを書くシートが開きます。</p>
+<p>メモを書いている間も、時間は止まりません。</p>
+<p>保存すると、集中モードに戻ります。</p>
+<h2>おわるときは、どうしますか？</h2>
+<p>「おわる」を、約 1 秒長く押します。</p>
+<p>押している間、ボタンの周りの輪が一周します。軽く触れただけでは止まりません。</p>
+<p>読んでいる途中で、うっかり終わらせないためです。</p>
+<p>止めたいだけなら「一時停止」を押します。一時停止中は、「おわる」を 1 回押すだけで終われます。</p>
+<h2>タイマーが終わったら、どうなりますか？</h2>
+<p>音は鳴らず、間をあけて 3 回、端末が震えます。画面の地も、少しだけ明るくなります。</p>
+<p>そのまま続けたいときは「続けて読む」を押すと、計測に切り替わって続きから測ります。</p>
+<h2>おわったあとは、何が出ますか？</h2>
+<p>「今日 N 分 読みました」と出ます。その日にこの本を読んだ時間の合計です。</p>
+<p>前の日にも読んでいれば、その下に小さく「この本で これまで …」も出ます。</p>
+<p>その下に 3 つの操作があります。</p>
+<ul>
+<li><strong>メモを書く</strong>：「いま読んだところで、心に残った 1 行は？」と聞かれます</li>
+<li><strong>写真で共有</strong>：読んだ記録を 1 枚の画像にします</li>
+<li><strong>閉じる</strong></li>
+</ul>
+<p>読んでいる間にメモを書いた回は、「メモ N 件」が出て、主ボタンが「閉じる」になります。</p>
+<p>30 秒より短いときは、記録しません。</p>
+<p>計測で 2 時間を超えた回は、「止め忘れていたら、この回を記録から外す」も出ます。</p>
+<h2>途中でアプリを閉じても、大丈夫ですか？</h2>
+<p>大丈夫です。時間は始めた時刻から数えるので、裏に回しても正しく測れます。</p>
+<p>アプリを開き直すと、続きから再開します。</p>
+<p>1 回に測れるのは 6 時間までです。</p>
+<h2>読んだ時間は、どこで見られますか？</h2>
+<p>2 か所で見られます。</p>
+<ul>
+<li><strong>本の詳細</strong>：開始日の下に「読書の時間 2 時間 5 分」のように、その本の合計が出ます</li>
+<li><strong>振り返り › 記録</strong>：「読書の時間」で、週ごとの棒・今月とこれまでの合計・分野ごと・本ごとの時間が見られます</li>
+</ul>
+<p>どんな分野に、どの本に、どれだけ時間をかけたか。後から落ち着いて見返せます。</p>
+<p>記録の見方は「振り返り：忘れた頃に、戻ってくる」の回でくわしく説明しています。</p>
+<figure><img src="/guide/img/08-time.webp" width="780" height="1688" alt="orime の画面の見本：読んだ時間は、どこで見られますか？" loading="lazy" decoding="async"></figure>
+<p class="note">画面は見本です。</p>
+<h2>読む時間の目安とは、何ですか？</h2>
+<p>この本に、どのくらいの時間をかけるかの目安です。</p>
+<p>「読む」の右の「読む時間の目安 ▾」から、1・2・3・5・8 時間で選べます。</p>
+<p>決めると、本の詳細に「読書の時間 4 時間 20 分 / 目安 5 時間」のように並んで出ます。</p>
+<p>並べて見るだけです。%や「あと N 分」、届いたときの知らせは出しません。</p>
+<h2>連続日数や目標は、出ませんか？</h2>
+<p>出しません。</p>
+<p>連続日数・順位・バッジ・%は、どの画面にもありません。</p>
+<p>読書は、時間を積むことが目的ではないからです。</p>
+<p>読んで、一行を残して、行動に移す。時間の記録は、そのための振り返りの材料です。</p>
+<h2>まず、何から始めればいいですか？</h2>
+<p>読書中の本で「読む」を押し、タイマーを 15 分にして「はじめる」を押してみてください。</p>
+<p>おわったら、心に残った一行だけをメモに残します。それで十分です。</p>
+<hr>
+<p class="closing">今日の一行が、いつかのあなたの答えになる。</p>
+<p class="cta"><a href="https://apps.apple.com/jp/app/id6821277760?ct=guide_bookDetailReading">App Store で orime を入手</a></p>
+<p class="meta">書いた日：2026年11月29日／アプリの版：11月29日の更新</p>
+
+</article>
+<nav class="pager" aria-label="前後の記事"><a class="prev" href="/guide/tsundoku"><span>前の記事</span>積読と読書計画シート：読む前に、得たいことを 1 行</a><a class="next" href="/guide/dokuryo"><span>次の記事</span>読了：3 つの問いと答え合わせ</a></nav>
+<nav class="toc" aria-label="orime の説明書の目次"><h2>orime の説明書</h2><ol start="0"><li><a href="/guide/">orime とは？ 読んだ本と、会話できる読書メモアプリ</a></li><li><a href="/guide/soudan">相談：読んだ本に、自分のメモから答えてもらう</a></li><li><a href="/guide/memo">メモの書き方：一行でいい</a></li><li><a href="/guide/hon-wo-ireru">本を入れる：検索・バーコード・本棚の写真・引越し</a></li><li><a href="/guide/koudou">行動：読んだら、一歩</a></li><li><a href="/guide/furikaeri">振り返り：忘れた頃に、戻ってくる</a></li><li><a href="/guide/ai-sensho">AI 選書：実在する本だけをすすめる</a></li><li><a href="/guide/tsundoku">積読と読書計画シート：読む前に、得たいことを 1 行</a></li><li><a aria-current="page">読書中：集中モードと読書の時間</a></li><li><a href="/guide/dokuryo">読了：3 つの問いと答え合わせ</a></li><li><a href="/guide/plan">無料プランとプラン・トークン</a></li></ol></nav>
+</main>
+<footer><a href="/lp">orime</a><a href="/legal/terms">利用規約</a><a href="/legal/privacy">プライバシーポリシー</a></footer>
+</body></html>

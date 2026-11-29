@@ -15,6 +15,11 @@
 
 どれも URL が空のあいだは出ない。
 
+## orime のサイトにも同じ説明書（2026-11-29）
+
+- 同じ 11 本を https://orime.vercel.app/guide/ に載せた（`node scripts/guide-site.mjs`・下書きを直したら流し直してコミット）。note を待たずに、AI の検索（llms.txt・sitemap.xml・FAQPage の構造化データ）から orime を見つけてもらうため。
+- 正規の URL（canonical）はサイトのページ。note に出したら、`note-links.json` の home を入れると、サイトの「はじめに」の下に「note でも読めます」が出る。
+
 ## URL の入れ方（オーナー・1 分）
 
 1. `public/note-links.json` を開く
