@@ -151,6 +151,6 @@ orime の「読む」は、時間を決めて本に向き合うための画面�
 今日の一行が、いつかのあなたの答えになる。
 
 orime を入れる → https://orime.vercel.app/lp?utm_source=note&utm_medium=manual&utm_campaign=bookDetailReading
-説明書の目次 → 【orime とは？ の URL】
+説明書の目次 → https://note.com/orime_app
 
-書いた日：【公開日】／アプリの版：11月29日の更新
+書いた日：2026年11月29日／アプリの版：11月29日の更新
