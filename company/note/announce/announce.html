@@ -1,62 +1,91 @@
 <!doctype html>
-<!-- 📘 note の説明書の連載を X・Threads で知らせる画像（2026-11-29 オーナー「X とスレッズには画像をつけたい」）。
-     見出し画像（company/note/manual/header/header.html）と同じ組み＝紙の帯・墨の明朝・本物の写真（P4＝開いた本・表紙なし）。
+<!-- 📘 note の説明書の連載を X・Threads で知らせる画像（2026-11-29 オーナー「日程表ではなく、いい感じのイラストか図」）。
+     芯「今日の一行が、いつかのあなたの答えになる」をそのまま絵に: 今日残した一行のメモ → 時間（点線の弧）→ 3 か月後の相談の答えがその一行を引く。
+     説明書の図（company/note/manual/figures/fig.css）と同じ世界＝生成りの紙・墨・明朝・栗色の細い線。
      ?k=x（1600×900）・?k=th（1080×1350）。書き出し: node scripts/note-announce.mjs -->
 <html lang="ja"><head><meta charset="utf-8">
 <style>
-:root{--paper:#f7f3ec;--ink:#2f2a23;--ink2:#5d5446;--ink3:#7a705f;--line:#ddd3c1;--serif:"Noto Serif JP","Hiragino Mincho ProN",serif;--sans:"Noto Sans JP","Hiragino Sans",sans-serif}
+:root{--paper:#f7f3ec;--card:#fffdf9;--ink:#2f2a23;--ink2:#5d5446;--ink3:#7a705f;--line:#e2d9c7;--accent:#8a4b2a;--accent-soft:#f1e4da;--serif:"Noto Serif JP","Hiragino Mincho ProN",serif;--sans:"Noto Sans JP","Hiragino Sans",sans-serif}
 html,body{margin:0}
-[hidden]{display:none!important}
-.st{position:relative;overflow:hidden;background:var(--paper);font-family:var(--sans);color:var(--ink)}
-.photo{position:absolute;background:url(../../appstore-screenshots/photos/P4.webp) center 30%/cover no-repeat;filter:saturate(.86) brightness(1.02)}
-.no{color:var(--ink3);letter-spacing:.08em;margin:0}
+.st{position:relative;overflow:hidden;background:var(--paper);font-family:var(--sans);color:var(--ink);word-break:auto-phrase;line-break:strict}
 .h{font-family:var(--serif);font-weight:700;line-height:1.38;margin:0;letter-spacing:.01em}
-.list{list-style:none;margin:0;padding:0}
-.list li{display:flex;border-top:1px solid var(--line);color:var(--ink2);letter-spacing:.04em}
-.list li:last-child{border-bottom:1px solid var(--line)}
-.list .d{color:var(--ink3);flex:none;font-variant-numeric:tabular-nums}
-.list .today{color:var(--ink);font-weight:700}
-.list .today .d{color:var(--ink)}
-/* X 1600×900: 左に文と一覧・右に写真 */
+.s{color:var(--ink2);margin:0;letter-spacing:.05em}
+/* 今日の一行（紙の切れ端） */
+.memo{position:absolute;background:var(--card);border:2px solid var(--line);border-radius:12px;box-sizing:border-box}
+.memo .lab{margin:0;color:var(--ink3);letter-spacing:.06em}
+.memo .q{margin:0;font-family:var(--serif);font-weight:700;color:var(--ink);line-height:1.5}
+.memo .m{margin:0;color:var(--ink3);font-variant-numeric:tabular-nums}
+.memo .mark{background:linear-gradient(transparent 62%,var(--accent-soft) 62%)}
+/* 相談 */
+.chat{position:absolute;display:flex;flex-direction:column}
+.ask{align-self:flex-end;background:var(--ink);color:var(--paper);border-radius:12px;box-sizing:border-box}
+.ans{background:var(--card);border:2px solid var(--line);border-radius:12px;box-sizing:border-box;color:var(--ink2);line-height:1.7}
+.ans b{color:var(--accent);font-weight:700}
+.arc{position:absolute;overflow:visible}
+.arc path{fill:none;stroke:var(--accent);stroke-width:2.5;stroke-linecap:round;stroke-dasharray:2 12}
+.arc .head{stroke-dasharray:none;stroke-width:2.5}
+.when{position:absolute;color:var(--accent);letter-spacing:.08em;margin:0}
+.foot{position:absolute;display:flex;align-items:center;justify-content:space-between;color:var(--ink3);letter-spacing:.06em}
+.foot img{display:block}
+
+/* X 1600×900 */
 .x{width:1600px;height:900px}
-.x .photo{top:0;right:0;width:560px;height:900px}
-.x .cap{position:absolute;left:96px;top:0;bottom:0;width:880px;display:flex;flex-direction:column;justify-content:center}
-.x .no{font-size:26px;margin-bottom:24px}
+.x .head{position:absolute;left:96px;top:84px}
 .x .h{font-size:64px}
-.x .list{margin-top:40px;columns:2;column-gap:48px}
-.x .list li{font-size:24px;padding:11px 0;break-inside:avoid}
-.x .list .d{width:96px}
-/* Threads 1080×1350: 上に写真・下に文と一覧 */
+.x .s{font-size:28px;margin-top:18px}
+.x .memo{left:96px;top:430px;width:520px;padding:32px 36px;transform:rotate(-2deg)}
+.x .memo .lab{font-size:20px;margin-bottom:14px}
+.x .memo .q{font-size:40px;white-space:nowrap}
+.x .memo .m{font-size:20px;margin-top:16px}
+.x .arc{left:630px;top:360px;width:330px;height:170px}
+.x .when{left:740px;top:330px;font-size:24px}
+.x .chat{left:960px;top:410px;width:544px;gap:16px}
+.x .ask{font-size:22px;padding:16px 22px;white-space:nowrap}
+.x .ans{font-size:22px;padding:24px 28px}
+.x .foot{left:96px;right:96px;bottom:64px;font-size:22px}
+.x .foot img{height:34px}
+
+/* Threads 1080×1350 */
 .th{width:1080px;height:1350px}
-.th .photo{top:0;left:0;width:1080px;height:300px}
-.th .cap{position:absolute;left:88px;right:88px;top:300px;bottom:24px;display:flex;flex-direction:column;justify-content:center}
-.th .no{font-size:28px;margin-bottom:24px}
-.th .h{font-size:68px}
-.th .list{margin-top:36px}
-.th .list li{font-size:28px;padding:11px 0}
-.th .list .d{width:120px}
+.th .head{position:absolute;left:88px;right:88px;top:96px}
+.th .h{font-size:72px}
+.th .s{font-size:30px;margin-top:20px}
+.th .memo{left:88px;top:390px;width:600px;padding:34px 38px;transform:rotate(-2deg)}
+.th .memo .lab{font-size:22px;margin-bottom:14px}
+.th .memo .q{font-size:44px;white-space:nowrap}
+.th .memo .m{font-size:22px;margin-top:16px}
+.th .arc{left:330px;top:660px;width:300px;height:140px}
+.th .when{left:500px;top:690px;font-size:26px}
+.th .chat{left:200px;right:88px;top:820px;gap:16px}
+.th .ask{font-size:26px;padding:18px 24px;max-width:600px}
+.th .ans{font-size:26px;padding:26px 30px}
+.th .foot{left:88px;right:88px;bottom:72px;font-size:24px}
+.th .foot img{height:36px}
 </style></head><body>
 <div class="st" id="st">
-  <div class="photo"></div>
-  <div class="cap">
-    <p class="no">orime の説明書｜note</p>
-    <p class="h">読んだ本の使い方を、<br>毎日 1 本ずつ。</p>
-    <ul class="list">
-      <li class="today"><span class="d">11/29</span>orime とは？・相談</li>
-      <li><span class="d">11/30</span>メモの書き方</li>
-      <li><span class="d">12/1</span>本を入れる</li>
-      <li><span class="d">12/2</span>行動</li>
-      <li><span class="d">12/3</span>振り返り</li>
-      <li><span class="d">12/4</span>AI 選書</li>
-      <li><span class="d">12/5</span>積読と読書計画シート</li>
-      <li><span class="d">12/6</span>読書中と集中モード</li>
-      <li><span class="d">12/7</span>読了</li>
-      <li><span class="d">12/8</span>無料プランとプラン</li>
-    </ul>
+  <div class="head"><p class="h">読んだ本と、会話できる。</p><p class="s">今日の一行が、いつかのあなたの答えになる。</p></div>
+
+  <div class="memo"><p class="lab">今日の一行</p><p class="q"><span class="mark">まず、問いを立てる。</span></p><p class="m">p.33 · 8/27</p></div>
+
+  <svg class="arc" id="arc"></svg>
+  <p class="when">3 か月後</p>
+
+  <div class="chat">
+    <div class="ask">新しい企画、どこから手をつければいい？</div>
+    <div class="ans"><b>8/27 のあなたのメモ</b>に「まず、問いを立てる」とあります。この企画で答えたい問いを、<span style="white-space:nowrap">1 つ</span>書いてみませんか。</div>
   </div>
+
+  <div class="foot"><img src="../../../public/brand/orime-lockup.svg" alt=""><span>orime の説明書を、note で毎日 1 本</span></div>
 </div>
 <script>
 const k = new URLSearchParams(location.search).get('k') || 'x';
 document.getElementById('st').classList.add(k);
+const arc = document.getElementById('arc');
+// X: 左のメモの右上 → 右の答えへ、上に膨らむ弧。Threads: メモの右下 → 下の答えへ、右に膨らむ弧。
+const d = k === 'x'
+  ? { box: '0 0 330 170', path: 'M10 120 C 90 10, 230 10, 320 110', head: 'M300 104 L320 110 L318 88' }
+  : { box: '0 0 300 140', path: 'M20 10 C 20 110, 200 90, 290 130', head: 'M268 132 L290 130 L276 112' };
+arc.setAttribute('viewBox', d.box);
+arc.innerHTML = `<path d="${d.path}"/><path class="head" d="${d.head}"/>`;
 </script>
 </body></html>
