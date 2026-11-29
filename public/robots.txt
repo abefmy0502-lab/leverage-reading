@@ -1,5 +1,6 @@
 User-agent: *
 Allow: /
 Disallow: /legal/sct
+Disallow: /note-kit/
 
 Sitemap: https://orime.vercel.app/sitemap.xml

@@ -1,9 +1,9 @@
 # note に貼る作業を Claude in Chrome に任せる指示文（2026-11-29）
 
 **前提**
-- Mac で `git pull` 済み。
+- 画像を入れるときだけ、Mac で `git pull` 済みの `company/note/manual/images/` を使う。
 - Chrome で note.com にログイン済み。
-- 拡張機能の設定で「ファイルの URL へのアクセスを許可」をオン（ローカルの publish/NN.html を開くため）。
+- 貼る元のページは orime のサイトにも置いた（https://orime.vercel.app/note-kit/NN.html・検索には出さない）。Claude in Chrome は file:// を開けないので、こちらを使う。
 
 **Claude in Chrome にできないこと**
 - 画像の取り込み（ファイルを選ぶ画面）。見出し画像と本文の画像は、オーナーが Finder の `company/note/manual/images/` からドラッグする。
@@ -15,7 +15,7 @@
 
 note の記事を 1 本、下書きとして作ってください。「公開」は押さず、「下書き保存」までにしてください。
 
-1. 新しいタブで file:///Users/【Mac のユーザー名】/【リポジトリの場所】/leverage-reading/company/note/manual/publish/00.html を開く（場所が分からなければ私に聞く）。
+1. 新しいタブで https://orime.vercel.app/note-kit/00.html を開く。
 2. 自分の note のプロフィールの URL（https://note.com/◯◯◯）を確かめる。本文の中の https://note.com/orime_app と違えば、貼ったあとに本文の中のそれを自分の URL に直す。
 3. 別のタブで https://note.com/notes/new を開き、テキストの記事を作る。
 4. 00.html の「題」の文をそのまま note の題に入れる。
