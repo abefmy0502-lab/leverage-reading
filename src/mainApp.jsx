@@ -11,6 +11,7 @@ import { initSentry } from './lib/sentry';
 import { initNative, hideSplashWhenReady } from './lib/native';
 import { APP_READY_EVENT, isAppReady } from './lib/appReady';
 import { installViewportFit } from './lib/viewportFit';
+import { installKeepFocusVisible } from './lib/keepFocusVisible';
 import { Capacitor } from '@capacitor/core';
 import { prefetchAppParts } from './components/lazyParts';
 import { installPressFeedback } from './lib/pressFeedback';
@@ -37,6 +38,8 @@ export function mount(rootEl) {
   hideSplashWhenReady({ isReady: isAppReady, readyEvent: APP_READY_EVENT });
   // キーボードを開いても、画面を見えている範囲に合わせる（Web だけ・2026-11-15）。
   installViewportFit({ native: Capacitor.isNativePlatform() });
+  // iPhone のアプリは、キーボードが開いたら入力欄を中の箱で見える所へ送る（ページは動かさない・2026-11-29）。
+  installKeepFocusVisible({ native: Capacitor.isNativePlatform() });
 
   // 👆 指で押した瞬間に押した形を出す（:active が遅れる／付かない端末のため・lib/pressFeedback.js）。
   installPressFeedback();

@@ -3,7 +3,8 @@
   "appName": "orime",
   "webDir": "dist",
   "ios": {
-    "contentInset": "never"
+    "contentInset": "never",
+    "scrollEnabled": false
   },
   "plugins": {
     "SplashScreen": {

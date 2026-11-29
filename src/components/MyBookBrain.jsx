@@ -3314,6 +3314,7 @@ export default function MyBookBrain({ onOpenBook, books = [], onAddAction, onBoo
             )}
             <textarea
               ref={inputRef}
+              data-keep-focus-own=""
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onFocus={onInputFocus}
