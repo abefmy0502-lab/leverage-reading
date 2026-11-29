@@ -3,7 +3,7 @@ import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { useAuth } from './useAuth';
 import { LIMITS, clamp } from '../lib/limits';
 import { isSchemaError } from '../lib/errors';
-import { invalidateKnowledgeCache } from '../lib/ai';
+import { invalidateKnowledgeCache } from '../lib/aiLite';
 import { readLocalTarget, writeLocalTarget, cleanTarget } from '../lib/readTarget';
 import { cleanProgress, readLocalProgress, writeLocalProgress, readLocalArchived, writeLocalArchived } from '../lib/readingProgress';
 import { writeLocalBrief, readLocalBrief } from '../lib/bookBrief';

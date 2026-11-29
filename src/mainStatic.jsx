@@ -16,7 +16,7 @@ const PAGES = {
   sct: lazy(() => import('./legal/SctPage')),
 };
 
-function StaticPage({ route }) {
+function StaticPage({ route, Ready = null }) {
   // 同じ文書の中で（戻る等で）アプリの URL に変わったら、アプリとして読み直す。
   useEffect(() => {
     const onPop = () => {
@@ -25,6 +25,8 @@ function StaticPage({ route }) {
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
   }, [route]);
+  // ビルドのときに書き出した LP（lp.html）の上では、読み込んだ部品をそのまま描く（待つ間の丸を挟まない）。
+  if (Ready) return <Ready />;
   const Page = PAGES[route] || PAGES.lp;
   return (
     <Suspense fallback={<Spinner />}>
@@ -38,11 +40,19 @@ export function mount(rootEl, route) {
   // iOS アプリ（Capacitor）の中で開いたときだけ、端末の部品（状態バー・キーボード）を整える。
   // ブラウザで見る LP には要らないので、別ファイルにして読まない（約 15KB・2026-10-05）。
   if (window.Capacitor?.isNativePlatform?.()) import('./lib/native').then((m) => m.initNative()).catch(() => {});
-  ReactDOM.createRoot(rootEl).render(
+  const render = (Ready = null) => ReactDOM.createRoot(rootEl).render(
     <React.StrictMode>
       <ErrorBoundary>
-        <StaticPage route={route} />
+        <StaticPage route={route} Ready={Ready} />
       </ErrorBoundary>
     </React.StrictMode>
   );
+  // ⚡ ビルドのときに書き出した LP（vite.config.js の prerenderLp・data-prerendered）: 中身はもう見えているので、
+  //   LP の部品を読み終えてから同じ LP を描き直す（先に描くと、待つ間の丸で中身が一瞬消える・2026-11-29）。
+  if (rootEl?.dataset?.prerendered && rootEl.dataset.prerendered === route && route === 'lp') {
+    window.__orimeLpPrerendered = true;
+    import('./pages/Landing').then((m) => render(m.default)).catch(() => render());
+    return;
+  }
+  render();
 }

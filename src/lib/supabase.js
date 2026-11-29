@@ -29,6 +29,30 @@ export const demoScenario = isDemo && typeof window !== 'undefined'
 
 export const isSupabaseConfigured = isDemo || Boolean(supabaseUrl && supabaseAnonKey);
 
+// ⚡ 端末に保存されたログインで先に描いている間（useAuth の storedAuthUser・2026-11-29）は、ログインの印の無い
+//   データの通信（公開の鍵だけ＝本人として読めない）を送らずに失敗させる。ログインの取り直しに失敗したとき、
+//   supabase-js は公開の鍵で送るので、そのまま通すと「本 0 冊」などの空の答えが本物に見えて、端末の控えを
+//   空で上書きしてしまう。本人と確かめられたら、ふだんどおり（ログアウトと分かったときは止めたまま＝ログインして
+//   いなければ読めるデータも無い・次にログインしたら戻る）。
+let holdAnonData = false;
+export function setHoldAnonDataRequests(on) { holdAnonData = Boolean(on); }
+export function isAnonDataRequest(input, init, anonKey = supabaseAnonKey) {
+  const url = typeof input === 'string' ? input : String(input?.url || input || '');
+  if (!/\/(rest|storage|functions)\/v1\//.test(url)) return false;
+  let auth = '';
+  try {
+    const headers = new Headers(init?.headers || (typeof Request !== 'undefined' && input instanceof Request ? input.headers : undefined));
+    auth = headers.get('Authorization') || '';
+  } catch { auth = ''; }
+  return !auth || auth === `Bearer ${anonKey}`;
+}
+export function guardedFetch(input, init) {
+  if (holdAnonData && isAnonDataRequest(input, init)) {
+    return Promise.reject(new TypeError('Failed to fetch (sign-in not confirmed yet)'));
+  }
+  return fetch(input, init);
+}
+
 export const supabase = isDemo
   ? createDemoClient()
   : isSupabaseConfigured
@@ -38,5 +62,6 @@ export const supabase = isDemo
           autoRefreshToken: true,
           detectSessionInUrl: true,
         },
+        global: { fetch: guardedFetch },
       })
     : null;

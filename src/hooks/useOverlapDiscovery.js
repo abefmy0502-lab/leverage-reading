@@ -6,7 +6,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useMemoLinkFinder } from './useMemoLinkFinder';
 import { useToast } from '../components/Toast';
 import { useHaptic } from './useHaptic';
-import { strongOverlap, discoveryMessage } from '../lib/overlapDiscovery';
+// 重なりの判定と文（lib/overlapDiscovery.js＝dialogueWorld ごと）は、メモを保存したときに読む（起動のときに読まない・2026-11-29）。
+const loadDiscovery = () => import('../lib/overlapDiscovery');
 import { openOverlap } from '../lib/overlap';
 import { track } from '../lib/analytics';
 
@@ -38,8 +39,12 @@ export function useOverlapDiscovery({ books }) {
     const p = pending;
     setPending(null);
     if (shownRef.current.has(p.id)) return undefined;
-    const hit = strongOverlap(find({ text: p.text, bookId: p.bookId, memoId: p.id }));
-    if (!hit) return undefined;
+    const found = find({ text: p.text, bookId: p.bookId, memoId: p.id });
+    // 判定の部品は使うときに読む。pending を空にした描き直しでこの効果が走り直すので、読み終えるのを止めない
+    //   （止めると知らせが出なくなる・タイマーと同じ考え）。
+    loadDiscovery().then(({ strongOverlap, discoveryMessage }) => {
+    const hit = strongOverlap(found);
+    if (!hit || shownRef.current.has(p.id)) return;
     shownRef.current.add(p.id);
     // 保存の手応え（✓）が消えるころに出す（重ねない）。タイマーは ref に（pending を空にした描き直しで消さない）
     timerRef.current = setTimeout(() => {
@@ -55,6 +60,7 @@ export function useOverlapDiscovery({ books }) {
         },
       });
     }, 900);
+    }).catch(() => { /* 読めなければ知らせないだけ */ });
     return undefined;
   }, [pending, ready, find, toast, haptic]);
   useEffect(() => () => clearTimeout(timerRef.current), []);

@@ -19,7 +19,9 @@
 //   - 失敗してもトーストは出さない（UX を壊さない）
 //   - 永続化は呼び出し側の saveBook に委譲（useBooks の cache / 楽観的 UI と整合）
 
-import { findIsbnCandidates, findCoverFromGoogleBooks } from './bookSearch';
+// 本の検索（bookSearch.js＝検索と並べ替えの一式）は、表紙を探すときだけ読む（起動のときに読まない・2026-11-29）。
+const findIsbnCandidates = (...args) => import('./bookSearch').then((m) => m.findIsbnCandidates(...args));
+const findCoverFromGoogleBooks = (...args) => import('./bookSearch').then((m) => m.findCoverFromGoogleBooks(...args));
 import {
   checkImageExists,
   normalizeIsbn,

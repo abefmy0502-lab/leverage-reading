@@ -14,7 +14,7 @@ import {
   useMemo,
   useRef,
 } from 'react';
-import { invalidateKnowledgeCache } from '../lib/ai';
+import { invalidateKnowledgeCache } from '../lib/aiLite';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 
 const PHOTO_BUCKET = 'book-memo-photos';

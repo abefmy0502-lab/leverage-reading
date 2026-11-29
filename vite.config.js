@@ -113,6 +113,142 @@ function cspMeta() {
   };
 }
 
+// ⚡ アプリ（mainApp）と LP・規約（mainStatic）の両方が起動に使う部品（React など）を、index.html で先に読ませる
+// （2026-11-29・読み込み時間を短くする）。入口の main.jsx は道を決めてから動的に import するので、ふだんは
+// 「HTML → 入口の JS → その中身を見てやっと React を読みに行く」と 1 往復ぶん待っていた。どちらの道でも使う部品だけを
+// 入れる（アプリだけ・LP だけの部品は入れない＝LP の訪問者にアプリ本体を読ませない）。
+export function sharedStartChunks(bundle) {
+  const chunks = Object.values(bundle || {}).filter((c) => c && c.type === 'chunk');
+  const byFile = new Map(chunks.map((c) => [c.fileName, c]));
+  // mainApp は Rollup がほかの部品とまとめると facadeModuleId が空になるので、中のモジュールで探す。
+  const norm = (id) => String(id || '').replace(/\\/g, '/');
+  const entryOf = (suffix) => chunks.find((c) => norm(c.facadeModuleId).endsWith(suffix))
+    || chunks.find((c) => c.isDynamicEntry && Object.keys(c.modules || {}).some((id) => norm(id).endsWith(suffix)));
+  const closure = (chunk) => {
+    const seen = new Set();
+    const stack = [...(chunk?.imports || [])];
+    while (stack.length) {
+      const f = stack.pop();
+      if (seen.has(f)) continue;
+      seen.add(f);
+      stack.push(...(byFile.get(f)?.imports || []));
+    }
+    return seen;
+  };
+  const app = entryOf('src/mainApp.jsx');
+  const lp = entryOf('src/mainStatic.jsx');
+  if (!app || !lp) return [];
+  const html = chunks.find((c) => c.isEntry);
+  const already = html ? closure(html) : new Set(); // 入口がもう静的に読むもの（Vite が入れる）は重ねない
+  if (html) already.add(html.fileName);
+  const inLp = closure(lp);
+  return [...closure(app)].filter((f) => inLp.has(f) && !already.has(f)).sort();
+}
+function preloadSharedStart() {
+  let base = '/';
+  return {
+    name: 'preload-shared-start',
+    apply: 'build',
+    configResolved(config) { base = config.base || '/'; },
+    transformIndexHtml: {
+      order: 'post',
+      handler(html, ctx) {
+        try {
+          const files = sharedStartChunks(ctx.bundle);
+          if (!files.length) return html;
+          const links = files.map((f) => `<link rel="modulepreload" crossorigin href="${base}${f}">`).join('\n    ');
+          return html.replace('</head>', `    ${links}\n  </head>`);
+        } catch {
+          return html; // 分からなければ入れない（ビルドは止めない・入れなくても動く）
+        }
+      },
+    },
+  };
+}
+
+// ⚡ LP（/lp）を、ビルドのときに HTML に書き出す（2026-11-29・読み込み時間を短くする）。
+// LP は React で描くので、前は「HTML（中は空）→ 入口の JS → React → LP の JS」を待ってから、やっと最初の文字が
+// 出ていた。dist/lp.html に LP の中身を入れておき（vercel.json で /lp をここへ）、CSS と JS は head で先に読ませる。
+// JS が届いたら、同じ LP を描き直して動くようにする（mainStatic.jsx の mount・data-prerendered）。
+// アプリの index.html（iPhone のアプリも使う）は変えない。書き出せなければ何もしない（/lp は今までどおり動く）。
+export function lpAssetsFromBundle(bundle) {
+  const chunks = Object.values(bundle || {}).filter((c) => c && c.type === 'chunk');
+  const norm = (id) => String(id || '').replace(/\\/g, '/');
+  const find = (suffix) => chunks.find((c) => norm(c.facadeModuleId).endsWith(suffix))
+    || chunks.find((c) => Object.keys(c.modules || {}).some((id) => norm(id).endsWith(suffix)));
+  const landing = find('src/pages/Landing.jsx');
+  const entry = find('src/mainStatic.jsx');
+  if (!landing || !entry) return null;
+  const byFile = new Map(chunks.map((c) => [c.fileName, c]));
+  const js = new Set();
+  const css = new Set();
+  const walk = (c) => {
+    if (!c || js.has(c.fileName)) return;
+    js.add(c.fileName);
+    for (const f of c.viteMetadata?.importedCss || []) css.add(f);
+    for (const f of c.imports || []) walk(byFile.get(f));
+  };
+  walk(entry);
+  walk(landing);
+  return { js: [...js].sort(), css: [...css].sort() };
+}
+export function lpHtml(indexHtml, appHtml, assets, base = '/') {
+  if (!indexHtml.includes('<div id="root"></div>')) return null;
+  const fresh = (f) => !indexHtml.includes(`"${base}${f}"`); // index.html がもう読むものは重ねない
+  const head = [
+    ...assets.css.filter(fresh).map((f) => `<link rel="stylesheet" crossorigin href="${base}${f}">`),
+    ...assets.js.filter(fresh).map((f) => `<link rel="modulepreload" crossorigin href="${base}${f}">`),
+  ].join('\n    ');
+  // LP の画面は、アプリの外枠（高さを画面に固定してスクロールさせない）をやめてふつうのページにする。Landing.jsx が
+  //   JS で付けるのと同じ印と形を、はじめから付けておく（無いと JS が届くまでスクロールできなかった）。
+  const page = 'class="lp-active" style="overflow:auto;height:auto"';
+  return indexHtml
+    .replace(/<html(\s)/, `<html ${page}$1`)
+    .replace(/<body>/, `<body ${page}>`)
+    .replace('</head>', `    ${head}\n  </head>`)
+    .replace('<div id="root"></div>', `<div id="root" data-prerendered="lp" class="lp-active" style="overflow:visible;height:auto;display:block">${appHtml}</div>`);
+}
+function prerenderLp() {
+  let config = null;
+  let assets = null;
+  return {
+    name: 'prerender-lp',
+    apply: 'build',
+    configResolved(c) { config = c; },
+    generateBundle(_, bundle) { assets = lpAssetsFromBundle(bundle); },
+    async closeBundle() {
+      if (!assets || config.build.ssr || process.env.ORIME_PRERENDER === 'off') return;
+      const outDir = path.resolve(config.root, config.build.outDir);
+      let server = null;
+      try {
+        const indexHtml = fs.readFileSync(path.join(outDir, 'index.html'), 'utf8');
+        const { createServer } = await import('vite');
+        const { createRequire } = await import('node:module');
+        const req = createRequire(path.join(config.root, 'package.json'));
+        const React = req('react');
+        const { renderToString } = req('react-dom/server');
+        server = await createServer({
+          root: config.root, mode: config.mode, configFile: false, logLevel: 'error',
+          define: config.define, envDir: config.envDir, envPrefix: config.envPrefix,
+          esbuild: { jsx: 'automatic' },
+          server: { middlewareMode: true, hmr: false }, appType: 'custom',
+        });
+        const { default: Landing } = await server.ssrLoadModule('/src/pages/Landing.jsx');
+        const appHtml = renderToString(React.createElement(Landing));
+        // Vite は CSS だけの部品の JS をあとで消すので、実際に書き出されたファイルだけを先に読ませる。
+        const exists = (f) => fs.existsSync(path.join(outDir, f));
+        const real = { js: assets.js.filter(exists), css: assets.css.filter(exists) };
+        const html = lpHtml(indexHtml, appHtml, real, config.base || '/');
+        if (html && appHtml.includes('lp-root')) fs.writeFileSync(path.join(outDir, 'lp.html'), html);
+      } catch (e) {
+        console.warn('[prerender-lp] skipped:', e?.message || e);
+      } finally {
+        await server?.close();
+      }
+    },
+  };
+}
+
 // 🆕 「新しくなったこと」（src/lib/releaseNotes.js）を /release-notes.json として書き出す（2026-10-05）。
 // Web の「アプリの新しい版があります」は古いコードのまま動いているので、新しい版の中身はこの JSON を
 // network-first で読んで見せる（lib/whatsNew.js の fetchUpcomingReleases）。開発中は同じ URL で今のファイルを返す。
@@ -181,7 +317,7 @@ function lpArtList() {
 }
 
 export default defineConfig({
-  plugins: [react(), stampServiceWorkerVersion(), siteUrlInHtml(), smartAppBanner(), releaseNotesJson(), llmsTxt(), cspMeta()],
+  plugins: [react(), stampServiceWorkerVersion(), siteUrlInHtml(), smartAppBanner(), releaseNotesJson(), llmsTxt(), cspMeta(), preloadSharedStart(), prerenderLp()],
   resolve: {
     alias: [
       // ⚡ Realtime は使っていないので、supabase-js が起動時に作る RealtimeClient を空の部品に替える

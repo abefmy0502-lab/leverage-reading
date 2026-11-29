@@ -26,7 +26,8 @@
     { "source": "/api/profile-report", "destination": "/api/cover?op=profile_report" },
     { "source": "/api/stripe-checkout", "destination": "/api/stripe?op=checkout" },
     { "source": "/api/stripe-portal", "destination": "/api/stripe?op=portal" },
-    { "source": "/((?!api/|assets/|mcp/|\\.well-known/).*)", "destination": "/index.html" }
+    { "source": "/lp", "destination": "/lp.html" },
+    { "source": "/((?!api/|assets/|mcp/|_vercel/|\\.well-known/).*)", "destination": "/index.html" }
   ],
   "headers": [
     {

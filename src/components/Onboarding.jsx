@@ -14,7 +14,6 @@ import { toMessage } from '../lib/errors';
 import { useConfirm } from './ConfirmDialog';
 import { Chip } from './formPrimitives';
 
-const STORAGE_KEY = 'onboardingCompleted';
 
 // スライドは 3 枚（2026-11-21 に 2 枚目へプロフィールを足した＝登録直後・「あとで」で飛ばせる）。以前の経緯: 2 枚（2026-09-29 に 2 枚へ絞り、2026-10-18 に「入れた理由」を足し、2026-11-16 オーナー「入れた理由は不要」で外した
 //   ＝目標は 振り返り › 行動 の「1 年後・3 年後・5 年後の目標」で書く）:
@@ -85,35 +84,9 @@ function OnboardSample() {
 // 「どこで知りましたか」の選択肢（analytics の sanitizer 適合＝≤32字の固定スラッグ）。
 const SOURCES = [['note', 'note'], ['x', 'X (Twitter)'], ['appstore', 'App Store で検索'], ['friend', '知人'], ['other', 'その他']];
 
-export function isOnboardingCompleted() {
-  if (typeof window === 'undefined') return true;
-  try {
-    return window.localStorage.getItem(STORAGE_KEY) === 'true';
-  } catch (e) {
-    console.warn('localStorage read failed (onboarding):', e);
-    // Be conservative: pretend completed so we don't loop the modal in private
-    // browsing or storage-disabled contexts where writes also fail.
-    return true;
-  }
-}
-
-export function markOnboardingCompleted() {
-  if (typeof window === 'undefined') return;
-  try {
-    window.localStorage.setItem(STORAGE_KEY, 'true');
-  } catch (e) {
-    console.warn('localStorage write failed (onboarding):', e);
-  }
-}
-
-export function clearOnboardingCompletion() {
-  if (typeof window === 'undefined') return;
-  try {
-    window.localStorage.removeItem(STORAGE_KEY);
-  } catch (e) {
-    console.warn('localStorage remove failed (onboarding):', e);
-  }
-}
+// 初回ガイドを見たかの控えは lib/onboardingState.js（App.jsx が初回ガイドの画面ごと読まずに確かめるため・2026-11-29）。
+export { isOnboardingCompleted, markOnboardingCompleted, clearOnboardingCompletion } from '../lib/onboardingState';
+import { markOnboardingCompleted } from '../lib/onboardingState';
 
 const overlayStyle = {
   position: 'fixed',
