@@ -1413,10 +1413,10 @@ body.lp-active {
 /* 会話の見本の中の、答えのもとのメモ（左に栗色の線・明朝） */
 .lp-root .lp-chat-memo { margin: 0; padding: var(--space-1) 0 var(--space-1) var(--space-3); border-left: 2px solid var(--accent); }
 .lp-root .lp-chat-memo blockquote { margin: 0; font-family: var(--font-read); font-size: var(--text-body); font-weight: 600; line-height: 1.6; color: var(--text); }
-.lp-root .lp-chat-memo figcaption { margin-top: var(--space-1); font-size: var(--text-caption); color: var(--text-2); line-height: 1.5; }
+.lp-root .lp-chat-memo figcaption { margin-top: var(--space-1); font-size: var(--text-meta); color: var(--text-2); line-height: 1.5; }
 /* 答えのもとは、あなたのメモ: 聞く相手の図 → 思い出す 1 行 */
-.lp-basis-sec .lp-partner { margin-top: var(--space-8); }
-.lp-root .lp-basis-recall { margin: var(--space-8) 0 0; font-size: var(--text-body); font-weight: 600; line-height: 1.6; color: var(--text); }
+.lp-root .lp-basis-sec .lp-partner { margin-top: 0; }
+.lp-root .lp-basis-recall { margin: var(--space-8) 0 0; font-size: var(--text-body); font-weight: 400; line-height: 1.6; color: var(--text-2); }
 /* 料金: カード → 1 日あたりの物差し → 創業メンバー価格 → ボタン 1 つ（PC は右に QR） */
 .lp-pricing-cta { margin-top: var(--space-6); }
 .lp-pricing-cta .lp-btn { width: 100%; }
@@ -1544,8 +1544,6 @@ body.lp-active {
 /* 2026-11-29 ui-critic round 2 */
 /* 最後の注記の箱を中央に（.lp-root .lp-cta-note の margin に負けて左に寄っていた） */
 .lp-root .lp-final-inner .lp-cta-note { margin-inline: auto; }
-/* 答えのもとの最後の 1 行は、小見出し（聞く相手は、選べます。）より弱く */
-.lp-root .lp-basis-recall { font-weight: 400; color: var(--text-2); }
 /* 会話の見本は 1024 未満は 1 列（写真が出ない幅で左の列が空いていた） */
 @media (min-width: 768px) and (max-width: 1023px) {
   .lp-flow-sec.is-talk .lp-wrap { display: block; }
@@ -1563,10 +1561,6 @@ body.lp-active {
 /* スマホの横送りだけ、札の上に題（何の画面かを送る前に分かるように・SPEC §1-4）。768 以上は右の一覧と同じなので出さない */
 @media (min-width: 768px) { .lp-root .lp-social-cap { display: none; } }
 @media (max-width: 767px) { .lp-social-shots { grid-auto-columns: calc(100% - var(--space-12)); } }
-/* 答えのもと: 説明と「聞く相手は、選べます。」の間は見出しの下の 48 だけ（48＋32 が重なって空いていた） */
-.lp-root .lp-basis-sec .lp-partner { margin-top: 0; }
-/* 答えのもとの説明は、最後の行に 1 語だけ落ちないように */
-.lp-basis-sec .lp-sec-lead { text-wrap: balance; }
 /* 答えのもと（広い画面）: 説明 → 小見出しの空きは見出しの下の 48 の 1 つだけ（grid では余白が相殺されず 104 になっていた） */
 @media (min-width: 1024px) {
   .lp-root .lp-basis-sec .lp-sec-lead { margin-bottom: 0; }
@@ -1577,3 +1571,5 @@ body.lp-active {
 /* 答えのもとの写真は、暗い画面ではもう一段落とす（画面でいちばん明るい所にしない） */
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .lp-basis-sec .lp-world img { filter: brightness(0.68); } }
 :root[data-theme="dark"] .lp-basis-sec .lp-world img { filter: brightness(0.68); }
+/* 答えのもと（タブレット）: 写真を説明と同じ幅の軸に（420 だと右が空いた・元の 1024 を超えないので引き伸ばさない） */
+@media (min-width: 768px) and (max-width: 1023px) { .lp-world-basis { max-width: var(--lp-world-final); } }

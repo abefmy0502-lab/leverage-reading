@@ -648,7 +648,7 @@ export default function Landing() {
               <p className="lp-lead lp-sec-lead lp-lines lp-wbr">{BASIS.lead.map((t) => <span key={t}><Phrases phrase>{t}</Phrases></span>)}</p>
             </div>
             {/* 2026-11-29 プレビューの 4 枚目と同じ: 開いた本の写真の上に「根拠を見る」（カードは HTML＝明暗と文字の大きさに追従）。スマホは説明の下・広い画面は右の列 */}
-            <LpWorld name="basis" ratio={[1024, 880]} className="lp-world-basis" sizes="(min-width: 768px) 420px, 100vw">
+            <LpWorld name="basis" ratio={[1024, 880]} className="lp-world-basis" sizes="(min-width: 1024px) 420px, (min-width: 768px) 600px, 100vw">
               <figcaption className="lp-basis-card">
                 <p className="lp-basis-card-title">{BASIS_CARD.label}</p>
                 <ul>

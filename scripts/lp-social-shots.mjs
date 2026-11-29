@@ -39,7 +39,7 @@ const PUBLIC_ID = 'sample0001';
 
 const book = { ...BOOKS[0], summary: SUMMARY };
 const pages = {
-  book: renderBook(PROFILE, book, { publicId: PUBLIC_ID, showSummary: true, linkShelf: true }).html,
+  book: renderBook(PROFILE, book, { publicId: PUBLIC_ID, showSummary: true, linkShelf: false }).html,
   shelf: renderProfile(PROFILE, { publicId: PUBLIC_ID, shelf: buildShelf(BOOKS, [], { summaries: true }), social: true }).html,
 };
 
@@ -47,8 +47,8 @@ const OUT = path.resolve('public/lp');
 // スマホでも中の文字がほぼ実寸で読めるよう、狭い幅で上の大事な所だけ（2026-11-23 ui-critic round 7）
 const W = 320;
 const H0 = 660;
-// 2 枚の高さ（どちらも区切りの良い所＝1 冊はまとめの下・本棚は読書中の段の下で切ると 535〜549。高いほうにそろえる）
-const SAME_H = 549;
+// 2 枚の高さ（どちらも区切りの良い所＝1 冊はまとめの下・本棚は読書中の段の下で切ると 475〜493。高いほうにそろえる・押せる形＝戻るのリンク・状態のチップ・ボタンは写さない）
+const SAME_H = 493;
 // ブラウザの住所の行（リンクで開く Web のページだと分かるように・LP の部品に見せない）
 const tmp = mkdtempSync(path.join(tmpdir(), 'lp-social-'));
 const browser = await chromium.launch();
@@ -67,7 +67,7 @@ try {
       // 札の下に出る通報と注記は、見本の画面には要らない（2026-11-29 オーナー「もっと細かいところを」）
       await p.evaluate(() => {
         document.querySelector('main').style.paddingTop = '16px';
-        document.querySelectorAll('details, .foot, .tl, .cta, .cta + .note').forEach((el) => { el.style.display = 'none'; }); // 押せないリンク（Amazon・楽天）と塗りのボタン（読みたいに追加・フォロー）も見本には写さない＝押せない絵が画面でいちばん強く見えていた（ui-critic）
+        document.querySelectorAll('details, .foot, .tl, .cta, .cta + .note, nav.filters').forEach((el) => { el.style.display = 'none'; }); // 押せないリンク（Amazon・楽天）と塗りのボタン（読みたいに追加・フォロー）も見本には写さない＝押せない絵が画面でいちばん強く見えていた（ui-critic）
         // 状態のチップは右の端で切れて見えるので、収まる 3 つまで
         document.querySelectorAll('.chip:nth-of-type(n+4)').forEach((el) => { el.style.display = 'none'; });
       });
