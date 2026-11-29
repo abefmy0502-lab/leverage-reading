@@ -39,7 +39,7 @@ const Q = '部下が報告をくれなくて困っています';
 const VOICE_BOOK = '嫌われる勇気';
 const VOICE_Q = '相手が自分をどう思うかが気になって、意見が言えません';
 // 画面ごとの URL（無ければ /?lpshot=1）。集中モードはお試しの入口から。
-const SHOT_URL = { focus: '/?lpshot=1&focus=timer', 'focus-until': '/?lpshot=1&focus=until', 'goal-plan': '/?lpshot=1&goals=on&plan=set', goal: '/?lpshot=1&goals=on&plan=set' };
+const SHOT_URL = { follow: '/?lpshot=1&social=1', focus: '/?lpshot=1&focus=timer', 'focus-until': '/?lpshot=1&focus=until', 'goal-plan': '/?lpshot=1&goals=on&plan=set', goal: '/?lpshot=1&goals=on&plan=set' };
 
 const hideDemoNote = (p) => p.evaluate(() => {
   document.querySelectorAll('p,div,span').forEach((el) => {
@@ -178,6 +178,29 @@ const SHOTS = {
     }
     await scrollToTextAny(p, '（本の語り口で・AI）', 16);
     await p.waitForTimeout(400);
+  },
+  // 🔍 AI 選書の本のカード（2026-11-29・プレビューの 5 枚目）
+  advisor: async (p) => {
+    await p.locator(nav('相談')).click(); await p.waitForTimeout(800);
+    await p.locator('button[role=tab]:has-text("AI 選書")').click(); await p.waitForTimeout(600);
+    await p.locator('textarea[aria-label="AI 選書への相談内容"]').fill('仕事が回らず、いつも時間が足りません');
+    await p.locator('button[aria-label="本を探す"]').click(); await p.waitForTimeout(3000);
+    for (const [chip, more] of [['大事なことほど後回しになる', '大事なことほど後回しになる。メールと会議で一日が終わってしまう'], ['夕方に自分の仕事を進めたい', '']]) {
+      await p.locator(`[aria-label^="答えの候補"] button:has-text("${chip}")`).click();
+      if (more) await p.locator('textarea[aria-label="自分の言葉で答える"]').fill(more);
+      await p.locator('button[aria-label="答える"]').click(); await p.waitForTimeout(2500);
+    }
+    await p.locator('button:has-text("合っている")').click(); await p.waitForTimeout(8000);
+    await p.evaluate(() => document.activeElement && document.activeElement.blur());
+    await hideDemoNote(p);
+    await scrollToTextAny(p, '受け取った悩み', 16);
+    await p.waitForTimeout(400);
+  },
+  // 👥 フォローした人の本棚（2026-11-29・プレビューの 8 枚目）
+  follow: async (p) => {
+    await p.locator('button[aria-label="プロフィールを開く"]').click(); await p.waitForTimeout(800);
+    await p.locator('span:text-is("ID・QR コードでフォロー")').click(); await p.waitForTimeout(800);
+    await p.locator('button:has-text("さくら") >> nth=-1').click(); await p.waitForTimeout(1500);
   },
   // 集中モード（タイマー・暗い地）
   focus: async (p) => { await p.waitForTimeout(1500); },

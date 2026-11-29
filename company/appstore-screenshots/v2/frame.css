@@ -1,0 +1,15 @@
+/* 🏪 App Store のプレビュー 2〜8 枚目の共通の型（2026-11-29・plan-2026-11-29.md §3 の決まり）。
+   紙の帯に墨の明朝の見出し（左寄せ・色変えなし）→ 本物の写真（../photos/P<n>.webp・無ければ落ち着いた木の色）
+   → 本物の画面を枠なしで大きく（角丸と影だけ・下へはみ出す）。 */
+:root{--paper:#f7f3ec;--ink:#2f2a23;--ink2:#5d5446;--serif:"Noto Serif JP","Hiragino Mincho ProN",serif;--sans:"Noto Sans JP","Hiragino Sans",sans-serif;--k:1}
+body{margin:0}
+.f{width:calc(1320px * var(--k));height:calc(2868px * var(--k));overflow:hidden}
+.st{width:1320px;height:2868px;position:relative;transform:scale(var(--k));transform-origin:0 0;background:var(--paper);font-family:var(--sans);overflow:hidden}
+.photo{position:absolute;left:-40px;top:640px;width:1400px;height:2260px;background:#cdb592 center top/cover no-repeat;filter:saturate(.86) brightness(1.02)}
+.band{position:absolute;left:0;right:0;top:0;height:660px;background:var(--paper)}
+.cap{position:absolute;left:112px;right:112px;top:170px}
+.h{font-family:var(--serif);font-weight:700;font-size:100px;line-height:1.32;color:var(--ink);margin:0;letter-spacing:.01em}
+.s{font-size:44px;color:var(--ink2);margin:34px 0 0;letter-spacing:.06em;line-height:1.5}
+.scr{position:absolute;top:1000px;width:1192px;height:1900px;border-radius:44px;overflow:hidden;background:#f6f5f2;box-shadow:18px 26px 40px rgba(60,40,15,.30),4px 6px 8px rgba(60,40,15,.18)}
+.scr img{display:block;width:100%}
+.scr.r,.scr.l{left:64px}
