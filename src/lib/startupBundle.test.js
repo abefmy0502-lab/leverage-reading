@@ -6,7 +6,7 @@
 //   ・本の詳細だけの部品（BookFields・ReadingTimeCard・DoneReflection）→ components/lazyParts.jsx
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { sharedStartChunks } from '../../vite.config.js';
+import { sharedStartChunks, lpAssetsFromBundle, lpHtml } from '../../vite.config.js';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const staticImports = (src) => [...src.matchAll(/^import\s[^;]*?from\s+['"]([^'"]+)['"]/gms)].map((m) => m[1]);
@@ -56,5 +56,49 @@ describe('sharedStartChunks（index.html で先に読ませる部品）', () => 
     const { 'assets/mainStatic.js': _drop, ...b } = bundle;
     expect(sharedStartChunks(b)).toEqual([]);
     expect(sharedStartChunks(undefined)).toEqual([]);
+  });
+});
+
+describe('LP を HTML に書き出す（lpAssetsFromBundle・lpHtml）', () => {
+  const chunk = (fileName, extra = {}) => ({ type: 'chunk', fileName, imports: [], modules: {}, ...extra });
+  const bundle = {
+    'assets/mainStatic.js': chunk('assets/mainStatic.js', { facadeModuleId: '/r/src/mainStatic.jsx', imports: ['assets/vendor-react.js'] }),
+    'assets/Landing.js': chunk('assets/Landing.js', { facadeModuleId: '/r/src/pages/Landing.jsx', imports: ['assets/qr.js'], viteMetadata: { importedCss: new Set(['assets/landing.css']) } }),
+    'assets/vendor-react.js': chunk('assets/vendor-react.js'),
+    'assets/qr.js': chunk('assets/qr.js'),
+    'assets/mainApp.js': chunk('assets/mainApp.js', { modules: { '/r/src/mainApp.jsx': {} } }),
+  };
+
+  it('LP の入口と LP の部品と、その先の部品・CSS を集める（アプリの部品は入れない）', () => {
+    expect(lpAssetsFromBundle(bundle)).toEqual({
+      js: ['assets/Landing.js', 'assets/mainStatic.js', 'assets/qr.js', 'assets/vendor-react.js'],
+      css: ['assets/landing.css'],
+    });
+    expect(lpAssetsFromBundle({})).toBeNull();
+  });
+
+  it('index.html に LP の中身・印・先に読む部品を入れる（index.html がもう読むものは重ねない）', () => {
+    const index = '<html lang="ja"><head><link rel="modulepreload" crossorigin href="/assets/vendor-react.js"></head><body><div id="root"></div></body></html>';
+    const html = lpHtml(index, '<div class="lp-root">LP</div>', { js: ['assets/Landing.js', 'assets/vendor-react.js'], css: ['assets/landing.css'] });
+    expect(html).toContain('<div id="root" data-prerendered="lp"');
+    expect(html).toContain('<div class="lp-root">LP</div></div>');
+    expect(html).toContain('<link rel="stylesheet" crossorigin href="/assets/landing.css">');
+    expect(html).toContain('<link rel="modulepreload" crossorigin href="/assets/Landing.js">');
+    expect(html.match(/vendor-react\.js/g)).toHaveLength(1);
+    // ふつうのページとしてスクロールできる形（Landing.jsx が JS で付けるのと同じ）
+    expect(html).toMatch(/<html class="lp-active" style="overflow:auto;height:auto" lang="ja">/);
+    expect(html).toMatch(/<body class="lp-active"/);
+  });
+
+  it('index.html の形が違えば書き出さない', () => {
+    expect(lpHtml('<div id="root">x</div>', 'LP', { js: [], css: [] })).toBeNull();
+  });
+
+  it('vercel.json は /lp を lp.html へ（ほかの道より先に）', () => {
+    const v = JSON.parse(readFileSync(new URL('../../vercel.json', import.meta.url), 'utf8'));
+    const i = v.rewrites.findIndex((r) => r.source === '/lp' && r.destination === '/lp.html');
+    const all = v.rewrites.findIndex((r) => r.destination === '/index.html');
+    expect(i).toBeGreaterThanOrEqual(0);
+    expect(i).toBeLessThan(all);
   });
 });

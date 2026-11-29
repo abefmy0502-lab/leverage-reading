@@ -73,7 +73,9 @@ async function cacheFirst(request) {
 async function networkFirst(request) {
   try {
     const response = await fetch(request);
-    if (response && response.ok) {
+    // LP（/lp・中身を書き出した lp.html）はアプリの外枠ではないので、/ として覚えない（2026-11-29）。
+    const isLp = isNavigation(request) && /^\/lp(\/|$)/.test(new URL(request.url).pathname);
+    if (response && response.ok && !isLp) {
       const cache = await caches.open(RUNTIME_CACHE);
       // ナビゲーションはクエリが違っても同じアプリの外枠なので、/ の 1 つだけ覚える（?book=… ごとに溜めない）。
       const key = isNavigation(request) ? '/' : request;

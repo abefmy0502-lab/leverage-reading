@@ -436,7 +436,8 @@ export default function Landing() {
     let revealIo = null;
     let secIo = null;
     if (typeof IntersectionObserver !== 'undefined') {
-      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      // ビルドのときに書き出した LP（lp.html）では、引用はもう見えているので、隠してから出し直す動きはしない（2026-11-29）。
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches && !window.__orimeLpPrerendered) {
         document.querySelector('.lp-root')?.classList.add('lp-motion');
         revealIo = new IntersectionObserver((entries) => {
           entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-in'); revealIo.unobserve(e.target); } });
