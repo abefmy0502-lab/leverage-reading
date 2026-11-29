@@ -3,16 +3,16 @@
 // （下へはみ出させない＝文や箱の途中で切らない）。カードの幅・左・上は枚ごとに変えて、同じ配置を並べない。
 const FRAMES = {
   2: { h: '本棚を撮るだけで、<br>まとめて登録', s: '背表紙から読み取って、何冊も入れられます。', shot: 'shelf-scan', from: 406, to: 2140, w: 1096, left: 112, top: 1270 },
-  3: { h: '話しながら、<br>明日の一歩を決める', s: '相談の答えが、そのまま行動に。', shot: 'action', from: 392, to: 1905, w: 1192, left: 64, top: 1080 },
+  3: { h: '話しながら、<br>明日の一歩を決める', s: '相談の答えが、明日の行動につながります。', shot: 'action', from: 392, to: 1905, w: 1192, left: 64, top: 1080 },
   4: { h: '答えのもとは、<br>あなたのメモ', s: 'どの本の何ページかまで、見られます。', shot: 'sources', from: 388, to: 1345, x0: 56, x1: 1266, w: 1192, left: 64, top: 1560 },
-  5: { h: '次に読む 1 冊も、<br>AI と探す', s: '悩みを話すと、実在する本から選びます。', shot: 'advisor', from: 700, to: 2458, w: 1096, left: 112, top: 1300 },
-  6: { h: '1 年後の目標から、<br>読む本を決める', s: '目標から、読む本と順番を決めます。', shot: 'goal', from: 180, to: 2036, w: 1096, left: 112, top: 1230 },
-  8: { h: '読書仲間の本棚を、<br>のぞいてみる', s: 'フォローした人の本棚と、まとめが見られます。', shot: 'follow', from: 406, to: 2280, w: 1096, left: 112, top: 1170 },
+  5: { h: '次に読む 1 冊も、<br>AI と探す', s: 'あなたに合う本を、読む順番まで。<br>1 冊ごとの読書計画も作れます。', shot: 'advisor', from: 700, to: 2458, w: 1096, left: 112, top: 1300 },
+  6: { h: '1 年後の目標から、<br>読む本を決める', s: '目標から、いまの課題と取り組むことを分けて、<br>読む本と順番を決めます。', shot: 'goal', from: 180, to: 2036, w: 1096, left: 112, top: 1230 },
+  8: { h: '読書仲間の本棚を、<br>のぞいてみる', s: 'フォローした人の本棚とまとめから、<br>次に読む本のヒントを。', shot: 'follow', from: 406, to: 2280, w: 1096, left: 112, top: 1170 },
 };
 const n = document.documentElement.dataset.n;
 const c = FRAMES[n];
 document.querySelector('.h').innerHTML = c.h;
-document.querySelector('.s').textContent = c.s;
+document.querySelector('.s').innerHTML = c.s;
 const ph = new Image();
 ph.onload = () => { document.querySelector('.photo').style.backgroundImage = `url(../photos/P${n}.webp)`; };
 ph.src = `../photos/P${n}.webp`;
