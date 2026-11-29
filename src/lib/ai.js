@@ -1834,7 +1834,9 @@ async function buildBrainContext({ userId, question, onStage, bookIds, mode = 'f
       ? `（回答は 1 冊の本だけでなく、関連する複数の本のメモを横断して組み立てること）`
       : scopeTitles.length === 1
         ? `（今回の相談相手は『${scopeTitles[0]}』の 1 冊だけ。この本のメモだけを根拠に答え、ほかの本は持ち出さないこと）`
-        : `（今回の相談相手は ${scopeTitles.map((t) => `『${t}』`).join('')} の ${scopeTitles.length} 冊。これらの本のメモだけを根拠に、複数を横断して答えること）`) +
+        : `（今回の相談相手は ${scopeTitles.map((t) => `『${t}』`).join('')} の ${scopeTitles.length} 冊。これらの本のメモだけを根拠に、` +
+          `どの本のメモも使って答えること。1 冊だけで答えない。【結論】では、この ${scopeTitles.length} 冊をそれぞれ話し手として 1 回ずつ登場させる` +
+          `（「『${scopeTitles[0]}』なら〜、『${scopeTitles[1]}』なら〜」・重なるところと違うところが分かるように・ルール 8）。REFS にもそれぞれの本を挙げる）`) +
     hint.text;
   // 質問に近い順に: 芯の後ろに全文で渡すもの（extra）は全文、芯にあるものは目印（書名・ページ・冒頭）だけ。
   const extraSet = new Set(extra);

@@ -124,4 +124,15 @@ describe('数冊と自分の学び（2026-10-05）', () => {
     const p = partnerFromRefs(['📚 安宅和人『イシューからはじめよ』p.25', '📚 エリック・シュミット『1兆ドルコーチ』', '💡 自分の学び (2026-09-01)'], BOOKS);
     expect(p.label).toBe('2 冊の本と自分の学び');
   });
+  it('数冊を選んで聞いたときは、根拠が 1 冊でも選んだ本ぜんぶ（2026-11-29）', () => {
+    const p = consultPartner({ refs: ['📚 安宅和人『イシューからはじめよ』p.25'], scopeIds: ['b1', 'b3'], books: BOOKS, body: '『イシューからはじめよ』なら' });
+    expect(p.kind).toBe('group');
+    expect(p.label).toBe('2 冊の本');
+    expect(p.books.map((b) => b.id)).toEqual(['b1', 'b3']);
+  });
+
+  it('選んだ 1 冊・すべての本は今までどおり根拠から', () => {
+    expect(consultPartner({ refs: ['📚 安宅和人『イシューからはじめよ』'], scopeIds: ['b1'], books: BOOKS }).label).toBe('安宅和人『イシューからはじめよ』');
+    expect(consultPartner({ refs: ['📚 安宅和人『イシューからはじめよ』'], scopeIds: [], books: BOOKS }).kind).toBe('book');
+  });
 });

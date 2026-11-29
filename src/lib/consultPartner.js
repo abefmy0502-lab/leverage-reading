@@ -196,6 +196,11 @@ export function consultPartner({ refs = [], scopeIds = [], books = [], memoBookI
     const b = bookForRef(`『${voice.title}』`, books);
     return withVoice(make([b ? pick(b) : { id: null, title: voice.title, author: voice.author || '', cover: null }], false));
   }
+  // 本人が数冊を選んで「まとめて」聞いたときは、選んだ本ぜんぶを相手にする（2026-11-29 オーナー「まとめてで 2 人に
+  //   投げているのに、1 人しか答えていない」＝根拠が 1 冊に寄ると名前が 1 冊になり、聞いた相手とずれた）。
+  const chosen = (Array.isArray(scopeIds) ? scopeIds.filter(Boolean) : [])
+    .filter((id) => (books || []).some((b) => b.id === id));
+  if (chosen.length > 1) return partnerFromScope({ scopeIds: chosen, books, memoBookIds });
   if (!useScope) {
     const p = partnerFromRefs(refs, books, body);
     if (p) return p;
