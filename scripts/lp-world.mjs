@@ -16,8 +16,8 @@ const V2 = resolve('company/appstore-screenshots/v2');
 export const LP_WORLD = [
   // たとえば、こんな相談。: 会話の相手の『考え方』が机に（広い画面の左の列・420 幅）。
   { name: 'scene', w: 1024, h: 1280, p: 'P1', pos: 'center 30%', books: '考え方.jpg@300,360,400,-6' },
-  // 答えのもとは、あなたのメモ。: 付箋と鉛筆の線の入った、開いた本（プレビューの 4 枚目）。説明の下・16:10（本がまるごと見える）。
-  { name: 'basis', w: 1024, h: 640, p: 'P4', pos: 'center 0%' },
+  // 答えのもとは、あなたのメモ。: プレビューの 4 枚目そのもの（開いた本の上に「根拠を見る」）から写真の所を切る（ui-critic「ぼけた頁だけでは何も語らない」）。
+  { name: 'basis', crop: { file: 'company/launch-2026-11/screenshots-1.0.2/4-6.9in-1320x2868.png', x: 0, y: 760, w: 1320, h: 1840 } },
   // 最後: 窓ぎわの席の本とカップ（プレビューの 7 枚目）。16:9。
   { name: 'final', w: 1024, h: 576, p: 'P7', pos: 'center 72%' },
 ];
@@ -30,6 +30,14 @@ try {
   for (const x of LP_WORLD) {
     if (only.length && !only.includes(x.name)) continue;
     let page, clip, outW;
+    if (x.crop) {
+      const c = x.crop;
+      const png = path.join(tmp, `${x.name}.png`);
+      execFileSync('convert', [resolve(c.file), '-crop', `${c.w}x${c.h}+${c.x}+${c.y}`, '+repage', png]);
+      for (const w of [480, 960]) execFileSync('convert', [png, '-resize', `${w}x`, '-quality', '82', '-define', 'webp:method=6', path.resolve(`public/lp/world-${x.name}-${w}.webp`)]);
+      console.log(`✓ world-${x.name} ${c.w}×${c.h}（プレビューから）`);
+      continue;
+    }
     if (x.src) {
       page = await browser.newPage({ viewport: { width: 1320, height: 2868 } });
       if (process.env.FONT_DIR) {

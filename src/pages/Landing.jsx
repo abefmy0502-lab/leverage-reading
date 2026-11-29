@@ -649,8 +649,8 @@ export default function Landing() {
               <h2 className="lp-h2" id="lp-basis">{BASIS.h2.map((t) => <span key={t}>{t}</span>)}</h2>
               <p className="lp-lead lp-sec-lead lp-lines lp-wbr">{BASIS.lead.map((t) => <span key={t}><Phrases phrase>{t}</Phrases></span>)}</p>
             </div>
-            {/* 2026-11-29 プレビューの 4 枚目と同じ写真（付箋と鉛筆の線の入った本）・プレビューと同じ順＝見出し → 説明 → 写真 */}
-            <LpWorld name="basis" ratio={[1024, 640]} className="lp-narrow lp-world-band" />
+            {/* 2026-11-29 プレビューの 4 枚目そのもの（開いた本の上に「根拠を見る」）・スマホは説明の下・広い画面は右の列（ui-critic「ぼけた頁だけでは何も語らない」） */}
+            <LpWorld name="basis" ratio={[960, 1338]} className="lp-world-basis" sizes="(min-width: 1024px) 400px, (min-width: 768px) 420px, 100vw" />
             <div className="lp-narrow lp-partner">
               <h3 className="lp-partner-h">{BASIS.modesTitle}</h3>
               <LpPartnerDiagram />
@@ -682,8 +682,6 @@ export default function Landing() {
               <ul className="lp-social-shots">
                 {SOCIAL.shots.map((s) => (
                   <li key={s.name}>
-                    {/* 題は札の上（2 枚の高さが違っても題がそろう・2026-11-23 ui-critic round 9） */}
-                    <p className="lp-social-cap">{s.caption}</p>
                     <Shot name={s.name} alt={s.alt} ratio={[320, s.h]} className="lp-web-shot" sizes="(min-width: 768px) 300px, 80vw" />
                   </li>
                 ))}
