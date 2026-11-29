@@ -28,7 +28,8 @@ for (const s of SIZES) {
   await page.evaluate(() => document.fonts.ready);
   await page.waitForTimeout(600);
   const file = `${OUT}/${NAME}-${s.name}.png`;
-  await page.locator('.f').screenshot({ path: file });
+  // 6.5 インチ（1284×2778）は 6.9 インチと縦横の比が少し違う。幅で縮めて、下の余り（約 12px）は切る＝規格どおりの大きさにする（2026-11-29 ui-critic）。
+  await page.screenshot({ path: file, clip: { x: 0, y: 0, width: s.w, height: s.h } });
   console.log(`✓ ${file}`);
   await page.close();
 }
