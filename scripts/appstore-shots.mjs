@@ -159,8 +159,23 @@ const SHOTS = {
   // ── 2026-10-11 の作り直し（aso-store-listing §8・§8-2）──
   // 1 冊の本に相談し、本の語り口で答えているところ（名前の行「（本の語り口で・AI）」を上に）
   voice: async (p) => {
+    // 1 枚目（company/appstore-screenshots/first）と同じ表紙を相手のアイコンに（お試しモードの表紙は描いた絵なので差し替える・2026-11-29）
+    const coverFile = 'company/appstore-screenshots/first/cover-1.jpg';
     await askBook(p);
     await hideAuthorName(p);
+    if (existsSync(coverFile)) {
+      const data = `data:image/jpeg;base64,${readFileSync(coverFile).toString('base64')}`;
+      await p.evaluate((src) => {
+        const label = [...document.querySelectorAll('span')].find((el) => el.textContent.trim() === '（本の語り口で・AI）');
+        let row = label, imgs = [];
+        for (let k = 0; k < 5 && row && imgs.length === 0; k += 1) {
+          row = row.parentElement;
+          imgs = row ? [...row.querySelectorAll('img')].filter((im) => im.getBoundingClientRect().width < 60) : [];
+        }
+        imgs.forEach((im) => { im.src = src; });
+      }, data);
+      await p.waitForTimeout(300);
+    }
     await scrollToTextAny(p, '（本の語り口で・AI）', 16);
     await p.waitForTimeout(400);
   },
