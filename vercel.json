@@ -76,6 +76,13 @@
       ]
     },
     {
+      "source": "/note-kit/img/(.*)",
+      "headers": [
+        { "key": "Cross-Origin-Resource-Policy", "value": "cross-origin" },
+        { "key": "Access-Control-Allow-Origin", "value": "*" }
+      ]
+    },
+    {
       "source": "/guide/img/(.*)",
       "headers": [
         { "key": "Cross-Origin-Resource-Policy", "value": "cross-origin" }

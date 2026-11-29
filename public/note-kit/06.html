@@ -1,40 +1,33 @@
 <!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width, initial-scale=1"><title>AI 選書：実在する本だけをすすめる｜orime の説明書 6</title>
 <style>
 body{margin:0;font-family:"Hiragino Sans","Noto Sans JP",sans-serif;background:#f4f1ea;color:#2f2a23}
-.wrap{display:grid;grid-template-columns:minmax(0,720px) 300px;gap:32px;max-width:1080px;margin:0 auto;padding:32px 16px}
-.box{background:#fff;border-radius:12px;padding:24px 32px}
+.wrap{max-width:760px;margin:0 auto;padding:32px 16px}
+.box{background:#fff;border-radius:12px;padding:24px 32px;margin:0 0 24px}
 .label{font-size:13px;color:#7a705f;margin:0 0 8px}
 .title{font-size:24px;font-weight:700;margin:0 0 24px;user-select:all}
 .body{line-height:1.9;font-size:16px}
 .body h2{font-size:22px;margin:32px 0 8px}
 .body h3{font-size:18px;margin:24px 0 8px}
-.img{background:#fff3c4;border-radius:8px;padding:8px 12px;font-size:14px}
-mark.todo{background:#ffd6d6}
-aside img{width:100%;border-radius:8px;margin:0 0 4px;display:block}
-aside p{font-size:12px;margin:0 0 16px;color:#5d5446}
-.steps{font-size:13px;line-height:1.7;color:#5d5446;background:#fff;border-radius:12px;padding:12px 16px;margin:0 0 16px}
-</style></head><body><div class="wrap"><main>
-<div class="box"><p class="label">題（クリックで全部選べます → コピー → note の題へ）</p><p class="title">AI 選書：実在する本だけをすすめる｜orime の説明書 6</p>
-<p class="label">ハッシュタグ（公開の設定で入れる）</p><p class="title" style="font-size:16px;font-weight:400">#orime #読書 #読書メモ #読書アプリ #選書 #本選び</p>
-<p class="label">本文（この枠の中を全部選んでコピー → note の本文へ貼る）</p>
+.body figure{margin:16px 0}.body img,.head img{max-width:100%;height:auto;display:block;border-radius:8px}
+</style></head><body><div class="wrap">
+<div class="box head"><p class="label">見出し画像（note の「見出し画像」に入れる）</p><img id="header" src="/note-kit/img/06-header.jpg" alt=""></div>
+<div class="box"><p class="label">題（クリックで全部選べます → コピー → note の題へ）</p><p class="title" id="title">AI 選書：実在する本だけをすすめる｜orime の説明書 6</p>
+<p class="label">ハッシュタグ（公開の設定で入れる）</p><p class="title" id="tags" style="font-size:16px;font-weight:400">#orime #読書 #読書メモ #読書アプリ #選書 #本選び</p>
+<p class="label">本文（この枠の中を全部選んでコピー → note の本文へ貼る・画像も入っています）</p>
 <div class="body" id="body">
-<p>orime の AI 選書は、悩みを書くと、AI が話を聞いて次に読む本をすすめる機能です。</p>
-<p>すすめるのは、書店で実在を確かめた本だけ。</p>
-<p>読んだ本に聞く「相談」とは別の、次の 1 冊を探す場所です。次に読む 1 冊も、AI と探せます。</p>
+<p>orime の AI 選書は、悩みを書くと、AI が話を聞いて次に読む本をすすめる機能です。<br>すすめるのは、書店で実在を確かめた本だけ。<br>読んだ本に聞く「相談」とは別の、次の 1 冊を探す場所です。次に読む 1 冊も、AI と探せます。</p>
 <h2>この記事のポイント</h2>
 <ul>
 <li>AI 選書は、悩みを聞いて、次に読む 1 冊を探す機能です</li>
 <li>すすめるのは、書店で実在を確かめた本だけです</li>
 <li>アプリの版 1.0.2 から、無料プランでも毎月の無料のトークンの範囲で使えます</li>
 </ul>
-<p class="img">📷 ここに画像：pv-5.jpg</p>
+<figure><img src="/note-kit/img/pv-5.jpg" alt=""></figure>
 <p>（画面は見本です。）</p>
 <h2>相談と、何が違いますか？</h2>
-<p>相談は、読んだ本のメモから答えます。</p>
-<p>AI 選書は、まだ読んでいない本から、次に読む本を探します。</p>
-<p class="img">📷 ここに画像：fig-advisor.png</p>
-<p>下のタブの「相談」を開き、上の「AI 選書」に切り替えます。</p>
-<p>最近の相談も、選ぶときの参考にします。</p>
+<p>相談は、読んだ本のメモから答えます。<br>AI 選書は、まだ読んでいない本から、次に読む本を探します。</p>
+<figure><img src="/note-kit/img/fig-advisor.jpg" alt=""></figure>
+<p>下のタブの「相談」を開き、上の「AI 選書」に切り替えます。<br>最近の相談も、選ぶときの参考にします。</p>
 <h2>どうやって始めますか？</h2>
 <p>入力欄に、悩みをそのまま書いて送ります。</p>
 <ul>
@@ -42,64 +35,46 @@ aside p{font-size:12px;margin:0 0 16px;color:#5d5446}
 <li>「本を読む習慣をつけたい。薄くて読みやすい 1 冊は？」</li>
 </ul>
 <p>「たとえば」の例を押すと、そのまま送られます。</p>
-<p class="img">📷 ここに画像：06-start.png</p>
+<figure><img src="/note-kit/img/06-start.jpg" alt=""></figure>
 <p>（画面は見本です。）</p>
 <h2>すぐに本が出ないのは、なぜですか？</h2>
-<p>先に、話を聞くからです。</p>
-<p>AI は 1 回に 1 つだけ、問いを出します。</p>
-<p>前の答えの言葉を引いて、少しずつ深めます。</p>
-<p>悩みの芯が見えたら、問いは止まります。</p>
+<p>先に、話を聞くからです。<br>AI は 1 回に 1 つだけ、問いを出します。<br>前の答えの言葉を引いて、少しずつ深めます。<br>悩みの芯が見えたら、問いは止まります。</p>
 <h2>問いには、どう答えますか？</h2>
-<p>問いのすぐ下の欄に、自分の言葉で答えます。</p>
-<p>答えの候補も出ます。押すと入力欄に入るので、そのまま送っても、直しても、書き足してもかまいません。</p>
-<p>候補は、いくつでも選べます。</p>
+<p>問いのすぐ下の欄に、自分の言葉で答えます。<br>答えの候補も出ます。押すと入力欄に入るので、そのまま送っても、直しても、書き足してもかまいません。<br>候補は、いくつでも選べます。</p>
 <p>合わないときは、次の 3 つがあります。</p>
 <ul>
 <li><strong>どれも少し違う</strong>：問いが「どこが違いますか？」に変わります</li>
 <li><strong>まだ言葉にできない</strong>：答えやすい聞き方で、聞き直します</li>
 <li><strong>このくらいで探して</strong>：いつでも、ここまでの言葉で本を探します</li>
 </ul>
-<p class="img">📷 ここに画像：06-question.png</p>
+<figure><img src="/note-kit/img/06-question.jpg" alt=""></figure>
 <p>（画面は見本です。）</p>
 <h2>探す前に、何を確かめますか？</h2>
-<p>AI が受け取った悩みです。</p>
-<p>「あなたの悩みを、こう受け取りました」と、まとめが出ます。</p>
-<p>合っていれば「合っている」。</p>
-<p>違えば「少し違う（直す）」で、違うところを自分の言葉で書きます。</p>
-<p>直した言葉を、いちばん優先して本を選びます。</p>
+<p>AI が受け取った悩みです。<br>「あなたの悩みを、こう受け取りました」と、まとめが出ます。</p>
+<p>合っていれば「合っている」。<br>違えば「少し違う（直す）」で、違うところを自分の言葉で書きます。<br>直した言葉を、いちばん優先して本を選びます。</p>
 <p>ここで、本の探し方も選べます。</p>
 <ul>
 <li><strong>読む本の難しさ</strong>：おまかせ・やさしめ・ふつう・難しめ。おまかせは、読み終えた本の冊数から決めます</li>
 <li><strong>本の選び方</strong>：おまかせ・名著・新しい本・いま話題。選ぶのは、その相談のときだけです</li>
 </ul>
 <h2>本当にある本だけですか？</h2>
-<p>はい。書店の検索で実在を確かめた本だけを、カードにします。</p>
-<p>確かめられなかった本は、出しません。</p>
-<p>確かめている間は、カードの形だけが先に出ます。</p>
-<p>読み終えた本は、すすめません。</p>
-<p>すすめる本は、まだ本棚に無い本です。本棚の本が合うときは、前置きで一言触れることがあります。</p>
-<p>受賞や、長く読まれていることなど、確かな理由があれば添えます。</p>
-<p>カードには、なぜあなたに合うか・この本の核心・注目ポイント・読む時間の目安が並びます。</p>
-<p>1 枚のカードに、本は 1 冊です。</p>
-<p class="img">📷 ここに画像：06-recs.png</p>
+<p>はい。書店の検索で実在を確かめた本だけを、カードにします。<br>確かめられなかった本は、出しません。<br>確かめている間は、カードの形だけが先に出ます。</p>
+<p>読み終えた本は、すすめません。<br>すすめる本は、まだ本棚に無い本です。本棚の本が合うときは、前置きで一言触れることがあります。<br>受賞や、長く読まれていることなど、確かな理由があれば添えます。</p>
+<p>カードには、なぜあなたに合うか・この本の核心・注目ポイント・読む時間の目安が並びます。<br>1 枚のカードに、本は 1 冊です。</p>
+<figure><img src="/note-kit/img/06-recs.jpg" alt=""></figure>
 <p>（画面は見本です。）</p>
 <h2>気になった本は、どうしますか？</h2>
-<p>カードの「読みたいに追加」を押します。本棚の「読みたい」に入ります。</p>
-<p>そのとき、聞き取りで話したことが、本の読書準備に引き継がれます。</p>
+<p>カードの「読みたいに追加」を押します。本棚の「読みたい」に入ります。<br>そのとき、聞き取りで話したことが、本の読書準備に引き継がれます。</p>
 <ul>
 <li><strong>現在の課題</strong>：確かめた悩み</li>
 <li><strong>この本から得たいこと</strong>：どうなりたいかの答え</li>
 <li><strong>AI の選書理由</strong>：なぜあなたに合うか・この本の核心</li>
 </ul>
-<p>仮説の欄は、空のままです。読む前に、自分で書く欄だからです。</p>
-<p>くわしくは「積読と読書計画シート」の回で。</p>
-<p>カードの下には、Amazon・楽天ブックスへのリンクと「共有」もあります。</p>
-<p>共有する文に、あなたの悩みは入りません。</p>
+<p>仮説の欄は、空のままです。読む前に、自分で書く欄だからです。<br>くわしくは「積読と読書計画シート」の回で。</p>
+<p>カードの下には、Amazon・楽天ブックスへのリンクと「共有」もあります。<br>共有する文に、あなたの悩みは入りません。</p>
 <h2>前の AI 選書は、見返せますか？</h2>
-<p>見返せます。右上の時計から開きます。</p>
-<p>そのときのおすすめが、同じ並びで出ます。そこからも「読みたいに追加」できます。</p>
-<p>本を探している途中にほかのタブへ移っても、止まらずに続きます。</p>
-<p>やり直したいときは、いちばん下の「別の条件で探す」を押します。</p>
+<p>見返せます。右上の時計から開きます。<br>そのときのおすすめが、同じ並びで出ます。そこからも「読みたいに追加」できます。</p>
+<p>本を探している途中にほかのタブへ移っても、止まらずに続きます。<br>やり直したいときは、いちばん下の「別の条件で探す」を押します。</p>
 <h2>ほかの画面から、AI 選書に入れますか？</h2>
 <p>入れます。</p>
 <ul>
@@ -109,20 +84,9 @@ aside p{font-size:12px;margin:0 0 16px;color:#5d5446}
 <p>どれも下書きが入るだけです。送るのは自分です。</p>
 <h2>無料プランでも使えますか？</h2>
 <p>使えます（アプリの版 1.0.2 から）。相談と同じ、毎月の無料のトークンの範囲で使えます。それより前の版では「（プラン）」と出るので、App Store でアプリを新しくしてください。</p>
-<p>本を 1 回探すと、相談の答えより多くのトークンを使います。</p>
-<p>無料プランでは、探す前に入力欄の上に「探すと、相談の答えは ◯ → ◯」と出ます。確かめてから送れます。</p>
-<p>トークンの量は、アプリの設定で見られます。くわしくは「無料プランとプラン・トークン」の回で。</p>
+<p>本を 1 回探すと、相談の答えより多くのトークンを使います。<br>無料プランでは、探す前に入力欄の上に「探すと、相談の答えは ◯ → ◯」と出ます。確かめてから送れます。<br>トークンの量は、アプリの設定で見られます。くわしくは「無料プランとプラン・トークン」の回で。</p>
 <hr>
 <p>今日の一行が、いつかのあなたの答えになる。</p>
-<p>orime を入れる → <a href="https://orime.vercel.app/lp?utm_source=note&amp;utm_medium=manual&amp;utm_campaign=aiAdvisor">https://orime.vercel.app/lp?utm_source=note&amp;utm_medium=manual&amp;utm_campaign=aiAdvisor</a></p>
-<p>説明書の目次 → <a href="https://note.com/orime_app">https://note.com/orime_app</a></p>
+<p>orime を入れる → <a href="https://orime.vercel.app/lp?utm_source=note&amp;utm_medium=manual&amp;utm_campaign=aiAdvisor">https://orime.vercel.app/lp?utm_source=note&amp;utm_medium=manual&amp;utm_campaign=aiAdvisor</a><br>説明書の目次 → <a href="https://note.com/orime_app">https://note.com/orime_app</a></p>
 <p>書いた日：2026年11月29日／アプリの版：11月29日の更新</p>
-</div></div></main>
-<aside><div class="steps">① 見出し画像（いちばん上）を note の「見出し画像」に入れる<br>② 題をコピーして貼る<br>③ 本文を全部選んでコピーして貼る<br>④ 黄色の「ここに画像」の行を消して、その場所に下の画像をドラッグ<br>⑤ 赤い【】が残っていれば埋める</div>
-<img src="/guide/img/06-header.webp" alt=""><p>見出し画像 06-header.png</p>
-<img src="/guide/img/pv-5.webp" alt=""><p>pv-5.jpg</p>
-<img src="/guide/img/fig-advisor.webp" alt=""><p>fig-advisor.png</p>
-<img src="/guide/img/06-start.webp" alt=""><p>06-start.png</p>
-<img src="/guide/img/06-question.webp" alt=""><p>06-question.png</p>
-<img src="/guide/img/06-recs.webp" alt=""><p>06-recs.png</p>
-</aside></div></body></html>
+</div></div></div></body></html>

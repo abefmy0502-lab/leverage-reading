@@ -27,7 +27,10 @@ export function renderBody(md, opts = {}) {
   const images = [];
   const sections = []; // { h2, text[] }＝よくある質問の構造化データ用
   let list = null, olIndex = 0, h2 = '';
-  const close = () => { if (list) { out.push(`</${list}>`); list = null; } };
+  // 同じ段落の行は 1 つの <p> に <br> でつなぐ（空行のところだけ段落を分ける＝note でも行ごとに大きな空きが入らない・2026-11-29 オーナー「普通の文章の改行の間が大きすぎない？」）
+  let para = [];
+  const flushPara = () => { if (para.length) { out.push(`<p>${para.join('<br>')}</p>`); para = []; } };
+  const close = () => { flushPara(); if (list) { out.push(`</${list}>`); list = null; } };
   const linkHtml = (url) => {
     const href = opts.link ? opts.link(url) : url;
     return href ? `<a href="${esc(href)}">${esc(opts.linkText ? opts.linkText(url) : url)}</a>` : esc(url);
@@ -64,12 +67,12 @@ export function renderBody(md, opts = {}) {
       addText(m[1]);
       continue;
     }
-    close();
+    if (list) { out.push(`</${list}>`); list = null; }
     if (opts.paragraph) {
       const p = opts.paragraph(l, { h2 }, inline);
-      if (p != null) { out.push(p); continue; }
+      if (p != null) { flushPara(); out.push(p); continue; }
     }
-    out.push(`<p>${inline(l)}</p>`);
+    para.push(inline(l));
     addText(l);
   }
   close();
