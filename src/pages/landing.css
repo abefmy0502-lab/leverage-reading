@@ -908,7 +908,8 @@ body.lp-active {
 .lp-qr { display: none; align-items: center; gap: var(--space-3); }
 .lp-qr svg { border-radius: var(--radius); flex-shrink: 0; }
 /* 暗い画面でも白い札に見せる（QR は白地に黒・読み取りのため色をトークンにしない） */
-@media (prefers-color-scheme: dark) { .lp-qr svg { padding: var(--space-2); background: var(--on-cover); } } /* QR は読み取りのために白（トークン --on-cover） */
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .lp-qr svg { padding: var(--space-2); background: var(--on-cover); } }
+:root[data-theme="dark"] .lp-qr svg { padding: var(--space-2); background: var(--on-cover); } /* QR は読み取りのために白（トークン --on-cover） */
 .lp-qr p { color: var(--text-2); font-size: var(--text-sub); line-height: 1.5; text-align: left; }
 /* スマホ・タブレット（タッチ操作の端末）では出さない */
 @media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
@@ -1154,7 +1155,7 @@ body.lp-active {
 .lp-root .lp-chat-text { margin: 0; font-size: var(--text-sub); line-height: 1.6; color: var(--text); }
 .lp-root .lp-chat-text.is-read { font-size: var(--text-body); line-height: 1.6; } /* 吹き出しの文はゴシック（明朝は長いと読みにくい・2026-11-21） */
 .lp-root .lp-chat-text + .lp-chat-text { margin-top: var(--space-2); }
-.lp-root .lp-chat-text.is-lead { color: var(--text-2); }
+.lp-root .lp-chat-text.is-lead { font-size: var(--text-body); color: var(--text); } /* 本が答えた中身なので 1 回目の答えと同じ強さ（2026-11-29 ui-critic） */
 .lp-root .lp-chat-label { display: flex; align-items: center; gap: var(--space-1); margin: 0 0 var(--space-1); color: var(--text-2); font-size: var(--text-caption); font-weight: 600; }
 /* 答えと根拠は 1 つのまとまり（間 4）。根拠＝訴求の軸なので本文の色で */
 .lp-chat-answer { display: grid; gap: var(--space-2); }
