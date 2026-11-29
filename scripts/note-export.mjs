@@ -22,6 +22,8 @@ function inline(s) {
 export function toNote(md) {
   const lines = md.split('\n');
   let title = '';
+  const tagLine = lines.find((l) => l.startsWith('**ハッシュタグ（案）**'));
+  const tags = tagLine ? tagLine.replace(/^\*\*ハッシュタグ（案）\*\*[:：]\s*/, '').trim() : '';
   const tl = lines.find((l) => l.startsWith('**題（案）**'));
   if (tl) title = tl.replace(/^\*\*題（案）\*\*[:：]\s*/, '').trim();
   // 本文は 2 つめの「---」の後から
@@ -39,29 +41,30 @@ export function toNote(md) {
     const img = l.match(/^【(?:画像|画面)：(.+)】$/);
     if (img) {
       close();
-      const files = [...img[1].matchAll(/images\/([\w.-]+\.png)/g)].map((m) => m[1]);
+      const files = [...img[1].matchAll(/images\/([\w.-]+\.(?:png|jpg))/g)].map((m) => m[1]);
       files.forEach((f) => images.push(f));
       out.push(`<p class="img">📷 ここに画像：${files.length ? files.join('・') : esc(img[1])}</p>`);
       continue;
     }
-    const md = l.match(/^!\[[^\]]*\]\(images\/([\w.-]+\.png)\)$/);
+    const md = l.match(/^!\[[^\]]*\]\(images\/([\w.-]+\.(?:png|jpg))\)$/);
     if (md) { close(); images.push(md[1]); out.push(`<p class="img">📷 ここに画像：${md[1]}</p>`); continue; }
     let m;
-    if ((m = l.match(/^##+\s+(.*)/))) { close(); out.push(`<h2>${inline(m[1])}</h2>`); continue; }
+    if ((m = l.match(/^###\s+(.*)/))) { close(); out.push(`<h3>${inline(m[1])}</h3>`); continue; }
+    if ((m = l.match(/^##\s+(.*)/))) { close(); out.push(`<h2>${inline(m[1])}</h2>`); continue; }
     if ((m = l.match(/^[-*]\s+(.*)/))) { if (list !== 'ul') { close(); out.push('<ul>'); list = 'ul'; } out.push(`<li>${inline(m[1])}</li>`); continue; }
     if ((m = l.match(/^\d+\.\s+(.*)/))) { if (list !== 'ol') { close(); out.push('<ol>'); list = 'ol'; } out.push(`<li>${inline(m[1])}</li>`); continue; }
     close();
     out.push(`<p>${inline(l)}</p>`);
   }
   close();
-  return { title, html: out.join('\n'), images: [...new Set(images)] };
+  return { title, tags, html: out.join('\n'), images: [...new Set(images)] };
 }
 
 const files = readdirSync(DIR).filter((f) => /^\d\d-.*\.md$/.test(f)).sort();
 const index = [];
 for (const f of files) {
   const n = f.slice(0, 2);
-  const { title, html, images } = toNote(readFileSync(`${DIR}/${f}`, 'utf8'));
+  const { title, tags, html, images } = toNote(readFileSync(`${DIR}/${f}`, 'utf8'));
   index.push({ n, title });
   const page = `<!doctype html><html lang="ja"><head><meta charset="utf-8"><title>${esc(title)}</title>
 <style>
@@ -72,6 +75,7 @@ body{margin:0;font-family:"Hiragino Sans","Noto Sans JP",sans-serif;background:#
 .title{font-size:24px;font-weight:700;margin:0 0 24px;user-select:all}
 .body{line-height:1.9;font-size:16px}
 .body h2{font-size:22px;margin:32px 0 8px}
+.body h3{font-size:18px;margin:24px 0 8px}
 .img{background:#fff3c4;border-radius:8px;padding:8px 12px;font-size:14px}
 mark.todo{background:#ffd6d6}
 aside img{width:100%;border-radius:8px;margin:0 0 4px;display:block}
@@ -79,6 +83,7 @@ aside p{font-size:12px;margin:0 0 16px;color:#5d5446}
 .steps{font-size:13px;line-height:1.7;color:#5d5446;background:#fff;border-radius:12px;padding:12px 16px;margin:0 0 16px}
 </style></head><body><div class="wrap"><main>
 <div class="box"><p class="label">題（クリックで全部選べます → コピー → note の題へ）</p><p class="title">${esc(title)}</p>
+${tags ? `<p class="label">ハッシュタグ（公開の設定で入れる）</p><p class="title" style="font-size:16px;font-weight:400">${esc(tags)}</p>` : ''}
 <p class="label">本文（この枠の中を全部選んでコピー → note の本文へ貼る）</p>
 <div class="body" id="body">
 ${html}

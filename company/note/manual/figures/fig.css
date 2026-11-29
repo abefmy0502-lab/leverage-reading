@@ -1,0 +1,24 @@
+/* 📘 note の説明書の図（2026-11-29）。App Store のプレビュー・見出し画像と同じ世界: 生成りの紙・墨の文字・明朝の見出し・栗色の細い線。
+   グラデーション・影の飾り・絵文字・番号の飾りは使わない（順番のある流れだけ矢印）。 */
+:root { --paper: #f7f3ec; --card: #fffdf9; --ink: #2f2a23; --ink2: #5d5446; --ink3: #7a705f; --line: #e2d9c7; --accent: #8a4b2a; --accent-soft: #f1e4da;
+  --serif: "Noto Serif JP", "Hiragino Mincho ProN", serif; --sans: "Noto Sans JP", "Hiragino Sans", sans-serif; }
+html, body { margin: 0; background: var(--paper); }
+.fig { word-break: auto-phrase; line-break: strict; text-wrap: pretty; width: 1280px; box-sizing: border-box; padding: 88px 96px; background: var(--paper); color: var(--ink); font-family: var(--sans); }
+.no { margin: 0 0 20px; font-size: 22px; color: var(--ink3); letter-spacing: .08em; }
+.h { margin: 0; font-family: var(--serif); font-weight: 700; font-size: 52px; line-height: 1.4; letter-spacing: .01em; }
+.s { margin: 20px 0 0; font-size: 24px; line-height: 1.7; color: var(--ink2); letter-spacing: .04em; }
+.card { background: var(--card); border: 2px solid var(--line); border-radius: 16px; padding: 28px 32px; }
+.card .t { margin: 0; font-family: var(--serif); font-weight: 700; font-size: 28px; line-height: 1.45; }
+.flow .card { padding: 24px 22px; }
+.flow .card .t { font-size: 26px; }
+.flow .card .b { font-size: 19px; }
+.card .b { margin: 10px 0 0; font-size: 21px; line-height: 1.65; color: var(--ink2); }
+.flow { display: grid; align-items: stretch; gap: 0; margin-top: 56px; }
+.flow > .arrow svg { width: 36px; height: 36px; }
+.arrow { display: flex; align-items: center; justify-content: center; color: var(--accent); }
+.arrow svg { width: 48px; height: 48px; }
+.accent { color: var(--accent); }
+.rule { margin-top: 48px; padding-top: 28px; border-top: 2px solid var(--line); font-size: 22px; line-height: 1.7; color: var(--ink2); }
+.ico { width: 56px; height: 56px; color: var(--accent); margin-bottom: 16px; display: block; }
+.sig { display: flex; align-items: center; gap: 14px; margin-top: 56px; color: var(--ink3); font-size: 20px; letter-spacing: .06em; }
+.sig img { height: 28px; }
