@@ -12,7 +12,8 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { renderBook, renderProfile, buildShelf } from '../api/_profilePage.js';
 
-const SUMMARY = '能力より先に、考え方の向きを整える。朝会では、まず「どうすればできるか」から話すことにした。';
+// 2026-11-29: 2 枚を同じ高さにしたとき、1 冊のページの下が空かないよう、まとめを実際の長さに近く（3 文）
+const SUMMARY = '能力より先に、考え方の向きを整える。朝会では、「どうすればできるか」から話す。後輩には、最初にこの本を渡している。';
 // 2026-11-29 オーナー「プレビューの世界線に」: 表紙を本物に（company/appstore-screenshots/covers・App Store のプレビューと同じ）。
 //   公開のページが通す表紙の置き場（楽天の画像）の URL にして、撮るときだけ手元のファイルを返す。
 const COVER_HOST = 'https://thumbnail.image.rakuten.co.jp/orime-demo-covers/';
@@ -38,7 +39,7 @@ const PUBLIC_ID = 'sample0001';
 
 const book = { ...BOOKS[0], summary: SUMMARY };
 const pages = {
-  book: renderBook(PROFILE, book, { publicId: PUBLIC_ID, showSummary: true, linkShelf: false }).html,
+  book: renderBook(PROFILE, book, { publicId: PUBLIC_ID, showSummary: true, linkShelf: true }).html,
   shelf: renderProfile(PROFILE, { publicId: PUBLIC_ID, shelf: buildShelf(BOOKS, [], { summaries: true }), social: true }).html,
 };
 
@@ -67,6 +68,8 @@ try {
       await p.evaluate(() => {
         document.querySelector('main').style.paddingTop = '16px';
         document.querySelectorAll('details, .foot').forEach((el) => { el.style.display = 'none'; });
+        // 状態のチップは右の端で切れて見えるので、収まる 3 つまで
+        document.querySelectorAll('.chip:nth-of-type(n+4)').forEach((el) => { el.style.display = 'none'; });
       });
       await p.waitForTimeout(200);
       // 区切りの良い所で切る（下をふわっと消さない・札の 4 辺を閉じる・2026-11-23 ui-critic round 8）:
