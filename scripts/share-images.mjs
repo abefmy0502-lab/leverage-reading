@@ -25,6 +25,10 @@ const photos = Object.fromEntries(['', '-bright', '-dark'].map((s) => [
   s.replace('-', '') || 'normal',
   `data:image/jpeg;base64,${readFileSync(`scripts/fixtures/share-photo${s}.jpg`).toString('base64')}`,
 ]));
+// 🏪 ストアの画像用（2026-11-29）: SHARE_PHOTO＝地の写真・MAG_COVER＝雑誌の本の表紙・MAG_LINE＝雑誌の一文 を差し替える。
+const dataUrlOf = (path) => `data:image/${/png$/i.test(path) ? 'png' : /webp$/i.test(path) ? 'webp' : 'jpeg'};base64,${readFileSync(path).toString('base64')}`;
+if (process.env.SHARE_PHOTO) photos.normal = dataUrlOf(process.env.SHARE_PHOTO);
+const magOverride = { cover: process.env.MAG_COVER ? dataUrlOf(process.env.MAG_COVER) : null, line: process.env.MAG_LINE || '' };
 
 const exe = process.env.PW_EXE || (existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined);
 const browser = await chromium.launch(exe ? { executablePath: exe } : { channel: 'chrome' });
@@ -32,10 +36,10 @@ const page = await browser.newPage({ viewport: { width: 390, height: 844 }, loca
 await page.goto(`${BASE}/`, { waitUntil: 'networkidle' });
 await page.waitForTimeout(1500);
 
-const results = await page.evaluate(async ({ photos, only }) => {
+const results = await page.evaluate(async ({ photos, only, magOverride }) => {
   const card = await import('/src/lib/shareCard.js');
   const ov = await import('/src/lib/shareOverlay.js');
-  const toFile = async (url, name) => new File([await (await fetch(url)).blob()], name, { type: 'image/jpeg' });
+  const toFile = async (url, name) => { const b = await (await fetch(url)).blob(); return new File([b], name, { type: b.type || 'image/jpeg' }); };
   const photo = {};
   for (const [k, url] of Object.entries(photos)) photo[k] = await card.loadPhotoFile(await toFile(url, `${k}.jpg`));
   // 見本の表紙（緑の装丁・書名入り）。data: の画像なので canvas は汚れない。
@@ -208,7 +212,8 @@ const results = await page.evaluate(async ({ photos, only }) => {
   // ── 雑誌（2026-10-09 オーナーの見本「大きな引用＋続きの文＋右の本のカード＋右上のロゴ＋下の小さな日付」）。
   //   magazine-<形>-<地>・端のケース magazine-edge-*（続きの文なし・長い書名と著者・書名と著者を隠す・読書時間の欄）
   const magLine = '正解を探すんじゃなくて、自分の問いを持ち続けること。答えはひとつじゃない。むしろ、問いを持ち続けることのほうが、人生を豊かにしてくれる。';
-  const magBase = { ...base, layout: 'magazine', line: magLine, title: '嫌われる勇気', author: '岸見一郎・古賀史健', cover: { image: null, tone: null }, stamp: ov.fmtMagazineStamp(new Date(2026, 9, 9)), page: null };
+  const magCover = magOverride.cover ? await card.prepareCover({ cover: magOverride.cover }) : { image: null, tone: null };
+  const magBase = { ...base, layout: 'magazine', line: magOverride.line || magLine, title: '嫌われる勇気', author: '岸見一郎・古賀史健', cover: magCover, stamp: ov.fmtMagazineStamp(new Date(2026, 9, 9)), page: null };
   const magGrounds = [
     ['photo', { style: 'photo', photo: photo.normal }],
     ['photo-bright', { style: 'photo', photo: photo.bright }],
@@ -242,7 +247,7 @@ const results = await page.evaluate(async ({ photos, only }) => {
     out.push({ name: j.name, type: blob.type, w: cv.width, h: cv.height, b64: btoa(bin), drawMs: Math.round(drawMs), encodeMs: Math.round(encodeMs) });
   }
   return out;
-}, { photos, only });
+}, { photos, only, magOverride });
 
 for (const r of results) {
   const ext = r.type === 'image/jpeg' ? 'jpg' : 'png';
