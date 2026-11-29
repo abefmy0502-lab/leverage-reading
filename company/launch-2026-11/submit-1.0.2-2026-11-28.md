@@ -1,7 +1,7 @@
 # 1.0.2 を申請する（2026-11-28・指示文）
 
 > 2026-11-28 オーナー「OK・提出の手順をまとめて」（提出前の最終検査のあと）。
-> 版の数はリポジトリで上げてある：`MARKETING_VERSION = 1.0.2`・`CURRENT_PROJECT_VERSION = 11`・`package.json` 1.0.2。
+> 版の数はリポジトリで上げてある：`MARKETING_VERSION = 1.0.2`・`CURRENT_PROJECT_VERSION = 12`・`package.json` 1.0.2。
 > 新しい部品 2 つ（`@capacitor/local-notifications`・`@capacitor-community/in-app-review`）も `ios/App/CapApp-SPM/Package.swift` に入れてある（`npx cap sync ios` 済み）。
 > 順番：**0 オーナー（Supabase）→ A Mac（作って上げる）→ B オーナー（TestFlight・任意）→ C Chrome の Claude（App Store Connect で審査に出す直前まで）→ オーナーが「審査に提出」**。
 > 前の版の手順（`submit-1.0.1-2026-11-25.md`）と違うところだけ書く。分からないところはそちらを見る。
@@ -9,7 +9,7 @@
 ## 進み具合（2026-11-29）
 
 - 1.0.1（ビルド 10）は承認済み → 配信準備完了（リリースはオーナー側で進んだ）。LP の「まもなく使えます」の印を外した。
-- 1.0.2 は作成済み（新機能・審査メモ・手動でリリース・保存済み）。**ビルド 1.0.2 (11) のアップロード待ち**（Mac の指示文 `mac-build-1.0.2-2026-11-28.md`）。
+- 1.0.2 は作成済み（新機能・審査メモ・手動でリリース・保存済み）。**ビルド 1.0.2 (12) のアップロード待ち**（11/29 の「まとめて」の直しを入れるため 11 → 12 に上げた）（Mac の指示文 `mac-build-1.0.2-2026-11-28.md`）。
 - 配信は日本だけ（中国本土は配信していない＝中国のセキュリティアセスメント・AIGC の申告の表示は関係しない）。アプリ内課金 4 つは全部承認済み。暗号化は Info.plist の `ITSAppUsesNonExemptEncryption = false` で免除（ビルドを上げれば書類は要らない）。
 
 ## 先に確かめること：1.0.1 は今どこか
@@ -44,14 +44,14 @@ App Store Connect → orime →「iOS App」で、1.0.1 の状態を見る。
 
 ---ここから---
 
-orime の iOS 1.0.2（ビルド 11）を作って App Store Connect に上げます。リポジトリは Mac の `~/Documents/leverage-reading` です（ほかの写しは使わない）。
+orime の iOS 1.0.2（ビルド 12）を作って App Store Connect に上げます。リポジトリは Mac の `~/Documents/leverage-reading` です（ほかの写しは使わない）。
 
 守ること：
 - `.env.production.local` の中身は表示しないでください。
 - 署名・Apple ID・2 段階の確認を求められたら、止めて私に頼んでください。
 - コミットや push はしないでください。
 
-1. `git pull` で main の最新にします。版の数（1.0.2・ビルド 11）はもう上がっています。
+1. `git pull` で main の最新にします。版の数（1.0.2・ビルド 12）はもう上がっています。
 2. 確かめます（違う数が出たら止めて報告）。
    - `grep -c '^VITE_FOUNDING_OFFER_END=2027-01-10$' .env.production.local` → `1`
    - `grep -cE '^VITE_SOCIAL=(off|false)' .env.production.local` → `0`
@@ -63,7 +63,7 @@ orime の iOS 1.0.2（ビルド 11）を作って App Store Connect に上げま
    - `grep -l "2026-12-16" dist/assets/*.js` が何も出さない
 5. Archive します：`xcodebuild -resolvePackageDependencies -project ios/App/App.xcodeproj` → `xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' clean archive -archivePath build/App.xcarchive`。`errSecInternalComponent` が出たら `security unlock-keychain ~/Library/Keychains/orime-build.keychain-db` のあとにやり直すか、Xcode の Product → Archive で（窓が出たら orime-build のパスワード →「常に許可」）。エラーは `error:` の行と前後 5 行をそのまま報告。
 6. Organizer → Distribute App → App Store Connect → Upload。
-7. 報告：ビルド番号（1.0.2 (11)）と、アップロードが終わったか。
+7. 報告：ビルド番号（1.0.2 (12)）と、アップロードが終わったか。
 
 ---ここまで---
 
@@ -79,7 +79,7 @@ orime の iOS 1.0.2（ビルド 11）を作って App Store Connect に上げま
 ## C. Chrome の Claude に貼る指示文（App Store Connect）
 
 **貼る指示文は `chrome-submit-1.0.2-2026-11-28.md`（そのまま貼れる形にした）。** 以下はその中身の要点＝`submit-1.0.1-2026-11-25.md` の C との違い：
-- 「バージョン **1.0.1**」→「バージョン **1.0.2**」、ビルドは **1.0.2 (11)**
+- 「バージョン **1.0.1**」→「バージョン **1.0.2**」、ビルドは **1.0.2 (12)**
 - 作業 2（名前を小文字に）は、1.0.1 で済んでいれば飛ばす
 - 【新機能】を下の文に
 - 【審査メモに足す】を下の文に（1.0.1 の 3 行は消して入れ替える）
