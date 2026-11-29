@@ -34,12 +34,10 @@ const OUT = 'company/launch-2026-11/screenshots';
 const GEN = 'company/appstore-screenshots/index.html';
 const [mode = 'all', ...only] = process.argv.slice(2);
 const COVERS_DIR = 'company/appstore-screenshots/covers';
-const DEMO_COVERS = existsSync(COVERS_DIR)
-  ? Object.fromEntries(readdirSync(COVERS_DIR).filter((f) => /\.(jpe?g|png|webp)$/i.test(f)).map((f) => {
-    const type = /png$/i.test(f) ? 'png' : /webp$/i.test(f) ? 'webp' : 'jpeg';
-    return [f.replace(/\.[^.]+$/, ''), `data:image/${type};base64,${readFileSync(`${COVERS_DIR}/${f}`).toString('base64')}`];
-  }))
-  : {};
+// アプリは表紙を https の URL のときだけ使う（本棚の写真から追加など）ので、決まった https の URL を渡し、撮るブラウザが手元のファイルで答える。
+const COVER_HOST = 'https://covers.orime-demo.invalid/';
+const COVER_FILES = existsSync(COVERS_DIR) ? readdirSync(COVERS_DIR).filter((f) => /\.(jpe?g|png|webp)$/i.test(f)) : [];
+const DEMO_COVERS = Object.fromEntries(COVER_FILES.map((f) => [f.replace(/\.[^.]+$/, ''), `${COVER_HOST}${encodeURIComponent(f)}`]));
 const nav = (n) => `nav button[aria-label="${n}"]`;
 const Q = '部下が報告をくれなくて困っています';
 // 1 冊の本に相談（本の語り口の答え・LP のヒーローと同じ・2026-10-29）。名前の行の著者名は隠す（実在の著者が話しているように見せない）。
@@ -329,6 +327,11 @@ async function shoot(browser) {
     });
     // 本物の表紙（company/appstore-screenshots/covers/<書名>.jpg）をお試しモードに渡す（src/demo/seed.js の realDemoCover・2026-11-29）
     await ctx.addInitScript((m) => { window.__ORIME_DEMO_COVERS = m; }, DEMO_COVERS);
+    await ctx.route(`${COVER_HOST}**`, (r) => {
+      const f = decodeURIComponent(new URL(r.request().url()).pathname.slice(1));
+      const type = /png$/i.test(f) ? 'image/png' : /webp$/i.test(f) ? 'image/webp' : 'image/jpeg';
+      return COVER_FILES.includes(f) ? r.fulfill({ contentType: type, body: readFileSync(`${COVERS_DIR}/${f}`) }) : r.fulfill({ status: 404, body: '' });
+    });
     const page = await ctx.newPage();
     try {
       await page.goto(`${BASE}${SHOT_URL[name] || '/?lpshot=1'}`, { waitUntil: 'networkidle' });
