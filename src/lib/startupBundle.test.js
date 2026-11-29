@@ -4,6 +4,7 @@
 //   ・lib/bookSearch.js（本の検索と並べ替え）・lib/bookRef.js（AI 選書の候補の検索ごと）
 //   ・components/Onboarding.jsx（新しい人だけ）→ 見終えたかは lib/onboardingState.js
 //   ・本の詳細だけの部品（BookFields・ReadingTimeCard・DoneReflection）→ components/lazyParts.jsx
+//   ・重なりの判定（lib/overlapDiscovery.js＝dialogueWorld ごと）→ useOverlapDiscovery がメモを保存したときに読む
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { sharedStartChunks, lpAssetsFromBundle, lpHtml } from '../../vite.config.js';
@@ -11,9 +12,9 @@ import { sharedStartChunks, lpAssetsFromBundle, lpHtml } from '../../vite.config
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const staticImports = (src) => [...src.matchAll(/^import\s[^;]*?from\s+['"]([^'"]+)['"]/gms)].map((m) => m[1]);
 
-const STARTUP = ['App.jsx', 'hooks/useBooks.js', 'state/AppDataCache.jsx', 'lib/coverAutoRetry.js'];
+const STARTUP = ['App.jsx', 'hooks/useBooks.js', 'state/AppDataCache.jsx', 'lib/coverAutoRetry.js', 'hooks/useOverlapDiscovery.js'];
 const HEAVY = [/\/lib\/ai$/, /\/streamClaude$/, /\/bookSearch$/, /\/bookRef$/, /\/components\/Onboarding$/, /^\.\/Onboarding$/,
-  /\/components\/BookFields$/, /\/components\/ReadingTimeCard$/, /\/components\/DoneReflection$/];
+  /\/components\/BookFields$/, /\/components\/ReadingTimeCard$/, /\/components\/DoneReflection$/, /\/overlapDiscovery$/];
 
 describe('起動の本体に重い部品を戻さない', () => {
   for (const file of STARTUP) {
