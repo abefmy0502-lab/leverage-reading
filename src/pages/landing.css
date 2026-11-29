@@ -1481,7 +1481,7 @@ body.lp-active {
 /* スマホ: 2 枚を横に送る（文字がほぼ実寸で読める幅・2 枚目の頭が見えて送れると分かる） */
 @media (max-width: 767px) {
   .lp-social-shots {
-    grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: min(80vw, 320px);
+    grid-auto-flow: column; grid-template-columns: none;
     overflow-x: auto; scroll-snap-type: x mandatory; gap: var(--space-3);
     margin-inline: calc(-1 * var(--space-4)); padding-inline: var(--space-4); scroll-padding-inline: var(--space-4);
     scrollbar-width: none;
@@ -1490,10 +1490,9 @@ body.lp-active {
   .lp-social-shots > li { scroll-snap-align: start; }
 }
 @media (min-width: 1024px) {
-  /* 画像 2 枚は実寸に近い幅（中の文字が 12 前後）・文の列は残り・3 つは画像の高さの中央に。題は右の列と同じなので出さない */
-  .lp-social-body { grid-template-columns: auto minmax(0, 1fr); gap: var(--space-8); align-items: center; }
-  .lp-social-shots { grid-template-columns: repeat(2, var(--lp-shot-w)); gap: var(--space-4); align-items: start; }
-  .lp-root .lp-social-cap { display: none; }
+  /* 画像 2 枚は描いた大きさのまま・文の列は残り・3 つは画像の上端にそろえる（2026-11-29）。題は右の列と同じなので出さない */
+  .lp-social-body { grid-template-columns: auto minmax(0, 1fr); gap: var(--space-8); align-items: start; }
+  .lp-social-shots { gap: var(--space-4); align-items: start; }
 }
 /* 物差しの下に「どちらも、ほぼ同じ値段です。」（何が同じかを言葉で・2026-11-23 国語の点検） */
 .lp-root .lp-cost-cap { grid-column: 1 / -1; margin: 0; font-size: var(--text-sub); line-height: 1.5; color: var(--text-2); text-align: center; }
@@ -1520,7 +1519,6 @@ body.lp-active {
 
 /* 🌍 プレビューと同じ世界の写真（2026-11-29・LpWorld.jsx）: 本物の写真と表紙。角丸 1 種・影なし。
    1 画面に 1 枚まで・見出しより先に置かない（最後の入口の締めの 1 枚だけ例外）・元の写真の大きさを超えて引き伸ばさない（ui-critic）。 */
-.lp-root { --lp-world-col: 420px; --lp-world-final: 600px; --lp-social-shot-w: 320px; }
 .lp-world { margin: 0; }
 .lp-world img { display: block; width: 100%; height: auto; border-radius: var(--radius); background: var(--fill); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .lp-world img { filter: brightness(0.78); } }
@@ -1530,10 +1528,9 @@ body.lp-active {
 .lp-world-basis img { aspect-ratio: 16 / 11; object-fit: cover; }
 .lp-basis-card { position: relative; margin: calc(-1 * var(--space-16)) var(--space-4) 0; padding: var(--space-4); border-radius: var(--radius); background: var(--surface); border: 1px solid var(--separator); }
 .lp-root .lp-basis-card-title { margin: 0 0 var(--space-3); font-size: var(--text-body); font-weight: 600; color: var(--text); }
-.lp-root .lp-basis-card-label { margin: 0 0 var(--space-2); font-size: var(--text-sub); font-weight: 600; color: var(--text-2); }
 .lp-basis-card ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); }
 .lp-basis-card li { display: grid; gap: var(--space-1); }
-.lp-basis-card-from { font-size: var(--text-sub); color: var(--text-2); }
+.lp-basis-card-from { font-size: var(--text-meta); color: var(--text-2); }
 .lp-basis-card-text { font-family: var(--font-read); font-size: var(--text-sub); line-height: 1.7; color: var(--text); }
 @media (min-width: 1024px) {
   .lp-basis-sec .lp-wrap { display: grid; grid-template-columns: minmax(0, 1fr) var(--lp-world-col); grid-template-rows: auto auto auto 1fr; column-gap: var(--space-16); align-items: start; align-content: start; }
@@ -1561,10 +1558,8 @@ body.lp-active {
   .lp-root .lp-zero-sec .lp-start-list { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--space-8); }
 }
 /* 薦めたい本: 右の 3 つは札の上端にそろえる・スマホの横送りは 2 枚目の縁だけをのぞかせる */
-@media (min-width: 1024px) { .lp-social-body { align-items: start; } }
 /* タブレット以上は、2 枚を描いた大きさ（320）のまま並べる＝中の文字が 12 を下回らない（ui-critic） */
-@media (min-width: 768px) { .lp-social-shots { grid-template-columns: repeat(2, var(--lp-social-shot-w)); } }
-@media (min-width: 1024px) { .lp-social-shots { grid-template-columns: repeat(2, var(--lp-social-shot-w)); } }
+@media (min-width: 768px) { .lp-social-shots { grid-template-columns: repeat(2, var(--lp-shot-w-lg)); } }
 /* スマホの横送りだけ、札の上に題（何の画面かを送る前に分かるように・SPEC §1-4）。768 以上は右の一覧と同じなので出さない */
 @media (min-width: 768px) { .lp-root .lp-social-cap { display: none; } }
 @media (max-width: 767px) { .lp-social-shots { grid-auto-columns: calc(100% - var(--space-12)); } }
@@ -1577,5 +1572,8 @@ body.lp-active {
   .lp-root .lp-basis-sec .lp-sec-lead { margin-bottom: 0; }
   .lp-root .lp-basis-sec .lp-partner-h { margin-top: 0; }
 }
-/* 答えのもと（タブレット）: 写真とカードは中央に（左に寄って右が空いていた） */
-@media (min-width: 768px) and (max-width: 1023px) { .lp-world-basis { margin-inline: auto; } }
+/* 薦めたい本: 説明 → 画像は 48（24＋24）＝答えのもとの説明 → 小見出しとそろえる */
+.lp-root .lp-social-sec .lp-social-body { margin-top: var(--space-6); }
+/* 答えのもとの写真は、暗い画面ではもう一段落とす（画面でいちばん明るい所にしない） */
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .lp-basis-sec .lp-world img { filter: brightness(0.68); } }
+:root[data-theme="dark"] .lp-basis-sec .lp-world img { filter: brightness(0.68); }

@@ -1,6 +1,6 @@
 --- a/src/pages/Landing.jsx
 +++ b/src/pages/Landing.jsx
-@@ -753,6 +753,7 @@
+@@ -752,6 +752,7 @@
                    {/* li は flex（印と文を横に並べる）なので、文は 1 つの span に包む */}
                    <li><Check size="1.1em" strokeWidth={2.4} aria-hidden="true" /><span className="lp-wbr"><Phrases>本とメモは何件でも残せて、AI を使わない機能はすべて無料</Phrases></span></li>
                    <li><Check size="1.1em" strokeWidth={2.4} aria-hidden="true" /><span>AI の相談：<span className="lp-nb">はじめの 2 か月は毎月 {FIRST_TALKS}、</span><wbr /><span className="lp-nb">そのあとは毎月 {FREE_TALKS}</span></span></li>
@@ -8,7 +8,7 @@
                    <li><Check size="1.1em" strokeWidth={2.4} aria-hidden="true" /><span className="lp-wbr"><Phrases>使い切った月も、関係するメモを並べて表示（AI なし）</Phrases></span></li>
                    <li><Check size="1.1em" strokeWidth={2.4} aria-hidden="true" /><span>写真から書き起こす：<span className="lp-nb">毎月 {FREE_OCR_PER_MONTH} 回</span></span></li>
                  </ul>
-@@ -762,7 +763,6 @@
+@@ -761,7 +762,6 @@
                  <ul className="lp-included" aria-label="プランに含まれるもの">
                    <li><Check size="1.1em" strokeWidth={2.4} aria-hidden="true" /><span>AI の相談：<span className="lp-nb">毎月 {PAID_TALKS}</span></span></li>
                    <li><Check size="1.1em" strokeWidth={2.4} aria-hidden="true" /><span className="lp-wbr"><Phrases>読む前に、AI が読み方を書いてくれる</Phrases></span></li>
@@ -29,7 +29,7 @@
    },
 --- a/src/pages/landing.css
 +++ b/src/pages/landing.css
-@@ -1558,7 +1558,8 @@
+@@ -1555,7 +1555,8 @@
  /* メモがゼロでも、今日から。は、広い画面だけ 3 つを 1 段に。1024 未満は 1 列（820 で 3 列にすると語の途中で割れた・ui-critic） */
  .lp-root .lp-zero-sec .lp-start-list { grid-template-columns: minmax(0, 1fr); }
  @media (min-width: 1024px) {
@@ -38,7 +38,7 @@
 +  .lp-root .lp-zero-sec .lp-start-list { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-16); }
  }
  /* 薦めたい本: 右の 3 つは札の上端にそろえる・スマホの横送りは 2 枚目の縁だけをのぞかせる */
- @media (min-width: 1024px) { .lp-social-body { align-items: start; } }
+ /* タブレット以上は、2 枚を描いた大きさ（320）のまま並べる＝中の文字が 12 を下回らない（ui-critic） */
 --- a/src/pages/lpCopy.js
 +++ b/src/pages/lpCopy.js
 @@ -116,7 +116,7 @@
@@ -50,7 +50,7 @@
        // 2026-11-21 LP の見直し: 約 150 字の 1 段落を 3 段落に（吹き出しの中で読み切れる長さに）
        action: [
          '課題が見えないときは、大きな答えを探すより、小さな工夫を 1 つ試すほうが、道が開けやすくなります。',
-@@ -162,7 +162,7 @@
+@@ -161,7 +161,7 @@
    items: [
      { icon: 'book', title: 'この本を共有', body: '書名・表紙・評価と、あなたのまとめを、1 ページで見せられます。' },
      { icon: 'shelf', title: '本棚を見せる', body: '読んだ本が、本棚の形で並びます。' },
@@ -59,7 +59,7 @@
    ],
  };
  
-@@ -171,6 +171,8 @@
+@@ -170,6 +170,8 @@
  export const ZERO = {
    h2: ['メモがゼロでも、', '今日から。'],
    items: [
@@ -68,7 +68,7 @@
      { icon: 'import', title: 'これまでの記録を取り込む', body: 'Kindle のハイライト、ブクログ・読書メーターの記録を、メモごと取り込めます。' },
      { icon: 'photo', title: 'ページを撮って、メモに', body: '気になったページを撮ると、その文字をメモにできます。' },
      { icon: 'memo', title: '一行から相談する', body: 'メモが 1 件あれば相談できます。増えるほど、答えはあなたに合っていきます。' },
-@@ -188,11 +190,12 @@
+@@ -187,11 +189,12 @@
  // 🧩 ほかにできること（2026-11-12 オーナー「わかりにくすぎる・実際の画面を使わずに抽象化」）: 6 つを同じ形（線の絵＋題＋1 行）で
  export const FEATURES = [
    { key: 'plan', plan: true, title: '読む前に、読み方が決まる', body: 'この本から得たいことを書くと、AI が「ここを重点的に、ここは流し読みで」と読み方を書いてくれます。' },
