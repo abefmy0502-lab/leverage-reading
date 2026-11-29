@@ -16,6 +16,7 @@ import UserAvatar from './UserAvatar';
 import MiniCover from './MiniCover';
 import { withPhraseBreaks } from './TightBubble';
 import { autoGrowTextarea } from '../hooks/useComposerHeight';
+import { scrollToTopInScroller } from '../lib/motion';
 
 const field = { display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' };
 const label = { ...groupTitle, margin: 0 };
@@ -261,7 +262,9 @@ function ShelfFavorite({ value, set, shelfBooks, loadMemos, ids }) {
             <input
               aria-labelledby={ids.book}
               // 欄に入ったら、欄をシートの上の方へ送って候補が下の保存の帯に隠れないように（2026-11-21 ui-critic）。
-              onFocus={(e) => { const el = e.currentTarget; setTimeout(() => el.scrollIntoView?.({ block: 'start', behavior: 'smooth' }), 60); }}
+              //   シートの中だけを送る（scrollIntoView は画面全体まで動かし、iPhone で揺れていた・2026-11-29）。自分で送るので全体の仕組みは触らない。
+              data-keep-focus-own=""
+              onFocus={(e) => { const el = e.currentTarget; setTimeout(() => scrollToTopInScroller(el), 60); }}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               maxLength={PROFILE_LIMITS.title}

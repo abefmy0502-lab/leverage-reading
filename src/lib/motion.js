@@ -59,3 +59,13 @@ export function revealInScroller(el, { gap = 16, fallback = true } = {}) {
   if (Math.abs(delta) < 1) return;
   try { box.scrollTo({ top: box.scrollTop + delta, behavior: scrollBehavior() }); } catch { box.scrollTop += delta; }
 }
+
+// el を、いちばん近い箱の上の方（上から gap）まで送る。箱の外（ページ）は動かさない（2026-11-29・iPhone で画面全体がずれて揺れていた）。
+export function scrollToTopInScroller(el, { gap = 16 } = {}) {
+  if (!el || typeof window === 'undefined') return;
+  const box = scrollParentOf(el);
+  if (!box) return;
+  const delta = el.getBoundingClientRect().top - box.getBoundingClientRect().top - gap;
+  if (Math.abs(delta) < 1) return;
+  try { box.scrollTo({ top: box.scrollTop + delta, behavior: scrollBehavior() }); } catch { box.scrollTop += delta; }
+}
