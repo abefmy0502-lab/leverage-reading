@@ -1,0 +1,25 @@
+<!doctype html>
+<!-- 📘 note のクリエイターページの見た目（アイコン・ヘッダー・マガジンの表紙）を今の orime（小文字のロゴ・2 本の帯）で（2026-11-29 オーナー「画像とかもろもろ修正必要だよね」）。
+     書き出し: FONT_DIR=<@fontsource の置き場> node scripts/note-profile.mjs → company/note/profile/*.png -->
+<html lang="ja"><head><meta charset="utf-8">
+<style>
+:root{--paper:#f7f3ec;--ink:#2f2a23;--ink2:#5d5446;--ink3:#7a705f;--line:#d9cfbd;--serif:"Noto Serif JP","Hiragino Mincho ProN",serif;--sans:"Noto Sans JP","Hiragino Sans",sans-serif}
+html,body{margin:0;background:var(--paper)}
+[hidden]{display:none!important}
+.st{position:relative;overflow:hidden;background:var(--paper);font-family:var(--sans);display:flex;align-items:center;justify-content:center}
+.icon{width:1024px;height:1024px;flex-direction:column;gap:44px}
+.icon .mark{width:500px}
+.icon .word{width:330px}
+.header{width:2560px;height:1340px;gap:88px}
+.header .lockup{width:640px}
+.header .rule{width:2px;height:220px;background:var(--line)}
+.header .h{font-family:var(--serif);font-weight:700;font-size:88px;color:var(--ink);margin:0;letter-spacing:.02em;line-height:1.3}
+.header .s{font-size:40px;color:var(--ink2);margin:28px 0 0;letter-spacing:.06em}
+</style></head><body>
+<div class="st icon" id="icon" hidden><img class="mark" src="../../../public/brand/orime-mark.svg" alt=""><img class="word" src="../../../public/brand/orime-wordmark.svg" alt=""></div>
+<div class="st header" id="header" hidden><img class="lockup" src="../../../public/brand/orime-lockup.svg" alt=""><div class="rule"></div><div><p class="h">読んだ本と、会話できる。</p><p class="s">答えのもとは、あなたが残したメモ。</p></div></div>
+<script>
+const k = new URLSearchParams(location.search).get('k') || 'icon';
+document.getElementById(k).hidden = false;
+</script>
+</body></html>
