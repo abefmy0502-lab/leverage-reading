@@ -1,0 +1,62 @@
+<!doctype html>
+<!-- 📘 note の説明書の連載を X・Threads で知らせる画像（2026-11-29 オーナー「X とスレッズには画像をつけたい」）。
+     見出し画像（company/note/manual/header/header.html）と同じ組み＝紙の帯・墨の明朝・本物の写真（P4＝開いた本・表紙なし）。
+     ?k=x（1600×900）・?k=th（1080×1350）。書き出し: node scripts/note-announce.mjs -->
+<html lang="ja"><head><meta charset="utf-8">
+<style>
+:root{--paper:#f7f3ec;--ink:#2f2a23;--ink2:#5d5446;--ink3:#7a705f;--line:#ddd3c1;--serif:"Noto Serif JP","Hiragino Mincho ProN",serif;--sans:"Noto Sans JP","Hiragino Sans",sans-serif}
+html,body{margin:0}
+[hidden]{display:none!important}
+.st{position:relative;overflow:hidden;background:var(--paper);font-family:var(--sans);color:var(--ink)}
+.photo{position:absolute;background:url(../../appstore-screenshots/photos/P4.webp) center 30%/cover no-repeat;filter:saturate(.86) brightness(1.02)}
+.no{color:var(--ink3);letter-spacing:.08em;margin:0}
+.h{font-family:var(--serif);font-weight:700;line-height:1.38;margin:0;letter-spacing:.01em}
+.list{list-style:none;margin:0;padding:0}
+.list li{display:flex;border-top:1px solid var(--line);color:var(--ink2);letter-spacing:.04em}
+.list li:last-child{border-bottom:1px solid var(--line)}
+.list .d{color:var(--ink3);flex:none;font-variant-numeric:tabular-nums}
+.list .today{color:var(--ink);font-weight:700}
+.list .today .d{color:var(--ink)}
+/* X 1600×900: 左に文と一覧・右に写真 */
+.x{width:1600px;height:900px}
+.x .photo{top:0;right:0;width:560px;height:900px}
+.x .cap{position:absolute;left:96px;top:0;bottom:0;width:880px;display:flex;flex-direction:column;justify-content:center}
+.x .no{font-size:26px;margin-bottom:24px}
+.x .h{font-size:64px}
+.x .list{margin-top:40px;columns:2;column-gap:48px}
+.x .list li{font-size:24px;padding:11px 0;break-inside:avoid}
+.x .list .d{width:96px}
+/* Threads 1080×1350: 上に写真・下に文と一覧 */
+.th{width:1080px;height:1350px}
+.th .photo{top:0;left:0;width:1080px;height:300px}
+.th .cap{position:absolute;left:88px;right:88px;top:300px;bottom:24px;display:flex;flex-direction:column;justify-content:center}
+.th .no{font-size:28px;margin-bottom:24px}
+.th .h{font-size:68px}
+.th .list{margin-top:36px}
+.th .list li{font-size:28px;padding:11px 0}
+.th .list .d{width:120px}
+</style></head><body>
+<div class="st" id="st">
+  <div class="photo"></div>
+  <div class="cap">
+    <p class="no">orime の説明書｜note</p>
+    <p class="h">読んだ本の使い方を、<br>毎日 1 本ずつ。</p>
+    <ul class="list">
+      <li class="today"><span class="d">11/29</span>orime とは？・相談</li>
+      <li><span class="d">11/30</span>メモの書き方</li>
+      <li><span class="d">12/1</span>本を入れる</li>
+      <li><span class="d">12/2</span>行動</li>
+      <li><span class="d">12/3</span>振り返り</li>
+      <li><span class="d">12/4</span>AI 選書</li>
+      <li><span class="d">12/5</span>積読と読書計画シート</li>
+      <li><span class="d">12/6</span>読書中と集中モード</li>
+      <li><span class="d">12/7</span>読了</li>
+      <li><span class="d">12/8</span>無料プランとプラン</li>
+    </ul>
+  </div>
+</div>
+<script>
+const k = new URLSearchParams(location.search).get('k') || 'x';
+document.getElementById('st').classList.add(k);
+</script>
+</body></html>
