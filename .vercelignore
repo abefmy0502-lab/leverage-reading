@@ -1,3 +1,15 @@
 # テストは本番に送らない（api/ の .js はすべて Vercel の関数として数えられ、Hobby は 12 個まで）
 api/**/*.test.js
 **/*.test.js
+
+# Mac から `npx vercel --prod` で出すときに、本番に要らない大きなもの（ビルドに使わない）を送らない（2026-11-29・「Request body too large. Limit: 10mb」）
+ios/
+android/
+ui-shots/
+marketing-out/
+company/
+dist/
+*.mp4
+*.mov
+*.zip
+*.ipa
