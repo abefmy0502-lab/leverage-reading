@@ -25,6 +25,10 @@ const loaders = {
   // 本の詳細だけの部品（この本について・この本で学べること・2026-10-11）。
   bookAbout: () => import('./BookAbout'),
   bookBrief: () => import('./BookBrief'),
+  // 本の詳細だけの部品（起動のときに読まない・2026-11-29）。手が空いたら先読みする（prefetchAppParts）。
+  bookFields: () => import('./BookFields'),
+  readingTimeCard: () => import('./ReadingTimeCard'),
+  doneReflection: () => import('./DoneReflection'),
 };
 
 function withSuspense(load, fallback) {
@@ -132,6 +136,16 @@ export const ReadingPhase = phase('ReadingPhase');
 export const DonePhase = phase('DonePhase');
 export const EditSaveBar = phase('EditSaveBar', saveBarFallback);
 
+// 本の詳細の分野・フォルダの行、読書の時間の行、読了の問い（2026-11-29・起動の本体から外した）。
+//   ふつうは手が空いたときに先読みが済んでいるので、待つ形は出さない（null）。
+const named = (load, name, fallback = null) => withSuspense(() => load().then((m) => ({ default: m[name] })), fallback);
+export const BookFieldLinks = named(loaders.bookFields, 'BookFieldLinks');
+export const BookFolderLinks = named(loaders.bookFields, 'BookFolderLinks');
+export const BookFieldsSheet = named(loaders.bookFields, 'BookFieldsSheet');
+export const BookReadingTime = named(loaders.readingTimeCard, 'BookReadingTime');
+export const DoneQuestions = named(loaders.doneReflection, 'DoneQuestions');
+export const BeforeAfter = named(loaders.doneReflection, 'BeforeAfter');
+
 // 手が空いたときに先読みする（ログイン済み・ネイティブだけ。LP を見に来た人の通信は増やさない）。
 function looksSignedIn() {
   try {
@@ -166,6 +180,9 @@ export function prefetchAppParts() {
     loaders.bookPhases,
     loaders.bookMemoEditor,
     loaders.bookSearchModal,
+    loaders.bookFields,
+    loaders.readingTimeCard,
+    loaders.doneReflection,
     // 押したら重ねて開く部品（待つ間は何も出さない＝null なので、読めていないと押しても
     // しばらく何も起きないように感じる・2026-09-29）。よく押す順に温めておく。
     () => import('./HomeQuickMemo'),

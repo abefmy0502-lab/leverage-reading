@@ -1,7 +1,11 @@
 import { useState, useEffect, useCallback, useMemo, useRef, lazy, Suspense, memo } from "react";
 import { useAuth } from './hooks/useAuth';
 import { useBooks } from './hooks/useBooks';
-import { sanitizeForPrompt, invalidateKnowledgeCache, generateBookBrief, loadPrompts, nudgeConsultCache } from './lib/ai';
+// ⚡ ai.js（AI の呼び出し一式）と streamClaude は使うときに読む（起動のときに読まない・2026-11-29）。
+//   起動の画面が使う小さな部品は aiLite.js。
+import { sanitizeForPrompt, invalidateKnowledgeCache, nudgeConsultCache } from './lib/aiLite';
+const loadAiParts = () => Promise.all([import('./lib/ai'), import('./lib/streamClaude')])
+  .then(([ai, sc]) => ({ loadPrompts: ai.loadPrompts, generateBookBrief: ai.generateBookBrief, streamClaude: sc.streamClaude }));
 import { markActivation } from './lib/activation';
 import { OPEN_MEMO_EVENT } from './lib/openMemo';
 import { readLibraryShape, writeLibraryShape } from './lib/libraryShape';
@@ -10,9 +14,7 @@ import { ACCOUNT_FIELDS_USER_KEY, isAutoChosen, markFieldStage, readFieldStages 
 import { fetchServerFields, sendFieldVotes } from './lib/bookFieldsServer';
 import { FIELDS_WAIT_MS, applyAutoFields, markFieldsWaiting, settleServerFields } from './lib/bookFieldsForm';
 import { useBookFieldsAuto, infoFeatures } from './hooks/useBookFieldsAuto';
-import { BookFieldLinks, BookFieldsSheet, BookFolderLinks } from './components/BookFields';
 import { useAppDataCache } from './state/AppDataCache';
-import { streamClaude } from './lib/streamClaude';
 // ⚡ 最初の画面に要らない重い部品は、使うときに読む（Suspense 付きの薄い包み・components/lazyParts.jsx）。
 import { AuthScreen, AuthCallback, BookMemoList, BookSearchModal, BookMemoEditor, ActionList, MarkdownSections, OverlayFallback, BookAbout, BookBrief } from './components/lazyParts';
 import { BookCoverCard, BookShelfCase, SwipeableBookCard, MiniCover, StatusLabel } from './components/BookCards';
@@ -42,15 +44,15 @@ const ReadTargetSheet = lazy(() => import('./components/ReadTargetSheet'));
 const ProgressSheet = lazy(() => import('./components/ProgressSheet'));
 const FocusMode = lazy(() => import('./components/FocusMode'));
 import { startFocus, pauseFocus, loadFocusState, saveFocusState } from './lib/readingTime';
-import { BookReadingTime } from './components/ReadingTimeCard';
 import SegThumb from './components/SegThumb';
 // 📗 読了の 3 つの問い・読む前と読んだ後（2026-10-11・AI なし）
-import { DoneQuestions, BeforeAfter } from './components/DoneReflection';
 import { visibleDoneQuestions, readDoneQuestionState, markDoneQuestionAnswered, dismissDoneQuestions, undismissDoneQuestions, visibleBeforeItems, foundAnswerDraft, promptedMemoText } from './lib/doneReflection';
 import { readingSessions } from './hooks/useReadingSessions';
 import { progressLabel, progressSpoken } from './lib/readingProgress';
 import { filterLibraryBooks, folderCounts, matchesLibraryFilters, STATUS_ACTIVE, ACTIVE_STATUS_LABEL, STATUS_ARCHIVED, ARCHIVED_LABEL } from './lib/libraryFilter';
-import Onboarding, { isOnboardingCompleted, clearOnboardingCompletion } from './components/Onboarding';
+// 初回ガイドは新しい人にしか出さないので、使うときに読む（2026-11-29）。見終えたかの控えだけを起動時に使う。
+import { isOnboardingCompleted, clearOnboardingCompletion } from './lib/onboardingState';
+const Onboarding = lazy(() => import('./components/Onboarding'));
 import {
   Search as IcSearch, Plus as IcPlus, Library as IcLibrary, Sparkles as IcSparkles,
   SearchX as IcSearchX, Brain as IcBrain,
@@ -126,7 +128,8 @@ const AddBookModal = lazy(() => import('./components/AddBookModal'));
 const ShelfScanSheet = lazy(() => import('./components/ShelfScanSheet'));
 const ProfileScreen = lazy(() => import('./components/ProfileScreen'));
 import { useBookCover } from './hooks/useBookCover';
-import { searchBooksFlat as searchBooksAPIFlat } from './lib/bookSearch';
+// 本の検索（検索と並べ替えの一式）は使うときに読む（2026-11-29）。
+const searchBooksAPIFlat = (...args) => import('./lib/bookSearch').then((m) => m.searchBooksFlat(...args));
 import { tryCoverForIsbn, verifyBookExists } from './lib/bookCover';
 import { verifyPlanRelatedBooks, hasMalformedRelatedBooks } from './lib/planRelatedBooks';
 import { dropUnknownChapters, focusLinesOf } from './lib/planChapters';
@@ -162,7 +165,7 @@ const FollowSheet = lazy(() => import('./components/FollowSheet'));
 const AuthorSheet = lazy(() => import('./components/AuthorSheet'));
 const OverlapSheet = lazy(() => import('./components/OverlapSheet'));
 import SplashScreen from './components/SplashScreen';
-import { markAppReady } from './lib/appReady';
+import { markAppReady, isAppReady, APP_READY_EVENT } from './lib/appReady';
 import Spinner from './components/Spinner';
 import { TabPanelSkeleton } from './components/lazyParts';
 import EmptyState from './components/EmptyState';
@@ -212,6 +215,8 @@ import { completedActionMessage } from './lib/actionMessages';
 import { Stars, Chip, inp, btnS } from './components/formPrimitives';
 import { btnGhost, btnGhostOff, btnText, btnPrimary, btnPrimaryOff, btnLink, btnLinkQuiet, btnRow, btnTonal, groupTitle, SCROLL_FADE_MASK, SCROLL_FADE_MASK_BOTH } from './styles/ui';
 import { WantPhase, BeforePhase, ReadingPhase, DonePhase, EditSaveBar } from './components/lazyParts';
+// 本の詳細だけの部品は使うときに読む（2026-11-29・lazyParts.jsx）。
+import { BookFieldLinks, BookFieldsSheet, BookFolderLinks, BookReadingTime, DoneQuestions, BeforeAfter } from './components/lazyParts';
 import { getAmazonLink } from './lib/amazonLink';
 import BookStoreLinks from './components/BookStoreLinks';
 import { getRakutenLink } from './lib/rakutenLink';
@@ -258,7 +263,6 @@ import { fmtTarget } from './lib/readTarget';
 import { isShortPhrase } from './lib/shortPhrase';
 import { hasBriefMaterial, storedBriefOf, briefForPrompt, appendHypothesis, isUsableBrief, parseBrief, briefLabels, BRIEF_NO_MATERIAL_TEXT } from './lib/bookBrief';
 import { loadBookInfo, bookInfoForPrompt, hasBookInfo, peekBookInfo, rememberGenres } from './lib/bookInfo';
-import { loadBookRef, refForPrompt } from './lib/bookRef';
 // 🔎 すべての本の検索（書名・著者・タグ＋メモの言葉・2026-09-30）
 import { useLibrarySearch } from './hooks/useLibrarySearch';
 import { LibrarySearchResults, ConsultSearchLink, LibrarySearchHitSkeleton } from './components/LibrarySearchHit';
@@ -946,6 +950,8 @@ function AuthedApp() {
   }, [tab, shelfMode, libraryRenderAll]);
   // ⚡ ヘッダーの「？」「⚙️」で開く画面は、最初の画面を描き終えて手が空いたときに読み込んでおく
   // （押してから読み込むと、初回だけシートが出るまで間が空いていた・2026-09-29）。1 回だけ。
+  //   最初の画面（ホームの本）を描き終えてから始める（2026-11-29）。前は描く前の手が空いたとき＝本の一覧を
+  //   待っている間に始まり、設定・ヘルプ（圧縮後で約 40KB）がホームの読み込みと回線・組み立てを取り合っていた。
   useEffect(() => {
     if (typeof window === 'undefined') return undefined;
     const warm = () => {
@@ -953,8 +959,20 @@ function AuthedApp() {
       import('./components/AccountSettings').catch(() => {});
     };
     const ric = window.requestIdleCallback;
-    const id = ric ? ric(warm, { timeout: 3000 }) : window.setTimeout(warm, 1500);
-    return () => { if (ric) window.cancelIdleCallback?.(id); else window.clearTimeout(id); };
+    let id = null;
+    let timer = null;
+    const schedule = () => {
+      timer = window.setTimeout(() => {
+        id = ric ? ric(warm, { timeout: 3000 }) : window.setTimeout(warm, 1);
+      }, 1200);
+    };
+    if (isAppReady()) schedule();
+    else window.addEventListener(APP_READY_EVENT, schedule, { once: true });
+    return () => {
+      window.removeEventListener(APP_READY_EVENT, schedule);
+      if (timer) window.clearTimeout(timer);
+      if (id != null) { if (ric) window.cancelIdleCallback?.(id); else window.clearTimeout(id); }
+    };
   }, []);
   // 🏠✍️ ホームの「メモ」で開くクイックメモの対象本（詳細画面に移らずホームの上に重ねる）。
   const [homeMemoBook, setHomeMemoBook] = useState(null);
@@ -1933,6 +1951,10 @@ function AuthedApp() {
   // 本を読み込んだら、Web の飾りのスプラッシュをすぐ消す（決まった 1 秒を待たせない・2026-09-30）。
   //   端末に控えた本の一覧で先に描けたときも消す（2026-11-20）。
   useEffect(() => { if (!booksLoading || rawBooks.length > 0) markAppReady(); }, [booksLoading, rawBooks.length]);
+  // 初回ガイドをまだ見ていない人だけ、本を読み込んでいる間に画面を読んでおく（出すときに待たせない・2026-11-29）。
+  useEffect(() => {
+    if (!isOnboardingCompleted()) import('./components/Onboarding').catch(() => {});
+  }, []);
   useEffect(() => {
     if (booksLoading) return;
     if (onboardingTriggeredRef.current) return;
@@ -3724,9 +3746,11 @@ function AuthedApp() {
         loadBookInfo(src).catch(() => null),
         new Promise((resolve) => { setTimeout(() => resolve(null), 6000); }),
       ]),
-      loadBookRef(src).catch(() => null),
+      // 書評の参考（bookRef.js＝AI 選書の候補の検索ごと）は使うときに読む（2026-11-29）。ここで文にして渡す。
+      import('./lib/bookRef').then((m) => m.loadBookRef(src).then((r) => m.refForPrompt(r))).catch(() => ''),
     ]);
     const { about, aboutSource, toc } = bookInfoForPrompt(info);
+    const { loadPrompts, streamClaude } = await loadAiParts();
     const PROMPTS = await loadPrompts();
     const text = await streamClaude({
       system: PROMPTS.setupSheet.system,
@@ -3744,7 +3768,7 @@ function AuthedApp() {
           toc: toc.map((l) => sanitizeForPrompt(l)).filter(Boolean),
           // 📖 この本で学べること（作ってあれば・概要と学べることだけ・500 字まで・lib/bookBrief.js・2026-10-08）
           brief: sanitizeForPrompt(briefForPrompt(storedBriefOf(src))),
-          ref: sanitizeForPrompt(refForPrompt(ref)),
+          ref: sanitizeForPrompt(ref || ''),
         }),
       }],
       // 読書計画シートは「各節 3〜5 行・1,800 字前後」（prompts.setupSheet・2026-11-18 に 1,000 字から）。1600 → 3200
@@ -3914,6 +3938,7 @@ function AuthedApp() {
     setBriefGenId(bookId);
     setBriefError(null);
     try {
+      const { generateBookBrief } = await loadAiParts();
       const text = await generateBookBrief({ book: { ...book, investPurpose: purpose }, info });
       // 本に入らなかった（つながらない等）ときも、作った中身は端末に控えて見せる（saveBookBrief）。
       const briefSaved = await saveBookBrief(bookId, text);
@@ -4069,6 +4094,7 @@ function AuthedApp() {
     let didStreamAny = false;
     let lastText = '';
     try {
+      const { loadPrompts, streamClaude } = await loadAiParts();
       const PROMPTS = await loadPrompts();
       await streamClaude({
         system: PROMPTS.setupSheetEdit.system,
@@ -6529,7 +6555,7 @@ function AuthedApp() {
             otherwise tapping "アプリ全体の使い方を最初から見る" from the help
             modal here looks like nothing happens until the user navigates
             back to the bookshelf. */}
-        {showOnboarding && <Onboarding onClose={() => setShowOnboarding(false)} onStart={() => openAdd('reading')} onImport={() => setShowImport(true)} onStartQuickstart={() => setShowQuickstart(true)} onStartOcr={startOcrPath} onAdvisor={() => openAdvisorWithDraft('本を読む習慣をつけたい。最初の 1 冊におすすめの本は？')} userId={user?.id || ''} onProfileSaved={addFavoriteFromProfile} />}
+        {showOnboarding && <Suspense fallback={null}><Onboarding onClose={() => setShowOnboarding(false)} onStart={() => openAdd('reading')} onImport={() => setShowImport(true)} onStartQuickstart={() => setShowQuickstart(true)} onStartOcr={startOcrPath} onAdvisor={() => openAdvisorWithDraft('本を読む習慣をつけたい。最初の 1 冊におすすめの本は？')} userId={user?.id || ''} onProfileSaved={addFavoriteFromProfile} /></Suspense>}
         {quickstartOverlay}
         {importOverlay}
 
@@ -6885,7 +6911,7 @@ function AuthedApp() {
         )}
         {/* Same reason as in the detail view — keep onboarding reachable
             from the edit-screen help modal without requiring a tab switch. */}
-        {showOnboarding && <Onboarding onClose={() => setShowOnboarding(false)} onStart={() => openAdd('reading')} onImport={() => setShowImport(true)} onStartQuickstart={() => setShowQuickstart(true)} onStartOcr={startOcrPath} onAdvisor={() => openAdvisorWithDraft('本を読む習慣をつけたい。最初の 1 冊におすすめの本は？')} userId={user?.id || ''} onProfileSaved={addFavoriteFromProfile} />}
+        {showOnboarding && <Suspense fallback={null}><Onboarding onClose={() => setShowOnboarding(false)} onStart={() => openAdd('reading')} onImport={() => setShowImport(true)} onStartQuickstart={() => setShowQuickstart(true)} onStartOcr={startOcrPath} onAdvisor={() => openAdvisorWithDraft('本を読む習慣をつけたい。最初の 1 冊におすすめの本は？')} userId={user?.id || ''} onProfileSaved={addFavoriteFromProfile} /></Suspense>}
         {quickstartOverlay}
         {importOverlay}
         <BottomNav
@@ -7844,7 +7870,7 @@ function AuthedApp() {
         )}
       </div>
 
-      {showOnboarding && <Onboarding onClose={() => setShowOnboarding(false)} onStart={() => openAdd('reading')} onImport={() => setShowImport(true)} onStartQuickstart={() => setShowQuickstart(true)} onStartOcr={startOcrPath} onAdvisor={() => openAdvisorWithDraft('本を読む習慣をつけたい。最初の 1 冊におすすめの本は？')} userId={user?.id || ''} onProfileSaved={addFavoriteFromProfile} />}
+      {showOnboarding && <Suspense fallback={null}><Onboarding onClose={() => setShowOnboarding(false)} onStart={() => openAdd('reading')} onImport={() => setShowImport(true)} onStartQuickstart={() => setShowQuickstart(true)} onStartOcr={startOcrPath} onAdvisor={() => openAdvisorWithDraft('本を読む習慣をつけたい。最初の 1 冊におすすめの本は？')} userId={user?.id || ''} onProfileSaved={addFavoriteFromProfile} /></Suspense>}
         {quickstartOverlay}
         {importOverlay}
 

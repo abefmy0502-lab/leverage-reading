@@ -8,6 +8,9 @@ export const loadPrompts = () => import('./prompts').then((m) => m.PROMPTS);
 import { track } from './analytics';
 import { MODEL_SMART, MODEL_FAST } from './models';
 import { apiUrl } from './apiUrl';
+// ⚡ 起動の画面が使う小さな部品は aiLite.js（ai.js を起動時に読まないため・2026-11-29）。同じ名前でここからも出す。
+import { sanitizeForPrompt, getAccessToken, nudgeConsultCache, registerKnowledgeInvalidator } from './aiLite';
+export { sanitizeForPrompt, nudgeConsultCache };
 import { jstDayKey } from './tokens';
 import { fetchAllRows } from './fetchAllRows';
 import { verifyAnswerQuotes, decodeQuoteRefs, groundRefs, hasGroundedEvidence } from './evidenceCheck';
@@ -37,16 +40,6 @@ const DEFAULT_MAX_TOKENS = 1024;
 // プロンプトに付けても無害（黙ってキャッシュ化されないだけ）。
 export function cachedSystem(text) {
   return [{ type: 'text', text, cache_control: { type: 'ephemeral' } }];
-}
-
-async function getAccessToken() {
-  if (!isSupabaseConfigured) return null;
-  try {
-    const { data } = await supabase.auth.getSession();
-    return data?.session?.access_token || null;
-  } catch {
-    return null;
-  }
 }
 
 async function postClaude(payload, signal) {
@@ -123,30 +116,6 @@ async function postClaude(payload, signal) {
       .join('\n');
   }
   return 'エラー';
-}
-
-// 🔥 アプリが開かれた・前面に戻ったことを中継に知らせる（2026-10-21・api/_consultWarm.js）。
-//   相談の指示文のキャッシュが温まっているあいだだけ、中継が運営の原価で延ばす（利用者のトークンは使わない・
-//   メモも質問も送らない）。端末ごとに 10 分に 1 回まで・失敗しても何もしない。
-const CONSULT_NUDGE_KEY = 'orime.consultWarm.at';
-const CONSULT_NUDGE_GAP_MS = 10 * 60 * 1000;
-export async function nudgeConsultCache(now = Date.now()) {
-  if (isDemo || !isSupabaseConfigured) return;
-  try {
-    const last = Number(localStorage.getItem(CONSULT_NUDGE_KEY) || 0);
-    if (now - last < CONSULT_NUDGE_GAP_MS) return;
-    localStorage.setItem(CONSULT_NUDGE_KEY, String(now));
-  } catch { /* 控えられなくても送る */ }
-  const accessToken = await getAccessToken();
-  if (!accessToken) return;
-  try {
-    await fetch(apiUrl('/api/claude'), {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${accessToken}` },
-      body: JSON.stringify({ warm: 'consult' }),
-      keepalive: true,
-    });
-  } catch { /* no-op */ }
 }
 
 /**
@@ -304,17 +273,6 @@ export async function readShelfPhoto({ base64, mediaType = 'image/jpeg', images 
 // Heavy users with hundreds of memos still fit in a single Claude call.
 
 const MAX_MEMOS = 80;
-
-// Defense-in-depth: strip control characters and zero-widths from any string
-// embedded into a prompt. Prompt-injection text relying on hidden chars or
-// raw newlines that shouldn't be there is neutralised.
-export function sanitizeForPrompt(text) {
-  if (typeof text !== 'string') return '';
-  return text
-    .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, ' ')
-    .replace(/[​-‏‪-‮⁦-⁩]/g, '')
-    .trim();
-}
 
 // 優先度順のメモ配列を、本ごとに 1 件ずつ順番に取り出す順序へ並べ替える。
 // 各本の中の順序（＝優先度順）は保つ。学びログ（book なし）は 1 つの出典として扱う。
@@ -749,6 +707,8 @@ export function invalidateKnowledgeCache() {
   // 読書傾向（AI 選書のコンテキスト）も同じ材料に依存するので連動して無効化。
   try { invalidateAdvisorContextCache(); } catch { /* 宣言順の都合で未定義なら無視 */ }
 }
+// 起動の画面（aiLite.js の invalidateKnowledgeCache）からも、この本物を呼べるようにする。
+registerKnowledgeInvalidator(invalidateKnowledgeCache);
 
 function gatherKnowledgeCached(userId) {
   const now = Date.now();

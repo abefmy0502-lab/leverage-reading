@@ -113,6 +113,59 @@ function cspMeta() {
   };
 }
 
+// ⚡ アプリ（mainApp）と LP・規約（mainStatic）の両方が起動に使う部品（React など）を、index.html で先に読ませる
+// （2026-11-29・読み込み時間を短くする）。入口の main.jsx は道を決めてから動的に import するので、ふだんは
+// 「HTML → 入口の JS → その中身を見てやっと React を読みに行く」と 1 往復ぶん待っていた。どちらの道でも使う部品だけを
+// 入れる（アプリだけ・LP だけの部品は入れない＝LP の訪問者にアプリ本体を読ませない）。
+export function sharedStartChunks(bundle) {
+  const chunks = Object.values(bundle || {}).filter((c) => c && c.type === 'chunk');
+  const byFile = new Map(chunks.map((c) => [c.fileName, c]));
+  // mainApp は Rollup がほかの部品とまとめると facadeModuleId が空になるので、中のモジュールで探す。
+  const norm = (id) => String(id || '').replace(/\\/g, '/');
+  const entryOf = (suffix) => chunks.find((c) => norm(c.facadeModuleId).endsWith(suffix))
+    || chunks.find((c) => c.isDynamicEntry && Object.keys(c.modules || {}).some((id) => norm(id).endsWith(suffix)));
+  const closure = (chunk) => {
+    const seen = new Set();
+    const stack = [...(chunk?.imports || [])];
+    while (stack.length) {
+      const f = stack.pop();
+      if (seen.has(f)) continue;
+      seen.add(f);
+      stack.push(...(byFile.get(f)?.imports || []));
+    }
+    return seen;
+  };
+  const app = entryOf('src/mainApp.jsx');
+  const lp = entryOf('src/mainStatic.jsx');
+  if (!app || !lp) return [];
+  const html = chunks.find((c) => c.isEntry);
+  const already = html ? closure(html) : new Set(); // 入口がもう静的に読むもの（Vite が入れる）は重ねない
+  if (html) already.add(html.fileName);
+  const inLp = closure(lp);
+  return [...closure(app)].filter((f) => inLp.has(f) && !already.has(f)).sort();
+}
+function preloadSharedStart() {
+  let base = '/';
+  return {
+    name: 'preload-shared-start',
+    apply: 'build',
+    configResolved(config) { base = config.base || '/'; },
+    transformIndexHtml: {
+      order: 'post',
+      handler(html, ctx) {
+        try {
+          const files = sharedStartChunks(ctx.bundle);
+          if (!files.length) return html;
+          const links = files.map((f) => `<link rel="modulepreload" crossorigin href="${base}${f}">`).join('\n    ');
+          return html.replace('</head>', `    ${links}\n  </head>`);
+        } catch {
+          return html; // 分からなければ入れない（ビルドは止めない・入れなくても動く）
+        }
+      },
+    },
+  };
+}
+
 // 🆕 「新しくなったこと」（src/lib/releaseNotes.js）を /release-notes.json として書き出す（2026-10-05）。
 // Web の「アプリの新しい版があります」は古いコードのまま動いているので、新しい版の中身はこの JSON を
 // network-first で読んで見せる（lib/whatsNew.js の fetchUpcomingReleases）。開発中は同じ URL で今のファイルを返す。
@@ -181,7 +234,7 @@ function lpArtList() {
 }
 
 export default defineConfig({
-  plugins: [react(), stampServiceWorkerVersion(), siteUrlInHtml(), smartAppBanner(), releaseNotesJson(), llmsTxt(), cspMeta()],
+  plugins: [react(), stampServiceWorkerVersion(), siteUrlInHtml(), smartAppBanner(), releaseNotesJson(), llmsTxt(), cspMeta(), preloadSharedStart()],
   resolve: {
     alias: [
       // ⚡ Realtime は使っていないので、supabase-js が起動時に作る RealtimeClient を空の部品に替える

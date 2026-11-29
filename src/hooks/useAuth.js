@@ -1,5 +1,5 @@
 import { createContext, createElement, useContext, useEffect, useMemo, useState } from 'react';
-import { supabase, isSupabaseConfigured } from '../lib/supabase';
+import { supabase, isSupabaseConfigured, setHoldAnonDataRequests } from '../lib/supabase';
 // push.js は App.jsx 等から static import 済み（= 主バンドルに常在）。ここだけ
 // dynamic import すると「同一モジュールの static/dynamic 混在」でビルド警告が出て
 // コード分割も効かないため、static に統一する。
@@ -17,6 +17,37 @@ import { clearFirstDayDeviceData } from '../lib/firstDay';
 const AuthContext = createContext(null);
 
 const AUTH_TIMEOUT_MS = 10000;
+
+// ⚡ 端末に残っているログイン（supabase-js が localStorage に保存したもの）から、利用者を同期で読む（2026-11-29）。
+//   getSession() は、ログインの印（1 時間で切れる）が切れていると、Supabase に取り直しに行って返事を待つ。
+//   アプリを開くのはたいてい前回から 1 時間より後なので、ホームを端末の控え（本の一覧）で描くのが
+//   その 1 往復ぶん遅れていた。保存されたログインがあればその人で先に描き、取り直しは裏で済ませる。
+//   ・本物の確かめは今までどおり getSession() と onAuthStateChange（取り直しに失敗して Supabase が保存を
+//     消したら、ログアウトとして扱う）。データを読む・書く通信は supabase-js が新しい印を待ってから送る。
+//   ・URL にログインの印が付いているとき（メールのリンク・Apple などから戻った）は、今までどおり確かめるまで待つ。
+export function storedAuthUser(env = (typeof window !== 'undefined' ? window : null), client = supabase) {
+  try {
+    if (!env || !client?.auth || !isSupabaseConfigured) return null;
+    const loc = env.location || {};
+    if (/(?:^|[#&?])(?:access_token|refresh_token|code|error|error_description)=/.test(`${loc.search || ''}${loc.hash || ''}`)) return null;
+    const key = client.auth.storageKey;
+    if (!key || !env.localStorage) return null;
+    const raw = env.localStorage.getItem(key);
+    if (!raw) return null;
+    const saved = JSON.parse(raw);
+    const user = saved?.user;
+    if (!saved?.refresh_token || !user?.id || user.__isUserNotAvailableProxy) return null;
+    return user;
+  } catch {
+    return null;
+  }
+}
+
+// 同じ人（id とメールと「登録せずに始めた」かどうかが同じ）なら前のオブジェクトを使い続ける
+// （[user] に依存する処理を走り直させない）。
+function sameUser(prev, next) {
+  return Boolean(prev && next && prev.id === next.id && prev.email === next.email && Boolean(prev.is_anonymous) === Boolean(next.is_anonymous));
+}
 
 async function signUpWithEmail(email, password, displayName) {
   if (!isSupabaseConfigured) throw new Error('Supabase is not configured');
@@ -115,8 +146,15 @@ async function signOut() {
 }
 
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(true);
+  // 端末に保存されたログインがあれば、その人で先に描く（storedAuthUser・確かめは下の getSession）。
+  //   確かめるまでは、本人の印の無いデータの通信を止めておく（lib/supabase.js の guardedFetch）。
+  const [initialUser] = useState(() => {
+    const stored = storedAuthUser();
+    if (stored) setHoldAnonDataRequests(true);
+    return stored;
+  });
+  const [user, setUser] = useState(initialUser);
+  const [loading, setLoading] = useState(!initialUser);
   // 🔴 Supabase が応答しない場合（プロジェクトの一時停止・ネットワーク不調・
   // キー不整合等）の保険。getSession() には元々タイムアウトが無く、応答が
   // 永久に来ないと loading=true のまま固まり、画面がローディングドットで
@@ -138,10 +176,21 @@ export function AuthProvider({ children }) {
       setAuthTimedOut(true);
     }, AUTH_TIMEOUT_MS);
 
+    // 届いたログインを入れる。空で届いても、Supabase が保存を消していない（＝つながらなくて取り直せなかっただけ）
+    //   ときは、先に描いた人のまま続ける（前は、つながらない場所で 1 時間ぶりに開くとログインの画面になっていた）。
+    const applySession = (session) => {
+      const next = session?.user ?? null;
+      if (!next && initialUser && storedAuthUser()?.id === initialUser.id) return;
+      // 本人と確かめられたら通信を戻す。ログアウトと分かったとき（取り直しの印が無効）は戻さない＝待っていた通信が
+      //   公開の鍵で出て、空の答えで端末の控えを上書きしないように（ログインしていなければ読めるデータも無い）。
+      if (next) setHoldAnonDataRequests(false);
+      setUser((prev) => (sameUser(prev, next) ? prev : next));
+    };
+
     supabase.auth.getSession().then(({ data: { session } }) => {
       if (!active) return;
       clearTimeout(timeoutId);
-      setUser(session?.user ?? null);
+      applySession(session);
       setLoading(false);
       setAuthTimedOut(false);
     }).catch(() => {
@@ -151,7 +200,7 @@ export function AuthProvider({ children }) {
       setAuthTimedOut(true);
     });
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
       if (!active) return;
       clearTimeout(timeoutId);
       // タブ/App の復帰（SIGNED_IN）や 1 時間ごとの TOKEN_REFRESHED でも、中身が同じ
@@ -159,8 +208,9 @@ export function AuthProvider({ children }) {
       // 走り直し、課金の確認→読み込み表示でアプリ全体が作り直されて書きかけが消える。
       // 同じ人（id とメールが同じ）なら前のオブジェクトを使い続ける。
       // 登録せずに始めた人が Apple・メールにつないだとき（is_anonymous が変わる）は入れ替える（2026-11-19）。
-      const next = session?.user ?? null;
-      setUser((prev) => (prev && next && prev.id === next.id && prev.email === next.email && Boolean(prev.is_anonymous) === Boolean(next.is_anonymous) ? prev : next));
+      // ログアウトはいつもそのまま。それ以外の空の知らせ（はじめの INITIAL_SESSION など）は applySession の決まりで。
+      if (event === 'SIGNED_OUT') setUser(null);
+      else applySession(session);
       setLoading(false);
       setAuthTimedOut(false);
     });

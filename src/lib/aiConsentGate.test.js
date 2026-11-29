@@ -122,7 +122,16 @@ const files = walk(SRC).map((p) => ({ p: p.slice(SRC.length + 1), s: readFileSyn
 describe('AI に送る道は関所の 2 か所だけ', () => {
   it('/api/claude に fetch するのは lib/ai.js と lib/streamClaude.js（と Jev の lib/jev.js）だけ', () => {
     const senders = files.filter(({ s }) => /fetch\(\s*apiUrl\(\s*['"]\/api\/claude['"]/.test(s) || /fetch\(\s*['"`][^'"`]*\/api\/claude/.test(s)).map(({ p }) => p).sort();
-    expect(senders).toEqual(['lib/ai.js', 'lib/jev.js', 'lib/streamClaude.js']);
+    // lib/aiLite.js は「アプリを開いた」の合図（nudgeConsultCache＝{ warm: 'consult' }・メモも質問も送らない）だけ
+    //   （2026-11-29 に ai.js から移した＝起動時に ai.js を読まないため。前から関所の外の合図）。
+    expect(senders).toEqual(['lib/ai.js', 'lib/aiLite.js', 'lib/jev.js', 'lib/streamClaude.js']);
+  });
+
+  it('lib/aiLite.js が /api/claude に送るのは合図 { warm: "consult" } の 1 か所だけ（利用者の情報は送らない）', () => {
+    const s = files.find((f) => f.p === 'lib/aiLite.js').s;
+    expect(s.match(/fetch\(/g) || []).toHaveLength(1);
+    const call = s.slice(s.indexOf('fetch('), s.indexOf('keepalive'));
+    expect(call).toMatch(/body:\s*JSON\.stringify\(\{\s*warm:\s*'consult'\s*\}\)/);
   });
 
   it('どれも送る前に関所を通る（Jev はシートを出さず、版 2 の同意が無ければ送らない）', () => {
