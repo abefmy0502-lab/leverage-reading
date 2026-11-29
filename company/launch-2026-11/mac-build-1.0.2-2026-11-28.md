@@ -1,4 +1,4 @@
-# Mac の Claude Code に貼る指示文：1.0.2（ビルド 11）を作って上げる（2026-11-28）
+# Mac の Claude Code に貼る指示文：1.0.2（ビルド 11）を作って上げる（2026-11-28・11-29 に更新）
 
 > 使い方：Mac で Claude Code を `~/Documents/leverage-reading` で開き、下の「ここから」〜「ここまで」をそのまま貼る。
 > 版の数（1.0.2・ビルド 11）と新しい部品 2 つ（端末の中の通知・レビュー依頼）は、リポジトリで入れてある＝Mac では上げない。
@@ -17,6 +17,7 @@ orime の iOS 1.0.2（ビルド 11）を作って App Store Connect に上げま
 1. 最新にする
    - `cd ~/Documents/leverage-reading && git status --short` で、手で直したファイルが無いかを見ます（あれば一覧を報告して止まる）。
    - `git pull` で main の最新にします。
+   - `git log --oneline -1 -- src/lib/brainSystem.js` に「相談の答えを本と話している言葉に」が出ること（2026-11-29 の直しまで入っているかの確かめ。出なければ止めて報告）。
    - `grep -E 'MARKETING_VERSION|CURRENT_PROJECT_VERSION' ios/App/App.xcodeproj/project.pbxproj | sort -u` → `MARKETING_VERSION = 1.0.2;` と `CURRENT_PROJECT_VERSION = 11;` だけが出ること。
 
 2. 値を確かめる（違う結果なら止めて報告）
@@ -34,7 +35,7 @@ orime の iOS 1.0.2（ビルド 11）を作って App Store Connect に上げま
    - `node scripts/ios-prepare.mjs --check` →「iOS の準備はそろっています。」
    - `grep -l "2026-12-16" dist/assets/*.js` → 何も出ない
    - `grep -l "2027-01-10" dist/assets/*.js | head -1` → ファイル名が 1 つ出る
-   - `grep contentInset ios/App/App/capacitor.config.json` → `"contentInset": "never"`
+   - `grep -E 'contentInset|scrollEnabled' ios/App/App/capacitor.config.json` → `"contentInset": "never"` と `"scrollEnabled": false` の 2 行（入力欄を押したときに画面が揺れない直し・2026-11-29）
    - `git status --short` → `ios/App/App/public` 以外に変わったファイルが無い（あれば一覧を報告。止まらなくてよい）
 
 5. Archive する
