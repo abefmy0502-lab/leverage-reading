@@ -3,7 +3,7 @@
 //   node scripts/marketing/week-media.mjs [company/weekly/<月曜>.md]  （npm run mkt:week が動画を作ったあとに呼ぶ）
 //   → ~/Library/Mobile Documents/com~apple~CloudDocs/orime SNS/<月曜>/<MM-DD>（曜）<動画の名前>.mp4
 //   iPhone の「ファイル」→ iCloud Drive →「orime SNS」で 7 本を選んで「保存」すると写真に入る（Instagram・TikTok は写真から選ぶ）。
-//   動画は marketing-out/videos/<日付>/<名前>/ のいちばん新しい final-voice.mp4（無ければ final.mp4・声なし）。
+//   動画は marketing-out/videos/<日付>/<名前>/ のいちばん新しい日付の final-voice.mp4（無ければその日の final.mp4・声なし）。
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { homedir } from 'node:os';
@@ -16,7 +16,8 @@ const { days } = parseKit(readFileSync(file, 'utf8'));
 const VID = 'marketing-out/videos';
 const dates = existsSync(VID) ? readdirSync(VID).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort().reverse() : [];
 const find = (name) => {
-  for (const kind of ['final-voice.mp4', 'final.mp4']) for (const d of dates) { const f = join(VID, d, name, kind); if (existsSync(f)) return f; }
+  // 新しい日付を先に（古い日の声入りより、今週の動画。2026-11-30 ロゴを変える前の 11/22 の声入りを拾っていた）
+  for (const d of dates) for (const kind of ['final-voice.mp4', 'final.mp4']) { const f = join(VID, d, name, kind); if (existsSync(f)) return f; }
   return null;
 };
 const ICLOUD = join(homedir(), 'Library/Mobile Documents/com~apple~CloudDocs');
