@@ -14,7 +14,8 @@
 // （相談は下のタブ「相談」から）。思い出しカードはホームから外し「振り返り」へ（SPEC §1）。
 // 上の行の「写真で共有」は App.jsx の全体ヘッダー（ホーム・振り返り・相談で同じ場所）。
 // 見た目は DESIGN.md のトークンのみ。
-import { progressLabel, progressSpoken, hasProgress } from '../lib/readingProgress';
+import { progressFull, progressSpoken, hasProgress } from '../lib/readingProgress';
+import ReadingProgressBar from './ReadingProgressBar';
 import { useEffect, useMemo, useState } from 'react';
 import { isUpcoming, shortPubdate } from '../lib/favoriteAuthors';
 import { Library, ChevronRight, PencilLine, Plus, BookOpen, Timer, Sprout, X, MessageCircle, CalendarCheck, CalendarDays, Compass, Camera, History } from 'lucide-react';
@@ -115,7 +116,7 @@ function StartCard({ onQuickstart, onAddBook, onAdvisor, onImport, onShelfScan =
 }
 
 // いま読んでいる本の 1 行（表紙・書名・著者、その下に操作のボタン）。読書中の本と、読書中が 0 冊のときの候補で共通。
-function BookRow({ book: b, sub, onOpenBook, onCoverRetry, action, footer, divider = false }) {
+function BookRow({ book: b, sub, progress, onOpenBook, onCoverRetry, action, footer, divider = false }) {
   return (
     // 行はまとまりのカード（GroupCard）の中に並ぶ。2 行目からは上に区切り線（書名の列から右へ・iOS の一覧と同じ）。
     <div style={{ position: 'relative', padding: 'var(--space-3) var(--space-4)', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 'var(--space-3)' }}>
@@ -135,6 +136,8 @@ function BookRow({ book: b, sub, onOpenBook, onCoverRetry, action, footer, divid
           {/* 文節・文字の種類の切れ目でだけ折り返す。それでも入らない切れ端だけ … に切る（最後の手段・2026-10-04）。 */}
           <span style={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', fontSize: 'var(--text-body)', fontWeight: 600, color: 'var(--text)', lineHeight: 1.4 }}>{phraseChunks(b.title)}</span>
           {sub && <span style={{ display: 'block', fontSize: 'var(--text-meta)', color: 'var(--text-3)', marginTop: 'var(--space-1)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{sub}</span>}
+          {/* 📖 進み具合の細い棒（2026-11-30 オーナー・読書中の本で総ページか％の記録があるときだけ） */}
+          {progress && <ReadingProgressBar progress={progress} maxWidth={160} style={{ marginTop: 'var(--space-1)' }} />}
         </span>
       </button>
       {/* 操作は書名の下の 1 行に並べる（書名の列の左端にそろえる・「メモを書く」と「読む」を同じ形・同じ高さに・2026-10-16 第 4 回）。
@@ -222,8 +225,8 @@ function ReadingNow({ books: allBooks, onOpenBook, onWriteMemo, onStartReading, 
         // 本は 1 枚のまとまりに行で並べる（1 冊ずつのカードにしない・iOS の一覧と同じ）。
         <div style={{ ...card, padding: 0, overflow: 'hidden' }}>
           {shown.map((b, i) => (
-            // 📖 どこまで読んだかを記録した本は、著者の後ろに「p.120 / 320」（2026-11-26）
-            <BookRow key={b.id} divider={i > 0} book={b} sub={[b.author, progressLabel({ current: b.currentPage, total: b.totalPages, unit: b.progressUnit })].filter(Boolean).join(' · ')} onOpenBook={onOpenBook} onCoverRetry={onCoverRetry} action={memoBtn(b)} footer={onRead ? <ReadLink book={b} onRead={onRead} /> : null} />
+            // 📖 どこまで読んだかを記録した本は、著者の後ろに「p.120 / 320 · 38％」とその下に細い棒（2026-11-26・棒と％は 2026-11-30）
+            <BookRow key={b.id} divider={i > 0} book={b} sub={[b.author, progressFull({ current: b.currentPage, total: b.totalPages, unit: b.progressUnit })].filter(Boolean).join(' · ')} progress={{ current: b.currentPage, total: b.totalPages, unit: b.progressUnit }} onOpenBook={onOpenBook} onCoverRetry={onCoverRetry} action={memoBtn(b)} footer={onRead ? <ReadLink book={b} onRead={onRead} /> : null} />
           ))}
           {justDone.map((b) => (
             <BookRow key={b.id} divider book={b} sub={`読了 · ${b.author || ''}`.replace(/ · $/, '')} onOpenBook={onOpenBook} onCoverRetry={onCoverRetry} action={memoBtn(b)} />

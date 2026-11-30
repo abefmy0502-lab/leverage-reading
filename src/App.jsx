@@ -48,7 +48,8 @@ import SegThumb from './components/SegThumb';
 // 📗 読了の 3 つの問い・読む前と読んだ後（2026-10-11・AI なし）
 import { visibleDoneQuestions, readDoneQuestionState, markDoneQuestionAnswered, dismissDoneQuestions, undismissDoneQuestions, visibleBeforeItems, foundAnswerDraft, promptedMemoText } from './lib/doneReflection';
 import { readingSessions } from './hooks/useReadingSessions';
-import { progressLabel, progressSpoken } from './lib/readingProgress';
+import { progressFull, progressSpoken } from './lib/readingProgress';
+import ReadingProgressBar from './components/ReadingProgressBar';
 import { filterLibraryBooks, folderCounts, matchesLibraryFilters, STATUS_ACTIVE, ACTIVE_STATUS_LABEL, STATUS_ARCHIVED, ARCHIVED_LABEL } from './lib/libraryFilter';
 // 初回ガイドは新しい人にしか出さないので、使うときに読む（2026-11-29）。見終えたかの控えだけを起動時に使う。
 import { isOnboardingCompleted, clearOnboardingCompletion } from './lib/onboardingState';
@@ -5988,10 +5989,13 @@ function AuthedApp() {
                   ) : null}
                 />
               )}
-              {/* 📖 読んだところ（読書中・2026-11-26）: 「p.120 / 320 ›」・まだなら「読んだところを記録 ›」。押すとシート。 */}
+              {/* 📖 読んだところ（読書中・2026-11-26）: 「p.120 / 320 · 38％ ›」・まだなら「読んだところを記録 ›」。押すとシート。
+                  その下に細い進み具合の棒（2026-11-30 オーナー「読書の進み具合のバーはつけるようにしたい」・総ページか％の記録があるときだけ）。 */}
               {current.status === 'reading' && (() => {
-                const lbl = progressLabel({ current: current.currentPage, total: current.totalPages, unit: current.progressUnit });
+                const prog = { current: current.currentPage, total: current.totalPages, unit: current.progressUnit };
+                const lbl = progressFull(prog);
                 return (
+                  <>
                   <button
                     type="button"
                     data-detail-progress=""
@@ -6003,6 +6007,8 @@ function AuthedApp() {
                     {lbl ? `読んだところ ${lbl}` : '読んだところを記録'}
                     <ChevronRight size="1.1em" aria-hidden="true" style={{ flexShrink: 0, marginLeft: 'var(--space-1)', color: 'var(--text-3)' }} />
                   </button>
+                  <ReadingProgressBar progress={prog} style={{ marginTop: 'var(--space-1)' }} />
+                  </>
                 );
               })()}
               {current.status === 'done' && (

@@ -4,7 +4,8 @@
 //
 // どこまで読んだか: 単位は 'page'（ページ）か 'percent'（％＝電子書籍は画面の大きさでページが変わるので）。
 //   総ページは本の情報（openBD・Google Books の pages）から入れておき、本人が直せる。
-//   画面は「p.120 / 320」「45％」と数を出すだけ（進み具合の棒・「あと N ページ」・達成の表示は作らない）。
+//   画面は「p.120 / 320 · 38％」「45％」と、その下に細い進み具合の棒（2026-11-30 オーナー「読書の進み具合のバーはつけるようにしたい」＝
+//   6/26 に外した棒を戻した・%も出す）。「あと N ページ」・達成の表示・お祝いは作らない。棒は総ページがある本か％で記録した本だけ。
 //   保存先は books.current_page / total_pages / progress_unit（supabase_books_progress_archive.sql）。列が無い DB では端末に控える。
 // アーカイブ: 4 つの状態とは別の「しまっておく」印（books.archived_at）。状態はそのまま残し、ホーム・すべての本の一覧・
 //   積読の提案から外す。メモは消さない（相談の材料に残る）。戻せばもとの状態に戻る。
@@ -37,6 +38,30 @@ export function cleanProgress({ current, total, unit } = {}) {
   return { unit: u, current: cur, total: tot };
 }
 
+/** 進み具合 0〜1（総ページのある本か％で記録した本だけ・ほかは null）。 */
+export function progressRatio(p) {
+  const { unit, current, total } = cleanProgress(p || {});
+  if (current == null) return null;
+  if (unit === 'percent') return current / 100;
+  if (total == null) return null;
+  return Math.min(1, current / total);
+}
+
+/** 「38％」（進み具合が分かるときだけ・ほかは ''）。 */
+export function progressPercent(p) {
+  const r = progressRatio(p);
+  return r == null ? '' : `${Math.round(r * 100)}％`;
+}
+
+/** 「p.120 / 320 · 38％」「p.120」「45％」（棒の横・ホームの行に出す形）。記録が無ければ ''。 */
+export function progressFull(p) {
+  const { unit } = cleanProgress(p || {});
+  const lbl = progressLabel(p);
+  if (!lbl || unit === 'percent') return lbl;
+  const pc = progressPercent(p);
+  return pc ? `${lbl} · ${pc}` : lbl;
+}
+
 /** 「p.120 / 320」「p.120」「全 320 ページ」「45％」。記録が無ければ ''。 */
 export function progressLabel(p) {
   const { unit, current, total } = cleanProgress(p || {});
@@ -50,7 +75,7 @@ export function progressLabel(p) {
 export function progressSpoken(p) {
   const { unit, current, total } = cleanProgress(p || {});
   if (unit === 'percent') return current != null ? `${current}％まで` : '';
-  if (current != null && total != null) return `${total} ページのうち ${current} ページまで`;
+  if (current != null && total != null) return `${total} ページのうち ${current} ページまで（${Math.round(Math.min(1, current / total) * 100)}％）`;
   if (current != null) return `${current} ページまで`;
   return '';
 }
