@@ -89,6 +89,8 @@ export function redactPairs(extra = {}) {
 const nav = (name) => `nav button[aria-label="${name}"]`;
 const ASK = 'textarea[aria-label="相談したいこと"]';
 const SEND = 'button[aria-label="送信"]';
+// 送ったあとキーボードを閉じる（2026-11-27 から送ってもキーボードを閉じない・指の端末は入力欄にカーソルがある間チップを隠す＝撮影も指の端末）
+const CLOSE_KB = 'document.activeElement && document.activeElement.blur()';
 const CHIPS = '[aria-label="続けて聞く"] button';
 const DECIDE = 'button:has-text("ここで答えと行動を") >> nth=-1'; // 2026-11-22 から問いの箱の中の文字ボタン（チップの行には出ない）
 const ANSWER_DONE = '[aria-label="相談への答え"]:not([aria-busy]) button:has-text("行動に追加")';
@@ -112,7 +114,7 @@ export const SCENARIOS = [
       { say: '読みながら、心に残った一文をメモしておく', hold: 1400 },
       { tap: nav('相談') },
       { say: '困ったら、悩みをそのまま書いて送る', type: [ASK, '部下の報告がいつも遅くて、困っています'] },
-      { tap: SEND },
+      { tap: SEND, eval: CLOSE_KB },
       { say: 'まず、状況を 1 つ聞き返してくれる', waitFor: CHIPS, timeout: 30000, hold: 1600 },
       { say: '「ここで答えと行動を」を押すと', tap: DECIDE },
       { say: '自分のメモをもとに、答えが返ってくる', waitFor: ANSWER_DONE, timeout: 40000, hold: 1200 },
@@ -139,7 +141,7 @@ export const SCENARIOS = [
       { say: '数週間後、仕事で迷ったら' },
       { tap: nav('相談') },
       { type: [ASK, '部下が自分で考えて動くようにしたい'] },
-      { say: 'さっきの一行から答える', tap: SEND },
+      { say: 'さっきの一行から答える', tap: SEND, eval: CLOSE_KB },
       { waitFor: CHIPS, timeout: 30000, hold: 1200 },
       { tap: DECIDE },
       { waitFor: ANSWER_DONE, timeout: 40000, hold: 800 },
@@ -162,7 +164,7 @@ export const SCENARIOS = [
       { scrollTo: 'button:has-text("この本に相談する")', block: 'center', hold: 400 },
       { say: '「この本に相談する」', tap: 'button:has-text("この本に相談する")', hold: 600 },
       { type: [ASK, '1on1 で、部下が本音を話してくれません'] },
-      { say: '自分のメモをもとに、本の語り口で', tap: SEND },
+      { say: '自分のメモをもとに、本の語り口で', tap: SEND, eval: CLOSE_KB },
       { waitFor: CHIPS, timeout: 30000, hold: 2400 },
       { say: '聞き返しに答えて、行動まで決める', tap: DECIDE },
       { waitFor: ANSWER_DONE, timeout: 40000, hold: 1400 },
@@ -186,7 +188,7 @@ export const SCENARIOS = [
       { say: 'まず 15 分だけ', tap: '[role=dialog] button[role=radio][aria-label="15 分"]', hold: 600 },
       { tap: '[role=dialog] button[data-focus-start]', hold: 1800 },
       { say: '画面には、本と残り時間だけ', hold: 1600 },
-      { say: '心に残った一文は、その場でメモ', tap: 'button[aria-label="メモ"]', hold: 400 },
+      { say: '心に残った一文は、その場でメモ', tap: 'button[aria-label="メモを書く"]', hold: 400 }, // 読み上げの名前（見える名前は「メモ」）
       { type: ['textarea[aria-label="メモ本文"]', '数字にすると、言い訳がなくなる'] },
       { tap: '[role=dialog] button:text-is("保存")', hold: 1400 },
       { say: '15 分後', fastForward: '15:00', waitFor: 'button:text-is("おわる")', hold: 1800 },
