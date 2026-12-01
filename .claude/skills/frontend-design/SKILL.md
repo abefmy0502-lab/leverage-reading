@@ -49,5 +49,6 @@ description: orime の画面・LP・共有の画像など「見た目」を新�
 4. **作る**（§0 の固定された軸・既存部品・トークンだけ）。CSS は型の選択子（`.section`）と要素の選択子（`.cta`）の打ち消し合いに注意。
 5. **撮って見る**: `npm run demo` → `npm run ui:shots -- after <画面名>`（明暗）。自分で見て「飾りを 1 つ外す」。
 6. **採点**: `ui-critic`（16/20 以上・§2 の癖は項目 5・6・10 で減点される）。
+   - 機械の点検を足すとき（2026-12-01・任意）: Unslop（github.com/0design/unslop-skill・MIT のコード／規則の文は CC BY 4.0）の detector を、変えたファイルにだけ当てる＝`git clone --depth 1 https://github.com/0design/unslop-skill /tmp/unslop && (cd /tmp/unslop && npm ci) && node /tmp/unslop/skills/audit/scripts/detect.mjs <変えたファイル>`。赤だけ見る（黄色は DESIGN.md が決めた値とぶつかることが多い＝Unslop 自身の決まり US-001「意図した選択は落とさない」）。規則の文はリポジトリに写さない（CC BY の表示が要る）。
 7. **文書**: `DESIGN.md` §5（新しい部品）・`SPEC.md`（画面の役割）・`releaseNotes.js`（ルール 5）。
 8. `/ship`。

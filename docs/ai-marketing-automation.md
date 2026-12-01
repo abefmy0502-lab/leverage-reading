@@ -228,3 +228,14 @@ npm run mkt:record -- --file my-scenarios.json  # JSON の台本を足す
 - **小さな効果音**（Earshot・github.com/Leonxlnx/earshot・MIT・作った音は商用もクレジットなしで使える・録音から作った音は CC0）：文字が主役の動画向けの「calm」の音だけ。箱が開く所に竹の小さなしゅっ、線の絵を描き終えた所に指先で触れたような音、最後のカードに鐘を 1 回。字が出る・場面の変わり目には付けない。声より 10 dB ほど下（`sfxCues.js` の `placeCues`）。曲は今までどおり Instagram・TikTok のアプリで足す（声 100%・曲 10〜15%）。
 - **Openverse**（音の検索）は使わない：ライセンスが音ごとに違い（表示が要る・商用不可が混ざる）、宣伝の動画では確かめる手間に見合わない。
 - 直す前と後は `npm run mkt:ref` で並べて見比べる（最初の 3 秒・0.5 秒ごと）。
+
+## 外の道具の使い方（2026-12-01・オーナーが見つけたリールから）
+
+| 道具 | 使い方 | 決めたこと |
+|---|---|---|
+| Elephant-Goldfish Model（Google・Apache-2.0） | 考え方だけ取り入れた＝「前の会話を知らない読み手」に見せる。サブエージェント `sns-goldfish` が 1 日分の投稿と動画のコマだけを読み、何のアプリか・次に何をするかを言い直す（`/mkt-week` の決まりに入れた） | プラグインは入れない（設計書の点検用で、SNS には重い） |
+| Unslop（0design・コード MIT／規則の文 CC BY 4.0） | 見た目を作ったあと、変えたファイルにだけ detector を当てる（`/frontend-design` の手順 6）。説明の動画の画面は赤 0 件（2026-12-01） | 規則の文はリポジトリに写さない。赤だけ見る |
+| Agent Reach（MIT） | Mac の Claude Code で、Web・YouTube の字幕・RSS・GitHub を読ませる（競合や流行りの下調べ）。クラウドの作業環境からは Instagram・X が読めないため | X・Instagram・TikTok のログインの cookie は渡さない（アカウントが止められるおそれ・各サービスの規約）。入れるのはオーナーが決めてから |
+| Claude Code Setup（Anthropic 公式プラグイン） | このリポジトリに合う自動化の提案を出させた（読むだけ・結果はオーナーへ） | 提案のうち入れるものはオーナーと決める |
+| Earshot（MIT）／ Openverse | 上の「動画の質の決まり」 | Earshot だけ使う |
+
