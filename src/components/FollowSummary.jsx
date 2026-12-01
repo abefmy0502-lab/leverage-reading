@@ -61,7 +61,7 @@ export default function FollowSummary({ lists, onOpen, onReport, onChanged }) {
     try {
       const r = await respondFollow(person.publicId, accept);
       if (r !== 'accepted' && r !== 'declined') {
-        toast.error(r === 'not_found' ? 'この申し込みは取り消されたようです。' : 'できませんでした。通信状況を確認してください。');
+        toast.error(r === 'not_found' ? 'この申し込みは取り消されたようです。' : 'できませんでした。つながりを確かめてください。');
         onChanged?.();
         return;
       }
@@ -69,7 +69,7 @@ export default function FollowSummary({ lists, onOpen, onReport, onChanged }) {
       toast.success(accept ? `${who(person)}を承認しました。` : '申し込みを断りました。');
       onChanged?.();
     } catch {
-      toast.error('できませんでした。通信状況を確認してください。');
+      toast.error('できませんでした。つながりを確かめてください。');
     } finally {
       setBusy('');
     }
@@ -90,7 +90,7 @@ export default function FollowSummary({ lists, onOpen, onReport, onChanged }) {
       toast.success('ブロックしました。');
       onChanged?.();
     } catch {
-      toast.error('ブロックできませんでした。通信状況を確認してください。');
+      toast.error('ブロックできませんでした。つながりを確かめてください。');
     }
   };
 

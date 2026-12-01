@@ -165,7 +165,7 @@ export default function OverlapSheet({ source, targetId = null, aiOff = false, b
     >
       <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' }}>
         {status === 'error' && !rows && (
-          <ErrorMessage title="メモを読めませんでした" description="通信状況を確認して、もう一度お試しください。" actions={[{ label: 'もう一度', onClick: retry }]} />
+          <ErrorMessage title="メモを読めませんでした" description="つながりを確かめて、もう一度お試しください。" actions={[{ label: 'もう一度', onClick: retry }]} />
         )}
         {!rows && status !== 'error' && (
           <div aria-label="読み込み中" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>

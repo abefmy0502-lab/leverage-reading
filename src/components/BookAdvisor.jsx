@@ -1054,7 +1054,7 @@ export default function BookAdvisor({ onAddBook, sessionApi, books, onSearchBook
     } catch (e) {
       if (stoppedByUser()) { endStopped(); return; }
       const expected = !!(e?.monthlyLimit || e?.paywall || e?.consentDeclined);
-      const errText = expected ? e.message : toMessage(e, '本を探せませんでした。通信状況を確認して、もう一度お試しください。');
+      const errText = expected ? e.message : toMessage(e, '本を探せませんでした。つながりを確かめて、もう一度お試しください。');
       setRecoNotice(expected);
       setRecoError(errText);
       setChatHistory(historyBefore); // 答えの無い相談を履歴に残さない（送り直しで二重にならないように）
@@ -1071,10 +1071,10 @@ export default function BookAdvisor({ onAddBook, sessionApi, books, onSearchBook
     if (controller.signal.aborted && !finalText.trim()) {
       // ストール中断かつ 1 文字も生成されていない → エラーとして再試行を促す。
       setRecoNotice(false);
-      setRecoError('通信が途切れました。通信状況を確認して、もう一度お試しください。');
+      setRecoError('通信が途切れました。つながりを確かめて、もう一度お試しください。');
       setChatHistory(historyBefore);
       setRecoLoading(false);
-      remember({ recoNotice: false, recoError: '通信が途切れました。通信状況を確認して、もう一度お試しください。', chatHistory: historyBefore });
+      remember({ recoNotice: false, recoError: '通信が途切れました。つながりを確かめて、もう一度お試しください。', chatHistory: historyBefore });
       settlePending();
       return;
     }
@@ -2064,7 +2064,7 @@ export default function BookAdvisor({ onAddBook, sessionApi, books, onSearchBook
         <ErrorMessage
           icon={null}
           title="問いを用意できませんでした"
-          description="少し時間をおいて、もう一度お試しください。"
+          description="AI からの返事が届きませんでした。つながりを確かめて「もう一度」を押してください。"
           actions={[
             { label: 'もう一度', onClick: retryInterview, variant: 'secondary' },
             // 答えがまだ無い（最初の問いで失敗）ときは、最初の言葉だけで探す・最初の入力に戻る も選べる
@@ -2332,7 +2332,7 @@ export default function BookAdvisor({ onAddBook, sessionApi, books, onSearchBook
         <ErrorMessage
           icon={null}
           title="本を探せませんでした"
-          description="通信状況を確認して、もう一度お試しください。"
+          description="AI からの返事が届きませんでした。つながりを確かめて「もう一度」を押してください。"
           actions={[{
             label: 'もう一度',
             // 同じ相談・同じ答えで送り直す（控えが無いときだけ最初から）。
@@ -2394,7 +2394,7 @@ export default function BookAdvisor({ onAddBook, sessionApi, books, onSearchBook
         <ErrorMessage
           icon={null}
           title="本を確かめられませんでした"
-          description="少し時間をおいて、もう一度お試しください。"
+          description="書店の答えが届きませんでした。少しあとで「もう一度」を押してください。"
           actions={[
             {
               label: 'もう一度',

@@ -34,7 +34,7 @@ import { LIMITS, clamp } from '../lib/limits';
 import { track, EVENTS } from '../lib/analytics';
 import { btnPrimary, btnPrimaryOff, btnGhost, btnGhostOff, btnLink, input as inputStyle, card, groupTitle } from '../styles/ui';
 import { MiniCover } from './BookCards';
-import { subtitleStyle } from './BookSearchModal';
+import { subtitleStyle, notFoundText } from './BookSearchModal';
 import EmptyState from './EmptyState';
 import ErrorMessage from './ErrorMessage';
 import { SkeletonBlock } from './Skeleton';
@@ -551,7 +551,8 @@ export default function PastBooksQuickstart({ books = [], initialBooks = null, i
               {!searching && !searchError && results && results.length === 0 && (
                 <EmptyState
                   icon={<SearchX size={32} aria-hidden="true" />}
-                  title="見つかりませんでした"
+                  // 本を追加と同じ言い方（直し方まで言う・2026-12-01 ui-critic）
+                  {...notFoundText(searched)}
                   actions={[{
                     label: titlePicked ? '追加しました' : '書名だけで追加',
                     ariaLabel: titlePicked ? `「${searched}」を外す` : `「${searched}」を書名だけで追加`,
@@ -646,7 +647,7 @@ export default function PastBooksQuickstart({ books = [], initialBooks = null, i
             <button type="button" style={picked.length >= MIN_BOOKS ? btnPrimary : btnPrimaryOff}
               disabled={picked.length < MIN_BOOKS}
               onClick={() => { setIdx(0); setStep('memo'); }}>
-              {picked.length >= MIN_BOOKS ? `次へ（${picked.length} 冊）` : '本を選んでください'}
+              {picked.length >= MIN_BOOKS ? `次へ（${picked.length} 冊）` : '本を 1 冊選ぶと次へ'}
             </button>
           </div>
         </>
@@ -730,7 +731,7 @@ export default function PastBooksQuickstart({ books = [], initialBooks = null, i
           <div style={{ ...body, paddingTop: 'var(--space-8)' }}>
             <ErrorMessage
               title="本を追加できませんでした"
-              description={`通信状況を確認して、もう一度お試しください。${picked.some((p) => p.memo.trim()) ? '選んだ本と書いた一文は残っています。' : '選んだ本は残っています。'}`}
+              description={`つながりを確かめて、もう一度お試しください。${picked.some((p) => p.memo.trim()) ? '選んだ本と書いた一文は残っています。' : '選んだ本は残っています。'}`}
               actions={[{ label: 'もう一度', onClick: () => saveAll(picked) }]}
             />
           </div>

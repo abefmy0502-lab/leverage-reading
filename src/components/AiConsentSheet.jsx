@@ -178,7 +178,7 @@ export function AiConsentGate() {
     if (!r) return;
     const ok = await r.withdraw();
     if (ok === true) toast.success('同意を取り消しました。');
-    else if (ok === false) toast.error('同意を取り消せませんでした。通信状況を確認して、もう一度お試しください。');
+    else if (ok === false) toast.error('同意を取り消せませんでした。つながりを確かめて、もう一度お試しください。');
   };
 
   const open = !!req;

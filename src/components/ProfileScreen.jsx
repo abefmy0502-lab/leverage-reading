@@ -128,7 +128,7 @@ export default function ProfileScreen({ onClose, onOpenSettings, onProfileSaved,
             ) : profileError ? (
               <ErrorMessage
                 title="プロフィールを読み込めませんでした"
-                description="通信状況を確認して、もう一度お試しください。"
+                description="つながりを確かめて、もう一度お試しください。"
                 actions={[{ label: 'もう一度', onClick: retryProfile }]}
               />
             ) : (
@@ -172,7 +172,7 @@ export default function ProfileScreen({ onClose, onOpenSettings, onProfileSaved,
                 {/* 黙って消さない（2026-11-22 審査の点検）。つながらないときは理由ともう一度（ほかの画面と同じ ErrorMessage・2026-11-23）。 */}
                 <ErrorMessage
                   title="フォローを読み込めませんでした"
-                  description="通信状況を確認して、もう一度お試しください。"
+                  description="つながりを確かめて、もう一度お試しください。"
                   actions={[{ label: 'もう一度', onClick: () => { setFollowLists(null); reloadFollows(); } }]}
                 />
               </section>

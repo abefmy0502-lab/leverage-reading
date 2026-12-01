@@ -45,7 +45,7 @@ export default function PublishSheet({ uid, profile, onClose, onPublished }) {
         ...profile, isPublic: true, shelfPublic: shelf, summaryPublic: shelf && summary,
       });
       if (!saved?.isPublic || !saved.publicId) {
-        setError(saved?.hidden ? 'このプロフィールは、運営が確かめるまで公開を止めています。' : '公開にできませんでした。通信状況を確認して、もう一度お試しください。');
+        setError(saved?.hidden ? 'このプロフィールは、運営が確かめるまで公開を止めています。' : '公開にできませんでした。つながりを確かめて、もう一度お試しください。');
         return;
       }
       // フォロー中・フォロワーの見せ方は、変えたときだけ送る（失敗しても公開はできているので、理由を添えて開く）。
@@ -62,7 +62,7 @@ export default function PublishSheet({ uid, profile, onClose, onPublished }) {
       track('profile_set', { from: 'publish_sheet', pub: true, shelf: !!saved.shelfPublic, summary: !!saved.summaryPublic });
       onPublished?.(saved, notes);
     } catch {
-      setError('公開にできませんでした。通信状況を確認して、もう一度お試しください。');
+      setError('公開にできませんでした。つながりを確かめて、もう一度お試しください。');
     } finally {
       setBusy(false);
     }

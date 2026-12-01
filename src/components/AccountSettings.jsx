@@ -425,7 +425,7 @@ export default function AccountSettings({ onClose, onAfterDelete, onOpenImport, 
     markReleaseSeen(BUNDLED_RELEASE_ID);
     loadReleaseNotes()
       .then((m) => { setAllReleases(m.RELEASES || []); setWhatsNewOpen(true); })
-      .catch(() => toast.error('読み込めませんでした。通信状況を確認して、もう一度お試しください。'));
+      .catch(() => toast.error('読み込めませんでした。つながりを確かめて、もう一度お試しください。'));
   };
   // 🪙📊 トークンの使い方（残りの行を押して開く・設定の上に重ねる・2026-10-11）。
   const [usageOpen, setUsageOpen] = useState(false);

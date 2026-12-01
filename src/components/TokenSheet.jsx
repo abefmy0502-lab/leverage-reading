@@ -162,7 +162,7 @@ export default function TokenSheet({ plan, onClose, onPurchased }) {
           <ErrorMessage
             icon={null}
             title="価格を読み込めませんでした"
-            description="通信状況を確認して、もう一度お試しください。"
+            description="つながりを確かめて、もう一度お試しください。"
             actions={[{ label: 'もう一度', onClick: () => { if (isNative) setPriceTry((n) => n + 1); } }]}
           />
         </div>

@@ -186,7 +186,7 @@ export default function GoalScreen({ start = null, books = [], onClose, onOpenBo
               onRoadmap={() => open(ALL_GOALS_KEY, 'roadmap')}
               onExtend={async (key) => {
                 const r = await saveGoal(key, goals[key]?.text || '');
-                if (!r) { toast.error?.('目標を保存できませんでした。通信状況を確認して、もう一度押してください。'); return; }
+                if (!r) { toast.error?.('目標を保存できませんでした。つながりを確かめて、もう一度押してください。'); return; }
                 const moved = await realignRoadmap(r.goals);
                 toast.success?.(`${horizonOf(key).label}の目標の期限を、${fmtGoalDeadline(r.goals[key].at, horizonOf(key).years)}延ばしました。${moved ? '3 年後・5 年後の期限も、同じだけ延ばしました。' : ''}`);
                 track('goal_extended', { horizon: key });
@@ -226,7 +226,7 @@ export default function GoalScreen({ start = null, books = [], onClose, onOpenBo
                   r = await saveGoal(k, goals[k]?.text || '');
                   if (!r) break;
                 }
-                if (!r) { toast.error?.('目標を保存できませんでした。通信状況を確認して、もう一度押してください。'); return; }
+                if (!r) { toast.error?.('目標を保存できませんでした。つながりを確かめて、もう一度押してください。'); return; }
                 const moved = await realignRoadmap(r.goals);
                 toast.success?.(`この目標で続けます。期限を延ばしました。${moved ? '3 年後・5 年後の期限も、同じだけ延ばしました。' : ''}`);
                 track('goal_extended', { horizon: keys.join('+') });
@@ -301,7 +301,7 @@ export default function GoalScreen({ start = null, books = [], onClose, onOpenBo
             }
             const r = await saveGoal(key, text);
             // 保存できなかったら、シートを開いたまま（書いた目標を消さない・2026-11-20）。
-            if (!r) { toast.error?.('目標を保存できませんでした。通信状況を確認して、もう一度押してください。'); return false; }
+            if (!r) { toast.error?.('目標を保存できませんでした。つながりを確かめて、もう一度押してください。'); return false; }
             // まだ書いていない次の目標があれば、そのままその欄へ（はじめての人が 3 回開き直さなくていい・2026-11-16）。
             const next = cleanGoalText(text) ? nextEmptyAfter(r.goals, key) : null;
             setEditing(next ? { key: next.key, text: '' } : null);

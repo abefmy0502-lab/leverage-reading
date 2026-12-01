@@ -250,7 +250,7 @@ export default function TokenUsageSheet({ onClose, onAdd, onPlans, from = 'consu
         <section aria-label="追加分" style={sectionGap}>
           <ErrorMessage
             title="追加分を読み込めませんでした"
-            description="通信状況を確認して、もう一度お試しください。"
+            description="つながりを確かめて、もう一度お試しください。"
             actions={[{ label: 'もう一度', onClick: () => setLotsTry((n) => n + 1) }]}
           />
         </section>
@@ -288,7 +288,7 @@ export default function TokenUsageSheet({ onClose, onAdd, onPlans, from = 'consu
         <section aria-label={`${periodName}の使い道`} style={sectionGap}>
           <ErrorMessage
             title="使い道を読み込めませんでした"
-            description="通信状況を確認して、もう一度お試しください。"
+            description="つながりを確かめて、もう一度お試しください。"
             actions={[{ label: 'もう一度', onClick: () => setUsageTry((n) => n + 1) }]}
           />
         </section>

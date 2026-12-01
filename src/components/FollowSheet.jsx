@@ -292,7 +292,7 @@ export default function FollowSheet({ onClose, initialId = '', onAddWant, initia
       setFollowsVisibleState(r.followsVisible);
     } catch {
       setLists((prev) => prev || { following: [], followers: [], requests: [], sent: [], blocked: [] });
-      toast.error('フォローの一覧を読めませんでした。通信状況を確認してください。');
+      toast.error('フォローの一覧を読めませんでした。つながりを確かめてください。');
     }
   }, [toast]);
   useEffect(() => { reload(); }, [reload]);
@@ -314,7 +314,7 @@ export default function FollowSheet({ onClose, initialId = '', onAddWant, initia
       if (p?.notReady) { setNotReady(true); setPreview(null); return; }
       setPreview(p ? { person: p } : { missing: true });
     } catch {
-      toast.error('確かめられませんでした。通信状況を確認してください。');
+      toast.error('確かめられませんでした。つながりを確かめてください。');
     } finally {
       setChecking(false);
     }
@@ -388,7 +388,7 @@ export default function FollowSheet({ onClose, initialId = '', onAddWant, initia
       const r = await respondFollow(person.publicId, accept);
       // 答えを確かめてから知らせる（相手が取り消した・使えないときに「承認しました」と言わない・2026-11-22）
       if (r !== 'accepted' && r !== 'declined') {
-        toast.error(r === 'not_found' ? 'この申し込みは取り消されたようです。' : 'できませんでした。通信状況を確認してください。');
+        toast.error(r === 'not_found' ? 'この申し込みは取り消されたようです。' : 'できませんでした。つながりを確かめてください。');
         reload();
         return;
       }
@@ -396,7 +396,7 @@ export default function FollowSheet({ onClose, initialId = '', onAddWant, initia
       toast.success(accept ? `${who(person)}を承認しました。` : '申し込みを断りました。');
       reload();
     } catch {
-      toast.error('できませんでした。通信状況を確認してください。');
+      toast.error('できませんでした。つながりを確かめてください。');
     }
   };
 
@@ -425,7 +425,7 @@ export default function FollowSheet({ onClose, initialId = '', onAddWant, initia
       }
       reload();
     } catch {
-      toast.error('できませんでした。通信状況を確認してください。');
+      toast.error('できませんでした。つながりを確かめてください。');
     }
   };
 
@@ -452,7 +452,7 @@ export default function FollowSheet({ onClose, initialId = '', onAddWant, initia
       reload();
       return true;
     } catch {
-      if (!quiet) toast.error('ブロックできませんでした。通信状況を確認してください。');
+      if (!quiet) toast.error('ブロックできませんでした。つながりを確かめてください。');
       return false;
     }
   };
@@ -517,7 +517,7 @@ export default function FollowSheet({ onClose, initialId = '', onAddWant, initia
       if (!(await unblockUser(person.publicId))) throw new Error('unblock failed');
       toast.success(`${who(person)}のブロックを外しました。`);
     } catch {
-      toast.error('できませんでした。通信状況を確認してください。');
+      toast.error('できませんでした。つながりを確かめてください。');
     }
     reload();
   };
@@ -592,7 +592,7 @@ export default function FollowSheet({ onClose, initialId = '', onAddWant, initia
       }
     } catch {
       setFollowsVisibleState(!next);
-      toast.error('切り替えられませんでした。通信状況を確認してください。');
+      toast.error('切り替えられませんでした。つながりを確かめてください。');
     } finally {
       setVisibleBusy(false);
     }
@@ -628,7 +628,7 @@ export default function FollowSheet({ onClose, initialId = '', onAddWant, initia
     const f = reportForm;
     const errText = f.failed === 'rejected'
       ? '通報を受け付けられませんでした。時間をおいて、もう一度送ってください。'
-      : '通報を送れませんでした。通信状況を確認して、もう一度お試しください。';
+      : '通報を送れませんでした。つながりを確かめて、もう一度お試しください。';
     const footer = (
       <>
         {f.failed && <p role="alert" style={{ margin: '0 0 var(--space-2)', fontSize: 'var(--text-sub)', color: 'var(--error)', lineHeight: 1.6, wordBreak: 'keep-all', overflowWrap: 'anywhere' }}>{withPhraseBreaks(errText)}</p>}
@@ -641,7 +641,7 @@ export default function FollowSheet({ onClose, initialId = '', onAddWant, initia
     return createPortal(
       <BottomSheet title={`${who(person)}を通報`} onClose={onClose} layer="dialog" dismissLabel="キャンセル" footer={footer}>
         <div ref={bodyRef} style={sheetBody}>
-        <button type="button" disabled={f.busy} onClick={() => leaveReport(back)} style={{ ...btnLinkQuiet, display: 'inline-flex', alignItems: 'center', gap: 'var(--space-1)', marginLeft: 'calc(-1 * var(--space-1))' }}>
+        <button type="button" disabled={f.busy} onClick={() => leaveReport(back)} style={{ ...btnLinkQuiet, display: 'inline-flex', alignItems: 'center', gap: 'var(--space-1)', marginLeft: 'calc(var(--space-1) / 3 - var(--space-2) - var(--space-1))' }}>
           <ChevronLeft size="1.1em" aria-hidden="true" />戻る
         </button>
         <p style={{ ...note, marginTop: 'var(--space-2)' }}>{withPhraseBreaks('運営が 24 時間以内に確かめ、利用規約に反する内容は表示を止めます。通報したことは相手に知らせません。')}</p>
@@ -683,7 +683,7 @@ export default function FollowSheet({ onClose, initialId = '', onAddWant, initia
         <div ref={bodyRef} style={sheetBody}>
         {/* 相手の文（まとめ）を読む画面にも「…」（通報・ブロック・App 審査 1.2・2026-11-22） */}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <button type="button" onClick={() => setView(view.back?.name === 'person' ? view.back : { name: 'person', person, back: { name: 'home' } })} style={{ ...btnLinkQuiet, display: 'inline-flex', alignItems: 'center', gap: 'var(--space-1)', marginLeft: 'calc(-1 * var(--space-1))' }}>
+          <button type="button" onClick={() => setView(view.back?.name === 'person' ? view.back : { name: 'person', person, back: { name: 'home' } })} style={{ ...btnLinkQuiet, display: 'inline-flex', alignItems: 'center', gap: 'var(--space-1)', marginLeft: 'calc(var(--space-1) / 3 - var(--space-2) - var(--space-1))' }}>
             <ChevronLeft size="1.1em" aria-hidden="true" />{who(person)}の本棚
           </button>
           <button
@@ -755,7 +755,7 @@ export default function FollowSheet({ onClose, initialId = '', onAddWant, initia
       <BottomSheet title={who(person)} onClose={onClose} layer="dialog" footer={footer}>
         <div ref={bodyRef} style={sheetBody}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <button type="button" onClick={() => setView(back || { name: 'home' })} style={{ ...btnLinkQuiet, display: 'inline-flex', alignItems: 'center', justifyContent: 'flex-start', textAlign: 'left', gap: 'var(--space-1)', marginLeft: 'calc(-1 * var(--space-1))', minWidth: 0 }}>
+          <button type="button" onClick={() => setView(back || { name: 'home' })} style={{ ...btnLinkQuiet, display: 'inline-flex', alignItems: 'center', justifyContent: 'flex-start', textAlign: 'left', gap: 'var(--space-1)', marginLeft: 'calc(var(--space-1) / 3 - var(--space-2) - var(--space-1))', minWidth: 0 }}>
             <ChevronLeft size="1.1em" aria-hidden="true" style={{ flexShrink: 0 }} /><span>{withPhraseBreaks(backLabel)}</span>
           </button>
           <button
@@ -800,7 +800,7 @@ export default function FollowSheet({ onClose, initialId = '', onAddWant, initia
         )}
         {peek === 'none' && (
           <div style={{ marginTop: 'var(--space-6)' }}>
-            <ErrorMessage title={`${who(person)}のプロフィールを読めませんでした`} description="通信状況を確認してください。" actions={[{ label: 'もう一度', onClick: () => openPeek(person, back) }]} />
+            <ErrorMessage title={`${who(person)}のプロフィールを読めませんでした`} description="つながりを確かめてください。" actions={[{ label: 'もう一度', onClick: () => openPeek(person, back) }]} />
           </div>
         )}
         {loaded && (
@@ -830,7 +830,7 @@ export default function FollowSheet({ onClose, initialId = '', onAddWant, initia
     return createPortal(
       <BottomSheet title={`${who(person)}のフォロー中・フォロワー`} onClose={onClose} layer="dialog">
         <div ref={bodyRef} style={sheetBody}>
-        <button type="button" onClick={() => backFromConn(view)} style={{ ...btnLinkQuiet, display: 'inline-flex', alignItems: 'center', gap: 'var(--space-1)', marginLeft: 'calc(-1 * var(--space-1))' }}>
+        <button type="button" onClick={() => backFromConn(view)} style={{ ...btnLinkQuiet, display: 'inline-flex', alignItems: 'center', gap: 'var(--space-1)', marginLeft: 'calc(var(--space-1) / 3 - var(--space-2) - var(--space-1))' }}>
           <ChevronLeft size="1.1em" aria-hidden="true" />{who(person)}の本棚
         </button>
         <div role="tablist" aria-label={`${who(person)}のフォロー中とフォロワー`} style={{ ...segTrack, marginTop: 'var(--space-3)' }}>
@@ -847,7 +847,7 @@ export default function FollowSheet({ onClose, initialId = '', onAddWant, initia
         )}
         {c === 'none' && (
           <div style={{ marginTop: 'var(--space-6)' }}>
-            <ErrorMessage title="フォロー中・フォロワーを読めませんでした" description="通信状況を確認してください。" actions={[{ label: 'もう一度', onClick: () => loadConns(person, { force: true }) }]} />
+            <ErrorMessage title="フォロー中・フォロワーを読めませんでした" description="つながりを確かめてください。" actions={[{ label: 'もう一度', onClick: () => loadConns(person, { force: true }) }]} />
           </div>
         )}
         {loaded && !loaded.visible && <p style={{ ...note, marginTop: 'var(--space-4)' }}>{withPhraseBreaks(`${who(person)}は、フォロー中・フォロワーの一覧を見せていません。`)}</p>}
@@ -913,7 +913,7 @@ export default function FollowSheet({ onClose, initialId = '', onAddWant, initia
       <BottomSheet title={`${who(person)}の本棚`} onClose={onClose} layer="dialog">
         <div ref={bodyRef} style={sheetBody}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <button type="button" onClick={() => setView(view.back || { name: 'home' })} style={{ ...btnLinkQuiet, display: 'inline-flex', alignItems: 'center', justifyContent: 'flex-start', textAlign: 'left', gap: 'var(--space-1)', marginLeft: 'calc(-1 * var(--space-1))', minWidth: 0 }}>
+          <button type="button" onClick={() => setView(view.back || { name: 'home' })} style={{ ...btnLinkQuiet, display: 'inline-flex', alignItems: 'center', justifyContent: 'flex-start', textAlign: 'left', gap: 'var(--space-1)', marginLeft: 'calc(var(--space-1) / 3 - var(--space-2) - var(--space-1))', minWidth: 0 }}>
             <ChevronLeft size="1.1em" aria-hidden="true" />{view.back?.name === 'conn' ? `${who(view.back.person)}の${view.back.tab === 'followers' ? 'フォロワー' : 'フォロー中'}` : 'フォロー'}
           </button>
           <button
@@ -964,7 +964,7 @@ export default function FollowSheet({ onClose, initialId = '', onAddWant, initia
         )}
         {shelf === 'error' && (
           <div style={{ marginTop: 'var(--space-8)' }}>
-            <ErrorMessage title="本棚を読めませんでした" description="通信状況を確認してください。" actions={[{ label: 'もう一度', onClick: () => openPerson(person, view.back, { scrollTop: 0 }) }]} />
+            <ErrorMessage title="本棚を読めませんでした" description="つながりを確かめてください。" actions={[{ label: 'もう一度', onClick: () => openPerson(person, view.back, { scrollTop: 0 }) }]} />
           </div>
         )}
         {/* まとめのある本を本棚の上に並べる行はやめた（2026-11-23 オーナー「まとめありのこの二つの表示不要」・公開のページと同じ）。

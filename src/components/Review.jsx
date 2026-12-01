@@ -1160,14 +1160,15 @@ export default function Review({ books = [], onOpenBook, onAddAction, onAddNote,
         {/* 読み込みの失敗は ErrorMessage（ほかの画面と同じ形・「もう一度」・2026-11-15 統一） */}
         <ErrorMessage
           title="メモを読み込めませんでした"
-          description="通信状況を確認して、もう一度お試しください。メモは消えていません。"
+          description="メモは消えていません。つながりを確かめて「もう一度」を押してください。"
           actions={[{ label: 'もう一度', variant: 'primary', onClick: () => fetchMemos() }]}
         />
       </div>
     );
   }
 
-  if (allNotes.length === 0) {
+  // 自分のメモが 0 件なら空の表示（AI まとめだけのときも＝「メモ 0」の記録と数をそろえる・AI まとめは本の詳細で読める・2026-12-01 ui-critic）
+  if (!hasOwnNotes) {
     return (
       <div style={wrap}>
         <EmptyState
@@ -1175,14 +1176,14 @@ export default function Review({ books = [], onOpenBook, onAddAction, onAddNote,
           title="メモはまだありません"
           actions={
             onAddNote && hasMemoableBooks
-              ? [{ label: 'メモを書く', icon: <Plus size={18} aria-hidden="true" />, onClick: onAddNote, variant: 'secondary' }]
+              ? [{ label: 'メモを書く', icon: <Plus size={18} aria-hidden="true" />, onClick: onAddNote, variant: 'primary' }]
               // メモできる本がまだ無い（＝本が無い/全て読みたい積読）ときは行き止まりに
               // せず、本棚へ誘導する（そこで本を追加・読書中にできる）。
               // 本が 0 冊なら空の本棚へ送らず、初日クイックスタート（読んだ本の一文をメモする）へ（2026-10-30 点検）
               : books.length === 0 && onQuickstart
-                ? [{ label: '読んだ本の一文をメモする', icon: <Plus size={18} aria-hidden="true" />, onClick: onQuickstart, variant: 'secondary' }]
+                ? [{ label: '読んだ本の一文をメモする', icon: <Plus size={18} aria-hidden="true" />, onClick: onQuickstart, variant: 'primary' }]
               : onGoToShelf
-                ? [{ label: 'すべての本へ', icon: <BookOpen size={18} aria-hidden="true" />, onClick: onGoToShelf, variant: 'secondary' }]
+                ? [{ label: 'すべての本へ', icon: <BookOpen size={18} aria-hidden="true" />, onClick: onGoToShelf, variant: 'primary' }]
                 : []
           }
         />

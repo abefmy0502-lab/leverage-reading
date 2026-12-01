@@ -96,7 +96,7 @@ function PairCovers({ a, b, size = 36 }) {
 // onOpenBook(book): 選んだ本の「本を開く」・onConsultBooks(question, bookIds): 「この 2 冊に相談する」（下書きを入れるだけ・送らない）
 export default function KnowledgeMapCard({ books = [], likely = false, onWriteMemo = null, onOpenBook = null, onConsultBooks = null }) {
   const { user } = useAuth();
-  const { rows, status } = useAllMemoRows({ userId: user?.id || null, books, active: !!user?.id });
+  const { rows, status, retry } = useAllMemoRows({ userId: user?.id || null, books, active: !!user?.id });
   const map = useMemo(() => (status === 'ready' && rows ? buildKnowledgeMap({ rows, books }) : null), [status, rows, books]);
   // 選んでいるもの: { kind: 'pair', key } ＝2 冊の重なり／{ kind: 'book', id } ＝1 冊／null＝はじめ（いちばん強い重なり）
   const [focus, setFocus] = useState(null);
@@ -127,7 +127,16 @@ export default function KnowledgeMapCard({ books = [], likely = false, onWriteMe
   }, [replay, order.length]);
 
   if (!map) {
-    if (status === 'error' || !likely) return null;
+    if (!likely) return null;
+    // 読めなかったときは黙って消さず、一部だけ失敗の 1 行（DESIGN §5・2026-12-01 ui-critic）
+    if (status === 'error') {
+      return (
+        <div role="status" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--space-2)', minHeight: 'var(--tap-min)' }}>
+          <p style={{ margin: 0, fontSize: 'var(--text-meta)', color: 'var(--text-2)' }}>知識の地図を読めませんでした</p>
+          <button type="button" onClick={retry} style={{ ...btnLink, flexShrink: 0, marginRight: 'calc(-1 * var(--space-1))' }}>もう一度</button>
+        </div>
+      );
+    }
     // 出来上がりと同じ形（カードの中に題の行と正方形の夜空）で待つ
     return (
       <div data-knowledge-map-loading="" role="status" aria-label="知識の地図を読み込み中" style={{ ...card, padding: 'var(--space-4)' }}>

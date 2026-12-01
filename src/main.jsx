@@ -53,7 +53,7 @@ function showStartFailure(el, err) {
   el.innerHTML = `
     <div role="alert" style="max-width:480px;margin:0 auto;padding:48px 16px;font:15px/1.6 -apple-system,BlinkMacSystemFont,'Hiragino Sans',sans-serif;color:${dark ? '#f1ece4' : '#2a2520'}">
       <p style="margin:0 0 8px;font-size:17px;font-weight:600">アプリを起動できませんでした。</p>
-      <p style="margin:0 0 16px;font-size:15px;opacity:.8">通信の状態を確かめて、もう一度お試しください。</p>
+      <p style="margin:0 0 16px;font-size:15px;opacity:.8">つながりを確かめて、もう一度お試しください。</p>
       <button type="button" id="orime-start-retry" style="min-height:48px;padding:0 24px;border-radius:12px;border:1px solid currentColor;background:transparent;color:inherit;font:inherit;font-weight:600">もう一度</button>
       <details style="margin:16px 0 0;font-size:13px;opacity:.75">
         <summary style="cursor:pointer;min-height:44px;display:flex;align-items:center">詳しい内容（問い合わせのとき）</summary>

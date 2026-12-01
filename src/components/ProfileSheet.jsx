@@ -105,7 +105,7 @@ export default function ProfileSheet({ userId, onClose, onSaved }) {
       try { r = await setFollowsVisible(listsVisible); } catch { r = 'error'; }
       setListsBusy(false);
       if (r !== 'ok') {
-        setError(r === 'no_profile' ? '先にニックネームを決めて保存してください。' : 'フォロー中・フォロワーの見せ方を保存できませんでした。通信状況を確認してください。');
+        setError(r === 'no_profile' ? '先にニックネームを決めて保存してください。' : 'フォロー中・フォロワーの見せ方を保存できませんでした。つながりを確かめてください。');
         setBusy(false);
         return;
       }
@@ -137,7 +137,7 @@ export default function ProfileSheet({ userId, onClose, onSaved }) {
       setTouched(false);
       onClose();
     } catch (e) {
-      setError(toMessage(e, '保存できませんでした。通信状況を確認して、もう一度お試しください。'));
+      setError(toMessage(e, '保存できませんでした。つながりを確かめて、もう一度お試しください。'));
     } finally {
       setBusy(false);
     }

@@ -345,7 +345,12 @@ function PlanOption({ label, selected, onSelect, placeholder = false, tag = '', 
         {trialNote && <span style={planNote}>{trialNote}</span>}
       </span>
       {placeholder && (
-        <SkeletonBlock height="auto" radius="var(--radius)" style={{ position: 'absolute', inset: 'var(--space-3) var(--space-4)', width: 'auto' }} />
+        // 名前・価格・補足の 3 行の形（本物と同じ形・2026-12-01 ui-critic）。文字の行の上に重ねて、選択肢の高さは本物のまま。
+        <span aria-hidden="true" style={{ position: 'absolute', inset: 'var(--space-3) var(--space-4)', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 'var(--space-2)' }}>
+          <SkeletonBlock width="40%" height="0.9em" />
+          <SkeletonBlock width="60%" height="1.3em" />
+          <SkeletonBlock width="80%" height="0.9em" />
+        </span>
       )}
     </Tag>
   );
@@ -779,7 +784,7 @@ export default function Paywall({ onPurchased, reason = null, feature = '', onCl
                 <ErrorMessage
                   icon={null}
                   title="価格を読み込めませんでした"
-                  description="通信状況を確認して、もう一度お試しください。"
+                  description="App Store から価格を受け取れませんでした。少しあとで「もう一度」を押してください。"
                   actions={[{ label: 'もう一度', onClick: () => setPriceTry((n) => n + 1) }]}
                 />
               </div>

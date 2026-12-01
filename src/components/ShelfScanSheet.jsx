@@ -200,7 +200,7 @@ export default function ShelfScanSheet({ existingBooks = [], onAdd, onUndo, onCl
       } else {
         toast.info('もう本棚にある本でした。');
       }
-      if (outcome?.booksFailed) toast.error(`${outcome.booksFailed} 冊は入れられませんでした。通信状況を確認して、もう一度お試しください。`);
+      if (outcome?.booksFailed) toast.error(`${outcome.booksFailed} 冊は入れられませんでした。つながりを確かめて、もう一度お試しください。`);
     } catch (e) {
       setStep('review');
       toast.error(toMessage(e, '本棚に入れられませんでした。もう一度お試しください。'));

@@ -244,7 +244,7 @@ export default function ImportSheet({ onImport, onClose, onAsk, onUndoImport, on
       onClose?.();
     } catch {
       setUndoing(false);
-      setError('取り消せませんでした。通信状況を確認して、もう一度お試しください。');
+      setError('取り消せませんでした。つながりを確かめて、もう一度お試しください。');
     }
   };
 
@@ -264,7 +264,7 @@ export default function ImportSheet({ onImport, onClose, onAsk, onUndoImport, on
       setOutcome(o);
       setStep('done');
     } catch {
-      setError('取り込みが途中で止まりました。通信状況を確認して、もう一度「取り込む」を押してください。入った分は二重になりません。');
+      setError('取り込みが途中で止まりました。つながりを確かめて、もう一度「取り込む」を押してください。入った分は二重になりません。');
       setPlanSnap(null); // 確かめる画面に戻ったら、いまの本棚で数え直す
       setStep('preview');
       // 途中まで足したメモは、次の取り込みで足さない。数え直せるように本文を読み直す（読めなければ前のまま）。
@@ -438,7 +438,7 @@ export default function ImportSheet({ onImport, onClose, onAsk, onUndoImport, on
   } else if (step === 'checkFailed' && checkFail) {
     // 書店の検索がつながらなかった（通信・サーバー）。もう一度確かめるか、貼った一覧はそのまま入れる（書いた書名のまま）。
     content = (
-      <ErrorMessage icon={null} title="書店で確かめられませんでした" description="通信状況を確認して、もう一度お試しください。書いた書名のまま進むこともできます。" />
+      <ErrorMessage icon={null} title="書店で確かめられませんでした" description="つながりを確かめて、もう一度お試しください。書いた書名のまま進むこともできます。" />
     );
     footer = (
       <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
@@ -695,14 +695,14 @@ export default function ImportSheet({ onImport, onClose, onAsk, onUndoImport, on
         {/* 直す入口は同じ行の右に「もう一度選ぶ」（同じファイルを選べば残りだけ入る・ui-critic 2026-10-04）。 */}
         {outcome.booksFailed > 0 && (
           <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', columnGap: 'var(--space-2)' }}>
-            <p style={{ ...body, fontSize: 'var(--text-meta)', flex: '1 1 12em', minWidth: 0 }}><span style={nowrap}>{fmt(outcome.booksFailed)} 冊</span>は取り込めませんでした。<wbr /><span style={nowrap}>通信状況を確認してください。</span></p>
+            <p style={{ ...body, fontSize: 'var(--text-meta)', flex: '1 1 12em', minWidth: 0 }}><span style={nowrap}>{fmt(outcome.booksFailed)} 冊</span>は取り込めませんでした。<wbr /><span style={nowrap}>つながりを確かめてください。</span></p>
             <button type="button" onClick={pickAnother} disabled={undoing} style={{ ...btnLink, flexShrink: 0, whiteSpace: 'nowrap' }}>もう一度選ぶ</button>
           </div>
         )}
         {/* メモの保存が途中で止まった（入った本とメモは残る・同じファイル（一覧）をもう一度選べば残りだけ入る・2026-11-26 点検）。 */}
         {outcome.memosFailed && (
           <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', columnGap: 'var(--space-2)' }}>
-            <p style={{ ...body, fontSize: 'var(--text-meta)', flex: '1 1 12em', minWidth: 0 }}>{typeof outcome.memosFailed === 'number' ? <><span style={nowrap}>メモ {fmt(outcome.memosFailed)} 件</span>は入りませんでした。</> : 'メモの一部は入りませんでした。'}<wbr /><span style={nowrap}>通信状況を確認してください。</span></p>
+            <p style={{ ...body, fontSize: 'var(--text-meta)', flex: '1 1 12em', minWidth: 0 }}>{typeof outcome.memosFailed === 'number' ? <><span style={nowrap}>メモ {fmt(outcome.memosFailed)} 件</span>は入りませんでした。</> : 'メモの一部は入りませんでした。'}<wbr /><span style={nowrap}>つながりを確かめてください。</span></p>
             <button type="button" onClick={pickAnother} disabled={undoing} style={{ ...btnLink, flexShrink: 0, whiteSpace: 'nowrap' }}>もう一度選ぶ</button>
           </div>
         )}

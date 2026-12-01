@@ -111,7 +111,7 @@ export default function LibraryPickerSheet({ initial = [], onSave, onClose }) {
             style={{ ...input, marginBottom: 'var(--space-3)' }}
           />
           {error ? (
-            <ErrorMessage title={error} message="通信の状態を確かめて、もう一度お試しください。" actions={[{ label: 'もう一度', onClick: () => setRetry((n) => n + 1) }]} />
+            <ErrorMessage title={error} message="つながりを確かめて、もう一度お試しください。" actions={[{ label: 'もう一度', onClick: () => setRetry((n) => n + 1) }]} />
           ) : systems === null ? (
             <div aria-busy="true" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)', padding: 'var(--space-2) 0' }}>
               {[0, 1, 2, 3].map((i) => <SkeletonBlock key={i} height={44} />)}

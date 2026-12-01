@@ -98,7 +98,7 @@ function tidyUserMessage(text, fallback) {
     .replace(/^エラー\s*[:：]\s*/, '')
     .trim();
   // AI の中継の短い印（ai.js の postClaude が返す閉じた言葉）は、そのまま見せずに人の言葉へ（2026-11-28 提出前の点検）
-  if (s === '通信エラー') return 'つながりませんでした。通信状況を確認して、もう一度お試しください。';
+  if (s === '通信エラー') return 'つながりませんでした。つながりを確かめて、もう一度お試しください。';
   if (s === 'レスポンス解析エラー' || s === 'エラー') return fallback;
   if (s.startsWith('リクエストが多すぎます')) return 'AI が混み合っています。少し待ってから、もう一度お試しください。';
   return s || fallback;
@@ -115,8 +115,8 @@ export function toSaveMessage(err, fallback = '保存できませんでした。
 }
 
 // 曖昧に謝らず、何が起きたかと次の一歩を言う（frontend-design の文の決まり・2026-10-31。前は「予期せぬエラーが発生しました。」）
-export function toMessage(err, fallback = 'うまくいきませんでした。通信状況を確認して、もう一度お試しください。') {
-  return tidyUserMessage(toMessageRaw(err, fallback), tidyUserMessage(fallback, 'うまくいきませんでした。通信状況を確認して、もう一度お試しください。'));
+export function toMessage(err, fallback = 'うまくいきませんでした。つながりを確かめて、もう一度お試しください。') {
+  return tidyUserMessage(toMessageRaw(err, fallback), tidyUserMessage(fallback, 'うまくいきませんでした。つながりを確かめて、もう一度お試しください。'));
 }
 
 function toMessageRaw(err, fallback) {
@@ -142,10 +142,10 @@ function toMessageRaw(err, fallback) {
     return OFFLINE_MESSAGE;
   }
   if (err.name === 'AbortError' || lower.includes('timeout') || lower.includes('timed out')) {
-    return '時間がかかりすぎました。通信状況を確認して、もう一度お試しください。';
+    return '時間がかかりすぎました。つながりを確かめて、もう一度お試しください。';
   }
   if (err.name === 'TypeError' && lower.includes('fetch')) {
-    return 'つながりませんでした。通信状況を確認して、もう一度お試しください。';
+    return 'つながりませんでした。つながりを確かめて、もう一度お試しください。';
   }
   if (
     lower.includes('network') ||
@@ -158,7 +158,7 @@ function toMessageRaw(err, fallback) {
     lower.includes('err_internet') ||
     lower.includes('err_network')
   ) {
-    return 'つながりませんでした。通信状況を確認して、もう一度お試しください。';
+    return 'つながりませんでした。つながりを確かめて、もう一度お試しください。';
   }
 
   // Auth

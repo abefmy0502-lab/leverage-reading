@@ -158,7 +158,7 @@ function SummarySection({ bookId, bookTitle, cards = [], summaryText, onSaveSumm
     } catch (e) {
       // プランの案内（402）は有料プランの画面が開くので、ここには出さない。
       if (!(e?.notice && /^この AI 機能は/.test(e.message))) {
-        setErrorMsg(toMessage(e, '通信状況を確認して、もう一度お試しください。'));
+        setErrorMsg(toMessage(e, 'つながりを確かめて、もう一度お試しください。'));
         setErrorKind('generate');
       }
     } finally {
@@ -196,7 +196,7 @@ function SummarySection({ bookId, bookTitle, cards = [], summaryText, onSaveSumm
       flashTimerRef.current = setTimeout(() => setSavedFlash(false), 1000);
     } catch (e) {
       console.error('summary save error', e);
-      setErrorMsg(toMessage(e, '通信状況を確認して、もう一度お試しください。'));
+      setErrorMsg(toMessage(e, 'つながりを確かめて、もう一度お試しください。'));
       setErrorKind('save');
     } finally {
       setSaving(false);
@@ -827,7 +827,7 @@ export default function BookMemoList({ bookId, bookTitle, bookAuthor = '', summa
       {!loading && memos.length === 0 && loadError && (
         <ErrorMessage
           title="メモを読み込めませんでした"
-          description="通信状況を確認して、もう一度お試しください。"
+          description="つながりを確かめて、もう一度お試しください。"
           actions={[{ label: 'もう一度', onClick: () => refresh() }]}
         />
       )}

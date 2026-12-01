@@ -189,7 +189,7 @@ export default function CoverFixModal({ book, onClose, onPick, onManualUpload })
                 textAlign: 'center',
               }}
             >
-              表紙を探せませんでした。通信状況を確認してください。
+              表紙を探せませんでした。つながりを確かめてください。
               <button
                 type="button"
                 onClick={() => setRetryNonce((n) => n + 1)}

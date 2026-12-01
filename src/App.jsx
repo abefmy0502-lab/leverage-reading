@@ -4216,7 +4216,7 @@ function AuthedApp() {
       await saveProfileShared(user.id, withShelfHidden(myProfile, book.id, hide));
       toast.success(hide ? '公開の本棚から外しました。' : '公開の本棚に戻しました。');
     } catch (e) {
-      toast.error(toMessage(e, '変えられませんでした。通信状況を確認して、もう一度お試しください。'));
+      toast.error(toMessage(e, '変えられませんでした。つながりを確かめて、もう一度お試しください。'));
     }
   };
 
@@ -4243,7 +4243,7 @@ function AuthedApp() {
         prof = res.profile;
         track('book_share_link', { first: true });
       } catch (e) {
-        toast.error(toMessage(e, '共有できませんでした。通信状況を確認して、もう一度お試しください。'));
+        toast.error(toMessage(e, '共有できませんでした。つながりを確かめて、もう一度お試しください。'));
         return;
       }
       // はじめて共有したときは、確かめる画面と保存を待つ間に「押した」扱いが切れ、iPhone の Safari では共有の画面が
@@ -4277,7 +4277,7 @@ function AuthedApp() {
       await saveProfileShared(user.id, withBookShared(myProfile, book.id, false));
       toast.success('この本の共有をやめました。リンクを開いても見られません。');
     } catch (e) {
-      toast.error(toMessage(e, '変えられませんでした。通信状況を確認して、もう一度お試しください。'));
+      toast.error(toMessage(e, '変えられませんでした。つながりを確かめて、もう一度お試しください。'));
     }
   };
 
@@ -4327,7 +4327,7 @@ function AuthedApp() {
       toast.success(`『${title}』を読みたいに追加しました。`);
       return 'added';
     } catch (e) {
-      toast.error(toMessage(e, '読みたいに入れられませんでした。通信状況を確認して、もう一度お試しください。'));
+      toast.error(toMessage(e, '読みたいに入れられませんでした。つながりを確かめて、もう一度お試しください。'));
       return 'error';
     } finally {
       wantInFlightRef.current.delete(flightKey);
@@ -6973,9 +6973,12 @@ function AuthedApp() {
           ホーム・振り返り・相談の 3 つのタブで同じ場所・同じ形に）。押すとカメラで撮る・写真から選ぶ・写真なし（本の表紙）を選ぶシート（2026-10-11 オーナー裁定・旧「すぐカメラ」）。
           撮ったら、いま読んでいる本の記録を重ねたシートが開く（振り返り › 記録から開いて今月の読了があるときだけ「今月」を選んでおく）。 */}
       {/* 本が 0 冊の間は出さない（重ねる記録が無く、本棚の写真のカメラと意味が混ざる・2026-11-28 提出前の点検） */}
-      {(booksLoading || books.length > 0) && (
+      {/* 読み込めなかったときは場所だけ残す（右のアイコンが横へずれない・2026-12-01 ui-critic） */}
+      {(booksLoading || books.length > 0 || booksLoadError) && (
       <button
         type="button"
+        aria-hidden={booksLoadError && books.length === 0 ? true : undefined}
+        tabIndex={booksLoadError && books.length === 0 ? -1 : undefined}
         onClick={() => (!booksLoading && books.length === 0
           // 本が 0 冊のときは選ぶシートを開かない（重ねる本の記録が無い・2026-10-09）。知らせから本を追加へ。
           ? pointToFirstStep()
@@ -6992,7 +6995,7 @@ function AuthedApp() {
         aria-label="写真で共有"
         title="写真で共有"
         // 2026-11-22 オーナー「写真で共有の文字は削除して。カメラマークだけで伝わる」: 文字を外し、右の ？・歯車・アイコンと同じ 44 の丸に。
-        style={{ width: 44, height: 44, display: "flex", alignItems: "center", justifyContent: "center", background: "none", border: "none", borderRadius: "50%", color: "var(--text-2)", cursor: "pointer", fontFamily: "inherit", padding: 0 }}
+        style={{ width: 44, height: 44, display: "flex", alignItems: "center", justifyContent: "center", background: "none", border: "none", borderRadius: "50%", color: "var(--text-2)", cursor: "pointer", fontFamily: "inherit", padding: 0 , visibility: booksLoadError && books.length === 0 ? 'hidden' : undefined }}
       >
         <Camera size={22} strokeWidth={1.75} aria-hidden="true" />
       </button>
@@ -7511,7 +7514,7 @@ function AuthedApp() {
                 // アイコン・言い方はホーム・本の検索のエラーとそろえる（既定の AlertCircle）。
                 <ErrorMessage
                   title="本を読み込めませんでした"
-                  description="本とメモは消えていません。通信状況を確認して、もう一度お試しください。"
+                  description="本とメモは消えていません。つながったら「もう一度」を押してください。"
                   actions={[{ label: 'もう一度', onClick: () => refreshBooks(), variant: 'primary' }]}
                 />
               ) : filtered.length === 0 && libraryQuery && librarySearch.memoStatus === 'loading' ? (
@@ -7541,7 +7544,8 @@ function AuthedApp() {
                 ) : (
                   <EmptyState
                     icon={<IcSearchX size={32} aria-hidden="true" />}
-                    title="該当する本がありません"
+                    // 検索語だけで探したときは「「q」は本棚にありません」（何が見つからなかったかを言う・2026-12-01 ui-critic）
+                    title={libraryQuery && activeFilterCount === 0 && !folderFilter ? `「${libraryQuery.length > 12 ? `${libraryQuery.slice(0, 11)}…` : libraryQuery}」は本棚にありません` : '該当する本がありません'}
                     // 検索のときは、メモの中まで探したことを言う（書名だけを探したと思われないように・2026-09-30）。
                     description={libraryQuery ? '書名・著者・メモの中を探しました' : undefined}
                     actions={[
@@ -7551,18 +7555,18 @@ function AuthedApp() {
                         onClick: () => setStatusFilter(STATUS_ARCHIVED),
                         variant: 'primary',
                       }] : []),
-                      {
-                        // 検索語だけで絞っているときは「検索をクリア」、状態・フォルダ等もあれば「条件をクリア」。
-                        label: search.trim() && activeFilterCount === 0 ? '検索をクリア' : '条件をクリア',
-                        onClick: () => { setSearch(''); setFolderFilter(null); clearAllFilters(); },
-                        variant: statusFilter !== STATUS_ARCHIVED && chipStats.archived > 0 ? 'secondary' : 'primary',
-                      },
                       // 本棚に無い本を探していた人の次の一歩（2026-11-22 点検）: その言葉で本を追加を開く。
+                      // 検索語だけのときはこれが主（検索を消すのは入力欄の × でできる・2026-12-01 ui-critic）。
                       ...(libraryQuery && activeFilterCount === 0 && !folderFilter && !(statusFilter !== STATUS_ARCHIVED && chipStats.archived > 0) ? [{
                         label: `「${libraryQuery.length > 12 ? `${libraryQuery.slice(0, 11)}…` : libraryQuery}」で本を追加`,
                         onClick: () => { const q = libraryQuery; openAdd(); setAddFromSearchQuery(q); },
-                        variant: 'secondary',
-                      }] : []),
+                        variant: 'primary',
+                      }] : [{
+                        // 状態・フォルダ等で絞っているときは「条件をクリア」。
+                        label: search.trim() && activeFilterCount === 0 && !folderFilter ? '検索をクリア' : '条件をクリア',
+                        onClick: () => { setSearch(''); setFolderFilter(null); clearAllFilters(); },
+                        variant: statusFilter !== STATUS_ARCHIVED && chipStats.archived > 0 ? 'secondary' : 'primary',
+                      }]),
                     ]}
                     // 見つからないときは、相談で探す（入力欄に問いを入れるだけ・送らない・2026-09-30）。
                     tip={libraryQuery ? <ConsultSearchLink center onClick={() => openConsultSearch(libraryQuery)} /> : undefined}
@@ -7710,7 +7714,7 @@ function AuthedApp() {
               <div style={{ padding: 'var(--space-4)' }}>
                 <ErrorMessage
                   title="本を読み込めませんでした"
-                  description="本とメモは消えていません。通信状況を確認して、もう一度お試しください。"
+                  description="本とメモは消えていません。つながったら「もう一度」を押してください。"
                   actions={[{ label: 'もう一度', onClick: () => refreshBooks(), variant: 'primary' }]}
                 />
               </div>
@@ -8529,7 +8533,7 @@ function AppShell() {
           {/* ErrorMessage はアイコンを付けない（面と題・説明だけ・DESIGN §5）。 */}
           <ErrorMessage
             title="読み込みに時間がかかっています"
-            description="通信状況を確認して、もう一度お試しください。"
+            description="つながりを確かめて、もう一度お試しください。"
             actions={[
               { label: '再読み込み', onClick: () => window.location.reload(), variant: 'primary' },
             ]}

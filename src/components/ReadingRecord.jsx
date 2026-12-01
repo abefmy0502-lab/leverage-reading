@@ -758,7 +758,7 @@ export default function ReadingRecord({
         />
         {memoStats?.failed && (
           <p style={{ fontSize: 'var(--text-meta)', color: 'var(--text-3)', margin: 'var(--space-3) 0 0', lineHeight: 1.5 }}>
-            メモの数を読み込めませんでした。通信状況を確認して、開き直してください。
+            メモの数を読み込めませんでした。つながりを確かめて、開き直してください。
           </p>
         )}
         {/* メモが 0 件なら、ここから書ける（積み重ね＝相談の質の最初の 1 件・2026-11-23）。 */}

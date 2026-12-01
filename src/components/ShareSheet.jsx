@@ -1027,7 +1027,7 @@ export default function ShareSheet({
                 <ErrorMessage
                   className="error-message--fill"
                   title="今年のメモを読み込めませんでした"
-                  description="通信状況を確認して、もう一度お試しください。"
+                  description="つながりを確かめて、もう一度お試しください。"
                   actions={[{ label: 'もう一度', onClick: () => { setStatus('loading'); yearM.reload(); } }]}
                 />
               ) : (

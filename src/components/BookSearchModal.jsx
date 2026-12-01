@@ -33,7 +33,7 @@ const INITIAL_DISPLAY = 20;
 const DISPLAY_STEP = 10;
 const MAX_DISPLAY = 50;
 
-const SEARCH_FALLBACK_ERROR = '通信状況を確認して、もう一度お試しください。';
+const SEARCH_FALLBACK_ERROR = 'つながりを確かめて、もう一度お試しください。';
 
 // ---------------------------------------------------------------------------
 // 検索の振り分け
@@ -449,7 +449,7 @@ function BookResultSkeletonRows({ rows }) {
 }
 
 // 検索の結果エリア（読み込み中・エラー・0 件・結果）。
-export function BookSearchStatus({ search, onRetry, onManual, onPick, getExisting }) {
+export function BookSearchStatus({ search, onRetry, onPick, getExisting }) {
   const { status, results, error } = search;
   return (
     // 何も無いとき（idle）は読み上げ用の領域だけ残し、並びの隙間（gap）に数えられないようにする。
@@ -465,8 +465,8 @@ export function BookSearchStatus({ search, onRetry, onManual, onPick, getExistin
           title="検索できませんでした"
           // 題と同じ「検索できませんでした。」で始まる文は、その頭を外して二重にしない（2026-11-23 ui-critic）
           description={String(error || '').replace(/^検索できませんでした。/, '')}
-          // やり直しは上の「検索」、手動入力は下の「手動で入力する」で 1 か所ずつ（同じ操作を 2 か所に出さない）。
-          actions={onManual ? [] : [{ label: 'もう一度', onClick: onRetry, variant: 'secondary' }]}
+          // 説明が「もう一度」と言うので、面の中にも「もう一度」を置く（手動入力は下の「手動で入力する」・2026-12-01 ui-critic）。
+          actions={onRetry ? [{ label: 'もう一度', onClick: onRetry, variant: 'secondary' }] : []}
         />
       )}
 

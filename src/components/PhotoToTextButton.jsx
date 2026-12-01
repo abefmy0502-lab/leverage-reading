@@ -167,7 +167,7 @@ export default function PhotoToTextButton({ onText, disabled = false, style }) {
       const network = raw === '通信エラー' || /^(つながりませんでした|時間がかかりすぎました)/.test(reason);
       const busy = !network && (raw.startsWith('リクエストが多すぎます') || raw.startsWith('エラー') || raw === 'レスポンス解析エラー');
       const cause = network
-        ? 'つながりませんでした。通信の状態を確かめてください。'
+        ? 'つながりませんでした。つながりを確かめてください。'
         : busy
           ? 'AI が混んでいました。少し待ってから、もう一度お試しください。'
           : 'つながらなかったか、AI が混んでいました。';

@@ -147,7 +147,7 @@ export default function PromptMakerSheet({ books = [], initialBookIds = null, fr
   ) : rows === null ? (
     <ErrorMessage
       title="メモを読み込めませんでした"
-      description="通信状況を確認して、もう一度お試しください。"
+      description="つながりを確かめて、もう一度お試しください。"
       actions={[{ label: 'もう一度', onClick: () => setTryN((n) => n + 1) }]}
     />
   ) : memoBooks.length === 0 ? (

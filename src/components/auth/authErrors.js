@@ -2,7 +2,7 @@
 //   失敗の文は操作ごとに分ける（前は登録・パスワードの再設定・登録せずに始めるも「ログインできませんでした」だった）。
 
 // 通信やサーバー側の失敗（入力を直しても解決しない）。入力の誤りとは見せ方を分け、ErrorMessage の面で出す。
-export const NETWORK_ERROR = 'つながりませんでした。通信状況を確認して、もう一度お試しください。';
+export const NETWORK_ERROR = 'つながりませんでした。つながりを確かめて、もう一度お試しください。';
 export const RATE_LIMIT_ERROR = '短い間に何度も試されました。少し待ってから、もう一度お試しください。';
 export const NOT_CONFIGURED_ERROR = 'いまログインできません。時間をおいて、もう一度お試しください。';
 // サーバー（Supabase）が止まっている・壊れている（5xx・一時停止）。入力を直しても解決しない。
@@ -19,7 +19,7 @@ const FAIL_LEAD = {
 };
 const leadOf = (op) => FAIL_LEAD[op] || FAIL_LEAD.signin;
 export const unexpectedError = (op) => `${leadOf(op)}。時間をおいて、もう一度お試しください。`;
-export const timeoutError = (op) => `${leadOf(op)}。応答がありませんでした。通信状況を確認して、もう一度お試しください。`;
+export const timeoutError = (op) => `${leadOf(op)}。応答がありませんでした。つながりを確かめて、もう一度お試しください。`;
 
 // 待つ長さの上限（Apple と同じく、終わらないときに戻せる・2026-11-23）。
 export const AUTH_TIMEOUT_MS = 30000;
