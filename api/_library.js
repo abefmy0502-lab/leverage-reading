@@ -60,7 +60,7 @@ export function groupSystems(libs, pref = '') {
 export function shapeCheck(raw, isbn, systems) {
   const books = raw?.books?.[isbn] || (raw?.books ? Object.values(raw.books)[0] : null) || {};
   const out = systems.map((systemid) => {
-    const b = books[systemid];
+    const b = Object.hasOwn(books, systemid) ? books[systemid] : null; // __proto__ などを引かない
     if (!b) return { systemid, status: 'running', reserveUrl: '', libs: [] };
     const st = String(b.status || '');
     const status = st === 'OK' || st === 'Cache' ? 'ok' : st === 'Running' ? 'running' : 'error';

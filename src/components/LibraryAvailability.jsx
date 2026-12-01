@@ -93,7 +93,9 @@ export default function LibraryAvailability({ book, user, style }) {
           // 決まった回数まで聞き直しても調べ終わらなかった図書館
           if (finished && (!sum || sum.tone === 'running')) sum = { tone: 'error', label: '調べきれませんでした', libs: [] };
           const label = sum?.label;
-          const link = r?.reserveUrl && ['ok', 'wait', 'inside'].includes(sum?.tone) ? r.reserveUrl : '';
+          // サーバーでも絞っているが、端末でも https/http だけ（javascript: などを href に入れない）
+          const safeUrl = /^https?:\/\//i.test(String(r?.reserveUrl || '')) ? r.reserveUrl : '';
+          const link = safeUrl && ['ok', 'wait', 'inside'].includes(sum?.tone) ? safeUrl : '';
           return (
             <div key={l.systemid} style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)', minHeight: 'var(--tap-min)', padding: 'var(--space-2) 0', borderBottom: '1px solid var(--separator)' }}>
               <div style={{ flex: 1, minWidth: 0 }}>

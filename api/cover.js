@@ -544,6 +544,7 @@ const RATE_LIMIT_MAX = 30;
 const rateLimitStore = new Map();
 // 本の検索は結果を覚える（サーバー 30 分・CDN 1 時間）ので、別の数え方で多めに（本棚の写真から追加は 1 枚で 40 冊を確かめる・2026-11-22）。
 const SEARCH_RATE_LIMIT_MAX = 120;
+const LIBRARY_RATE_LIMIT_MAX = 40; // 1 冊 最大 8 回 × 5 冊ぶん／分
 function checkRateLimit(key, max = RATE_LIMIT_MAX) {
   const now = Date.now();
   const arr = (rateLimitStore.get(key) || []).filter((ts) => now - ts < RATE_LIMIT_WINDOW_MS);
@@ -692,9 +693,12 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
+  // 図書館（カーリル）は表紙と別に数える（1 冊で最大 8 回聞き直す・表紙の 30 回／分を食わない・鍵を濫用から守る・2026-12-01）
+  const isLibrary = req.query?.library !== undefined || req.query?.libraries !== undefined;
   const rl = req.query?.search !== undefined
     ? checkRateLimit(`search:${clientKey(req)}`, SEARCH_RATE_LIMIT_MAX)
-    : checkRateLimit(clientKey(req));
+    : isLibrary ? checkRateLimit(`library:${clientKey(req)}`, LIBRARY_RATE_LIMIT_MAX)
+      : checkRateLimit(clientKey(req));
   if (!rl.ok) {
     res.setHeader('Retry-After', String(rl.retryAfter));
     return res.status(429).json({ error: 'Too Many Requests', retry_after: rl.retryAfter });
