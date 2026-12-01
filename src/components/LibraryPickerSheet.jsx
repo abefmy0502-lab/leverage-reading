@@ -7,7 +7,7 @@ import BottomSheet from './BottomSheet';
 import ErrorMessage from './ErrorMessage';
 import { SkeletonBlock } from './Skeleton';
 import { withPhraseBreaks } from './TightBubble';
-import { btnPrimary, btnPrimaryOff, input, groupTitle } from '../styles/ui';
+import { btnPrimary, btnPrimaryOff, btnGhost, input, groupTitle } from '../styles/ui';
 import { fetchLibrarySystems, LIBRARIES_MAX, shortLibraryName } from '../lib/library';
 import { CalilCredit } from './LibraryAvailability';
 
@@ -68,9 +68,14 @@ export default function LibraryPickerSheet({ initial = [], onSave, onClose }) {
       dismissLabel="キャンセル"
       subheader={<p style={metaText}>{`3 つまで選べます（${picked.length}/${LIBRARIES_MAX}）`}</p>}
       footer={(
-        <button type="button" onClick={save} disabled={!changed || saving} style={changed && !saving ? btnPrimary : btnPrimaryOff}>
-          {picked.length ? 'この図書館で調べる' : '保存'}
-        </button>
+        // 選び直していないときは押せない灰色にせず、枠の「閉じる」（壊れて見えない・2026-12-01 ui-critic）
+        !changed && !saving ? (
+          <button type="button" onClick={onClose} style={btnGhost}>閉じる</button>
+        ) : (
+          <button type="button" onClick={save} disabled={saving} style={saving ? btnPrimaryOff : btnPrimary}>
+            {picked.length ? 'この図書館で調べる' : '保存'}
+          </button>
+        )
       )}
     >
       {picked.length > 0 && (
@@ -80,7 +85,7 @@ export default function LibraryPickerSheet({ initial = [], onSave, onClose }) {
             {picked.map((p) => (
               <button
                 key={p.systemid} type="button" onClick={() => setPicked((cur) => cur.filter((x) => x.systemid !== p.systemid))}
-                aria-label={`${p.name}を外す`}
+                aria-label={`${shortLibraryName(p.name, p.pref)}を外す`}
                 style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--space-1)', minHeight: 'var(--tap-min)', padding: '0 var(--space-3)', borderRadius: 'var(--radius)', border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text)', fontSize: 'var(--text-sub)', fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer' }}
               >
                 {shortLibraryName(p.name, p.pref)}<X size="1em" aria-hidden="true" style={{ color: 'var(--text-3)' }} />

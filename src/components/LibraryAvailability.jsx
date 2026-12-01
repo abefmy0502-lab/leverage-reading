@@ -122,7 +122,7 @@ export default function LibraryAvailability({ book, user, style }) {
               </div>
               {link && (
                 <a href={link} target="_blank" rel="noopener noreferrer" onClick={() => track('library_reserve', {})}
-                  aria-label={`${shortLibraryName(l.name, l.pref)}の図書館のページで予約する（外部リンク）`}
+                  aria-label={`${shortLibraryName(l.name, l.pref)}のページで予約する（外部リンク）`}
                   style={{ ...btnLink, display: 'inline-flex', alignItems: 'center', gap: 'var(--space-1)', textDecoration: 'none', whiteSpace: 'nowrap', flexShrink: 0, marginRight: 'calc(-1 * var(--space-1))' }}>
                   予約<ExternalLink size="1em" aria-hidden="true" />
                 </a>
