@@ -14,6 +14,14 @@ mkdirSync(OUT, { recursive: true });
 const exe = process.env.PW_EXE || '/opt/pw-browsers/chromium';
 const browser = await chromium.launch({ executablePath: exe }).catch(() => chromium.launch({ channel: 'chrome' }));
 const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, locale: 'ja-JP', colorScheme: 'light' });
+// お試しモードだけの注記（「（お試しモードの応答です。…）」）は宣伝の画面に写さない
+const hideDemoNote = (page) => page.evaluate(() => {
+  // 文節ごとに分けて描いているので、その文をまるごと持ついちばん内側の要素を隠す
+  const has = (el) => (el.textContent || '').includes('お試しモードの応答');
+  for (const el of document.querySelectorAll('body *')) {
+    if (has(el) && ![...el.children].some(has)) el.style.display = 'none';
+  }
+});
 
 async function consultAnswer() {
   const page = await ctx.newPage();
@@ -36,5 +44,44 @@ async function consultAnswer() {
   await page.close();
 }
 
+// iPhone の枠に入れる画面まるごと（phone の部品・2026-12-01 @plainwalk_app の型「最後に本物の画面を iPhone の枠で」）
+async function consultScreen() {
+  const page = await ctx.newPage();
+  await page.goto(`${BASE}/?seen=all`);
+  await page.locator('nav button[aria-label="相談"]').click();
+  await page.locator('textarea[aria-label="相談したいこと"]').fill('部下の報告がいつも遅くて、困っています');
+  await page.locator('button[aria-label="送信"]').click();
+  await page.locator('textarea[aria-label="相談したいこと"]').evaluate((el) => el.blur());
+  await page.locator('button:has-text("ここで答えと行動を") >> nth=-1').click({ timeout: 30000 });
+  const ans = page.locator('[aria-label="相談への答え"]:not([aria-busy])').last();
+  await ans.locator('button:has-text("行動に追加")').first().waitFor({ timeout: 40000 });
+  await page.waitForTimeout(500);
+  await hideDemoNote(page);
+  // 答えの頭が画面の上の方に来るように（自分の相談の吹き出しも少し見える）
+  await ans.evaluate((el) => el.scrollIntoView({ block: 'start' }));
+  await page.evaluate(() => { const sc = [...document.querySelectorAll('*')].find((e) => e.scrollTop > 0 && e.scrollHeight > e.clientHeight + 10); if (sc) sc.scrollTop -= 90; });
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: join(OUT, 'consult-screen.png') });
+  console.log(`✓ ${join(OUT, 'consult-screen.png')}`);
+  await page.close();
+}
+
+async function knowledgeMapScreen() {
+  const page = await ctx.newPage();
+  await page.goto(`${BASE}/?seen=all`);
+  await page.locator('nav button[aria-label="振り返り"]').click();
+  await page.locator('button[role=tab]:has-text("記録")').click();
+  const map = page.locator('[data-knowledge-map]');
+  await map.waitFor({ timeout: 20000 });
+  await page.waitForTimeout(1500);
+  await map.evaluate((el) => el.scrollIntoView({ block: 'start' }));
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: join(OUT, 'knowledge-map-screen.png') });
+  console.log(`✓ ${join(OUT, 'knowledge-map-screen.png')}`);
+  await page.close();
+}
+
 await consultAnswer();
+await consultScreen();
+await knowledgeMapScreen();
 await browser.close();

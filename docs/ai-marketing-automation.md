@@ -226,6 +226,7 @@ npm run mkt:record -- --file my-scenarios.json  # JSON の台本を足す
 - **読める長さ**：字ごとに「出きってから 字数 ÷ 7 字/秒 ＋ 1 秒（最低 1.5 秒）」止まるよう、場面の長さを自動で延ばす（`scripts/marketing/explainer/reading.mjs`）。
 - **音の大きさ**：声入りの仕上げは、測ってから −14 LUFS・最大 −1.5 dBTP にそろえる（`voice.mjs` の `masterFilter`）。
 - **画の質**：コマは JPEG 97・x264 は crf 17・preset slow。
+- **線が増えていく型**（2026-12-01 オーナー「@plainwalk_app のお昼の動画いいな」・`concept-line`・台本の `style: 'line'`）：見る人の習慣への問いから入り、小さな日付（「月曜 22:14」→「3 週間後」→「半年後」）で日を進め、残した一行の点と線が増えていき、引くと網になる → 本物の画面を iPhone の枠で（知識の地図・相談の答え）→ 一言。白と黒だけ・字は真ん中に 1 文・場面は切るだけ（溶かさない・寄らない）。部品は `eyebrow`・`center`・`note`・`net`・`phone`（render-explainer.mjs）。画面は `npm run mkt:shots` で撮る。
 - **本物の画面を 1 場面**（2026-12-01 金魚の読み手「答えてくれる場面に実際の画面が無い＝本当にできるのか分からない」）：concept-consult・concept-memo に相談の答えの切り抜き（`shot`）。下に「画面は見本です。答えは、あなたのメモで変わります。」
 - **小さな効果音**（Earshot・github.com/Leonxlnx/earshot・MIT・作った音は商用もクレジットなしで使える・録音から作った音は CC0）：文字が主役の動画向けの「calm」の音だけ。箱が開く所に竹の小さなしゅっ、線の絵を描き終えた所・画面の切り抜きが出た所に指先で触れたような音、最後のカードに鐘を 1 回。アプリの画面を撮った動画は、押した所にやわらかいボタンの音（`record-demo.mjs` が押した時刻を残し、`finish-video.mjs` が `sfx.json` に）。字が出る・場面の変わり目には付けない。声より 10 dB ほど下（`sfxCues.js` の `placeCues`）。曲は今までどおり Instagram・TikTok のアプリで足す（声 100%・曲 10〜15%）。
 - **Openverse**（音の検索）は使わない：ライセンスが音ごとに違い（表示が要る・商用不可が混ざる）、宣伝の動画では確かめる手間に見合わない。

@@ -4,7 +4,7 @@
 export const CPS = 7;
 export const BASE_SEC = 1.0;
 export const MIN_SEC = 1.5;
-export const ANIM = { box: 0.5, text: 0.55, sub: 0.55 };
+export const ANIM = { box: 0.5, text: 0.55, sub: 0.55, center: 0.55 };
 export const EXIT_SEC = 0.28;
 
 export const needSec = (text) => Math.max(MIN_SEC, String(text).replace(/\s/g, '').length / CPS + BASE_SEC);

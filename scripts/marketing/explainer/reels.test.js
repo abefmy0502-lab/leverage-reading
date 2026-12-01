@@ -25,7 +25,7 @@ describe('動くイラストの動画の台本', () => {
         const [, , vw, vh] = ART[it.name].viewBox.split(' ').map(Number);
         expect(it.y + (it.w * vh) / vw).toBeLessThanOrEqual(SAFE.bottom); // 絵の下の端も安全な範囲に
       }
-      if (it.y != null) {
+      if (it.y != null && it.type !== 'net') { // net は飾りの点と線の舞台（中身は真ん中より上・はみ出しは書き出しの配置の点検が見る）
         expect(it.y).toBeGreaterThanOrEqual(SAFE.top);
         expect(it.y).toBeLessThan(SAFE.bottom);
       }
@@ -35,7 +35,7 @@ describe('動くイラストの動画の台本', () => {
 
 describe('冒頭の困っていることと改行', () => {
   it('概念の動画は 1 つめの場面に困っていることの大きな絵', () => {
-    for (const r of REELS.filter((x) => x.name.startsWith('concept-'))) {
+    for (const r of REELS.filter((x) => x.name.startsWith('concept-') && x.style !== 'line')) { // 線の型は、最初の一行の点が冒頭の絵の代わり
       const art = r.scenes[0].items.find((it) => it.type === 'art');
       expect(art?.name).toMatch(/^problem/);
       expect(art.w).toBeGreaterThanOrEqual(600);

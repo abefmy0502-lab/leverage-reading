@@ -41,6 +41,86 @@ const ANSWER_SHOT_SCENE = {
 };
 
 export const REELS = [
+  {
+    // 2026-12-01 オーナー「@plainwalk_app のお昼の動画いいな」の型: 習慣への問い → 小さな日付で日が進む → 1 本の線が増えて網になる
+    //   → 引いて全体 → 本物の画面を iPhone の枠で → 一言。白と黒だけ・字は真ん中に 1 文・場面は切るだけ（style: 'line'）。
+    name: 'concept-line',
+    style: 'line',
+    title: '一行ずつ残したメモが、つながって答えになる',
+    caption: [
+      '読んだ本、閉じたら終わりになっていませんか。',
+      '',
+      'orime は、読んだ本のメモから答えてくれる読書アプリ。',
+      '心に残った一文を、一行だけ残しておく。',
+      '残した一行どうしが、少しずつつながっていく。',
+      '困った日、そのつながりから答えが返ってきます。',
+      '',
+      '今日の一行が、いつかのあなたの答えになる。',
+      '無料プラン（ずっと無料）で試せます。プロフィールのリンクから。',
+    ].join('\n'),
+    hashtags: ['#読書', '#読書メモ', '#読書記録', '#ビジネス書', '#orime'],
+    scenes: [
+      {
+        sec: 4.2,
+        items: [
+          { type: 'net', count: 1, y: 160, label: '最初の一行', at: 0 },
+          { type: 'eyebrow', text: '月曜 22:14', y: 1040, at: 0.1 },
+          { type: 'center', text: '読んだ本、\n閉じたら終わってない？', y: 1110, size: 74, at: 0.2 },
+        ],
+      },
+      {
+        sec: 5.6,
+        say: `${DEFINITION}。心に残った一文を、一行だけ残す。`,
+        items: [
+          { type: 'net', count: 4, prev: 1, dur: 1.6, y: 160, label: '最初の一行', at: 0 },
+          { type: 'eyebrow', text: '水曜 23:02', y: 1040, at: 0.1 },
+          { type: 'center', text: '心に残った一文を、\n一行だけ残す。', y: 1110, size: 74, at: 0.2 },
+          { type: 'note', text: `${DEFINITION}。`, y: 1330, at: 0.4 },
+        ],
+      },
+      {
+        sec: 4.6,
+        items: [
+          { type: 'net', count: 16, prev: 4, dur: 2.4, zoom: [1, 0.8], y: 160, at: 0 },
+          { type: 'eyebrow', text: '3 週間後', y: 1040, at: 0.1 },
+          { type: 'center', text: '残した一行が、\nつながっていく。', y: 1110, size: 74, at: 0.2 },
+        ],
+      },
+      {
+        sec: 3.4,
+        items: [
+          { type: 'net', count: 140, prev: 16, dur: 2.2, zoom: [0.8, 0.34], y: 160, at: 0 },
+          { type: 'eyebrow', text: '半年後', y: 1040, at: 0.1 },
+        ],
+      },
+      {
+        sec: 4.4,
+        say: '読んだ本どうしが、つながって見える。',
+        items: [
+          { type: 'phone', name: 'knowledge-map-screen', y: 260, w: 400, at: 0 },
+          { type: 'center', text: '読んだ本どうしが、\nつながって見える。', y: 1180, size: 62, at: 0.3 },
+          { type: 'note', text: '画面は見本です。', y: 1370, at: 0.3 },
+        ],
+      },
+      {
+        sec: 5.4,
+        say: 'これからは、困った日に読んだ本に聞ける。今日の一行が、いつかの答えになる。',
+        items: [
+          { type: 'phone', name: 'consult-screen', y: 260, w: 400, at: 0 },
+          { type: 'eyebrow', text: 'これからは、困った日に読んだ本に聞ける。', y: 1150, at: 0.2 },
+          { type: 'center', text: '今日の一行が、\nいつかの答えになる。', y: 1215, size: 62, at: 0.4 },
+          { type: 'note', text: '画面は見本です。答えは、あなたのメモで変わります。', y: 1395, at: 0.4 },
+        ],
+      },
+      {
+        sec: 3.4,
+        items: [
+          { type: 'center', text: '無料プランで、\n今日から試せます。', y: 860, size: 80, at: 0.1 },
+        ],
+      },
+      { sec: 3.4, items: [{ type: 'end' }] },
+    ],
+  },
   // ── 2026-11-22 オーナー「実際の画面を映さなくても、概念的に orime の効果を示せるものも」＝ビフォー → アフターの概念の動画（SNS 戦略 §3-2・§3-4）。
   {
     name: 'concept-consult',

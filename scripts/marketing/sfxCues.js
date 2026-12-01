@@ -21,7 +21,8 @@ export function explainerCues(reel) {
     for (const it of sc.items) {
       if (it.type === 'box') cues.push({ t: at((it.at ?? 0) + BOX_PEAK_SEC), role: 'whoosh.short' });
       else if (it.type === 'art') cues.push({ t: at((it.at ?? 0) + (it.dur || 1)), role: 'land.light' });
-      else if (it.type === 'shot') cues.push({ t: at((it.at ?? 0) + 0.3), role: 'land.light' });
+      else if (it.type === 'shot' || it.type === 'phone') cues.push({ t: at((it.at ?? 0) + 0.3), role: 'land.light' });
+      else if (it.type === 'net' && it.zoom && it.zoom[0] !== it.zoom[1]) cues.push({ t: at((it.at ?? 0) + 0.2), role: 'whoosh.long' }); // 引いて網が見える所に、やわらかい風の音を 1 回
       else if (it.type === 'end') cues.push({ t: start + 0.15, role: 'hit' });
     }
     start += sc.sec;

@@ -83,6 +83,22 @@ function itemHtml(it, i) {
       return `<svg class="art" data-at="${at}" data-dur="${it.dur || 1}" data-anim="draw" data-bob="${i % 2}" viewBox="${a.viewBox}"
         style="left:${it.x}px;top:${it.y}px;width:${it.w}px;--sw:${sw}">${a.svg}</svg>`;
     }
+    // ── @plainwalk_app の型（2026-12-01 オーナー「こんな感じの動画いいな」）: 小さな日付・真ん中の大きな 1 文・増えていく点と線・iPhone の枠
+    case 'eyebrow':
+      return `<div class="eyebrow" data-at="${at}" data-anim="fade" style="top:${it.y}px">${esc(it.text)}</div>`;
+    case 'center':
+      return `<div class="center" data-at="${at}" data-anim="rise" style="top:${it.y}px;font-size:${it.size || 72}px">${esc(it.text)}</div>`;
+    case 'note':
+      return `<div class="note" data-at="${at}" data-anim="fade" style="top:${it.y}px">${esc(it.text)}</div>`;
+    case 'net':
+      return `<svg class="net" data-at="${at}" data-anim="net" data-count="${it.count}" data-prev="${it.prev || 0}" data-dur="${it.dur || 2}"
+        data-zoom="${(it.zoom || [1, 1]).join(',')}" data-label="${esc(it.label || '')}" viewBox="0 0 1080 1000" style="top:${it.y ?? 140}px"></svg>`;
+    case 'phone': {
+      const file = resolve('scripts/marketing/explainer/shots', `${it.name}.png`);
+      if (!existsSync(file)) throw new Error(`画面の切り抜きが見つかりません: ${file}（capture-shots.mjs で撮る）`);
+      return `<div class="phone" data-at="${at}" data-anim="fade" style="top:${it.y}px;width:${it.w}px;left:${(1080 - it.w) / 2}px">
+        <img src="${pathToFileURL(file).href}" alt=""><span class="phone-pill"></span></div>`;
+    }
     case 'shot': {
       const file = resolve('scripts/marketing/explainer/shots', `${it.name}.png`);
       if (!existsSync(file)) throw new Error(`画面の切り抜きが見つかりません: ${file}（capture-shots.mjs で撮る）`);
@@ -114,7 +130,7 @@ window.fitAll = (right) => {
   for (const sc of document.querySelectorAll('.scene')) {
     const was = sc.style.display;
     sc.style.display = 'block';
-    for (const el of sc.querySelectorAll('.box, .line, .end-line')) {
+    for (const el of sc.querySelectorAll('.box, .line, .end-line, .center')) {
       let fs = parseFloat(getComputedStyle(el).fontSize);
       while (el.getBoundingClientRect().right > right && fs > 40) { fs -= 2; el.style.fontSize = fs + 'px'; }
     }
@@ -134,6 +150,61 @@ const bez = (x1, y1, x2, y2) => (p) => {
 const snap = bez(0.7, 0, 0.2, 1);
 const draw = bez(0.65, 0, 0.35, 1);
 const settle = (p) => 1 - Math.pow(1 - p, 4);
+// 点（残した一行）と線（つながり）。同じ種から決まった並びなので、場面をまたいでも前の点はそのまま（増えていくだけ）。
+const NET = (() => {
+  let x = 20261201;
+  const rnd = () => { x = (x * 1103515245 + 12345) % 2147483648; return x / 2147483648; };
+  const nodes = [{ x: 540, y: 500 }];
+  const edges = [];
+  for (let i = 1; i < 160; i++) {
+    const p = i < 6 ? i - 1 : Math.floor(rnd() * i);
+    const a = rnd() * Math.PI * 2;
+    const d = 70 + rnd() * 110 * (i < 20 ? 1 : 1.25);
+    let nx = nodes[p].x + Math.cos(a) * d, ny = nodes[p].y + Math.sin(a) * d * 0.85;
+    const r = Math.hypot(nx - 540, ny - 500), lim = 140 + i * 6.5;
+    if (r > lim) { nx = 540 + (nx - 540) * lim / r; ny = 500 + (ny - 500) * lim / r; }
+    nodes.push({ x: nx, y: ny });
+    edges.push([p, i]);
+    if (i > 8 && rnd() < 0.35) { // 似たメモどうしの線をもう 1 本（近い点へ）
+      let best = -1, bd = 1e9;
+      for (let j = 0; j < i; j++) { if (j === p) continue; const dd = Math.hypot(nodes[j].x - nx, nodes[j].y - ny); if (dd < bd) { bd = dd; best = j; } }
+      if (best >= 0 && bd < 260) edges.push([best, i]);
+    }
+  }
+  return { nodes, edges };
+})();
+function drawNet(svg, lt, len) {
+  const count = +svg.dataset.count, prev = +svg.dataset.prev, dur = +svg.dataset.dur;
+  const [z0, z1] = svg.dataset.zoom.split(',').map(Number);
+  const zt = settle(clamp(lt / Math.max(0.5, Math.min(dur + 0.6, len - 0.3))));
+  const z = z0 + (z1 - z0) * zt;
+  // 新しい点は dur 秒のあいだに順に出る（線が伸びてから点）
+  const shown = (i) => i < prev ? 1 : clamp((lt - (i - prev) / Math.max(1, count - prev) * dur) / 0.35);
+  const T = 'translate(540 500) scale(' + z + ') translate(-540 -500)';
+  // うすい罫線（ノートの紙）。引くと間が詰まって見える。字の上（下のほう）では消える
+  // 場面ごとに別の名前（隠れている場面の同じ名前を拾うとぼかしが効かない）
+  const id = svg.dataset.mid || (svg.dataset.mid = 'n' + [...document.querySelectorAll('svg.net')].indexOf(svg));
+  let html = '<defs><linearGradient id="' + id + 'f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="0.12" stop-color="#fff"/><stop offset="0.62" stop-color="#fff"/><stop offset="0.82" stop-color="#fff" stop-opacity="0"/></linearGradient><mask id="' + id + 'm"><rect x="-200" y="0" width="1480" height="1000" fill="url(#' + id + 'f)"/></mask></defs>';
+  html += '<g mask="url(#' + id + 'm)"><g transform="' + T + '">';
+  for (let k = -40; k <= 60; k++) html += '<line x1="-4000" x2="5080" y1="' + (k * 64) + '" y2="' + (k * 64) + '" stroke="var(--border)" stroke-width="1" vector-effect="non-scaling-stroke" opacity="0.4"/>';
+  html += '</g></g><g transform="' + T + '">';
+  const dense = count > 40;
+  for (const [a, b] of NET.edges) {
+    if (b >= count) continue;
+    const p = shown(b); if (p <= 0) continue;
+    const A = NET.nodes[a], B = NET.nodes[b];
+    const ex = A.x + (B.x - A.x) * draw(p), ey = A.y + (B.y - A.y) * draw(p);
+    html += '<line x1="' + A.x + '" y1="' + A.y + '" x2="' + ex + '" y2="' + ey + '" stroke="var(--text)" stroke-width="' + (dense ? 2 : 5) + '" stroke-linecap="round" vector-effect="non-scaling-stroke"/>';
+  }
+  for (let i = 0; i < count; i++) {
+    const p = shown(i); if (p <= 0) continue;
+    const n = NET.nodes[i], r = (i === 0 ? 11 : dense ? 4.5 : 8) / z * (0.6 + 0.4 * settle(p));
+    if (i === 0) html += '<circle cx="' + n.x + '" cy="' + n.y + '" r="' + (34 / z) + '" fill="var(--accent-soft)" opacity="0.9"/>';
+    html += '<circle cx="' + n.x + '" cy="' + n.y + '" r="' + r + '" fill="var(--text)"/>';
+  }
+  if (svg.dataset.label) { const n = NET.nodes[0]; html += '<text x="' + (n.x + 26 / z) + '" y="' + (n.y + 12 / z) + '" font-size="' + (34 / z) + '" font-weight="700" fill="var(--text)">' + svg.dataset.label + '</text>'; }
+  svg.innerHTML = html + '</g>';
+}
 window.seek = (t) => {
   for (const sc of document.querySelectorAll('.scene')) {
     const s = +sc.dataset.start, e = +sc.dataset.end, last = sc.dataset.last === '1', first = s === 0;
@@ -143,8 +214,9 @@ window.seek = (t) => {
     if (!vis) continue;
     const len = e - s;
     // 寄り（場面のあいだに 1.5%）と、変わり目の送り（上へ 48px・上から消える＝空いた上に次の字が入る）
-    const push = 1 + 0.015 * clamp(lt / Math.max(1, len));
-    const q = last ? 0 : snap(clamp((t - (e - ${EXIT_SEC})) / ${EXIT_SEC}));
+    const lineStyle = document.body.dataset.style === 'line'; // 切り替えは切るだけ・寄りもしない（線が続いて見えるように）
+    const push = lineStyle ? 1 : 1 + 0.015 * clamp(lt / Math.max(1, len));
+    const q = last || lineStyle ? 0 : snap(clamp((t - (e - ${EXIT_SEC})) / ${EXIT_SEC}));
     sc.style.transformOrigin = '50% 38%';
     sc.style.transform = 'translateY(' + (-48 * q) + 'px) scale(' + push + ')';
     sc.style.clipPath = q > 0 ? 'inset(' + (q * 100) + '% 0 0 0)' : 'none';
@@ -167,6 +239,8 @@ window.seek = (t) => {
         const p = settle(clamp((lt - at) / 0.6));
         el.style.opacity = p;
         el.style.transform = 'translateY(' + (1 - p) * 24 + 'px)';
+      } else if (anim === 'net') {
+        drawNet(el, lt - at, len);
       } else if (anim === 'draw') {
         const dur = +el.dataset.dur;
         const lines = [...el.querySelectorAll('.d')];
@@ -222,6 +296,13 @@ function stageHtml(reel, dark) {
   .art .d.faded { stroke: var(--text-3); }
   .art .f, .art .t { opacity: 0; }
   .art .t { fill: var(--text); font-family: "Noto Sans JP", var(--font-ui); font-weight: 900; }
+  .eyebrow { position: absolute; left: 70px; right: 130px; text-align: center; font-size: 36px; font-weight: 700; color: var(--text-2); letter-spacing: 0.06em; }
+  .center { position: absolute; left: 70px; right: 130px; text-align: center; line-height: 1.32; white-space: pre-line; color: var(--text); ${PHRASE_BREAK_CSS} }
+  .note { position: absolute; left: 70px; right: 130px; text-align: center; font-size: 26px; font-weight: 700; color: var(--text-3); }
+  .net { position: absolute; left: 0; width: 1080px; height: 1000px; overflow: visible; }
+  .phone { position: absolute; border-radius: 64px; border: 14px solid #141414; background: #141414; overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,0.18); }
+  .phone img { display: block; width: 100%; border-radius: 50px; }
+  .phone-pill { position: absolute; top: 18px; left: 50%; width: 30%; height: 34px; margin-left: -15%; border-radius: 20px; background: #141414; }
   .shot { position: absolute; margin: 0; }
   .shot img { display: block; width: 100%; border-radius: 28px; border: 3px solid var(--border); background: var(--bg); box-shadow: 0 18px 48px rgba(0,0,0,0.10); }
   .shot figcaption { margin-top: 14px; font-size: 26px; font-weight: 700; color: var(--text-2); text-align: center; white-space: nowrap; }
@@ -230,7 +311,7 @@ function stageHtml(reel, dark) {
   .end-logo { width: 360px; }
   .end-line { font-size: 72px; color: var(--text); }
   .end-store { font-size: 54px; font-weight: 700; color: var(--text); }
-</style></head><body>
+</style></head><body data-style="${reel.style || ''}">
 ${scenes.join('\n')}
 <script>${STAGE_JS}</script>
 </body></html>`;
@@ -296,7 +377,7 @@ try {
       let t0 = 0;
       for (const [i, sc] of reel.scenes.entries()) {
         await page.evaluate((t) => window.seek(t), t0 + sc.sec - EXIT_SEC - 0.05);
-        const found = await page.evaluate(layoutProblems, { selector: '.box, .line, .sub, .art, .shot, .end-logo, .end-line, .end-store', safe: SAFE });
+        const found = await page.evaluate(layoutProblems, { selector: '.box, .line, .sub, .art, .shot, .eyebrow, .center, .note, .phone, .end-logo, .end-line, .end-store', safe: SAFE });
         for (const f of found) problems.push(`場面 ${i + 1}: ${f}`);
         t0 += sc.sec;
       }
