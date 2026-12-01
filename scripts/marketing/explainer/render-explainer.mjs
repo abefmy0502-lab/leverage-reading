@@ -92,7 +92,15 @@ function itemHtml(it, i) {
   }
 }
 
-// 時刻 t（秒）の絵にする。場面は切り替えの 0.18 秒で重ねる。
+// 時刻 t（秒）の絵にする。
+// 2026-12-01 動きの作り直し（オーナー「参考の動画のように質を上げたい」・mg-styles-15 / lemo-opuscar / ClaudeAnimationBase の考え方・MIT）:
+//   - 緩急は 3 つだけ: 箱は「スナップ」cubic-bezier(.7,0,.2,1)・字は「すっと止まる」quart・線は「角でゆるむ」cubic-bezier(.65,0,.35,1)
+//   - 字は枠の中から下→上に出る（ふわっと透けない）。場面の変わり目は溶かさず、上へ送りながら上から消し、次の場面の字はもう出かかっている（白い間をつくらない）
+//   - 1 コマ目から字が出ている（最初の場面だけ 0.5 秒先から始める・頭の白い間をつくらない）
+//   - 止まった画面をつくらない: 場面のあいだ、ごくわずかに寄る（1.5%）
+const EXIT_SEC = 0.28;
+const PREROLL_SEC = 0.5;
+const LEAD_SEC = 0.3; // 2 つ目からの場面は、前の場面が消えきった時に字がもう出かかっている（白い間をつくらない）
 const STAGE_JS = `
 // 横に収まらない字は、安全な範囲の右端に収まるまで小さくする（書き出しの前に 1 回・2026-11-22）
 window.fitAll = (right) => {
@@ -107,43 +115,63 @@ window.fitAll = (right) => {
   }
 };
 const clamp = (v) => Math.max(0, Math.min(1, v));
-const out3 = (p) => 1 - Math.pow(1 - p, 3);
-const back = (p) => { const c = 1.6; return 1 + (c + 1) * Math.pow(p - 1, 3) + c * Math.pow(p - 1, 2); };
+// cubic-bezier(x1,y1,x2,y2) を時刻 p（0〜1）で解く（ニュートン法＋二分法）
+const bez = (x1, y1, x2, y2) => (p) => {
+  if (p <= 0) return 0; if (p >= 1) return 1;
+  const cx = (t) => 3 * x1 * t * (1 - t) ** 2 + 3 * x2 * t * t * (1 - t) + t ** 3;
+  const cy = (t) => 3 * y1 * t * (1 - t) ** 2 + 3 * y2 * t * t * (1 - t) + t ** 3;
+  let lo = 0, hi = 1, t = p;
+  for (let i = 0; i < 24; i++) { const x = cx(t); if (Math.abs(x - p) < 1e-5) break; if (x < p) lo = t; else hi = t; t = (lo + hi) / 2; }
+  return cy(t);
+};
+const snap = bez(0.7, 0, 0.2, 1);
+const draw = bez(0.65, 0, 0.35, 1);
+const settle = (p) => 1 - Math.pow(1 - p, 4);
 window.seek = (t) => {
   for (const sc of document.querySelectorAll('.scene')) {
-    const s = +sc.dataset.start, e = +sc.dataset.end, last = sc.dataset.last === '1';
-    const lt = t - s;
+    const s = +sc.dataset.start, e = +sc.dataset.end, last = sc.dataset.last === '1', first = s === 0;
+    const lt = t - s + (first ? ${PREROLL_SEC} : ${LEAD_SEC});
     const vis = t >= s - 0.001 && (t < e || last);
     sc.style.display = vis ? 'block' : 'none';
     if (!vis) continue;
-    sc.style.opacity = last ? 1 : clamp((e - t) / 0.18);
+    const len = e - s;
+    // 寄り（場面のあいだに 1.5%）と、変わり目の送り（上へ 48px・上から消える＝空いた上に次の字が入る）
+    const push = 1 + 0.015 * clamp(lt / Math.max(1, len));
+    const q = last ? 0 : snap(clamp((t - (e - ${EXIT_SEC})) / ${EXIT_SEC}));
+    sc.style.transformOrigin = '50% 38%';
+    sc.style.transform = 'translateY(' + (-48 * q) + 'px) scale(' + push + ')';
+    sc.style.clipPath = q > 0 ? 'inset(' + (q * 100) + '% 0 0 0)' : 'none';
     for (const el of sc.querySelectorAll('[data-anim]')) {
       const at = +el.dataset.at, anim = el.dataset.anim;
       if (anim === 'none') continue;
       if (anim === 'wipe') {
-        const p = out3(clamp((lt - at) / 0.4));
+        const p = snap(clamp((lt - at) / 0.5));
         el.style.clipPath = 'inset(0 ' + (100 - p * 100) + '% 0 0)';
         el.style.opacity = p > 0 ? 1 : 0;
       } else if (anim === 'rise') {
-        const p = out3(clamp((lt - at) / 0.45));
-        el.style.opacity = p;
-        el.style.transform = 'translateY(' + (1 - p) * 36 + 'px)';
+        // 枠の中から出る: 下へ d だけずらし、ずらした分を下で切る（透けさせない）
+        const p = settle(clamp((lt - at) / 0.55));
+        const h = el.offsetHeight || 100;
+        const d = (1 - p) * h;
+        el.style.opacity = p > 0 ? 1 : 0;
+        el.style.transform = 'translateY(' + d + 'px)';
+        el.style.clipPath = 'inset(-12% -4% ' + (d + 0) + 'px -4%)';
       } else if (anim === 'fade') {
-        const p = out3(clamp((lt - at) / 0.6));
+        const p = settle(clamp((lt - at) / 0.6));
         el.style.opacity = p;
-        el.style.transform = 'scale(' + (0.96 + 0.04 * p) + ')';
+        el.style.transform = 'translateY(' + (1 - p) * 24 + 'px)';
       } else if (anim === 'draw') {
         const dur = +el.dataset.dur;
         const lines = [...el.querySelectorAll('.d')];
         const each = dur / Math.max(1, lines.length) * 1.6;
         lines.forEach((ln, i) => {
           const st = at + (dur - each) * (lines.length > 1 ? i / (lines.length - 1) : 0);
-          ln.style.strokeDashoffset = 1 - out3(clamp((lt - st) / each));
+          ln.style.strokeDashoffset = 1 - draw(clamp((lt - st) / each));
         });
         const after = clamp((lt - at - dur * 0.8) / 0.4);
-        for (const f of el.querySelectorAll('.f, .t')) f.style.opacity = out3(after);
+        for (const f of el.querySelectorAll('.f, .t')) f.style.opacity = settle(after);
         // 描き終えたら、ゆっくり上下に揺れる（止まった絵にしない）
-        const bob = lt > at + dur ? Math.sin((lt - at - dur) * 2.4 + (+el.dataset.bob) * 1.7) * 6 * clamp((lt - at - dur) / 0.5) : 0;
+        const bob = lt > at + dur ? Math.sin((lt - at - dur) * 2.4 + (+el.dataset.bob) * 1.7) * 4 * clamp((lt - at - dur) / 0.5) : 0;
         el.style.transform = 'translateY(' + bob + 'px)';
         el.style.opacity = lt >= at ? 1 : 0;
       }
@@ -209,6 +237,9 @@ function browserOptions() {
   return { channel: 'chrome', ...proxyOptions() };
 }
 
+// 読める長さの知らせ（純粋な計算は reading.mjs）
+import { readingWarnings } from './reading.mjs';
+
 // 場面ごとの読み上げの文（SRT・声の仕組みが使う）
 export function explainerSrt(reel) {
   const ts = (sec) => { const ms = Math.round(sec * 1000); const h = Math.floor(ms / 3600000); const m = Math.floor(ms / 60000) % 60; const s = Math.floor(ms / 1000) % 60; return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')},${String(ms % 1000).padStart(3, '0')}`; };
@@ -254,7 +285,7 @@ try {
       const problems = [];
       let t0 = 0;
       for (const [i, sc] of reel.scenes.entries()) {
-        await page.evaluate((t) => window.seek(t), t0 + sc.sec - 0.25);
+        await page.evaluate((t) => window.seek(t), t0 + sc.sec - EXIT_SEC - 0.05);
         const found = await page.evaluate(layoutProblems, { selector: '.box, .line, .sub, .art, .end-logo, .end-line, .end-store', safe: SAFE });
         for (const f of found) problems.push(`場面 ${i + 1}: ${f}`);
         t0 += sc.sec;
@@ -266,6 +297,10 @@ try {
         continue;
       }
     }
+
+    // 読める長さか（2026-12-01・lemo-opuscar の readcheck の考え方）: 場面の字が出そろってから送るまでに、
+    //   字ごとに 字数 ÷ 7 字/秒 ＋ 1 秒 は止まっているか（reading.mjs）。足りなければ知らせる（書き出しは止めない）。
+    for (const w of readingWarnings(reel)) console.warn(`  ⚠ ${reel.name}: ${w}`);
 
     if (still != null) {
       await page.evaluate((t) => window.seek(t), Number(still));
@@ -281,12 +316,12 @@ try {
     const ff = spawn(ffmpeg, ['-y', '-hide_banner', '-loglevel', 'error',
       '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', '-',
       '-f', 'lavfi', '-i', 'anullsrc=channel_layout=stereo:sample_rate=44100',
-      '-shortest', '-vf', 'fade=t=in:st=0:d=0.5:color=0xF7F5F1', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '18', '-preset', 'medium',
+      '-shortest', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '17', '-preset', 'slow',
       '-c:a', 'aac', '-b:a', '96k', '-movflags', '+faststart', out], { stdio: ['pipe', 'inherit', 'inherit'] });
     const done = new Promise((ok, ng) => ff.on('close', (c) => (c === 0 ? ok() : ng(new Error(`ffmpeg が失敗しました（${c}）`)))));
     for (let i = 0; i < frames; i += 1) {
       await page.evaluate((t) => window.seek(t), i / FPS);
-      const buf = await page.screenshot({ type: 'jpeg', quality: 92 });
+      const buf = await page.screenshot({ type: 'jpeg', quality: 97 });
       if (!ff.stdin.write(buf)) await new Promise((r) => ff.stdin.once('drain', r));
       if (i === Math.round(2.4 * FPS)) writeFileSync(join(dir, 'cover.jpg'), buf);
     }

@@ -124,6 +124,27 @@ export async function synth(text, engine, bin, fallbackFile) {
   return { file, len: duration(bin, file) };
 }
 
+// 音の大きさ（SNS の基準）: Instagram・TikTok・YouTube の縦の動画はおよそ −14 LUFS に合わせて流す。
+export const LOUD = 'I=-14:TP=-1.5:LRA=11';
+/** ffmpeg の loudnorm（print_format=json）の出力から、測った値を拾う。読めなければ null。 */
+export function parseLoudnorm(stderr) {
+  const m = String(stderr || '').match(/\{[^{}]*"input_i"[^{}]*\}/);
+  if (!m) return null;
+  try {
+    const j = JSON.parse(m[0]);
+    const v = (k) => Number(j[k]);
+    if (![v('input_i'), v('input_tp'), v('input_lra'), v('input_thresh')].every(Number.isFinite)) return null;
+    return { i: v('input_i'), tp: v('input_tp'), lra: v('input_lra'), thresh: v('input_thresh'), offset: Number.isFinite(v('target_offset')) ? v('target_offset') : 0 };
+  } catch { return null; }
+}
+/** 仕上げの音のフィルター。測れたら 2 回目の loudnorm（linear）・測れなければ 1 回の loudnorm。最後に上限で抑える。 */
+export function masterFilter(m) {
+  const norm = m
+    ? `loudnorm=${LOUD}:measured_I=${m.i}:measured_TP=${m.tp}:measured_LRA=${m.lra}:measured_thresh=${m.thresh}:offset=${m.offset}:linear=true`
+    : `loudnorm=${LOUD}`;
+  return `${norm},aresample=192000,alimiter=limit=0.83:attack=1:release=50:level=false,aresample=48000`;
+}
+
 async function voiceOne(dir, engine, bin) {
   const video = join(dir, 'final.mp4');
   if (!existsSync(video) || !existsSync(join(dir, 'captions.srt'))) { console.log(`  – ${basename(dir)}: final.mp4 か captions.srt が無いので飛ばします`); return; }
@@ -140,9 +161,17 @@ async function voiceOne(dir, engine, bin) {
   const args = ['-hide_banner', '-loglevel', 'error', '-y', '-i', video];
   for (const c of clips) args.push('-i', c.file);
   const delays = clips.map((c, i) => `[${i + 1}:a]adelay=${Math.round(c.at * 1000)}|${Math.round(c.at * 1000)},aresample=44100[a${i}]`);
-  const filter = `${delays.join(';')};${clips.map((_, i) => `[a${i}]`).join('')}amix=inputs=${clips.length}:normalize=0,volume=1.0,apad[aout]`;
+  // 2026-12-01 音の大きさを SNS の基準にそろえる（lemo-opuscar の core/render/mux.sh・MIT の考え方）:
+  //   ① 声を重ねる → ② 大きさを測る → ③ 測った値で −14 LUFS・最大 −1.5 dBTP に合わせ、上限を超えないように抑える。
+  const mixed = join(vdir, 'mixed.wav');
+  const filter = `${delays.join(';')};${clips.map((_, i) => `[a${i}]`).join('')}amix=inputs=${clips.length}:normalize=0,acompressor=threshold=-20dB:ratio=2.5:attack=8:release=120:makeup=2[aout]`;
+  const m = spawnSync(bin, [...args, '-filter_complex', filter, '-map', '[aout]', '-ar', '48000', mixed], { encoding: 'utf8' });
+  if (m.status !== 0) throw new Error(`ffmpeg が失敗しました: ${(m.stderr || '').split('\n').filter(Boolean).slice(-2).join(' / ')}`);
+  const measured = parseLoudnorm(spawnSync(bin, ['-hide_banner', '-i', mixed, '-af', `loudnorm=${LOUD}:print_format=json`, '-f', 'null', '-'], { encoding: 'utf8' }).stderr);
   const out = join(dir, 'final-voice.mp4');
-  const r = spawnSync(bin, [...args, '-filter_complex', filter, '-map', '0:v', '-map', '[aout]', '-shortest', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', out], { encoding: 'utf8' });
+  const r = spawnSync(bin, ['-hide_banner', '-loglevel', 'error', '-y', '-i', video, '-i', mixed,
+    '-filter_complex', `[1:a]${masterFilter(measured)},apad[aout]`, '-map', '0:v', '-map', '[aout]', '-shortest',
+    '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', out], { encoding: 'utf8' });
   if (r.status !== 0) throw new Error(`ffmpeg が失敗しました: ${(r.stderr || '').split('\n').filter(Boolean).slice(-2).join(' / ')}`);
   console.log(`  ✓ ${out}（文 ${clips.length}）`);
 }

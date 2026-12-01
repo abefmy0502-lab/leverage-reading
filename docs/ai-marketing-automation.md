@@ -212,3 +212,16 @@ npm run mkt:record -- --file my-scenarios.json  # JSON の台本を足す
 - VOICEVOX：[voicevox_engine（Docker Hub）](https://hub.docker.com/r/voicevox/voicevox_engine)・各キャラクターの利用規約（VOICEVOX 公式サイト）
 - Buffer：[Buffer Pricing（NapoleonCat）](https://napoleoncat.com/blog/buffer-pricing/)
 - X の予約：[roboin.io](https://roboin.io/article/2026/02/01/schedule-posts-from-x-mobile-app)
+
+## 動画の質の決まり（2026-12-01）
+
+オーナー「参考の動画のように質を上げたい」。公開されている 4 つのリポジトリの考え方を、orime の落ち着いた見せ方に合わせて取り入れました（lemo-opuscar・mg-styles-15・ClaudeAnimationBase は MIT のコード。lemo の文書（CC BY-NC）と awesome-opus5-5-videos の指示文は写さず、考え方だけ）。
+
+- **1 コマ目から字が出ている**：頭の白い間と、溶けて出る始まりをやめました（説明の動画は、最初の場面を 0.5 秒先から始める）。
+- **場面の変わり目で溶かさない**：上へ送りながら上から消し、次の場面の字はもう出かかっている（白い画面は 0.1 秒まで）。
+- **緩急は 3 つだけ**：箱は「スナップ」cubic-bezier(.7,0,.2,1)、字は「すっと止まる」、線は「角でゆるむ」cubic-bezier(.65,0,.35,1)。字は枠の中から下→上に出る（透けさせない）。
+- **止まった画面をつくらない**：場面のあいだ、ごくわずか（1.5%）に寄る。
+- **読める長さ**：字ごとに「出きってから 字数 ÷ 7 字/秒 ＋ 1 秒（最低 1.5 秒）」止まるよう、場面の長さを自動で延ばす（`scripts/marketing/explainer/reading.mjs`）。
+- **音の大きさ**：声入りの仕上げは、測ってから −14 LUFS・最大 −1.5 dBTP にそろえる（`voice.mjs` の `masterFilter`）。
+- **画の質**：コマは JPEG 97・x264 は crf 17・preset slow。
+- 直す前と後は `npm run mkt:ref` で並べて見比べる（最初の 3 秒・0.5 秒ごと）。

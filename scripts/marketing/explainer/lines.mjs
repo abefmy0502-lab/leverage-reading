@@ -1,6 +1,7 @@
 // 🎙 概念の動画（explainer）の、場面ごとの読み上げの文（声・字幕の srt・声の長さで場面を伸ばす のどれにも使う）。
 import { END_LINE } from './reels.mjs';
 import { voiceLength, readIndex } from '../voiceCache.mjs';
+import { needSec, ANIM, EXIT_SEC } from './reading.mjs';
 
 // 文をつなぐ（「前は」+「閉じたら終わり」→「前は、閉じたら終わり。」）
 export function joinSpoken(texts) {
@@ -16,13 +17,21 @@ export function sceneLine(scene) {
 }
 export const explainerLines = (reel) => reel.scenes.map(sceneLine).filter(Boolean);
 
-// 声の作り置きがあれば、その場面の声が読み終わるまで場面を伸ばす（読み始め 0.3 秒＋声＋0.5 秒）。
+// 字が読み切れるまでの場面の長さ（字ごとに 出きる＋読む時間＋送り・reading.mjs・2026-12-01）
+export function readSec(sc, last = false) {
+  const items = sc.items.filter((it) => ANIM[it.type] && it.text);
+  if (!items.length) return 0;
+  return Math.max(...items.map((it) => (it.at ?? 0) + ANIM[it.type] + needSec(it.text))) + (last ? 0 : EXIT_SEC);
+}
+
+// 場面の長さ: 台本の sec・声が読み終わるまで（読み始め 0.3 秒＋声＋0.5 秒）・字が読み切れるまで の長いほう。
 export function paceReel(reel, idx = readIndex()) {
   return {
     ...reel,
-    scenes: reel.scenes.map((sc) => {
+    scenes: reel.scenes.map((sc, i) => {
       const len = voiceLength(sceneLine(sc), idx);
-      return len ? { ...sc, sec: Math.max(sc.sec, 0.3 + len + 0.5) } : sc;
+      const sec = Math.max(sc.sec, len ? 0.3 + len + 0.5 : 0, readSec(sc, i === reel.scenes.length - 1));
+      return sec === sc.sec ? sc : { ...sc, sec: Math.ceil(sec * 10) / 10 };
     }),
   };
 }
