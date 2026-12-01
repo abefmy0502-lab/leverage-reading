@@ -25,6 +25,7 @@ import { SAFE, layoutProblems, glueSpaces, PHRASE_BREAK_CSS } from '../safeZone.
 import { checkCopy } from '../weekly-drafts.mjs';
 import { sceneLine, paceReel } from './lines.mjs';
 import { findFfmpeg } from '../finish-video.mjs';
+import { explainerCues, PREROLL_SEC, LEAD_SEC } from '../sfxCues.js';
 
 const W = 1080;
 const H = 1920;
@@ -99,8 +100,7 @@ function itemHtml(it, i) {
 //   - 1 コマ目から字が出ている（最初の場面だけ 0.5 秒先から始める・頭の白い間をつくらない）
 //   - 止まった画面をつくらない: 場面のあいだ、ごくわずかに寄る（1.5%）
 const EXIT_SEC = 0.28;
-const PREROLL_SEC = 0.5;
-const LEAD_SEC = 0.3; // 2 つ目からの場面は、前の場面が消えきった時に字がもう出かかっている（白い間をつくらない）
+// PREROLL_SEC（最初の場面は 0.5 秒先から）・LEAD_SEC（2 つ目からは 0.3 秒先から＝白い間をつくらない）は効果音の置き場所と同じ値（sfxCues.js）
 const STAGE_JS = `
 // 横に収まらない字は、安全な範囲の右端に収まるまで小さくする（書き出しの前に 1 回・2026-11-22）
 window.fitAll = (right) => {
@@ -330,6 +330,8 @@ try {
     writeFileSync(join(dir, 'post.txt'), `${reel.caption}\n\n${reel.hashtags.join(' ')}\n`);
     // 声（npm run mkt:voice）が読む文: 場面ごとに、出る文をつないだ 1 つ（終わりのカードは決まりの 2 行）。
     writeFileSync(join(dir, 'captions.srt'), explainerSrt(reel));
+    // 効果音の置き場所（npm run mkt:sfx が Earshot の音で sfx.wav にする・声を重ねるときに一緒に混ぜる）
+    writeFileSync(join(dir, 'sfx.json'), JSON.stringify({ duration: total, cues: explainerCues(reel) }, null, 2));
     console.log(`  ✓ ${out}（${total.toFixed(1)} 秒）`);
     await page.close();
   }

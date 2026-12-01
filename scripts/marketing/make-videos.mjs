@@ -4,7 +4,7 @@
 //   npm run mkt:videos -- shelf-scan       → 名前で絞る
 //   npm run mkt:videos -- --say            → 鍵なしで Mac の声（Reed・日本語）の試し
 // 中で順に: ① 声を作り置き（mkt:voice --prepare・鍵は環境変数かキーチェーン「orime-openai-tts」）
-//          ② お試しモードを起動して画面の動画を撮る（声の長さで間を取る）③ 概念の動画を書き出す ④ 声を重ねる（final-voice.mp4）
+//          ② お試しモードを起動して画面の動画を撮る（声の長さで間を取る）③ 概念の動画を書き出す ④ 効果音（Earshot・sfx.mjs）⑤ 声を重ねる（final-voice.mp4）
 // 鍵が無ければ声なしで撮る（final.mp4 だけ）。
 import { spawn, spawnSync } from 'node:child_process';
 import { join } from 'node:path';
@@ -50,6 +50,8 @@ if (screen.length) {
   } finally { demo.kill(); }
 }
 if (concept.length) tryRun(['scripts/marketing/explainer/render-explainer.mjs', ...concept], '概念の動画');
+// 効果音（Earshot が入っていれば・無ければ何もしない＝npm run mkt:sfx -- --setup で入れる）
+if (concept.length) tryRun(['scripts/marketing/sfx.mjs', out], '効果音');
 if (withVoice) run(['scripts/marketing/voice.mjs', out, ...engineArgs]);
 if (failedSteps.length) {
   console.error(`\n✗ 一部が作れませんでした（${failedSteps.join('・')}）。上の「✗ 名前」の動画だけ作り直す: caffeinate -i npm run mkt:videos -- <名前> <名前>`);
