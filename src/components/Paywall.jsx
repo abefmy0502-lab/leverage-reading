@@ -345,16 +345,22 @@ function PlanOption({ label, selected, onSelect, placeholder = false, tag = '', 
         {trialNote && <span style={planNote}>{trialNote}</span>}
       </span>
       {placeholder && (
-        // 名前・価格・補足の 3 行の形（本物と同じ形・2026-12-01 ui-critic）。文字の行の上に重ねて、選択肢の高さは本物のまま。
-        <span aria-hidden="true" style={{ position: 'absolute', inset: 'var(--space-3) var(--space-4)', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 'var(--space-2)' }}>
-          <SkeletonBlock width="40%" height="0.9em" />
-          <SkeletonBlock width="60%" height="1.3em" />
-          <SkeletonBlock width="80%" height="0.9em" />
+        // 名前・価格・補足の 3 行の形（本物と同じ形・2026-12-01 ui-critic）。左の丸（選択の印）も置き、文字の左端を本物と同じに。
+        // 面（--surface）の上でも見えるよう、棒は --separator を地にする（相談の skeletonOnFill と同じ考え方）。
+        <span aria-hidden="true" style={{ position: 'absolute', inset: 'var(--space-3) var(--space-4)', display: 'flex', alignItems: 'center', gap: 'var(--space-3)' }}>
+          <SkeletonBlock width={24} height={24} radius="50%" style={{ ...skeletonOnSurface, flexShrink: 0 }} />
+          <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
+            <SkeletonBlock width="40%" height="0.9em" style={skeletonOnSurface} />
+            <SkeletonBlock width="60%" height="1.3em" style={skeletonOnSurface} />
+            <SkeletonBlock width="80%" height="0.9em" style={skeletonOnSurface} />
+          </span>
         </span>
       )}
     </Tag>
   );
 }
+
+const skeletonOnSurface = { background: 'linear-gradient(90deg, var(--separator) 0%, var(--fill) 50%, var(--separator) 100%)', backgroundSize: '200% 100%' };
 
 // reason: 'free_used'（今月の無料のトークンを使い切った）のときは、本人の本の表紙を並べる
 //   （一般的な特長より、自分の本が強い）。'feature' のときは見出しで機能の名前を出す。
@@ -784,7 +790,7 @@ export default function Paywall({ onPurchased, reason = null, feature = '', onCl
                 <ErrorMessage
                   icon={null}
                   title="価格を読み込めませんでした"
-                  description="App Store から価格を受け取れませんでした。少しあとで「もう一度」を押してください。"
+                  description="App Store から価格を受け取れませんでした。時間をおいて「もう一度」を押してください。"
                   actions={[{ label: 'もう一度', onClick: () => setPriceTry((n) => n + 1) }]}
                 />
               </div>

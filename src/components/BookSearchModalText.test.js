@@ -9,5 +9,6 @@ describe('notFoundText', () => {
   });
   it('書名で探して 0 件なら、書名を短くするか ISBN で', () => {
     expect(notFoundText('考え方').description).toContain('ISBN');
+    expect(notFoundText('考え方').title).toBe('「考え方」の本は見つかりませんでした');
   });
 });

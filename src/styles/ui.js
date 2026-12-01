@@ -136,6 +136,9 @@ export const btnLink = {
 // 控えめな文字ボタン（DESIGN §5「控えめな文字ボタン」・2026-10-10）。btnLink と同じ形で色だけ --text-2。
 // 同じ場所に栗色の次の一歩（主の文字ボタン・主ボタン）があるときの脇役だけに使う
 // （AI 選書の問いのカードの「前の問いに戻る」「このくらいで探して」・トークンを使い切った相談の「新しい相談をはじめる」）。
+// 「‹ 戻り先」のシェブロンの見た目の左端を、画面・シートの左端 16 にそろえる負の余白（左の内側 0 のボタンに使う・DESIGN §5）。
+export const backChevronPull = 'calc(var(--space-1) / 3 - var(--space-2))';
+
 export const btnLinkQuiet = {
   ...btnLink,
   color: 'var(--text-2)',

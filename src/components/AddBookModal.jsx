@@ -264,7 +264,8 @@ export default function AddBookModal({ onClose, onSelect, onManual, existingBook
 
           {showManualLink && (
             // 何も打っていない間は「ほかのアプリから取り込む」も同じ行に（まとめて持ってきたい人が最初に開くのは「＋」・2026-11-26 全体の UX 監査）。
-            <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', columnGap: 'var(--space-6)' }}>
+            // 失敗の面（左寄せ）の下では左にそろえる（2026-12-01 ui-critic）
+            <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: search.status === 'error' ? 'flex-start' : 'center', columnGap: 'var(--space-6)', marginLeft: search.status === 'error' ? 'calc(-1 * var(--space-1))' : undefined }}>
               <button type="button" onClick={openManual} style={btnLink}>
                 手動で入力する
               </button>

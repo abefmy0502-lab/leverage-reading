@@ -15,7 +15,7 @@ import ToggleSwitch from './ToggleSwitch';
 import UserAvatar from './UserAvatar';
 import { useToast } from './Toast';
 import { useConfirm } from './ConfirmDialog';
-import { btnPrimary, btnPrimaryOff, btnGhost, btnLink, btnLinkQuiet, btnRow, btnTonal, input as inputBase, groupTitle, segTrack, segOption, scrollFade } from '../styles/ui';
+import { btnPrimary, btnPrimaryOff, btnGhost, btnLink, btnLinkQuiet, backChevronPull, btnRow, btnTonal, input as inputBase, groupTitle, segTrack, segOption, scrollFade } from '../styles/ui';
 import { Chip } from './formPrimitives';
 import MiniCover from './MiniCover';
 import AdvisorStoreLinks from './AdvisorStoreLinks';
@@ -641,7 +641,7 @@ export default function FollowSheet({ onClose, initialId = '', onAddWant, initia
     return createPortal(
       <BottomSheet title={`${who(person)}を通報`} onClose={onClose} layer="dialog" dismissLabel="キャンセル" footer={footer}>
         <div ref={bodyRef} style={sheetBody}>
-        <button type="button" disabled={f.busy} onClick={() => leaveReport(back)} style={{ ...btnLinkQuiet, display: 'inline-flex', alignItems: 'center', gap: 'var(--space-1)', marginLeft: 'calc(var(--space-1) / 3 - var(--space-2) - var(--space-1))' }}>
+        <button type="button" disabled={f.busy} onClick={() => leaveReport(back)} style={{ ...btnLink, display: 'inline-flex', alignItems: 'center', gap: 'var(--space-1)', paddingLeft: 0, marginLeft: backChevronPull }}>
           <ChevronLeft size="1.1em" aria-hidden="true" />戻る
         </button>
         <p style={{ ...note, marginTop: 'var(--space-2)' }}>{withPhraseBreaks('運営が 24 時間以内に確かめ、利用規約に反する内容は表示を止めます。通報したことは相手に知らせません。')}</p>
@@ -683,7 +683,7 @@ export default function FollowSheet({ onClose, initialId = '', onAddWant, initia
         <div ref={bodyRef} style={sheetBody}>
         {/* 相手の文（まとめ）を読む画面にも「…」（通報・ブロック・App 審査 1.2・2026-11-22） */}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <button type="button" onClick={() => setView(view.back?.name === 'person' ? view.back : { name: 'person', person, back: { name: 'home' } })} style={{ ...btnLinkQuiet, display: 'inline-flex', alignItems: 'center', gap: 'var(--space-1)', marginLeft: 'calc(var(--space-1) / 3 - var(--space-2) - var(--space-1))' }}>
+          <button type="button" onClick={() => setView(view.back?.name === 'person' ? view.back : { name: 'person', person, back: { name: 'home' } })} style={{ ...btnLink, display: 'inline-flex', alignItems: 'center', gap: 'var(--space-1)', paddingLeft: 0, marginLeft: backChevronPull }}>
             <ChevronLeft size="1.1em" aria-hidden="true" />{who(person)}の本棚
           </button>
           <button
@@ -755,7 +755,7 @@ export default function FollowSheet({ onClose, initialId = '', onAddWant, initia
       <BottomSheet title={who(person)} onClose={onClose} layer="dialog" footer={footer}>
         <div ref={bodyRef} style={sheetBody}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <button type="button" onClick={() => setView(back || { name: 'home' })} style={{ ...btnLinkQuiet, display: 'inline-flex', alignItems: 'center', justifyContent: 'flex-start', textAlign: 'left', gap: 'var(--space-1)', marginLeft: 'calc(var(--space-1) / 3 - var(--space-2) - var(--space-1))', minWidth: 0 }}>
+          <button type="button" onClick={() => setView(back || { name: 'home' })} style={{ ...btnLink, display: 'inline-flex', alignItems: 'center', justifyContent: 'flex-start', textAlign: 'left', gap: 'var(--space-1)', paddingLeft: 0, marginLeft: backChevronPull, minWidth: 0 }}>
             <ChevronLeft size="1.1em" aria-hidden="true" style={{ flexShrink: 0 }} /><span>{withPhraseBreaks(backLabel)}</span>
           </button>
           <button
@@ -830,7 +830,7 @@ export default function FollowSheet({ onClose, initialId = '', onAddWant, initia
     return createPortal(
       <BottomSheet title={`${who(person)}のフォロー中・フォロワー`} onClose={onClose} layer="dialog">
         <div ref={bodyRef} style={sheetBody}>
-        <button type="button" onClick={() => backFromConn(view)} style={{ ...btnLinkQuiet, display: 'inline-flex', alignItems: 'center', gap: 'var(--space-1)', marginLeft: 'calc(var(--space-1) / 3 - var(--space-2) - var(--space-1))' }}>
+        <button type="button" onClick={() => backFromConn(view)} style={{ ...btnLink, display: 'inline-flex', alignItems: 'center', gap: 'var(--space-1)', paddingLeft: 0, marginLeft: backChevronPull }}>
           <ChevronLeft size="1.1em" aria-hidden="true" />{who(person)}の本棚
         </button>
         <div role="tablist" aria-label={`${who(person)}のフォロー中とフォロワー`} style={{ ...segTrack, marginTop: 'var(--space-3)' }}>
@@ -913,7 +913,7 @@ export default function FollowSheet({ onClose, initialId = '', onAddWant, initia
       <BottomSheet title={`${who(person)}の本棚`} onClose={onClose} layer="dialog">
         <div ref={bodyRef} style={sheetBody}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <button type="button" onClick={() => setView(view.back || { name: 'home' })} style={{ ...btnLinkQuiet, display: 'inline-flex', alignItems: 'center', justifyContent: 'flex-start', textAlign: 'left', gap: 'var(--space-1)', marginLeft: 'calc(var(--space-1) / 3 - var(--space-2) - var(--space-1))', minWidth: 0 }}>
+          <button type="button" onClick={() => setView(view.back || { name: 'home' })} style={{ ...btnLink, display: 'inline-flex', alignItems: 'center', justifyContent: 'flex-start', textAlign: 'left', gap: 'var(--space-1)', paddingLeft: 0, marginLeft: backChevronPull, minWidth: 0 }}>
             <ChevronLeft size="1.1em" aria-hidden="true" />{view.back?.name === 'conn' ? `${who(view.back.person)}の${view.back.tab === 'followers' ? 'フォロワー' : 'フォロー中'}` : 'フォロー'}
           </button>
           <button

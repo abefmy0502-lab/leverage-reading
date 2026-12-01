@@ -851,7 +851,7 @@ export default function HomeScreen({
         // この画面の主役は「もう一度」（ErrorMessage の主の操作は、どの画面でも枠の同じ形・2026-10-10）。
         <ErrorMessage
           title="本を読み込めませんでした"
-          description="本とメモは消えていません。つながったら「もう一度」を押してください。"
+          description="本とメモは消えていません。つながりを確かめて「もう一度」を押してください。"
           actions={onRetry ? [{ label: 'もう一度', onClick: onRetry, variant: 'primary' }] : []}
         />
       ) : books.length === 0 ? (

@@ -2730,7 +2730,7 @@ export default function MyBookBrain({ onOpenBook, books = [], onAddAction, onBoo
               <ErrorMessage
                 title="過去の相談を読み込めませんでした"
                 // 下のボタン（もう一度）と同じ言葉を重ねない。
-                description="過去の相談は消えていません。つながったら「もう一度」を押してください。"
+                description="過去の相談は消えていません。つながりを確かめて「もう一度」を押してください。"
                 // ほかの画面の「もう一度」と同じ枠線のボタン（variant: 'secondary'・2026-10-04）。
                 actions={[{ label: 'もう一度', variant: 'secondary', onClick: () => { setHistoryError(false); setHistoryLoaded(false); fetchHistory(); } }]}
               />
@@ -2943,7 +2943,14 @@ export default function MyBookBrain({ onOpenBook, books = [], onAddAction, onBoo
               <SkeletonBlock width="70%" height={26} radius="var(--radius)" style={{ marginBottom: 'var(--space-6)' }} />
               <SkeletonBlock width={64} height={18} radius="var(--radius)" style={{ marginBottom: 'var(--space-2)' }} />
               <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
-                {[0, 1, 2].map((i) => <SkeletonBlock key={i} width="100%" height={69} radius="var(--radius)" />)}
+                {[0, 1].map((i) => <SkeletonBlock key={i} width="100%" height={69} radius="var(--radius)" />)}
+              </div>
+              {/* その下の「読んできた本から」（小見出し＋枠つきのカード）も同じ形で待つ（2026-12-01 ui-critic） */}
+              <SkeletonBlock width={128} height={18} radius="var(--radius)" style={{ margin: 'var(--space-6) 0 var(--space-2)' }} />
+              <div style={{ border: '1px solid var(--separator)', borderRadius: 'var(--radius)', background: 'var(--surface)', padding: 'var(--space-4)', display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
+                <SkeletonBlock width="50%" height={14} style={skeletonOnFill} />
+                <SkeletonBlock width="90%" height={14} style={skeletonOnFill} />
+                <SkeletonBlock width="70%" height={14} style={skeletonOnFill} />
               </div>
             </div>
           )}

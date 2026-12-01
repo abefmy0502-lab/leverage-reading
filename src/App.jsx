@@ -214,7 +214,7 @@ import { todayLocal, tomorrowLocal, fmtDateJa, isScheduledLater } from './lib/da
 import { completedActionMessage } from './lib/actionMessages';
 // 🧩 #9 App.jsx 分割: 本フォーム共通プリミティブと Phase エディタは別ファイルへ抽出。
 import { Stars, Chip, inp, btnS } from './components/formPrimitives';
-import { btnGhost, btnGhostOff, btnText, btnPrimary, btnPrimaryOff, btnLink, btnLinkQuiet, btnRow, btnTonal, groupTitle, SCROLL_FADE_MASK, SCROLL_FADE_MASK_BOTH } from './styles/ui';
+import { btnGhost, btnGhostOff, btnText, btnPrimary, btnPrimaryOff, btnLink, btnLinkQuiet, backChevronPull, btnRow, btnTonal, groupTitle, SCROLL_FADE_MASK, SCROLL_FADE_MASK_BOTH } from './styles/ui';
 import { WantPhase, BeforePhase, ReadingPhase, DonePhase, EditSaveBar } from './components/lazyParts';
 // 本の詳細だけの部品は使うときに読む（2026-11-29・lazyParts.jsx）。
 import { BookFieldLinks, BookFieldsSheet, BookFolderLinks, BookReadingTime, DoneQuestions, BeforeAfter } from './components/lazyParts';
@@ -695,7 +695,7 @@ const swipeScreenStyle = { flex: 1, minHeight: 0, display: 'flex', flexDirection
 // 「‹ 戻り先」のシェブロンの見た目の左端を、画面の余白 16 にそろえる左の負の余白（2026-10-01 ui-critic: 約 14.7 だった）。
 // lucide の ChevronLeft（20）は線の左端が箱の左から 20×8/24 ≈ 6.67 のところにあるので、行の内側 16 から 6.67 戻す＝
 // var(--space-2) − var(--space-1)/3。ボタンの押せる範囲（44）は変えない。
-const BACK_CHEVRON_PULL = 'calc(var(--space-1) / 3 - var(--space-2))';
+const BACK_CHEVRON_PULL = backChevronPull;
 // 本の詳細・編集の「‹ 戻り先」の行。スクロールの箱の外（上）に置いて、下へ送っても行が残るようにする
 // （iOS のナビゲーションバーと同じ・相談の topRow と同じ形）。一番上では線を出さず、中身を下へ送ったら
 // 下に --separator の線（線の太さぶんはいつも取って高さを変えない・DESIGN §5「画面上部の 1 行」・2026-09-29）。
@@ -7245,7 +7245,8 @@ function AuthedApp() {
                     }}
                     aria-label={librarySearchOpen || search ? '検索を閉じる' : '本を検索'}
                     aria-expanded={librarySearchOpen || !!search}
-                    style={bookshelfIconBtn}
+                    // 開いている間は栗色（押すと閉じる＝入口が 2 つに見えないように・2026-12-01 ui-critic）
+                    style={{ ...bookshelfIconBtn, ...(librarySearchOpen || search ? { color: 'var(--accent)' } : null) }}
                   >
                     <IcSearch size={22} aria-hidden="true" />
                   </button>
@@ -7514,7 +7515,7 @@ function AuthedApp() {
                 // アイコン・言い方はホーム・本の検索のエラーとそろえる（既定の AlertCircle）。
                 <ErrorMessage
                   title="本を読み込めませんでした"
-                  description="本とメモは消えていません。つながったら「もう一度」を押してください。"
+                  description="本とメモは消えていません。つながりを確かめて「もう一度」を押してください。"
                   actions={[{ label: 'もう一度', onClick: () => refreshBooks(), variant: 'primary' }]}
                 />
               ) : filtered.length === 0 && libraryQuery && librarySearch.memoStatus === 'loading' ? (
@@ -7714,7 +7715,7 @@ function AuthedApp() {
               <div style={{ padding: 'var(--space-4)' }}>
                 <ErrorMessage
                   title="本を読み込めませんでした"
-                  description="本とメモは消えていません。つながったら「もう一度」を押してください。"
+                  description="本とメモは消えていません。つながりを確かめて「もう一度」を押してください。"
                   actions={[{ label: 'もう一度', onClick: () => refreshBooks(), variant: 'primary' }]}
                 />
               </div>

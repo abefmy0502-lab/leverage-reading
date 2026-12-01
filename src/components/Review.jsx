@@ -1169,8 +1169,12 @@ export default function Review({ books = [], onOpenBook, onAddAction, onAddNote,
 
   // 自分のメモが 0 件なら空の表示（AI まとめだけのときも＝「メモ 0」の記録と数をそろえる・AI まとめは本の詳細で読める・2026-12-01 ui-critic）
   if (!hasOwnNotes) {
+    // AI まとめだけがある人には、どこで読めるかを 1 行（一覧には出さない＝記録の「メモ 0」と数をそろえる）
+    const aiOnly = allNotes.length;
     return (
       <div style={wrap}>
+        {/* 空の表示は全幅で（ボタンの幅をほかの空の画面とそろえる・2026-12-01 ui-critic） */}
+        <div style={{ alignSelf: 'stretch' }}>
         <EmptyState
           icon={<StickyNote size={34} aria-hidden="true" />}
           title="メモはまだありません"
@@ -1186,7 +1190,9 @@ export default function Review({ books = [], onOpenBook, onAddAction, onAddNote,
                 ? [{ label: 'すべての本へ', icon: <BookOpen size={18} aria-hidden="true" />, onClick: onGoToShelf, variant: 'primary' }]
                 : []
           }
+          tip={aiOnly > 0 ? `AI まとめ ${aiOnly} 件は、本の詳細の「この本のまとめ」で読めます。` : undefined}
         />
+        </div>
       </div>
     );
   }

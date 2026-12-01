@@ -50,11 +50,18 @@ export function isbnFromQuery(raw) {
   return /^(\d{13}|\d{9}[\dX])$/.test(compact) ? compact : '';
 }
 
+// 題に入れる探した言葉（長ければ 12 字で切る）。
+function shortQuery(raw) {
+  const q = normalizeBookQuery(raw);
+  return q.length > 12 ? `${q.slice(0, 11)}…` : q;
+}
+
 // 0 件のときの文（ISBN で探したとき・書名や著者で探したとき）。
 export function notFoundText(query) {
   return isbnFromQuery(query)
     ? { title: 'この ISBN の本が見つかりませんでした', description: '書名で探すか、手動で入力してください。' }
-    : { title: '見つかりませんでした', description: '書名を短くするか、ISBN で探してください' };
+    // 何が見つからなかったかを言う（すべての本の「「q」は本棚にありません」とそろえる・2026-12-01 ui-critic）
+    : { title: `「${shortQuery(query)}」の本は見つかりませんでした`, description: '書名を短くするか、ISBN で探してください。' };
 }
 
 // 手動入力へ引き継ぐ値（ISBN なら ISBN 欄、それ以外は書名欄へ）。

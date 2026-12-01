@@ -46,7 +46,7 @@ import { fmtTokens } from '../lib/consultHelpers';
 import { trialCancelShortLine } from '../lib/trialNudge';
 import TokensOutCard from './TokensOutCard';
 import PoolOutCard from './PoolOutCard';
-import { groupTitle, btnPrimary as uiBtnPrimary, btnGhost as uiBtnGhost, btnGhostOff as uiBtnGhostOff, btnLink as uiBtnLink, btnLinkQuiet as uiBtnLinkQuiet, card as uiCard, segTrack, segOption } from '../styles/ui';
+import { groupTitle, btnPrimary as uiBtnPrimary, btnGhost as uiBtnGhost, btnGhostOff as uiBtnGhostOff, btnLink as uiBtnLink, btnLinkQuiet as uiBtnLinkQuiet, backChevronPull, card as uiCard, segTrack, segOption } from '../styles/ui';
 import { useAuth } from '../hooks/useAuth';
 import { useHaptic } from '../hooks/useHaptic';
 import { useToast } from './Toast';
@@ -2074,7 +2074,7 @@ export default function BookAdvisor({ onAddBook, sessionApi, books, onSearchBook
       )}
       {/* 3 つめの道（最初の入力に戻る）はカードの外の控えめな文字ボタンに（カードの中の操作は 2 つまで・2026-10-16 第 5 回） */}
       {interviewError && !interviewLoading && !recoLoading && (interviewError.answers || []).length === 0 && (
-        <button type="button" onClick={() => { clearInterview(); setInput(concern); }} style={{ ...uiBtnLinkQuiet, display: 'inline-flex', alignItems: 'center', gap: 'var(--space-1)', alignSelf: 'flex-start', marginTop: 'calc(-1 * var(--space-2))', marginLeft: 'calc(-1 * var(--space-1))' }}>
+        <button type="button" onClick={() => { clearInterview(); setInput(concern); }} style={{ ...uiBtnLinkQuiet, display: 'inline-flex', alignItems: 'center', gap: 'var(--space-1)', alignSelf: 'flex-start', marginTop: 'calc(-1 * var(--space-2))', paddingLeft: 0, marginLeft: backChevronPull }}>
           <IcBack size="1em" aria-hidden="true" style={{ flexShrink: 0 }} />
           最初の入力に戻る
         </button>
