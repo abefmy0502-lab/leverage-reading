@@ -171,7 +171,7 @@ export function rediscoverCard({ rows, books, now = Date.now() }) {
   if (r) {
     const book = byId.get(String(r.book_id));
     const ago = agoLabel(ageDays(r, now));
-    const quote = clip(r.text, 60);
+    const quote = clip(r.text, 36); // 2 行に収まる長さ（画面の 2 行で切れて括弧が開いたままにならない・2026-12-01）
     cards.push({
       kind: 'reunion', book, memo: r,
       lead: `${ago}、『${shortBookTitle(book.title, 20)}』でこう書いていました`,
@@ -197,14 +197,14 @@ export function rediscoverCard({ rows, books, now = Date.now() }) {
         pastCard = {
           kind: 'past', memo: m, other: h.memo, book: a, otherBook: b,
           lead: `${agoLabel(ageDays(h.memo, now))}のあなたも、近いことを考えていました`,
-          quote: clip(h.memo.text, 60),
+          quote: clip(h.memo.text, 36),
           action: 'いまの考えと重ねる',
         };
       } else if (!linkCard) {
         linkCard = {
           kind: 'link', memo: m, other: h.memo, book: a, otherBook: b,
           lead: `『${shortBookTitle(a.title, 14)}』と『${shortBookTitle(b.title, 14)}』は、同じことに向き合っています`,
-          quote: clip(h.memo.text, 60),
+          quote: clip(h.memo.text, 36),
           action: '2 冊を重ねて考える',
         };
       }
