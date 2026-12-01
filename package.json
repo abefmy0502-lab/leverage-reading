@@ -24,6 +24,7 @@
     "mkt:videos": "node scripts/marketing/make-videos.mjs",
     "mkt:week": "node scripts/marketing/make-videos.mjs && node scripts/marketing/week-media.mjs",
     "mkt:post": "node scripts/marketing/post-kit.mjs",
+    "mkt:ref": "node scripts/marketing/ref-video.mjs",
     "mkt:drafts": "node scripts/marketing/weekly-drafts.mjs",
     "mkt:explainer": "node scripts/marketing/explainer/render-explainer.mjs",
     "ios:prepare": "node scripts/ios-prepare.mjs",
