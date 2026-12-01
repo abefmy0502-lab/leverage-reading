@@ -5889,19 +5889,18 @@ function AuthedApp() {
               <ChevronLeft size={20} aria-hidden="true" />{detailBackToGoal || (detailBackToSearch ? '検索' : null) || (tab === 'review' ? '振り返り' : tab === 'ai' ? (aiSubTab === 'advisor' ? 'AI 選書' : '相談') : shelfMode === 'library' ? 'すべての本' : 'ホーム')}
             </button>
             <div style={{ display: "flex", gap: 'var(--space-1)', marginRight: 'calc(-1 * var(--space-3))' }}>
-              {/* 📷 写真で共有（読書中・読了・SPEC §2-1）: ホームと同じ文字つき（アイコンだけだと「写真から書き起こす」と
-                  見分けにくい）。押すとカメラ・写真から選ぶ・写真なしを選ぶシート（2026-10-11）。
+              {/* 📷 写真で共有（読書中・読了・SPEC §2-1）: タブの画面の上の行と同じカメラだけ（2026-11-22 オーナー「カメラマークだけで伝わる」・
+                  DESIGN §5「写真で共有の入口」・2026-12-01 ui-critic で本の詳細もそろえた）。押すとカメラ・写真から選ぶ・写真なしを選ぶシート。
                   読了にした直後もいつも出す（隠すと上の行の形が変わり、どこから共有するのか迷った・2026-11-23）。 */}
               {isMemoPhase && (
                 <button
                   type="button"
                   onClick={() => openShareChooser({ book: current, from: 'detail' })}
                   aria-label="写真で共有"
-                  // 文字はタブの画面の上の行と同じ上限（--text-bar-max）で止め、1 行に（文字サイズを大きくすると「写真で共／有」と割れていた・2026-10-04）。
-                  style={{ ...btnLink, color: 'var(--text-2)', fontWeight: 400, fontSize: 'min(var(--text-sub), var(--text-bar-max))', whiteSpace: 'nowrap', display: 'inline-flex', alignItems: 'center', gap: 'var(--space-1)', padding: '0 var(--space-2)' }}
+                  title="写真で共有"
+                  style={{ width: 'var(--tap-min)', height: 'var(--tap-min)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: 'none', border: 'none', borderRadius: '50%', color: 'var(--text-2)', cursor: 'pointer', padding: 0 }}
                 >
                   <Camera size={22} strokeWidth={1.75} aria-hidden="true" />
-                  写真で共有
                 </button>
               )}
               {/* ⋯ kebab — 編集 / 共有 / 削除 / ヘルプ を集約。下部の 3 ボタン廃止。 */}

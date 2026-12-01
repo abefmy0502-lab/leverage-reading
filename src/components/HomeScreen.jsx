@@ -102,12 +102,12 @@ function StartCard({ onQuickstart, onAddBook, onAdvisor, onImport, onShelfScan =
       {/* 🌱 まだ読んだ本が無い人の入口（2026-11-25 オーナー方針「これから読書を始める人にも」）。AI 選書（無料プランも）に下書きを入れて開く。
           区切りの線の下に 1 行（本がある人の入口と混ぜない）。 */}
       {onAdvisor && (
-        <div style={{ borderTop: '1px solid var(--separator)', margin: 'var(--space-4) 0 calc(-1 * var(--space-2))', paddingTop: 'var(--space-1)', display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', columnGap: 'var(--space-1)' }}>
+        // 前置き「まだ読んだ本がなければ」はやめ、上の文字ボタンの行と同じく中央ぞろえ（2026-12-01 ui-critic・名前だけで伝わる）
+        <div style={{ borderTop: '1px solid var(--separator)', margin: 'var(--space-4) 0 calc(-1 * var(--space-2))', paddingTop: 'var(--space-1)', display: 'flex', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'baseline', columnGap: 'var(--space-1)' }}>
           {/* 前の文は付随情報の強さ（13/--text-3）に下げ、ボタンは灰の文字＋ › で押せると分かる形に
               （同じ強さだと 1 つの文に見えた・2026-11-26 ui-critic）。強弱は 塗り → 枠 → 文字 の 3 段のまま。 */}
           {/* 2026-11-26（継続の点検）: 読書の習慣がない人の入口が灰の小さな文字だけだったので、ボタンを栗色の文字（btnLink）に上げた。
               強弱は 塗り（一文をメモする）→ 枠（本棚の写真）→ 文字 の 3 段のまま。 */}
-          <span style={{ fontSize: 'var(--text-meta)', color: 'var(--text-3)' }}>まだ読んだ本がなければ</span>
           <button type="button" onClick={onAdvisor} style={{ ...textRow, gap: 'var(--space-1)' }}>最初の 1 冊を探す<ChevronRight size="1em" aria-hidden="true" style={{ flexShrink: 0 }} /></button>
         </div>
       )}

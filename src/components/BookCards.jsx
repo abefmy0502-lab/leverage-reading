@@ -302,12 +302,9 @@ export const SwipeableBookCard = memo(function SwipeableBookCard({ book, index, 
           padding: "var(--space-3) var(--space-4)",
           border: "1px solid var(--separator)",
           cursor: "pointer",
-          transition: "background .12s ease, box-shadow .35s ease, transform .12s ease",
-          animation: isJustDone
-            ? "leverage-card-celebrate 2.4s ease both"
-            // スタッガーは最初の一画面分（8件）だけ。無制限だと 60 冊目は
-            // 1.2 秒不可視になり、詳細から戻るたびに画面が空白→パラパラ出現する。
-            : `slideUp .3s ease ${Math.min(index, 8) * 0.02}s both`,
+          transition: "background var(--duration-fast) ease, box-shadow var(--duration-base) ease, transform var(--duration-fast) ease",
+          // 行ごとに順に浮き上がる登場はやめた（生成された画面の癖・2026-12-01 ui-critic）。読了にした本の印だけ残す。
+          animation: isJustDone ? "leverage-card-celebrate 2.4s ease both" : undefined,
           // 長押しでカード周辺のテキスト選択 / iOS の callout を抑止。
           userSelect: "none",
           WebkitUserSelect: "none",
@@ -327,7 +324,7 @@ export const SwipeableBookCard = memo(function SwipeableBookCard({ book, index, 
                 省略されても区切りの位置が本ごとにずれないようにする。状態は押せないラベル＝面なし。 */}
             <div style={{ display: "flex", alignItems: "center", flexWrap: large ? 'wrap' : 'nowrap', columnGap: 'var(--space-2)', rowGap: 'var(--space-1)', marginTop: 'var(--space-1)', minWidth: 0 }}>
               {showStatus && <StatusLabel status={book.status} />}
-              {book.rating > 0 && <span style={{ flexShrink: 0, display: 'inline-flex' }}><Stars r={book.rating} size="calc(12rem / 17)" /></span>}
+              {book.rating > 0 && <span style={{ flexShrink: 0, display: 'inline-flex' }}><Stars r={book.rating} size="calc(12rem / 17)" gap={0} /></span>}
               {/* 文字が大きいときは著者が次の行に回るので、行末に残る「·」は出さない */}
               {!large && book.author && (showStatus || book.rating > 0) && <span aria-hidden="true" style={{ fontSize: 'var(--text-meta)', color: 'var(--text-3)', flexShrink: 0 }}>·</span>}
               {book.author && (large ? (
@@ -346,7 +343,7 @@ export const SwipeableBookCard = memo(function SwipeableBookCard({ book, index, 
               </div>
             )}
           </div>
-          <ChevronRight size={18} strokeWidth={1.75} color="var(--text-3)" aria-hidden="true" />
+          <ChevronRight size="1.1em" strokeWidth={1.75} color="var(--text-3)" aria-hidden="true" />
         </div>
       </div>
     </SwipeableCard>

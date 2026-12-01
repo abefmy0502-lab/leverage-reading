@@ -21,7 +21,7 @@ import {
 } from '../lib/knowledgeMap';
 import { openOverlap } from '../lib/overlap';
 import { track } from '../lib/analytics';
-import { btnLink, btnLinkQuiet, card } from '../styles/ui';
+import { btnLink, btnLinkQuiet, card, srOnly } from '../styles/ui';
 
 const STEP_MS = 650;    // 育った順に見る: 1 冊ずつの間
 const HOLD_MS = 1600;   // 最後の 1 冊のあと、いまの地図に戻るまで
@@ -250,7 +250,7 @@ export default function KnowledgeMapCard({ books = [], likely = false, onWriteMe
           <svg viewBox="0 0 100 100" aria-hidden="true" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', overflow: 'visible' }}>
             {/* 星（飾り・いくつかだけゆっくり瞬く） */}
             {STARS.map((s, i) => (
-              <circle key={`s${i}`} className={i % 5 === 0 ? 'kmap-twinkle' : undefined} cx={s.x} cy={s.y} r={s.r} fill="var(--kmap-star)" opacity={s.o} style={i % 5 === 0 ? { animationDelay: `${(i * 370) % 3600}ms` } : undefined} />
+              <circle key={`s${i}`} cx={s.x} cy={s.y} r={s.r} fill="var(--kmap-star)" opacity={s.o} />
             ))}
             {shown && (
               <>
@@ -422,10 +422,11 @@ export default function KnowledgeMapCard({ books = [], likely = false, onWriteMe
         const isTop = strong && pairKey(strong) === pairKey(pair);
         return (
           <div ref={panelRef} style={{ marginTop: 'var(--space-6)', scrollMarginTop: 'var(--space-4)' }}>
-            <h4 style={{ ...subHead, color: 'var(--text-2)', fontWeight: 600 }}>{isTop ? 'いちばん重なっている 2 冊' : '重なっている 2 冊'}</h4>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)', marginTop: 'var(--space-3)' }}>
+            {/* 見出し「いちばん重なっている 2 冊」はやめた（すぐ上の 1 行が同じ 2 冊を言っている・2026-12-01 ui-critic）。読み上げには名前を残す。 */}
+            <h4 style={srOnly}>{isTop ? 'いちばん重なっている 2 冊' : '重なっている 2 冊'}</h4>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)' }}>
               <PairCovers a={A} b={B} />
-              <span style={{ ...meta, flex: 1, minWidth: 0 }}>{edgeMeta(pair.count, pair.tags)}</span>
+              <span style={{ ...note, flex: 1, minWidth: 0 }}>{edgeMeta(pair.count, pair.tags)}</span>
             </div>
             <div style={{ ...quoteBox, marginTop: 'var(--space-3)' }}>
               <div><span style={source}>{withPhraseBreaks(`『${titleOf(A)}』`, { scriptBreaks: true })}</span><p style={quote}>{pair.best.from.text}</p></div>
@@ -486,7 +487,7 @@ export default function KnowledgeMapCard({ books = [], likely = false, onWriteMe
                   <MiniCover book={r.other} width={28} />
                   <span style={{ flex: 1, minWidth: 0 }}>
                     <span style={{ display: 'block', fontSize: 'var(--text-sub)', fontWeight: 600, color: 'var(--text)', lineHeight: 1.4, wordBreak: 'keep-all', overflowWrap: 'anywhere' }}>{withPhraseBreaks(titleOf(r.other), { scriptBreaks: true })}</span>
-                    <span style={meta}>{edgeMeta(r.count, r.tags)}</span>
+                    <span style={note}>{edgeMeta(r.count, r.tags)}</span>
                   </span>
                 </button>
                 <div style={{ ...quoteBox, gap: 'var(--space-2)', marginTop: 'var(--space-2)' }}>
@@ -551,7 +552,7 @@ export default function KnowledgeMapCard({ books = [], likely = false, onWriteMe
                         {'\u00a0× '}
                         <span style={{ display: 'inline-block', maxWidth: '100%' }}>{withPhraseBreaks(titleOf(B), { scriptBreaks: true })}</span>
                       </span>
-                      <span style={meta}>{edgeMeta(e.count, e.tags)}</span>
+                      <span style={note}>{edgeMeta(e.count, e.tags)}</span>
                     </span>
                     <ChevronRight size="1em" aria-hidden="true" style={{ color: 'var(--text-3)', flexShrink: 0 }} />
                   </button>

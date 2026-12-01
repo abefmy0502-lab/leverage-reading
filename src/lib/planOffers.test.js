@@ -61,13 +61,13 @@ describe('introPriceLabel（有料の初回価格の書き方）', () => {
 });
 
 describe('buildStoreLabels（有料プランの画面の価格）', () => {
-  it('ふだん: 月額・年額とも 7 日間無料・年額は「お得」つき', () => {
+  it('ふだん: 月額・年額とも 7 日間無料（「お得」は書かない）', () => {
     const l = buildStoreLabels({ base, monthly: monthly(freeWeek), annual: annual(freeWeek), eligible: all });
     expect(l.monthly.trial).toBe('7 日間無料');
     expect(l.annual.trial).toBe('7 日間無料');
     expect(l.annual.intro).toBeNull();
     expect(l.annual.price).toBe('年額 ¥12,800（月あたり ¥1,066）');
-    expect(l.annual.save).toBe('月額プランより 27% お得');
+    expect(l.annual.save).toBe('');
     expect(trialPlanOf(l)).toBe('both');
   });
 
@@ -95,7 +95,7 @@ describe('buildStoreLabels（有料プランの画面の価格）', () => {
     expect(l.annual.intro).toBeNull();
     expect(l.annual.trial).toBe('');
     expect(l.monthly.trial).toBe('');
-    expect(l.annual.save).toBe('月額プランより 27% お得');
+    expect(l.annual.save).toBe('');
     expect(billedLine(l.annual)).toBe('年額 ¥12,800（税込）で自動更新');
     expect(trialPlanOf(l)).toBe('');
   });
@@ -118,10 +118,8 @@ describe('billedShortOf / savingsLabel', () => {
     expect(billedShortOf('年額 ¥12,800（月あたり ¥1,066）')).toBe('年額 ¥12,800');
     expect(billedShortOf('月額 ¥1,480')).toBe('月額 ¥1,480');
   });
-  it('お得の割合（5% 未満は出さない）', () => {
-    expect(savingsLabel(1480, 12800)).toBe('月額プランより 27% お得');
-    expect(savingsLabel(1000, 11800)).toBe('');
-    expect(savingsLabel(0, 1)).toBe('');
+  it('「お得」は書かない（2026-12-01）', () => {
+    expect(savingsLabel(1480, 12800)).toBe('');
   });
 });
 

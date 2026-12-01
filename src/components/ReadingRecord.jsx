@@ -212,7 +212,8 @@ function FlowRow({ cells }) {
       {cells.map((c, i) => {
         const inner = (
           <>
-            <span style={{ fontSize: 'var(--text-title)', fontWeight: 700, lineHeight: 1.1, color: c.color, fontVariantNumeric: 'tabular-nums' }}>{c.value}</span>
+            {/* 600（700 は画面の題だけ・DESIGN §2・2026-12-01 ui-critic） */}
+            <span style={{ fontSize: 'var(--text-title)', fontWeight: 600, lineHeight: 1.1, color: c.color, fontVariantNumeric: 'tabular-nums' }}>{c.value}</span>
             {/* 文字が大きいときは文節で折り返す（隣の列にはみ出さない）。 */}
             <span style={{ display: 'block', maxWidth: '100%', fontSize: 'var(--text-meta)', color: 'var(--text-2)', lineHeight: 1.3, wordBreak: 'keep-all', overflowWrap: 'anywhere' }}>
               {withPhraseBreaks(c.label)}
@@ -528,8 +529,8 @@ function TriedCard({ books, onOpenBook, onShowActions, onConsult = null }) {
   const shown = list.slice(0, TRIED_SHOWN);
   const day = (t) => { if (!t) return ''; const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()}`; };
   return (
-    <section style={card} aria-label="やってみたこと">
-      <h3 style={cardTitle}>やってみたこと</h3>
+    <section style={card} aria-label="実行した行動">
+      <h3 style={cardTitle}>実行した行動</h3>
       <ul style={{ listStyle: 'none', margin: 'var(--space-2) 0 0', padding: 0 }}>
         {shown.map((a, i) => {
           const open = onOpenBook && a.bookId ? () => onOpenBook(a.bookId) : null;

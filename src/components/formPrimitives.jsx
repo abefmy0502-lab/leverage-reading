@@ -29,12 +29,13 @@ const STAR = "★";
 const EMPTY_STAR = "☆";
 
 // size: 数（px）か、文字サイズの設定と一緒に大きくなる rem の式（表示だけの星・"calc(12rem / 17)"＝ふだん 12・2026-10-04）。
-export function Stars({ r, onChange, size = 18 }) {
+// gap: 表示だけの星の間（一覧の行では 0＝星が著者を押し出さない・2026-12-01 ui-critic）。
+export function Stars({ r, onChange, size = 18, gap = "var(--space-1)" }) {
   // 編集可能な場合は button 化してキーボード / スクリーンリーダーからも操作可能に。
   // 表示専用（onChange なし）は従来どおり装飾 span。
   if (!onChange) {
     return (
-      <span aria-label={`評価 ${r || 0} / 5`} style={{ userSelect: "none", display: "inline-flex", alignItems: "center", gap: "var(--space-1)" }}>
+      <span aria-label={`評価 ${r || 0} / 5`} style={{ userSelect: "none", display: "inline-flex", alignItems: "center", gap }}>
         {[1, 2, 3, 4, 5].map((n) => (
           <span key={n} aria-hidden="true" style={{ fontSize: size, color: n <= r ? "var(--text-2)" : "var(--text-3)" }}>
             {n <= r ? STAR : EMPTY_STAR}

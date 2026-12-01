@@ -46,17 +46,18 @@ const MAX_BOOKS = 5;
 // 表紙は保存のあとに書名・著者から探す（App.jsx の resolveCoverInBackground）。
 // 各本の困りごと（できあがりの画面の「たとえば」に先に出す）は lib/consultHelpers.js の BOOK_WORRIES。
 const POPULAR_BOOKS = [
+  // 2026-12-01 立ち位置（ビジネス書で成長する人）に合わせ、仕事に効く本を先頭に（消した本は無い・並びだけ）
+  ['イシューからはじめよ', '安宅和人'],
+  ['数値化の鬼', '安藤広大'],
+  ['1兆ドルコーチ', 'エリック・シュミット'],
   ['7つの習慣', 'スティーブン・R・コヴィー'],
   ['人を動かす', 'D・カーネギー'],
-  ['嫌われる勇気', '岸見一郎・古賀史健'],
-  ['イシューからはじめよ', '安宅和人'],
   ['エッセンシャル思考', 'グレッグ・マキューン'],
-  ['FACTFULNESS', 'ハンス・ロスリング'],
-  ['影響力の武器', 'ロバート・B・チャルディーニ'],
   ['伝え方が9割', '佐々木圭一'],
-  ['1兆ドルコーチ', 'エリック・シュミット'],
-  ['数値化の鬼', '安藤広大'],
+  ['影響力の武器', 'ロバート・B・チャルディーニ'],
+  ['FACTFULNESS', 'ハンス・ロスリング'],
   ['思考の整理学', '外山滋比古'],
+  ['嫌われる勇気', '岸見一郎・古賀史健'],
   ['夢をかなえるゾウ', '水野敬也'],
 ].map(([title, author]) => ({ title, author, isbn: '', cover: '', manual: true }));
 const COVER_W = 44; // 一覧の表紙（本を追加の検索結果と同じ 44・高さは MiniCover が 1.42 倍で決める＝62・2026-10-02）
@@ -102,7 +103,7 @@ const oneLine = { display: 'block', overflow: 'hidden', textOverflow: 'ellipsis'
 const listGroup = { ...card, padding: 0, overflow: 'hidden', listStyle: 'none', margin: 0 };
 const rowBtn = (first) => ({
   width: '100%', display: 'flex', alignItems: 'center', gap: 'var(--space-3)', textAlign: 'left',
-  padding: 'var(--space-3) var(--space-4)', minHeight: 64, cursor: 'pointer', fontFamily: 'inherit',
+  padding: 'var(--space-3) var(--space-4)', minHeight: 'var(--space-16)', cursor: 'pointer', fontFamily: 'inherit',
   background: 'transparent', border: 'none', borderTop: first ? 'none' : '1px solid var(--separator)',
   color: 'var(--text)',
 });
@@ -117,18 +118,18 @@ const checkCircle = (on) => ({
 
 // DESIGN §5 のチップ: 見た目 32・押せる範囲 44（App.jsx の ShelfChip と同じ形）。
 const chipHit = {
-  display: 'inline-flex', alignItems: 'center', minHeight: 44, padding: 0, flexShrink: 0,
+  display: 'inline-flex', alignItems: 'center', minHeight: 'var(--tap-min)', padding: 0, flexShrink: 0,
   background: 'none', border: 'none', cursor: 'pointer', fontFamily: 'inherit', maxWidth: 200,
 };
 const chipFace = {
-  display: 'inline-flex', alignItems: 'center', gap: 'var(--space-1)', height: 32, maxWidth: '100%',
+  display: 'inline-flex', alignItems: 'center', gap: 'var(--space-1)', height: 'var(--space-8)', maxWidth: '100%',
   padding: '0 var(--space-2) 0 var(--space-3)', borderRadius: 'var(--radius)', boxSizing: 'border-box',
   background: 'var(--fill)', color: 'var(--text)', fontSize: 'var(--text-meta)', whiteSpace: 'nowrap',
 };
 
 // 相談例（ホームの相談カードと同じ: --fill 面・枠なしの UI 文字・全幅で縦に並べる）。
 const askChip = {
-  display: 'block', width: '100%', minHeight: 44, padding: 'var(--space-3)', textAlign: 'left',
+  display: 'block', width: '100%', minHeight: 'var(--tap-min)', padding: 'var(--space-3)', textAlign: 'left',
   // 押せないときの「相談する」（--fill の面）と同じ形に見えないよう、例は枠の札に（2026-11-28 提出前の点検）
   background: 'var(--surface)', border: '1px solid var(--separator)', borderRadius: 'var(--radius)', cursor: 'pointer',
   fontFamily: 'inherit', fontSize: 'var(--text-sub)', color: 'var(--text)', lineHeight: 1.5, ...phraseWrap,

@@ -26,10 +26,11 @@ const divider = { borderTop: '1px solid var(--separator)' };
 function Stat({ n, label, onClick, inset = false }) {
   return (
     <button type="button" onClick={onClick} style={{ ...plain, flex: 1, minWidth: 0, minHeight: 'var(--tap-min)', padding: inset ? 'var(--space-3) 0 var(--space-3) var(--space-4)' : 'var(--space-3) 0', display: 'flex', alignItems: 'baseline', gap: 'var(--space-2)' }} aria-label={`${label} ${n ?? ''} 人`}>
+      {/* 名前が先・数は本文と同じ大きさ（数を大きく見せて競わせない・2026-12-01 ui-critic・立ち位置） */}
+      <span style={{ fontSize: 'var(--text-sub)', color: 'var(--text-2)' }}>{label}</span>
       {n == null
-        ? <SkeletonBlock width="2em" height="1.2em" />
-        : <span style={{ fontSize: 'var(--text-heading)', fontWeight: 600, color: 'var(--text)', fontVariantNumeric: 'tabular-nums', lineHeight: 1.2 }}>{n}</span>}
-      <span style={{ fontSize: 'var(--text-meta)', color: 'var(--text-2)' }}>{label}</span>
+        ? <SkeletonBlock width="1.5em" height="1.1em" />
+        : <span style={{ fontSize: 'var(--text-body)', fontWeight: 600, color: 'var(--text)', fontVariantNumeric: 'tabular-nums', lineHeight: 1.3 }}>{n}</span>}
     </button>
   );
 }

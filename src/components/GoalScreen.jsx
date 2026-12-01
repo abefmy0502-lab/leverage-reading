@@ -1043,7 +1043,13 @@ function RoadmapView({ goal, record, books, sessions = [], onOpenBook, onAddActi
 
       {/* 受け取ったまとめ（作ったときの壁）は、いまの 3 か月の下に（いまの 3 か月を最初の画面に・2026-11-17）。 */}
       {/* AI のまとめは文節で止めずに流す（DESIGN §2・2026-11-18 ui-critic「2 行目が『話を』で止まって右が空いた」） */}
-      {record.summary && <p className="goal-summary">{record.summary}</p>}
+      {/* 小見出し「いまの壁」を付けて、目標の文（18）と役割を分ける・明朝 15 に下げる（2026-12-01 ui-critic） */}
+      {record.summary && (
+        <section className="goal-sec" style={{ marginTop: 0, marginBottom: 'var(--space-8)' }} aria-labelledby="rm-wall">
+          <h3 id="rm-wall" className="goal-sec-title">いまの壁</h3>
+          <p className="goal-summary">{record.summary}</p>
+        </section>
+      )}
 
       {/* 🔁 相談・AI 選書から見直したとき（いちばん新しい 1 回・見直す前に戻せる）。 */}
       {latest && (

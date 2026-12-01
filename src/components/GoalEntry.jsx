@@ -16,7 +16,8 @@ export default function GoalEntry({ onOpen }) {
   const h = GOAL_HORIZONS.find((x) => goals[x.key]?.text && !passed.has(x.key)) || GOAL_HORIZONS.find((x) => goals[x.key]?.text);
   if (!h) {
     return (
-      <button type="button" className="goal-entry" onClick={() => onOpen?.({ view: 'goals' })}>
+      // 目標を書く前は行動の一覧より弱く（15/600・--text-2・高さ 48・2026-12-01 ui-critic「目標の入口が行動より強い」）
+      <button type="button" className="goal-entry goal-entry--empty" onClick={() => onOpen?.({ view: 'goals' })}>
         <span className="goal-entry-body">
           <span className="goal-entry-text" style={{ marginTop: 0, fontFamily: 'var(--font-ui)' }}>{withPhraseBreaks('1 年後・3 年後・5 年後の目標を書く')}</span>
         </span>

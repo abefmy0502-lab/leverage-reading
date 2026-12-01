@@ -92,7 +92,7 @@ const EDIT_PHRASE_GROW = editWheel({ deltaY: -30, ctrlKey: true }, 0.14);
 // 本の詳細でメモを書いて保存し、一覧のいちばん上（保存したあとのカード）まで送る（タグの提案・つながるメモ）。
 const MEMO_SAVED = [
   { css: 'button:has-text("すべての本")' }, { css: '.lvg-page button:has-text("1兆ドルコーチ")' }, { css: 'button:has-text("メモを書く")' },
-  { fill: ['textarea[aria-label="メモ本文"]', 'よいマネージャーは部下に答えを渡さず、質問で考えてもらう。任せることで人は育つ。'] },
+  { fill: ['textarea[aria-label="メモ本文"]', '1on1 は相手の話を 8 割聞く。こちらが話すのは、最後の問いだけでいい。'] },
   { css: '[role=dialog] button:text-is("保存")' }, { wait: 2500 },
 ];
 
@@ -361,7 +361,7 @@ const SCREENS = [
   { name: 'goal-edit', url: '/?goals=partial', steps: [{ css: nav('振り返り') }, { css: 'button[role=tab]:has-text("行動")' }, { css: 'button.goal-entry' }, { css: 'button:has-text("5 年後の目標を書く")' }, { wait: 600 }] },
   { name: 'goal-interview', url: '/?goals=noroadmap', steps: [{ css: nav('振り返り') }, { css: 'button[role=tab]:has-text("行動")' }, { css: 'button.goal-entry' }, { css: '.goal-screen button:has-text("ロードマップをつくる") >> nth=0' }, { wait: 2000 }, { css: 'button.goal-chip >> nth=0' }, { css: 'button.goal-chip >> nth=1' }, { wait: 300 }] },
   { name: 'goal-entry-set', url: '/?goals=on', steps: [{ css: nav('振り返り') }, { css: 'button[role=tab]:has-text("行動")' }, { wait: 600 }] },
-  { name: 'goal-roadmap', url: '/?goals=on', steps: [{ css: nav('振り返り') }, { css: 'button[role=tab]:has-text("行動")' }, { css: 'button.goal-entry' }, { wait: 800 }] },
+  { name: 'goal-roadmap', url: '/?goals=on', steps: [{ css: nav('振り返り') }, { css: 'button[role=tab]:has-text("行動")' }, { css: 'button.goal-entry' }, { waitFor: '.goal-screen', timeout: 15000 }, { wait: 800 }] },
   { name: 'goal-roadmap-road', url: '/?goals=on', steps: [{ css: nav('振り返り') }, { css: 'button[role=tab]:has-text("行動")' }, { css: 'button.goal-entry' }, { wait: 800 }, { eval: "document.querySelector('#rm-road')?.scrollIntoView()" }, { wait: 300 }] },
   { name: 'goal-plan', url: '/?goals=on', steps: [{ css: nav('振り返り') }, { css: 'button[role=tab]:has-text("行動")' }, { css: 'button.goal-entry' }, { css: 'button:has-text("読書計画をカレンダーにする")' }, { wait: 800 }] },
   { name: 'goal-interview-loading', url: '/?goals=noroadmap&goalai=slow', steps: [{ css: nav('振り返り') }, { css: 'button[role=tab]:has-text("行動")' }, { css: 'button.goal-entry' }, { css: '.goal-screen button:has-text("ロードマップをつくる") >> nth=0' }, { wait: 800 }] },

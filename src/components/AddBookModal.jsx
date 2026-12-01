@@ -11,7 +11,7 @@
 //   'error'     : 検索エラー（もう一度試す / 手動入力）
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ScanBarcode, Library } from 'lucide-react';
+import { ScanBarcode, Camera } from 'lucide-react';
 import { useFocusTrap } from '../hooks/useFocusTrap';
 import BarcodeScanner, { BARCODE_SUPPORTED, preloadBarcodeEngine } from './BarcodeScanner';
 import { useToast } from './Toast';
@@ -247,7 +247,7 @@ export default function AddBookModal({ onClose, onSelect, onManual, existingBook
           {/* 📚 家の本棚を撮って、まとめて入れる（検索を書き始めたら引っ込める・本のページを撮る道では出さない）。 */}
           {onShelfScan && !forPhoto && !hasQuery && !isSearching && (
             <button type="button" onClick={onShelfScan} style={btnGhost}>
-              <IconLabel icon={Library}>本棚の写真から追加</IconLabel>
+              <IconLabel icon={Camera}>本棚の写真から追加</IconLabel>
             </button>
           )}
         </div>

@@ -7,14 +7,11 @@
 // 創業メンバー価格のあいだ、年額プランの初回特典は「1 年目 ¥9,800」になり、7 日間無料は付かない。
 // 月額プランは 7 日間無料のまま。価格の真実はストア（ここは表示の文字を作るだけ）。
 
-// 「月額プランより N% お得」。どちらも同じストア（同じ通貨）の実数から計算するので、
-// 価格を変えても表示がずれない。差が小さい（5% 未満）ときは出さない。
-export function savingsLabel(monthlyPrice, annualPrice) {
-  const m = Number(monthlyPrice);
-  const a = Number(annualPrice);
-  if (!(m > 0) || !(a > 0)) return '';
-  const pct = Math.floor((1 - a / (m * 12)) * 100);
-  return pct >= 5 ? `月額プランより ${pct}% お得` : '';
+// 「月額プランより N% お得」は 2026-12-01 にやめた（「お得」「今だけ」と書かない決まり＝annualNudge.js・立ち位置「静かな大人の
+//   かっこよさ」＝company/positioning-business-2026-12-01.md・ui-critic）。年額の行の「月あたり ¥…」だけで比べられる。
+//   呼ぶ所（Paywall の label.save）はそのままにして、いつも '' を返す。
+export function savingsLabel() {
+  return '';
 }
 
 const UNITS = ['DAY', 'WEEK', 'MONTH', 'YEAR'];

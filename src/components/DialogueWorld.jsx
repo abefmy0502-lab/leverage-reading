@@ -5,6 +5,7 @@
 //     著者と話す … 著者の名前（お気に入りの著者が先）→ その著者の本が話し相手
 //     読んできた本から … 話しかけてくる 1 枚（再会・つながり・前の自分）。日ごとに 1 枚・AI なし
 //   ここではトークンを使わない（話し相手を選ぶ・下書きを入れる・重ねるまで）。送るのは本人。
+import { SkeletonBlock } from './Skeleton';
 import { appNow } from '../lib/appNow';
 import { useMemo } from 'react';
 import { BookCopy, ChevronRight, UserRound } from 'lucide-react';
@@ -27,8 +28,18 @@ export default function DialogueWorld({ books = [], memoBookIds = null, userId =
   const { rows, status } = useAllMemoRows({ userId, books, active: list.length > 0 });
   const card = useMemo(() => (rows ? rediscoverCard({ rows, books, now: appNow().getTime() }) : null), [rows, books]);
 
-  // メモを読み終えてから一度に出す（「読んできた本から」があとから差し込まれて、表紙の列が押し下げられないように・2026-11-25 ui-critic）。
-  if (!list.length || status === 'loading') return null;
+  if (!list.length) return null;
+  // メモを読み終えるまでは、表紙の列と同じ形の骨組み（あとから区画ごと差し込まれて画面が動かないように・2026-12-01 ui-critic）。
+  if (status === 'loading') {
+    return (
+      <div aria-busy="true" aria-hidden="true" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)', marginTop: 'var(--space-6)' }}>
+        <SkeletonBlock width="5em" height="0.9em" />
+        <div style={{ display: 'flex', gap: 'var(--space-3)', overflow: 'hidden' }}>
+          {[0, 1, 2, 3, 4].map((i) => <SkeletonBlock key={i} width={COVER_W} height={Math.round(COVER_W * 1.45)} radius="var(--radius-xs)" style={{ flexShrink: 0 }} />)}
+        </div>
+      </div>
+    );
+  }
 
   const openCard = () => {
     if (!card) return;
@@ -44,8 +55,9 @@ export default function DialogueWorld({ books = [], memoBookIds = null, userId =
           <h3 id="dw-rediscover-h" style={{ ...groupTitle, margin: 0 }}>読んできた本から</h3>
           <div style={{ background: 'var(--surface)', border: '1px solid var(--separator)', borderRadius: 'var(--radius)', padding: 'var(--space-3) var(--space-4) var(--space-1)' }}>
             <p style={meta}>{withPhraseBreaks(card.lead)}</p>
-            <p style={{ margin: 'var(--space-2) 0 0', fontFamily: 'var(--font-read)', fontSize: 'var(--text-read)', lineHeight: 1.6, color: 'var(--text)', display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden', wordBreak: 'normal', lineBreak: 'strict', overflowWrap: 'anywhere' }}>
-              「{card.quote}」
+            {/* 引用は左の線で示す（「」で包むと、メモの中の「」と二重になる・2026-12-01 ui-critic）。2 行まで＝主役の入力欄より軽く。 */}
+            <p style={{ margin: 'var(--space-2) 0 0', padding: '0 0 0 var(--space-3)', borderLeft: '2px solid var(--separator)', fontFamily: 'var(--font-read)', fontSize: 'var(--text-read)', lineHeight: 1.6, color: 'var(--text)', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', wordBreak: 'normal', lineBreak: 'strict', overflowWrap: 'anywhere' }}>
+              {card.quote}
             </p>
             <button type="button" onClick={openCard} style={{ ...btnLink, minHeight: 'var(--tap-min)', gap: 'var(--space-1)', marginLeft: 'calc(-1 * var(--space-1))' }}>
               {card.action}<ChevronRight size="1em" aria-hidden="true" />

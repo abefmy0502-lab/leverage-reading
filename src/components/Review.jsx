@@ -45,7 +45,8 @@ import { useConfirm } from './ConfirmDialog';
 // 見た目は DESIGN.md のトークンのみ（2026-09-26・SPEC §4 でメモのサブタブを整理）。
 const wrap = { padding: 'var(--space-3) var(--space-4) var(--space-8)', display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' };
 // 区画の見出し（15/600/--text・右の文字ボタン「＋ メモを書く」13 より強く・2026-11-23 ui-critic）と中身の間は 8（DESIGN §1 グループ内）。
-const sectionTitle = { ...groupTitle, fontSize: 'var(--text-sub)', color: 'var(--text)', letterSpacing: 0, lineHeight: 1.5, margin: '0 0 var(--space-2)' };
+// 区画の見出しは 17/600（月の見出し 15/600 より一段強く・記録の cardTitle とそろえる・2026-12-01 ui-critic）
+const sectionTitle = { ...groupTitle, fontSize: 'var(--text-body)', color: 'var(--text)', letterSpacing: 0, lineHeight: 1.5, margin: '0 0 var(--space-2)' };
 // カード（ui.js card・内側 16）。
 const cardBase = { ...uiCard, padding: 'var(--space-4)' };
 // 絞り込みのメニューを開く文字ボタン（メモ一覧の「ページ順 ▾」と同じ: --accent・15/600・高さ 44）。
@@ -290,8 +291,8 @@ function RecallCueCard({ memo, book, onReveal, questionId }) {
       {meta && cue.title && (
         <div style={{ ...metaText, minHeight: 44, display: 'flex', alignItems: 'center', margin: 'calc(-1 * var(--space-2)) 0', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{cue.title}</div>
       )}
-      {/* 本文が出る場所に問い（めくると問い → 本文だけが入れ替わる）。本文 2 行ぶんの高さを取り、めくったときに下が跳ねにくく */}
-      <p id={questionId} style={{ margin: 'var(--space-2) 0 0', minHeight: 'calc(var(--text-read) * 1.7 * 2)', fontSize: 'var(--text-body)', fontWeight: 600, color: 'var(--text)', lineHeight: 1.6, wordBreak: 'keep-all', overflowWrap: 'anywhere' }}>{withPhraseBreaks(cue.question)}</p>
+      {/* 本文が出る場所に問い（めくると問い → 本文だけが入れ替わる）。本文 1 行ぶんの高さ（2 行ぶんだと問いの下に穴が空いた・2026-12-01 ui-critic） */}
+      <p id={questionId} style={{ margin: 'var(--space-2) 0 0', minHeight: 'calc(var(--text-read) * 1.7)', fontSize: 'var(--text-body)', fontWeight: 600, color: 'var(--text)', lineHeight: 1.6, wordBreak: 'keep-all', overflowWrap: 'anywhere' }}>{withPhraseBreaks(cue.question)}</p>
       {cue.hints.length > 0 && (
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-2)', marginTop: 'var(--space-2)' }}>
           {cue.hints.map((t) => <span key={t} style={{ fontSize: 'var(--text-meta)', color: 'var(--text-2)' }}>#{t}</span>)}

@@ -2,7 +2,7 @@
 //
 // いつ出すかは lib/shareNudge.js（月末の 3 日間・12 月だけ・押すか閉じたらその月／年は出さない・
 // 12 月の 1 行は触らないまま 3 回出したらもう出さない）。
-// 見た目: 文字ボタン（btnLink・栗色・上の行の「写真で共有」と同じ強さ＝15 で止める・lucide Images 18）＋右に閉じる ×
+// 見た目: 控えめな文字ボタン（btnLinkQuiet・--text-2・上の行の「写真で共有」と同じ強さ＝15 で止める・lucide Images 1.1em）＋右に閉じる ×（2026-12-01 に栗色から下げた）
 // （--tap-min・--text-3）。カードにしない・数字や印を付けない。
 // 押すと写真で共有のシートを「今月」／「今年」で開く（カメラは開かない＝写真はシートの「写真」から）。通知は送らない。
 //
@@ -20,7 +20,7 @@ import {
 } from '../lib/shareNudge';
 import { MEMO_COUNT_WAIT_MS } from './HomeFirstStep';
 import { withPhraseBreaks } from './TightBubble';
-import { btnLink } from '../styles/ui';
+import { btnLinkQuiet } from '../styles/ui';
 
 function safeStorage() {
   try { return typeof window !== 'undefined' ? window.localStorage : null; } catch { return null; }
@@ -104,10 +104,10 @@ export default function ShareNudge({ nudge, onOpen, onDismiss }) {
       <button
         type="button"
         onClick={() => { onDismiss('open'); onOpen?.(nudge.kind); }}
-        // 上の行の「写真で共有」と同じ強さ（15 から大きくしても 20 で止める）。
-        style={{ ...btnLink, fontSize: 'min(var(--text-sub), var(--text-bar-max))', flex: 1, minWidth: 0, justifyContent: 'flex-start', textAlign: 'left', gap: 'var(--space-2)' }}
+        // 上の行の「写真で共有」（アイコンだけ・--text-2）と同じ強さ＝控えめな文字ボタン（主役の「メモを書く」より目立たせない・2026-12-01 ui-critic）。
+        style={{ ...btnLinkQuiet, fontSize: 'min(var(--text-sub), var(--text-bar-max))', flex: 1, minWidth: 0, justifyContent: 'flex-start', textAlign: 'left', gap: 'var(--space-2)' }}
       >
-        <Images size={18} aria-hidden="true" style={{ flexShrink: 0 }} />
+        <Images size="1.1em" aria-hidden="true" style={{ flexShrink: 0 }} />
         {/* 文節の切れ目でだけ折り返す（文字を大きくしたとき）。 */}
         <span style={{ minWidth: 0, wordBreak: 'keep-all', overflowWrap: 'anywhere' }}>{withPhraseBreaks(nudge.text)}</span>
       </button>

@@ -200,10 +200,10 @@
 /* うまく答えられないとき（答えの候補のチップと形を分ける＝控えめな文字ボタンの 1 行・2026-11-23 ui-critic） */
 .goal-q-alt { display: flex; flex-wrap: wrap; column-gap: var(--space-4); margin-top: var(--space-2); margin-left: calc(-1 * var(--space-1)); }
 .goal-summary {
-  margin: 0 0 var(--space-8);
+  margin: 0;
   font-family: var(--font-read);
-  /* 受け取ったまとめは読む文章（明朝 18・--text・2026-11-18 ui-critic「SPEC と違う」） */
-  font-size: var(--text-read);
+  /* 受け取ったまとめは読む文章（明朝・--text）。2026-12-01 に小見出し「いまの壁」の下へ入れ、目標の文（18）より一段下の 15 に */
+  font-size: var(--text-sub);
   line-height: 1.6;
   color: var(--text);
   word-break: normal;
@@ -491,6 +491,9 @@
 }
 .goal-entry-next { display: block; margin: var(--space-1) 0 0; font-size: var(--text-meta); color: var(--text-2); line-height: 1.5; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .goal-entry-chev { flex-shrink: 0; color: var(--text-3); }
+/* 目標を書く前の形（2026-12-01 ui-critic）: 行動の一覧より弱く */
+.goal-entry--empty { min-height: var(--btn-h); }
+.goal-entry--empty .goal-entry-text { font-size: var(--text-sub); color: var(--text-2); }
 
 /* ロードマップの上の目標（畳む・いちばん近い目標だけ見せる・2026-11-17） */
 .goal-trio-fold > summary { display: block; cursor: pointer; list-style: none; border-radius: var(--radius); }

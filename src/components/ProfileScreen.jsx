@@ -111,7 +111,7 @@ export default function ProfileScreen({ onClose, onOpenSettings, onProfileSaved,
   const name = hasProfile(profile) ? (String(profile.nickname || '').trim() || 'ニックネームなし') : 'ニックネームはまだありません';
   const status = guest ? '' : profile.isPublic
     ? '公開中'
-    : '非公開';
+    : 'プロフィールは非公開';
   const followReady = followLists && typeof followLists === 'object';
   const requests = followReady ? followLists.requests.length : 0;
 
@@ -168,7 +168,7 @@ export default function ProfileScreen({ onClose, onOpenSettings, onProfileSaved,
             {/* 👥 フォロー（VITE_SOCIAL のビルドだけ・使えない DB では出さない） */}
             {SOCIAL_ON && !guest && followLists === 'error' && (
               <section aria-label="フォロー">
-                <p style={{ ...groupTitle, margin: '0 0 var(--space-2) var(--space-4)' }}>フォロー</p>
+                <p style={{ ...groupTitle, margin: '0 0 var(--space-2)' }}>フォロー</p>
                 {/* 黙って消さない（2026-11-22 審査の点検）。つながらないときは理由ともう一度（ほかの画面と同じ ErrorMessage・2026-11-23）。 */}
                 <ErrorMessage
                   title="フォローを読み込めませんでした"
@@ -179,7 +179,7 @@ export default function ProfileScreen({ onClose, onOpenSettings, onProfileSaved,
             )}
             {SOCIAL_ON && !guest && followLists !== 'none' && followLists !== 'error' && (
               <section aria-label="フォロー">
-                <p style={{ ...groupTitle, margin: '0 0 var(--space-2) var(--space-4)' }}>フォロー</p>
+                <p style={{ ...groupTitle, margin: '0 0 var(--space-2)' }}>フォロー</p>
                 <div style={card}>
                   {/* FollowSummary は上に区切り線を持つので、カードの先頭は線を消す */}
                   <div style={{ marginTop: -1 }}>

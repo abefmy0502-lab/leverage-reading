@@ -73,7 +73,8 @@ function OnboardSample() {
       </div>
       <div>
         <p style={sampleLabel}>相談「部下が自分から動かない」</p>
-        <p style={{ margin: 'var(--space-1) 0 0', fontFamily: 'var(--font-read)', fontSize: 'var(--text-sub)', lineHeight: 1.6, color: 'var(--text)', wordBreak: 'keep-all', overflowWrap: 'anywhere' }}>
+        {/* 答えは引いたメモ（15）より一段大きく（本物の相談の「結論 18 ＞ 根拠のメモ 15」と同じ強弱・2026-12-01 ui-critic） */}
+        <p style={{ margin: 'var(--space-1) 0 0', fontFamily: 'var(--font-read)', fontSize: 'var(--text-read)', lineHeight: 1.6, color: 'var(--text)', wordBreak: 'keep-all', overflowWrap: 'anywhere' }}>
           {withPhraseBreaks('指示を出す前に「どうすればうまくいくと思う？」と聞いてみましょう。')}
         </p>
       </div>

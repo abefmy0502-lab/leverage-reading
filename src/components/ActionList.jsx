@@ -344,20 +344,21 @@ function ActionRow({ a, completing, swipeable, onCheck, onOpenMenu, onSwipeDelet
           {phrasedText}
         </p>
         {(a.bookTitle || meta.length > 0) && (
-          // 書名と期限などを「・」でつなぐ。収まらないときは期限などが次の行へ回り（書名が「エ…」まで縮まない）、
+          // 書名と期限などを「 · 」でつなぐ（2026-12-01 に「・」から）。収まらないときは期限などが次の行へ回り（書名が「エ…」まで縮まない）、
           //   書名だけで行を超えるときは書名を … で切る。「・」は前の語の後ろに付ける（行頭に「・」を置かない・2026-10-10 ui-critic）。
           // contain: inline-size＝書名の全幅（nowrap）が行の最小幅としてカードを押し広げない（flex の min-content 対策・2026-10-01 ui-critic）。
           <p style={{ margin: 'var(--space-1) 0 0', display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', minWidth: 0, contain: 'inline-size', overflow: 'hidden', fontSize: 'var(--text-meta)', color: 'var(--text-3)', lineHeight: 1.5 }}>
             {a.bookTitle && (
               <span style={{ flex: '0 1 auto', minWidth: 0, maxWidth: '100%', display: 'flex' }}>
-                <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{a.bookTitle}</span>
-                {meta.length > 0 && <span aria-hidden="true" style={{ flex: 'none' }}>・</span>}
+                {/* 本の詳細・記録と同じ「『書名』 · 期限 …」の形（2026-12-01 ui-critic・区切りは半角の · を前の語に付ける） */}
+                <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{`『${a.bookTitle}』`}</span>
+                {meta.length > 0 && <span aria-hidden="true" style={{ flex: 'none', whiteSpace: 'pre' }}>{'\u00a0· '}</span>}
               </span>
             )}
             {meta.map((m, i) => (
               <span key={i} style={{ flex: 'none', whiteSpace: 'nowrap' }}>
                 {m}
-                {i < meta.length - 1 && <span aria-hidden="true">・</span>}
+                {i < meta.length - 1 && <span aria-hidden="true" style={{ whiteSpace: 'pre' }}>{'\u00a0· '}</span>}
               </span>
             ))}
           </p>
