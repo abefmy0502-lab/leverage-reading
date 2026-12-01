@@ -312,3 +312,21 @@ describe('1 日に出す数（2026-11-22）', () => {
     expect(dailyRecallDone([...notes, { id: 'z', lastRecalledAt: today }], { now })).toBe(true);
   });
 });
+
+import { recallCue } from './recall';
+describe('recallCue（先に思い出す手がかり）', () => {
+  const now = new Date('2026-12-01T12:00:00Z').getTime();
+  it('ふつうのメモ: いつ・ページ・書名・タグ（@ は出さない）と問い', () => {
+    const c = recallCue({ kind: 'card', createdAt: '2026-11-28T12:00:00Z', pageNumber: 64, tags: ['@重なり', '仕事', '部下', '会議'], bookTitle: '1兆ドルコーチ' }, now);
+    expect(c.meta).toBe('3 日前 · p.64');
+    expect(c.title).toBe('1兆ドルコーチ');
+    expect(c.hints).toEqual(['仕事', '部下']);
+    expect(c.question).toBe('どんな一行を残したか、覚えていますか？');
+  });
+  it('学びは書名なし・まとめなどは本で残したこと', () => {
+    expect(recallCue({ kind: 'personal', createdAt: '2026-11-30T12:00:00Z' }, now)).toMatchObject({ title: '学び', question: 'どんな学びを残したか、覚えていますか？' });
+    expect(recallCue({ kind: 'leverage_memo', bookTitle: 'A' }, now).question).toBe('この本で残したことを、覚えていますか？');
+    expect(recallCue({ kind: 'personal', pageNumber: 12 }, now).meta).toBe('');
+    expect(recallCue({ kind: 'card', pageNumber: 0 }, now).meta).toBe('');
+  });
+});

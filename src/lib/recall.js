@@ -40,6 +40,22 @@ export function recallFraming(iso, now = Date.now()) {
   return `${relativeJa(iso, now)}に書いたメモ`;
 }
 
+// 🧠 先に思い出す（2026-12-01 オーナー「アプリの更新をして」・見れば分かる≠思い出せる）:
+//   思い出しカードは本文をすぐ見せず、手がかり（いつ・どの本・ページ・タグ）と問いだけを出し、「メモを見る」で本文を開く。
+//   見る前に自分で思い出そうとすると残りやすい（読み返すだけだと「分かった気」になる）。
+//   kind: card（ふつうのメモ）・personal（学び）・それ以外（この本のまとめ・一番の収穫・行動のふりかえり など）。
+export function recallCue({ kind = 'card', createdAt, pageNumber, tags = [], bookTitle = '' } = {}, now = Date.now()) {
+  const when = createdAt ? relativeJa(createdAt, now) : '';
+  const page = kind !== 'personal' && Number.isFinite(pageNumber) && pageNumber > 0 ? `p.${pageNumber}` : '';
+  const hints = (tags || []).filter((t) => t && !String(t).startsWith('@')).slice(0, 2);
+  // 答えのボタン（覚えた／まだ覚えていない）とかみ合う聞き方
+  const question = kind === 'personal' ? 'どんな学びを残したか、覚えていますか？'
+    : kind === 'card' ? 'どんな一行を残したか、覚えていますか？'
+      : 'この本で残したことを、覚えていますか？';
+  // 見出し行はめくったあとのカード（ReviewMemoCard）と同じ: 左に書名（学びは「学び」）・右に いつ · ページ
+  return { meta: [when, page].filter(Boolean).join(' · '), title: kind === 'personal' ? '学び' : bookTitle, hints, question };
+}
+
 // メモ本文を通知本文向けに短く整える（制御文字除去 + 行頭結合 + clamp）。
 export function memoExcerpt(text, max = 120) {
   if (!text || typeof text !== 'string') return '';

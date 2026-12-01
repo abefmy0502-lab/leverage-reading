@@ -172,6 +172,8 @@ export default function QuickMemoSheet({
   startWithPhoto = false,
   // 📗 読了の 3 つの問い（2026-10-11）: 入力欄の上に出す問い（「明日から何を変える？」など）。本文は空のまま・保存すると普通のメモ。
   prompt = '',
+  // 入力欄の中の薄い言葉を替える（集中モードのおわり＝「本を閉じて、覚えている一行を」・2026-12-01・保存する文には入らない）
+  placeholder = '',
   // 包む class（集中モードから開くと 'focus-dark-scope'＝暗い値のトークンで描く・2026-10-09）。display: contents なので並びは変えない。
   scopeClass = '',
 }) {
@@ -576,7 +578,7 @@ export default function QuickMemoSheet({
                   e.preventDefault();
                 }
               }}
-              placeholder={prompt ? '思ったことを、そのまま' : (rootTextLarge() ? '心が動いた一行' : '心が動いた一行を書き留める')}
+              placeholder={prompt ? '思ったことを、そのまま' : placeholder || (rootTextLarge() ? '心が動いた一行' : '心が動いた一行を書き留める')}
               style={ta}
               maxLength={LIMITS.memoText}
             />

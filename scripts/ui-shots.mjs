@@ -391,6 +391,8 @@ const SCREENS = [
   { name: 'goal-plan-order', url: '/?goals=on', steps: [{ css: nav('振り返り') }, { css: 'button[role=tab]:has-text("行動")' }, { css: 'button.goal-entry' }, { css: 'button:has-text("読書計画をカレンダーにする")' }, { wait: 800 }, { eval: "document.querySelector('#plan-order')?.scrollIntoView()" }, { wait: 300 }] },
   { name: 'review-action-bottom', url: '/', steps: [{ css: nav('振り返り') }, { css: 'button[role=tab]:has-text("行動")' }, { scrollBottom: true }] },
   { name: 'review-memo', url: '/', steps: [{ css: nav('振り返り') }, { css: 'button[role=tab]:has-text("ノート"), button[role=tab]:has-text("メモ")' }] },
+  { name: 'review-memo-revealed', url: '/', steps: [{ css: nav('振り返り') }, { css: 'button[role=tab]:has-text("メモ")' }, { css: 'button:text-is("メモを見る")' }, { wait: 500 }] },
+  { name: 'review-memo-cue-xxl', url: '/', steps: [XXL, { css: nav('振り返り') }, { css: 'button[role=tab]:has-text("メモ")' }, { wait: 500 }] },
   { name: 'review-record', url: '/', steps: [{ css: nav('振り返り') }, { css: 'button[role=tab]:has-text("記録")' }] },
   // 🏷 本の分野（2026-10-11・旧「視点の地図」2026-10-08 を作り直した）。&fields=none＝分野を外す（書名から自動で付く）。
   ...(() => {
@@ -1348,6 +1350,7 @@ const SCREENS = [
   { name: 'focus-fresh', url: '/?focus=fresh', steps: [{ wait: 1500 }] },
   { name: 'focus-under30-toast', url: '/?focus=fresh', steps: [{ wait: 800 }, { press: ['[data-focus-end]', 1400] }, { wait: 400 }] },
   { name: 'focus-summary-memo', url: '/?focus=done', steps: [{ wait: 1200 }, { css: '[data-focus-mode="timerDone"] button:has-text("続けて読む")' }, { wait: 400 }, { css: 'button[aria-label="メモを書く"]' }, { wait: 600 }, { fill: ['textarea', '読んでいる間に書いたメモ'] }, { css: '[role=dialog] button:has-text("保存")' }, { wait: 1200 }, { press: ['[data-focus-end]', 1400] }, { wait: 1000 }] },
+  { name: 'focus-summary-write', url: '/?focus=done', steps: [{ wait: 1200 }, { css: '[data-focus-mode="timerDone"] button:has-text("おわる")' }, { wait: 800 }, { css: 'button:has-text("メモを書く") >> nth=-1' }, { wait: 900 }] },
   { name: 'consult-offline-send', url: '/?offline=1', steps: [{ css: nav('相談') }, { fill: ['textarea[aria-label="相談したいこと"]', '部下が報告をくれなくて困っています'] }, { css: 'button[aria-label="送信"]' }, { wait: 800 }] },
   { name: 'free-used-followup', url: '/?demo=freeused', steps: [{ css: nav('相談') }, { fill: ['textarea[aria-label="相談したいこと"]', '部下に質問で考えてもらいたいが、つい答えを言ってしまう'] }, { css: 'button[aria-label="送信"]' }, { wait: 1500 }, { fill: ['textarea[aria-label="相談したいこと"]', '会議のとき'] }, { css: 'button[aria-label="送信"]' }, { wait: 1500 }, { scrollBottom: true }] },
   { name: 'free-used-followup-trialoff', url: '/?demo=freeused&trial=off', steps: [{ css: nav('相談') }] },

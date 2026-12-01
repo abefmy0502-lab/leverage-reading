@@ -353,6 +353,8 @@ export default function FocusMode({ book, initial, initialPhase = null, allTags 
         if (memoOpen === 'summary') { toast.success('メモを保存しました。'); onClose(); }
       }}
       firstPrompt={memoOpen === 'summary' ? 'いま読んだところで、心に残った 1 行は？' : ''}
+      // 本を閉じて、何も見ずに書く（思い出して書くと残りやすい・2026-12-01）。読んでいる途中のメモはいつもの言葉。
+      placeholder={memoOpen === 'summary' ? '本を閉じて、覚えている一行を' : ''}
       onOpenFullEditor={memoOpen === 'summary' && onOpenFullEditor ? (prefill) => { setMemoOpen(false); onOpenFullEditor(prefill); } : undefined}
     />
   );

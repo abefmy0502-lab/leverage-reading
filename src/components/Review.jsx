@@ -26,10 +26,11 @@ import EmptyState from './EmptyState';
 import ErrorMessage from './ErrorMessage';
 import Spinner from './Spinner';
 import { SkeletonBlock } from './Skeleton';
-import { isAiWritten, relativeJa, recallFraming, pickRecallMemo, pickFallbackMemo, pickExtraMemo, nextDueAt, nextDueLabel, applyLocalRecall, recallPatch, dueGapDays, dailyRecallDone } from '../lib/recall';
+import { isAiWritten, relativeJa, recallFraming, recallCue, pickRecallMemo, pickFallbackMemo, pickExtraMemo, nextDueAt, nextDueLabel, applyLocalRecall, recallPatch, dueGapDays, dailyRecallDone } from '../lib/recall';
 import { loadRecallLocal, saveRecallLocal } from '../lib/recallLocal';
 import { markActivation } from '../lib/activation';
 import NotifyOptInCard from './NotifyOptInCard';
+import { withPhraseBreaks } from './TightBubble';
 import { btnGhost as uiBtnGhost, btnGhostOff as uiBtnGhostOff, btnLink, groupTitle, card as uiCard, input as uiInput } from '../styles/ui';
 import {
   Shuffle, CalendarDays, Search as SearchIcon, RotateCw, MessageSquareQuote,
@@ -262,6 +263,34 @@ function MemoPhoto({ path }) {
 
 // tapToEdit: カードを押すと、その本のそのメモを編集で開く（月ごとのメモ・本の詳細のメモと同じ所作・2026-09-30）。
 //   本に付いたふつうのメモだけ（学び・まとめなどは本を開く／何もしない）。
+// 🧠 先に思い出す（2026-12-01・SPEC §4）: 思い出しカードは本文の前に、手がかり（いつ・どの本・ページ・タグ）と問いだけ。
+//   「メモを見る」（かカードを押す）で本文と「覚えた／まだ覚えていない」が出る。見る前に自分で思い出そうとすると残りやすい（lib/recall.js の recallCue）。
+function RecallCueCard({ memo, book, onReveal, questionId }) {
+  const kind = memo.kind || (memo.sourceType === 'personal' ? 'personal' : memo.sourceType === 'summary' ? 'leverage_memo' : 'card');
+  const cue = recallCue({ kind, createdAt: memo.createdAt, pageNumber: memo.pageNumber, tags: memo.tags, bookTitle: book?.title || '' });
+  return (
+    // カードのどこを押しても開く（指の操作のため）。読み上げ・キーボードは下の「メモを見る」ボタンで（同じ操作を 2 つ読ませない）。
+    <div style={{ ...cardBase, cursor: 'pointer' }} data-recall-cue="" onClick={onReveal}>
+      {/* 見出し行はめくったあとのカード（ReviewMemoCard）と同じ組み: 左に書名（学びは「学び」）・右に いつ · ページ（「…」の場所を空ける） */}
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', columnGap: 'var(--space-2)', flexWrap: 'wrap', paddingRight: 'var(--space-8)', minHeight: 'calc(var(--text-meta) * 1.5)' }}>
+        {cue.title && (
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--space-1)', flex: '1 1 0', minWidth: '50%', fontSize: 'var(--text-meta)', color: 'var(--text-2)', fontWeight: kind === 'personal' ? 600 : 400, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+            {kind === 'personal' && <Lightbulb size={14} aria-hidden="true" />}{cue.title}
+          </span>
+        )}
+        {cue.meta && <span style={{ fontSize: 'var(--text-meta)', color: 'var(--text-3)', whiteSpace: 'nowrap' }}>{cue.meta}</span>}
+      </div>
+      {/* 本文が出る場所に問い（めくると問い → 本文だけが入れ替わる） */}
+      <p id={questionId} style={{ margin: 'var(--space-2) 0 0', fontSize: 'var(--text-body)', fontWeight: 600, color: 'var(--text)', lineHeight: 1.6 }}>{withPhraseBreaks(cue.question)}</p>
+      {cue.hints.length > 0 && (
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-2)', marginTop: 'var(--space-2)' }}>
+          {cue.hints.map((t) => <span key={t} style={{ fontSize: 'var(--text-meta)', color: 'var(--text-2)' }}>#{t}</span>)}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function ReviewMemoCard({ memo, book, onOpenBook, showRelative = false, onSwipeDelete, onLongPress, onOpenMenu, openOnTap = false, tapToEdit = false }) {
   const kind = memo.kind || (memo.sourceType === 'personal' ? 'personal' : memo.sourceType === 'summary' ? 'leverage_memo' : 'card');
   const meta = KIND_META[kind] || KIND_META.card;
@@ -492,6 +521,9 @@ export default function Review({ books = [], onOpenBook, onAddAction, onAddNote,
       : isDemo ? 0 : Math.floor(Math.random() * 233280)
   ));
   const [flipping, setFlipping] = useState(false);
+  // 🧠 先に思い出す: めくったメモの id（別のメモに替わったら、また手がかりから）
+  const [revealedId, setRevealedId] = useState(null);
+  const revealedRef = useRef(null);
   const flipTimerRef = useRef(null);
   const flipEndTimerRef = useRef(null);
   // 「覚えた/もう一度」のローカル反映をフリップ折り返しへ遅延させるタイマー。
@@ -955,6 +987,14 @@ export default function Review({ books = [], onOpenBook, onAddAction, onAddNote,
   }, [updateLocalRecall]);
 
   // 覚えた／まだ覚えていない: 記録して次の 1 枚へ。次に出る日をトーストで伝え、「元に戻す」で取り消せる。
+  // 🧠 手がかりのカード・「メモを見る」で本文を出す（読み上げとキーボードは本文のカードへ・画面は動かさない）
+  const revealRecall = () => {
+    if (!randomMemo || flipping) return;
+    haptic.light();
+    setRevealedId(randomMemo.id);
+    track(EVENTS.RECALL_REVEALED, {});
+    requestAnimationFrame(() => { try { revealedRef.current?.focus({ preventScroll: true }); } catch { /* ignore */ } });
+  };
   const answerRandomRecall = (memo, mastered) => {
     if (!memo || flipping) return;
     // 押す前の記録。DB の値（端末の記録を重ねる前）と端末の記録を別々に持ち、それぞれに戻す。
@@ -1463,7 +1503,21 @@ export default function Review({ books = [], onOpenBook, onAddAction, onAddNote,
                   別のメモを見る
                 </button>
               </>
-            )) : (<>
+            )) : recallFraming(randomMemo.createdAt) && revealedId !== randomMemo.id ? (
+              <>
+                <RecallCueCard memo={randomMemo} book={booksById.get(randomMemo.bookId)} onReveal={flipping ? undefined : revealRecall} questionId="recall-cue-question" />
+                <button
+                  type="button"
+                  disabled={flipping}
+                  onClick={revealRecall}
+                  aria-describedby="recall-cue-question"
+                  style={{ ...(flipping ? uiBtnGhostOff : uiBtnGhost), marginTop: 'var(--space-3)' }}
+                >
+                  メモを見る
+                </button>
+              </>
+            ) : (<>
+            <div ref={revealedRef} tabIndex={-1} style={{ outline: 'none' }} className={revealedId === randomMemo.id ? 'detail-enter' : undefined}>
             <ReviewMemoCard
               memo={randomMemo}
               book={booksById.get(randomMemo.bookId)}
@@ -1473,6 +1527,7 @@ export default function Review({ books = [], onOpenBook, onAddAction, onAddNote,
               onOpenMenu={(payload) => setMemoMenu({ ...payload, recall: true })}
               showRelative
             />
+            </div>
             {/* 🧠 間隔反復のフィードバック（当日メモは除く）— 想起カードの主アクション
                 なので「行動にする」より先（上）に置く。ホームの想起カードと同じ並び順
                 （覚えた/もう一度 → 行動にする）に統一し、面ごとの学び直しを無くす。

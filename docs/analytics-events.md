@@ -203,6 +203,7 @@ where event = 'first_answer_trial' and props->>'group' = 'show' group by 1 order
 | `focus_done` | 読む（集中モード）をおえた（30 秒未満の押し間違いは数えない） | `mode`: `timer` / `count`、`minutes`: `<5` / `5-14` / `15-29` / `30-59` / `60+` | `FocusMode.jsx` |
 | `share_source` | 「写真で共有」を押して出る選ぶシートで、背景を選んだ（2026-10-11） | `source`: `camera`（カメラで撮る）/ `album`（写真から選ぶ）/ `none`（写真なし＝本の表紙） | `App.jsx`（`ShareSourceSheet.jsx`） |
 | `recall_answered` | 振り返りの思い出しカードで「覚えた」「まだ覚えていない」を押した | `mastered`: 覚えた＝true | `Review.jsx` |
+| `recall_revealed` | 振り返りの思い出しカードで、手がかりと問いを見てから「メモを見る」（かカード）を押した（先に思い出す・2026-12-01） | なし | `Review.jsx` |
 | `checkout_started` に `memos` | プランの購入を始めたときの、ホームで最後に数えたメモの件数の区分 | `memos`: `unknown` / `0` / `1-2` / `3-9` / `10-29` / `30+` | `Paywall.jsx` |
 
 思い出しの通知は 2026-10-10 から、作って 2 日たったメモから出す（1 日目に書いた人には 3 日目の朝ごろ・多くても週に 1 回は同じ）。
