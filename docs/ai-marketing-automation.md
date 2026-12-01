@@ -21,6 +21,7 @@
 | 録画を mp4 に仕上げ直す（`--no-finish` で録ったとき・`meta.cuts` で途中を切ったとき） | `npm run mkt:finish -- marketing-out/videos/<日付>/<台本>` | 同じフォルダの `final.mp4`・`captions.srt`・`cover.jpg` を作り直す |
 | 1 週間分の動画を作って iCloud Drive の「orime SNS」へ（Mac・2026-11-29） | `npm run mkt:week`（`mkt:videos` のあと `scripts/marketing/week-media.mjs`） | `~/Library/Mobile Documents/com~apple~CloudDocs/orime SNS/<月曜>/<MM-DD>（曜）<名前>.mp4` |
 | 毎日の投稿のページ（2026-11-29） | `npm run mkt:post -- company/weekly/<月曜>.md`（`scripts/marketing/post-kit.mjs`・流れは `company/sns-prep/daily-flow.md`） | `public/note-kit/post/index.html`・`img/` |
+| 説明の動画に入れる本物のアプリの画面を撮る（2026-12-01） | `npm run demo` → `npm run mkt:shots`（`scripts/marketing/explainer/capture-shots.mjs`・アプリの見た目が変わったら撮り直してコミット） | `scripts/marketing/explainer/shots/*.png`（reels.mjs の `shot`・下に「画面は見本です。…」） |
 | 動画に小さな効果音を入れる（Mac・2026-12-01） | はじめの 1 回 `npm run mkt:sfx -- --setup`（Earshot を `marketing-out/earshot/` に入れる・決まった版）→ あとは `npm run mkt:videos` が自動で（`scripts/marketing/sfx.mjs`・置き場所は `sfxCues.js`） | 各動画の `sfx.wav`（声を重ねるときに一緒に混ぜる＝`final-voice.mp4`） |
 | 参考にしたい動画を、Claude が読める形に分ける（Mac・2026-12-01） | `npm run mkt:ref -- <動画のファイル か URL>`（`scripts/marketing/ref-video.mjs`・最初の 3 秒と 0.5 秒ごとのコマ・場面の切り替わり・音の波形・声の書き起こし・他人の動画なのでリポジトリに入れない） | `marketing-out/reference/<名前>/`（hook.jpg・sheet-NN.jpg・wave.png・notes.txt） |
 | 動くイラストの縦の動画（新しい読書のあり方を伝える回・画面は映さない） | `npm run mkt:explainer`（台本は `scripts/marketing/explainer/reels.mjs`・線の絵は `art.mjs`・2026-10-16 オーナーの見本「太字の箱＋1 2 3＋線の絵が描かれていく」） | `marketing-out/videos/<日付>/<台本>/final.mp4`・`cover.jpg`・`post.txt`（説明欄の下書き） |
@@ -225,7 +226,8 @@ npm run mkt:record -- --file my-scenarios.json  # JSON の台本を足す
 - **読める長さ**：字ごとに「出きってから 字数 ÷ 7 字/秒 ＋ 1 秒（最低 1.5 秒）」止まるよう、場面の長さを自動で延ばす（`scripts/marketing/explainer/reading.mjs`）。
 - **音の大きさ**：声入りの仕上げは、測ってから −14 LUFS・最大 −1.5 dBTP にそろえる（`voice.mjs` の `masterFilter`）。
 - **画の質**：コマは JPEG 97・x264 は crf 17・preset slow。
-- **小さな効果音**（Earshot・github.com/Leonxlnx/earshot・MIT・作った音は商用もクレジットなしで使える・録音から作った音は CC0）：文字が主役の動画向けの「calm」の音だけ。箱が開く所に竹の小さなしゅっ、線の絵を描き終えた所に指先で触れたような音、最後のカードに鐘を 1 回。字が出る・場面の変わり目には付けない。声より 10 dB ほど下（`sfxCues.js` の `placeCues`）。曲は今までどおり Instagram・TikTok のアプリで足す（声 100%・曲 10〜15%）。
+- **本物の画面を 1 場面**（2026-12-01 金魚の読み手「答えてくれる場面に実際の画面が無い＝本当にできるのか分からない」）：concept-consult・concept-memo に相談の答えの切り抜き（`shot`）。下に「画面は見本です。答えは、あなたのメモで変わります。」
+- **小さな効果音**（Earshot・github.com/Leonxlnx/earshot・MIT・作った音は商用もクレジットなしで使える・録音から作った音は CC0）：文字が主役の動画向けの「calm」の音だけ。箱が開く所に竹の小さなしゅっ、線の絵を描き終えた所・画面の切り抜きが出た所に指先で触れたような音、最後のカードに鐘を 1 回。アプリの画面を撮った動画は、押した所にやわらかいボタンの音（`record-demo.mjs` が押した時刻を残し、`finish-video.mjs` が `sfx.json` に）。字が出る・場面の変わり目には付けない。声より 10 dB ほど下（`sfxCues.js` の `placeCues`）。曲は今までどおり Instagram・TikTok のアプリで足す（声 100%・曲 10〜15%）。
 - **Openverse**（音の検索）は使わない：ライセンスが音ごとに違い（表示が要る・商用不可が混ざる）、宣伝の動画では確かめる手間に見合わない。
 - 直す前と後は `npm run mkt:ref` で並べて見比べる（最初の 3 秒・0.5 秒ごと）。
 

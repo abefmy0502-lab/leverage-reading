@@ -42,5 +42,6 @@ orime の集客・信頼構築・課金転換を、note.com で継続運用す�
 |---|---|---|
 | UI レビュー | `ui-critic` | 明暗のスクショを `DESIGN.md` / `SPEC.md` と 10 項目×2 点で採点（16/20 以上で合格）。実装した本人とは別の目。コードは直さない |
 | SNS の初見の読み手 | `sns-goldfish` | orime を何も知らない人の目で、1 日分の投稿の文と動画のコマ（`npm run mkt:ref`）だけを読み、何のアプリか・次に何をするかを言い直し、止まる所を挙げる（Google の Elephant-Goldfish Model の「金魚」・2026-12-01）。直さない |
+| セキュリティ点検 | `security-reviewer` | 差分を CLAUDE.md の「🛡️ セキュリティ チェックリスト」（長さの上限・画像・AI への入力と指示文・IME・CSP・RLS・エラー文・ipGate と no-store・AI の同意と送り先・Webhook の冪等）に照らし、ファイル:行・重さ（high/medium/low）・直し方で返す（2026-12-01）。読むだけ・直さない。/ship で api/・supabase_*.sql・src/lib/ai*.js を触ったら使う |
 
 使い方：`npm run demo` を起動 → `npm run ui:shots -- after <画面名>` → 「`ui-critic` で ui-shots/after の home を採点して（比較は ui-shots/before）」。

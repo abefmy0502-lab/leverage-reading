@@ -1,10 +1,19 @@
 {
   "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit|NotebookEdit|Bash",
+        "hooks": [
+          { "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR\"/scripts/hooks/pre-tool-guard.mjs", "timeout": 10 }
+        ]
+      }
+    ],
     "PostToolUse": [
       {
-        "matcher": "Edit|Write",
+        "matcher": "Edit|Write|MultiEdit",
         "hooks": [
-          { "type": "command", "command": "node scripts/hooks/post-edit.mjs", "timeout": 10 }
+          { "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR\"/scripts/hooks/post-edit.mjs", "timeout": 10 },
+          { "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR\"/scripts/hooks/post-edit.mjs --test", "timeout": 60 }
         ]
       }
     ]

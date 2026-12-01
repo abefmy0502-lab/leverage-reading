@@ -21,6 +21,7 @@ export function explainerCues(reel) {
     for (const it of sc.items) {
       if (it.type === 'box') cues.push({ t: at((it.at ?? 0) + BOX_PEAK_SEC), role: 'whoosh.short' });
       else if (it.type === 'art') cues.push({ t: at((it.at ?? 0) + (it.dur || 1)), role: 'land.light' });
+      else if (it.type === 'shot') cues.push({ t: at((it.at ?? 0) + 0.3), role: 'land.light' });
       else if (it.type === 'end') cues.push({ t: start + 0.15, role: 'hit' });
     }
     start += sc.sec;
@@ -58,4 +59,11 @@ export function placeCues(cues, lock, { baseDb = -4 } = {}) {
     out.push({ file: take.file, startMs, gainDb: (Number(role.level_db) || 0) + baseDb });
   }
   return out;
+}
+
+/** アプリの画面を撮った動画: 押した所に click（やわらかいボタンの音）・最後のカードに hit（鐘を 1 回） */
+export function screenCues({ taps = [], endAt = null, duration = Infinity } = {}) {
+  const cues = taps.filter((t) => Number.isFinite(t)).map((t) => ({ t, role: 'click' }));
+  if (Number.isFinite(endAt)) cues.push({ t: endAt + 0.15, role: 'hit' });
+  return thinCues(cues.filter((c) => c.t >= 0.05 && c.t < duration - 0.05), 0.25);
 }

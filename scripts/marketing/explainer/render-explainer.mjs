@@ -25,6 +25,7 @@ import { SAFE, layoutProblems, glueSpaces, PHRASE_BREAK_CSS } from '../safeZone.
 import { checkCopy } from '../weekly-drafts.mjs';
 import { sceneLine, paceReel } from './lines.mjs';
 import { findFfmpeg } from '../finish-video.mjs';
+import { SAMPLE_NOTE } from '../notes.mjs';
 import { explainerCues, PREROLL_SEC, LEAD_SEC } from '../sfxCues.js';
 
 const W = 1080;
@@ -81,6 +82,12 @@ function itemHtml(it, i) {
       const sw = (7 * Number(a.viewBox.split(' ')[2]) / it.w).toFixed(2);
       return `<svg class="art" data-at="${at}" data-dur="${it.dur || 1}" data-anim="draw" data-bob="${i % 2}" viewBox="${a.viewBox}"
         style="left:${it.x}px;top:${it.y}px;width:${it.w}px;--sw:${sw}">${a.svg}</svg>`;
+    }
+    case 'shot': {
+      const file = resolve('scripts/marketing/explainer/shots', `${it.name}.png`);
+      if (!existsSync(file)) throw new Error(`画面の切り抜きが見つかりません: ${file}（capture-shots.mjs で撮る）`);
+      return `<figure class="shot" data-at="${at}" data-anim="rise" style="left:${it.x ?? 64}px;top:${it.y}px;width:${it.w}px">
+        <img src="${pathToFileURL(file).href}" alt=""><figcaption>${esc(SAMPLE_NOTE)}</figcaption></figure>`;
     }
     case 'end':
       return `<div class="end" data-at="0" data-anim="fade">
@@ -205,7 +212,7 @@ function stageHtml(reel, dark) {
   .box { position: absolute; background: var(--text); color: var(--surface); line-height: 1.15; padding: 18px 32px 22px;
          letter-spacing: 0.02em; white-space: nowrap; transform: rotate(-0.6deg); }
   .line { position: absolute; line-height: 1.2; white-space: nowrap; letter-spacing: 0.01em; }
-  .sub { position: absolute; left: 64px; right: ${1080 - SAFE.right}px; font-size: 50px; line-height: 1.45; white-space: pre-line; color: var(--accent); font-weight: 700; ${PHRASE_BREAK_CSS} }
+  .sub { position: absolute; left: 64px; right: ${1080 - SAFE.right}px; font-size: 58px; line-height: 1.45; white-space: pre-line; color: var(--accent); font-weight: 700; ${PHRASE_BREAK_CSS} }
   .end-line, .end-store { ${PHRASE_BREAK_CSS} text-align: center; }
   .art { position: absolute; overflow: visible; }
   .art .d { fill: none; stroke: var(--text); stroke-width: var(--sw); stroke-linecap: round; stroke-linejoin: round;
@@ -215,11 +222,14 @@ function stageHtml(reel, dark) {
   .art .d.faded { stroke: var(--text-3); }
   .art .f, .art .t { opacity: 0; }
   .art .t { fill: var(--text); font-family: "Noto Sans JP", var(--font-ui); font-weight: 900; }
+  .shot { position: absolute; margin: 0; }
+  .shot img { display: block; width: 100%; border-radius: 28px; border: 3px solid var(--border); background: var(--bg); box-shadow: 0 18px 48px rgba(0,0,0,0.10); }
+  .shot figcaption { margin-top: 14px; font-size: 26px; font-weight: 700; color: var(--text-2); text-align: center; white-space: nowrap; }
   .end { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
          gap: 40px; padding-bottom: 320px; }
   .end-logo { width: 360px; }
   .end-line { font-size: 72px; color: var(--text); }
-  .end-store { font-size: 44px; font-weight: 700; color: var(--text-2); }
+  .end-store { font-size: 54px; font-weight: 700; color: var(--text); }
 </style></head><body>
 ${scenes.join('\n')}
 <script>${STAGE_JS}</script>
@@ -286,7 +296,7 @@ try {
       let t0 = 0;
       for (const [i, sc] of reel.scenes.entries()) {
         await page.evaluate((t) => window.seek(t), t0 + sc.sec - EXIT_SEC - 0.05);
-        const found = await page.evaluate(layoutProblems, { selector: '.box, .line, .sub, .art, .end-logo, .end-line, .end-store', safe: SAFE });
+        const found = await page.evaluate(layoutProblems, { selector: '.box, .line, .sub, .art, .shot, .end-logo, .end-line, .end-store', safe: SAFE });
         for (const f of found) problems.push(`場面 ${i + 1}: ${f}`);
         t0 += sc.sec;
       }

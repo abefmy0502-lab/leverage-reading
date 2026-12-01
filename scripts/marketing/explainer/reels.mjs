@@ -11,6 +11,7 @@
 //   { type: 'text', text, y, x?, size?, at }      太字の文（下から出る）
 //   { type: 'art', name, x, y, w, at, dur? }      線の絵（art.mjs）が描かれていく
 //   { type: 'sub', text, y, at }                  栗色の小さめの一行
+//   { type: 'shot', name, x, y, w, at }           本物のアプリの画面の切り抜き（shots/<name>.png・下に「画面は見本です。…」）
 //   { type: 'end' }                               終わりのカード（ロゴ・「読んだ本と、会話しよう。」・App Store）
 // 座標は 1080×1920。Instagram の画面の上（〜240）・下（1400〜）・右端（940〜）は字や印が重なるので、大事なものを置かない。
 
@@ -25,6 +26,17 @@ const DEFINE_SCENE = {
     { type: 'box', text: '読んだ本のメモから', y: 430, size: 96, at: 0.4 },
     { type: 'text', text: '答えてくれる読書アプリ', y: 580, size: 84, at: 0.8 },
     { type: 'art', name: 'personBook', x: 400, y: 760, w: 260, at: 1.2, dur: 1.4 },
+  ],
+};
+
+// 本物のアプリの画面を 1 場面（2026-12-01 金魚の読み手「答えてくれる場面に実際の画面が無い＝本当にできるのか分からない」）。
+//   切り抜きは capture-shots.mjs がお試しモードから撮る（shots/*.png）。画面の下に「画面は見本です。…」を一緒に出す（shot の note）。
+const ANSWER_SHOT_SCENE = {
+  sec: 5.6,
+  say: '困った日に相談すると、自分のメモから、明日やることが返ってきます。',
+  items: [
+    { type: 'box', text: '困った日に相談すると', y: 280, size: 84, at: 0.1 },
+    { type: 'shot', name: 'consult-answer', x: 190, y: 470, w: 700, at: 0.5 },
   ],
 };
 
@@ -51,7 +63,7 @@ export const REELS = [
         items: [
           { type: 'box', text: '困ったときに', y: 290, size: 96, at: 0.1 },
           { type: 'text', text: '読んだ本が、出てこない。', y: 440, size: 76, at: 0.5 },
-          { type: 'art', name: 'problemForget', x: 200, y: 600, w: 680, at: 0.8, dur: 1.8 },
+          { type: 'art', name: 'problemForget', x: 200, y: 600, w: 680, at: 0.35, dur: 1.1 }, // 2026-12-01 金魚の読み手「最初の 5 秒、同じ絵がゆっくり描かれるだけ」→ 早く描き終える
         ],
       },
       {
@@ -87,6 +99,7 @@ export const REELS = [
           { type: 'sub', text: '線を引いた一行から、\n明日やることが 1 つ決まる。', y: 1220, at: 3.2 },
         ],
       },
+      ANSWER_SHOT_SCENE,
       {
         sec: 3.6,
         items: [
@@ -117,7 +130,7 @@ export const REELS = [
         items: [
           { type: 'text', text: '成長したい。でも', y: 290, size: 72, at: 0.1 },
           { type: 'box', text: '何から読む？', y: 400, size: 104, at: 0.4 },
-          { type: 'art', name: 'problemWhichBook', x: 200, y: 600, w: 680, at: 0.8, dur: 1.8 },
+          { type: 'art', name: 'problemWhichBook', x: 200, y: 600, w: 680, at: 0.35, dur: 1.1 }, // 2026-12-01 金魚の読み手「最初の 5 秒、同じ絵がゆっくり描かれるだけ」→ 早く描き終える
         ],
       },
       DEFINE_SCENE,
@@ -175,7 +188,7 @@ export const REELS = [
         items: [
           { type: 'text', text: '読まなきゃ、と思いながら', y: 290, size: 68, at: 0.1 },
           { type: 'box', text: 'スマホで 1 日終了', y: 400, size: 96, at: 0.4 },
-          { type: 'art', name: 'problemPhone', x: 200, y: 600, w: 680, at: 0.8, dur: 1.8 },
+          { type: 'art', name: 'problemPhone', x: 200, y: 600, w: 680, at: 0.35, dur: 1.1 }, // 2026-12-01 金魚の読み手「最初の 5 秒、同じ絵がゆっくり描かれるだけ」→ 早く描き終える
         ],
       },
       DEFINE_SCENE,
@@ -186,7 +199,7 @@ export const REELS = [
           { type: 'box', text: '「読む」', y: 420, size: 104, at: 0.4 },
           { type: 'art', name: 'clock', x: 90, y: 700, w: 330, at: 0.9, dur: 1.2 },
           { type: 'art', name: 'bookOpen', x: 500, y: 780, w: 380, at: 1.8, dur: 1.0 },
-          { type: 'sub', text: '時間を決めて、\n表紙と残り時間だけの画面で読む。', y: 1230, at: 2.8 },
+          { type: 'sub', text: '時間を決めて、表紙と\n残り時間だけの画面で読む。', y: 1230, at: 2.8 },
         ],
       },
       {
@@ -228,7 +241,7 @@ export const REELS = [
         items: [
           { type: 'text', text: '線を引いたのに', y: 290, size: 72, at: 0.1 },
           { type: 'box', text: '覚えていない', y: 400, size: 104, at: 0.4 },
-          { type: 'art', name: 'problemForget', x: 200, y: 600, w: 680, at: 0.8, dur: 1.8 },
+          { type: 'art', name: 'problemForget', x: 200, y: 600, w: 680, at: 0.35, dur: 1.1 }, // 2026-12-01 金魚の読み手「最初の 5 秒、同じ絵がゆっくり描かれるだけ」→ 早く描き終える
         ],
       },
       DEFINE_SCENE,
@@ -252,6 +265,7 @@ export const REELS = [
           { type: 'art', name: 'talk', x: 330, y: 760, w: 420, at: 1.4, dur: 1.2 },
         ],
       },
+      ANSWER_SHOT_SCENE,
       {
         sec: 3.6,
         items: [
@@ -288,7 +302,7 @@ export const REELS = [
         items: [
           { type: 'tabs', label: '変わらない人の特徴 3選', active: 1 },
           { type: 'box', text: '読んで終わり', y: 400, size: 112, at: 0.15 },
-          { type: 'text', text: 'になっている。', y: 560, size: 84, at: 0.6 },
+          { type: 'text', text: 'になっている。', y: 580, size: 84, at: 0.6 },
           { type: 'art', name: 'bookOpen', x: 64, y: 850, w: 346, at: 1.0, dur: 1.0 },
           { type: 'art', name: 'arrow', x: 425, y: 920, w: 160, at: 1.9, dur: 0.6 },
           { type: 'art', name: 'shelf', x: 600, y: 800, w: 340, at: 2.4, dur: 1.2 },
@@ -300,7 +314,7 @@ export const REELS = [
         items: [
           { type: 'tabs', label: '変わらない人の特徴 3選', active: 2 },
           { type: 'box', text: '線を引くだけ', y: 400, size: 112, at: 0.15 },
-          { type: 'text', text: 'で、自分の言葉がない。', y: 560, size: 84, at: 0.6 },
+          { type: 'text', text: 'で、自分の言葉がない。', y: 580, size: 84, at: 0.6 },
           { type: 'art', name: 'pageHighlight', x: 90, y: 760, w: 330, at: 1.0, dur: 1.2 },
           { type: 'art', name: 'memoEmpty', x: 580, y: 800, w: 300, at: 2.0, dur: 1.0 },
           { type: 'sub', text: '引いた線は、\nあとで読み返さない。', y: 1230, at: 3.2 },
@@ -311,7 +325,7 @@ export const REELS = [
         items: [
           { type: 'tabs', label: '変わらない人の特徴 3選', active: 3 },
           { type: 'box', text: '困ったときに', y: 400, size: 112, at: 0.15 },
-          { type: 'text', text: '読んだ本を思い出せない。', y: 560, size: 84, at: 0.6 },
+          { type: 'text', text: '読んだ本を思い出せない。', y: 580, size: 84, at: 0.6 },
           { type: 'art', name: 'personThink', x: 110, y: 740, w: 250, at: 1.0, dur: 1.4 },
           { type: 'art', name: 'booksFaded', x: 450, y: 900, w: 440, at: 2.0, dur: 1.2 },
           { type: 'sub', text: 'せっかく読んだのに、\n手元に残っていない。', y: 1250, at: 3.2 },

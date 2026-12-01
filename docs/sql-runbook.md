@@ -159,4 +159,4 @@ on conflict (user_id) do nothing;
 1. 新しい `supabase_*.sql` は何度流しても壊れない形で書く（`if not exists`・`drop policy if exists` → `create policy`・`create or replace function`・制約は名前で有無を確かめてから足す）
 2. `scripts/sql-bundle.mjs` の `ORDER`（依存の順の位置）か `EXCLUDED` に入れる
 3. `node scripts/sql-bundle.mjs` で `supabase_all_in_order.sql` を作り直してコミット（古いままだとテストが落ちる）
-4. CLAUDE.md の「SQL マイグレーション」の表に 1 行足す
+4. `docs/sql-migrations.md` の表に 1 行足す（2026-12-01 に CLAUDE.md から移した）

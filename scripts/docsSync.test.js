@@ -5,13 +5,14 @@ import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 
 const ROOT = process.cwd();
-const claudeMd = readFileSync(join(ROOT, 'CLAUDE.md'), 'utf8');
+// SQL の一覧は 2026-12-01 に CLAUDE.md から docs/sql-migrations.md へ移した。
+const sqlMigrationsMd = readFileSync(join(ROOT, 'docs', 'sql-migrations.md'), 'utf8');
 
 describe('文書の同期', () => {
-  it('ルートの supabase_*.sql は全部 CLAUDE.md の表にある', () => {
+  it('ルートの supabase_*.sql は全部 docs/sql-migrations.md の表にある', () => {
     const files = readdirSync(ROOT).filter((f) => /^supabase_.*\.sql$/.test(f) && f !== 'supabase_all_in_order.sql');
-    const missing = files.filter((f) => !claudeMd.includes(`\`${f}\``));
-    expect(missing, 'CLAUDE.md の「SQL マイグレーション」の表に 1 行足す').toEqual([]);
+    const missing = files.filter((f) => !sqlMigrationsMd.includes(`\`${f}\``));
+    expect(missing, 'docs/sql-migrations.md の表に 1 行足す').toEqual([]);
   });
   it('.claude/skills の SKILL.md は name と description を持つ', () => {
     const dir = join(ROOT, '.claude', 'skills');

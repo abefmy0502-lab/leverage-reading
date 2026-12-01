@@ -51,7 +51,7 @@ if (screen.length) {
 }
 if (concept.length) tryRun(['scripts/marketing/explainer/render-explainer.mjs', ...concept], '概念の動画');
 // 効果音（Earshot が入っていれば・無ければ何もしない＝npm run mkt:sfx -- --setup で入れる）
-if (concept.length) tryRun(['scripts/marketing/sfx.mjs', out], '効果音');
+tryRun(['scripts/marketing/sfx.mjs', out], '効果音'); // 説明の動画（箱・絵・画面）と画面の動画（押した所）の両方
 if (withVoice) run(['scripts/marketing/voice.mjs', out, ...engineArgs]);
 if (failedSteps.length) {
   console.error(`\n✗ 一部が作れませんでした（${failedSteps.join('・')}）。上の「✗ 名前」の動画だけ作り直す: caffeinate -i npm run mkt:videos -- <名前> <名前>`);

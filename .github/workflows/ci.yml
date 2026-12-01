@@ -1,10 +1,13 @@
 # 🧪 CI（2026-10-22・開発のレバレッジ）: どのブランチへ push しても、テストとビルドと SQL のまとめを確かめる。
-# main への配信（deploy.yml）は別。ここが赤いうちは main に入れない（Claude のセッションも人も同じ基準）。
+# ここが赤いうちは main に入れない（Claude のセッションも人も同じ基準）。
+#
+# 2026-12-01: main への push も見る。ただし deploy.yml が走る push（文書だけではない変更）は、deploy.yml の test ジョブが
+# 同じテストとビルドを配信の前に回すので、ここでは二重に回さない。文書だけの push（deploy.yml が走らない）はここで回す
+# （scripts/docsSync.test.js が文書とコードの食い違いを見つけるため）。
 name: CI
 
 on:
-  push:
-    branches-ignore: [main]
+  push: {}
   pull_request: {}
   workflow_dispatch: {}
 
@@ -18,12 +21,40 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+
+      # main への push で、deploy.yml の paths-ignore（company/・docs/・*.md・marketing-out/）に当たらないファイルがあれば
+      # deploy.yml が回すので、ここは止める。分からないとき（初めての push・前の commit が取れない）は回す。
+      - name: 回すかどうか（main は deploy.yml と二重に回さない）
+        id: scope
+        env:
+          EVENT: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+        run: |
+          run=true
+          if [ "$EVENT" = "push" ] && [ "$REF" = "refs/heads/main" ] && [ -n "$BEFORE" ] && [ "$BEFORE" != "0000000000000000000000000000000000000000" ]; then
+            if git fetch --no-tags --depth=1 origin "$BEFORE" 2>/dev/null; then
+              changed=$(git diff --name-only "$BEFORE" "$AFTER" || true)
+              code=$(printf '%s\n' "$changed" | grep -vE '^(company/|docs/|marketing-out/)|\.md$' | grep -v '^$' || true)
+              if [ -n "$code" ]; then
+                run=false
+                echo "deploy.yml の test ジョブが同じテストを回すので、ここでは回しません。"
+              fi
+            fi
+          fi
+          echo "run=$run" >> "$GITHUB_OUTPUT"
+
       - uses: actions/setup-node@v4
+        if: steps.scope.outputs.run == 'true'
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
       - run: npm ci
+        if: steps.scope.outputs.run == 'true'
       - name: テスト（vitest・SQL のまとめ・文書の同期も含む）
+        if: steps.scope.outputs.run == 'true'
         run: npx vitest run
       - name: ビルド
+        if: steps.scope.outputs.run == 'true'
         run: npm run build

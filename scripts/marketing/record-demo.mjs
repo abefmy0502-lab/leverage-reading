@@ -239,6 +239,7 @@ async function recordOne(browser, s) {
   page.on('pageerror', (e) => errors.push(e.message));
   const app = page.frameLocator('#ph');
   const marks = [];
+  const taps = []; // 押した時刻（録画の時計・効果音の「カチッ」を置く・2026-12-01）
   const cuts = []; // 仕上げで切る区間（いまは空。読み込みが重いと録画と時計がずれるので、待ち時間は切らずに fastForward などで作らない）
   // 声の作り置き（mkt:voice -- --prepare）があれば、前の声が読み終わるまで次の字幕に進まない（声と字幕をそろえる）。
   const vIdx = readIndex();
@@ -271,6 +272,7 @@ async function recordOne(browser, s) {
   const tapMark = async (locator) => {
     const box = await locator.boundingBox().catch(() => null);
     if (!box) return;
+    taps.push(Math.round((now() + 0.18) * 1000) / 1000); // 印を出してから 0.18 秒あとに押す（下の waitForTimeout(180)）
     await page.evaluate(({ x, y }) => {
       const d = document.createElement('div');
       d.className = 'tap'; d.style.left = `${x}px`; d.style.top = `${y}px`;
@@ -404,7 +406,7 @@ async function recordOne(browser, s) {
   rmSync(videoDir, { recursive: true, force: true });
   const meta = {
     name: s.name, title: openingTitle(s), titleSec: TITLE_SEC, url: s.url || '/', plain, theme: theme || s.theme || 'light',
-    trimStart, duration: end, cues: marksToCues(marks, end), cuts, endAt, endLine: END_LINE,
+    trimStart, duration: end, cues: marksToCues(marks, end), cuts, endAt, endLine: END_LINE, taps,
     sampleNote: SAMPLE_NOTE, redacted: Object.keys(AUTHOR_REDACT).length,
     recordedAt: new Date().toISOString(), base: BASE, failed, pageErrors: errors.slice(0, 5),
   };

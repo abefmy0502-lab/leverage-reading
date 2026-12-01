@@ -31,8 +31,12 @@
 |---|---|---|
 | **CI** | どのブランチへ push しても テスト（2,000 本超）→ ビルド。赤いうちは main に入れない | `.github/workflows/ci.yml` |
 | **配信** | main への push で Vercel に本番配信 | `.github/workflows/deploy.yml` |
-| **文書の同期のテスト** | `supabase_*.sql` が CLAUDE.md の表に無い・SKILL.md の形が違う・`mkt:*` が手順書に無い、で赤 | `scripts/docsSync.test.js`・`scripts/sqlBundle.test.js` |
+| **文書の同期のテスト** | `supabase_*.sql` が `docs/sql-migrations.md` の表に無い・SKILL.md の形が違う・`mkt:*` が手順書に無い、で赤 | `scripts/docsSync.test.js`・`scripts/sqlBundle.test.js` |
 | **編集のあとの一言** | Claude がファイルを触るたびに「次の一手」を 1 行（SQL → まとめを作り直す／画面 → 撮って採点／AI → 同意の送り先 …） | `.claude/settings.json` → `scripts/hooks/post-edit.mjs` |
+| **編集のあとのテストと言葉の点検**（2026-12-01） | 触ったファイルの隣のテストだけを走らせて ✓/✗ を 1 行・画面の文に使わない言葉（`src/lib/glossaryNg.js`）があれば行番号 | `scripts/hooks/post-edit.mjs --test`・`scripts/hooks/glossaryScan.mjs` |
+| **作り直すファイルを手で直させない**（2026-12-01） | `supabase_all_in_order.sql`・`package-lock.json`・`public/guide/**` への直接の編集を止め、作り直す命令を言う。`git add -A` のとき、根っこに画像・動画が散らかっていれば知らせる | `scripts/hooks/pre-tool-guard.mjs` |
+| **テストが通らないと本番に出ない**（2026-12-01） | `deploy.yml` の `test`（`npx vitest run`＋ビルド）が通ってから Vercel へ。CI は main も（Node 22） | `.github/workflows/deploy.yml`・`ci.yml` |
+| **セキュリティの点検役**（2026-12-01） | `api/`・`supabase_*.sql`・`src/lib/ai*.js` を変えたら、出す前に `security-reviewer` が CLAUDE.md の点検表で読む（`/ship` の 3.5） | `.claude/agents/security-reviewer.md` |
 | **土曜の投稿キット** | 毎週土曜 05:47 JST に新しいセッションが `/mkt-week` を回し、`company/weekly/<日付>.md` を `claude/weekly-posts` ブランチへ push して通知 | スケジュールされたタスク「土曜の投稿キット」（2026-10-22 に作成済み・最初の回は 2026-10-24（土）。claude.ai/code の「スケジュールされたタスク」で止める・直す。作り直すときの頼み方は `.claude/skills/mkt-week/SKILL.md` の末尾） |
 | **ui-critic** | 画面の採点（16/20 で合格）。実装した本人の目だけで合格にしない | `.claude/agents/ui-critic.md` |
 | **note チーム** | 企画 → 市場 → 構成 → 執筆 → 販売設計 → 管理の 7 役 | `.claude/agents/note-*.md`・`company/note/board.md` |

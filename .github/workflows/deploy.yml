@@ -4,6 +4,7 @@
 # push で自動デプロイができなくなった。そこで GitHub App に依存せず、
 # 「GitHub Actions（正常）＋ Vercel CLI（正常）＋ デプロイ用トークン」で
 # 本番反映を自動化する。main への push か、手動実行（workflow_dispatch）で走る。
+# 2026-12-01: 先に test ジョブ（npx vitest run・npm run build）を回し、落ちたら deploy は走らない（needs: test）。
 #
 # 必要な GitHub Secrets（Settings → Secrets and variables → Actions）:
 #   - VERCEL_TOKEN       : vercel.com/account/tokens で発行したトークン
@@ -31,7 +32,30 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # 🧪 テストが赤いうちは本番に出さない（2026-12-01 オーナー承認）。ci.yml と同じ中身を、配信の前に必ず回す。
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: テスト（vitest・SQL のまとめ・文書の同期も含む）
+        run: npx vitest run
+
+      - name: ビルド
+        run: npm run build
+
   deploy:
+    needs: test
     runs-on: ubuntu-latest
     env:
       VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
@@ -43,7 +67,7 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
 
       - name: Install Vercel CLI
         run: npm install -g vercel@latest

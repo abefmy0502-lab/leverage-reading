@@ -19,7 +19,8 @@ import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
-import { toSrt, keepSegments, cutCues } from './srt.mjs';
+import { toSrt, keepSegments, cutCues, mapTime } from './srt.mjs';
+import { screenCues } from './sfxCues.js';
 import { SAMPLE_NOTE } from './notes.mjs';
 
 export async function findFfmpeg() {
@@ -77,6 +78,9 @@ export async function finishVideo(dir) {
   ]);
   run(bin, ['-hide_banner', '-loglevel', 'error', '-y', '-ss', '1', '-i', out, '-frames:v', '1', '-q:v', '3', join(dir, 'cover.jpg')]);
   writeFileSync(join(dir, 'captions.srt'), toSrt(cutCues(cues, segments), 0));
+  // 効果音の置き場所（押した所に「カチッ」・最後のカードに鐘・npm run mkt:sfx が sfx.wav にする・2026-12-01）
+  const finalDur = segments.reduce((n, [a, b]) => n + (b - a), 0);
+  writeFileSync(join(dir, 'sfx.json'), JSON.stringify({ duration: finalDur, cues: screenCues({ taps: (meta.taps || []).map((t) => mapTime(t, segments)), endAt: meta.endAt != null ? mapTime(meta.endAt, segments) : null, duration: finalDur }) }, null, 2));
   return out;
 }
 

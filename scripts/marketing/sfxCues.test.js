@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { explainerCues, thinCues, placeCues } from './sfxCues.js';
+import { explainerCues, thinCues, placeCues, screenCues } from './sfxCues.js';
 
 const reel = { scenes: [
   { sec: 4, items: [{ type: 'text', at: 0.1 }, { type: 'box', at: 0.4 }, { type: 'art', at: 0.8, dur: 1.8 }] },
@@ -28,6 +28,11 @@ describe('効果音の置き場所', () => {
       { file: 'w1.wav', startMs: 870, gainDb: -13 },
       { file: 'w2.wav', startMs: 1870, gainDb: -13 },
       { file: 'h.wav', startMs: 3000, gainDb: -7 },
+    ]);
+  });
+  it('画面の動画: 押した所にカチッ・最後に鐘', () => {
+    expect(screenCues({ taps: [1, 1.1, 3, 40], endAt: 20, duration: 25 })).toEqual([
+      { t: 1, role: 'click' }, { t: 3, role: 'click' }, { t: 20.15, role: 'hit' },
     ]);
   });
 });

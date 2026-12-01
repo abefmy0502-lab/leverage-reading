@@ -3,20 +3,12 @@ import { RELEASES, RELEASE_RECORDS, visibleReleases, CURRENT_RELEASE_ID, WHERE_N
 import {
   decideWhatsNew, releasesNewerThan, sanitizeReleases, compareReleaseId, releaseHeading, groupReleasesByDay,
 } from './whatsNew';
+// GLOSSARY の「使わない表記」（CLAUDE.md の用語の正典）と画面の部品の名前。一覧は glossaryNg.js の 1 か所。
+import { NG_WORDS } from './glossaryNg';
 
 // 「新しくなったこと」は利用者が読む文（CLAUDE.md ルール 5）。どの項目にも
 // どこの・何が・これまで・これから・影響・意図 がそろい、GLOSSARY の使わない言い方・技術用語が入らないこと。
 const FIELDS = ['where', 'what', 'before', 'after', 'impact', 'intent'];
-
-// GLOSSARY の「使わない表記」（CLAUDE.md の用語の正典）。
-const NG_WORDS = [
-  'タイトル', 'ステータス', 'マイ読書脳', 'アクション', 'タスク', 'お試し', '無料トライアル', 'トライアル',
-  '想起', 'セットアップシート', '読書戦略書', '読書前', 'アドバイザー', 'ノート', 'チャット', 'クレジット',
-  'コイン', '3行に凝縮', '要約', '無料版', 'フリー', '早期割引', 'ローンチ価格', '先着', '通常価格', '定価',
-  'リマインド', 'ランダム表示', 'テーマレポート', '追加トークン',
-  // 画面の部品の名前（利用者には見た目で伝える・2026-10-05 ui-critic）。
-  'チップ', 'プルダウン', 'シートに', 'モーダル', 'トースト', 'ダイアログ', 'ポップアップ', 'バナー', 'セレクタ', 'トグル', 'タブバー', 'フォーム', 'ボタンで選',
-];
 
 // 技術用語・ファイル名。英字は製品名などの決まった語だけ。
 const ALLOWED_LATIN = new Set(['orime', 'AI', 'App', 'Store', 'Apple', 'ID', 'Claude', 'ChatGPT', 'Code', 'URL', 'Kindle', 'QR']);
