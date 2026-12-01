@@ -9,7 +9,14 @@ import { coreTitleOf } from '../../api/_bookRank.js';
 const DAY = 86400000;
 const clip = (s, n) => {
   const t = String(s ?? '').replace(/\s+/g, ' ').trim();
-  return [...t].length > n ? `${[...t].slice(0, n - 1).join('')}…` : t;
+  if ([...t].length <= n) return t;
+  const head = [...t].slice(0, n - 1).join('');
+  // 文の切れ目（。！？）か閉じ括弧が後ろ半分にあれば、そこで切る（開いた括弧のまま「「答…」で終わらない・2026-12-01 ui-critic）
+  const cut = Math.max(head.lastIndexOf('。'), head.lastIndexOf('！'), head.lastIndexOf('？'), head.lastIndexOf('」'));
+  if (cut >= Math.floor(n / 2)) return head.slice(0, cut + 1);
+  const open = head.lastIndexOf('「');
+  const trimmed = open > head.lastIndexOf('」') && open >= Math.floor(n / 2) ? head.slice(0, open) : head;
+  return `${trimmed}…`;
 };
 // 副題を落とした短い書名（「考え方 人生・仕事の結果が変わる」→「考え方」）。
 export function shortBookTitle(title, max = 24) {

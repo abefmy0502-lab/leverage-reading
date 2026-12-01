@@ -98,7 +98,8 @@ function monthKey(iso) {
 
 function monthLabel(key) {
   const [y, m] = key.split('-');
-  return `${y}年${parseInt(m, 10)}月`;
+  // 数の前後に空き（「6 か月前」「7 件」とそろえる・ロードマップのカレンダーと同じ形・2026-12-01 ui-critic）
+  return `${y} 年 ${parseInt(m, 10)} 月`;
 }
 
 const transformRow = (m) => {

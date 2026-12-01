@@ -43,6 +43,7 @@ ENTRIES[route ? 'static' : 'app']()
   });
 
 // 起動に失敗したときの最低限の画面（部品・トークンを読めない前提・端末の明暗に合わせた 2 色だけ）。
+// 英語のエラーと内部の URL は畳んだ「詳しい内容」の中だけ（見える文は日本語・2026-12-01 ui-critic・セキュリティの決まり）。
 // 「もう一度」は、古い控え（サービスワーカーとキャッシュ）を消してから再読み込みする。
 function showStartFailure(el, err) {
   if (!el) return;
@@ -52,9 +53,13 @@ function showStartFailure(el, err) {
   el.innerHTML = `
     <div role="alert" style="max-width:480px;margin:0 auto;padding:48px 16px;font:15px/1.6 -apple-system,BlinkMacSystemFont,'Hiragino Sans',sans-serif;color:${dark ? '#f1ece4' : '#2a2520'}">
       <p style="margin:0 0 8px;font-size:17px;font-weight:600">アプリを起動できませんでした。</p>
-      <p style="margin:0 0 16px;font-size:13px;opacity:.75;word-break:break-all">${esc(detail)}</p>
+      <p style="margin:0 0 16px;font-size:15px;opacity:.8">通信の状態を確かめて、もう一度お試しください。</p>
       <button type="button" id="orime-start-retry" style="min-height:48px;padding:0 24px;border-radius:12px;border:1px solid currentColor;background:transparent;color:inherit;font:inherit;font-weight:600">もう一度</button>
-      <p style="margin:16px 0 0;font-size:13px;opacity:.75">直らないときは、この画面の文字をそのまま伝えてください。</p>
+      <details style="margin:16px 0 0;font-size:13px;opacity:.75">
+        <summary style="cursor:pointer;min-height:44px;display:flex;align-items:center">詳しい内容（問い合わせのとき）</summary>
+        <p style="margin:4px 0 0;word-break:break-all">${esc(detail)}</p>
+        <p style="margin:8px 0 0">直らないときは、この文字をそのまま伝えてください。</p>
+      </details>
     </div>`;
   const btn = document.getElementById('orime-start-retry');
   if (btn) btn.addEventListener('click', async () => {

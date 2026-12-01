@@ -43,10 +43,11 @@ const source = { display: 'block', fontSize: 'var(--text-meta)', color: 'var(--t
 const quoteBox = { display: 'flex', flexDirection: 'column', gap: 'var(--space-3)', paddingLeft: 'var(--space-3)', borderLeft: '2px solid var(--separator)' };
 const subHead = { margin: 0, fontSize: 'var(--text-sub)', fontWeight: 600, color: 'var(--text)', lineHeight: 1.5, wordBreak: 'keep-all', overflowWrap: 'anywhere' };
 const linkTight = { ...btnLink, marginLeft: 'calc(-1 * var(--space-1))' };
-const edgeMeta = (count, tags) => [
+// 「…」は語の途中で割らない（keep-all の note で描き、文節で折り返す）。「ほか 1」は何が 1 か読めないので「ほか 1 つ」（2026-12-01 ui-critic）。
+const edgeMeta = (count, tags) => withPhraseBreaks([
   count ? `似たメモ ${count} 組` : '',
-  tags.length ? `同じタグ「${tags[0]}」${tags.length > 1 ? ` ほか ${tags.length - 1}` : ''}` : '',
-].filter(Boolean).join(' · ');
+  tags.length ? `同じタグ「${tags[0]}」${tags.length > 1 ? ` ほか ${tags.length - 1} つ` : ''}` : '',
+].filter(Boolean).join(' · '));
 
 function useReducedMotion() {
   const [reduce, setReduce] = useState(() => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);

@@ -5,7 +5,7 @@
 // そのまま映すだけ。ヒートマップも「足あと」であって streak ではない）。
 //
 //   1. 読書 → メモ → 行動 : 読んだ本・残したメモ・実行した行動（累計。各数字からその一覧へ）
-//   1a. やってみたこと : 完了した行動 → ふりかえり → 本（2026-10-21・lib/triedActions.js・完了した行動があるときだけ）
+//   1a. 実行した行動（旧 やってみたこと） : 完了した行動 → ふりかえり → 本（2026-10-21・lib/triedActions.js・完了した行動があるときだけ）
 //   1b. 読書の時間   : 集中モードで測った時間（2026-10-10・記録があるときだけ・components/ReadingTimeCard.jsx）
 //   2. 読書の足あと   : 直近16週のアクティビティ・ヒートマップ（メモ+読了+集中モードで読んだ日）
 //   3. 月別の読了     : 直近 6 ヶ月の読了数のバー
@@ -520,7 +520,7 @@ function Heatmap({ dateStrings, weeks = 16, title = '' }) {
 //   onShowMemos()       … 振り返り「メモ」サブタブへ
 //   onShowActions()     … 振り返り「行動」サブタブへ
 //   （onOpenBook / onFilterTag / onSearchAuthor は旧区画用。呼び出し側の互換のため受け取るだけ）
-// 🎯 やってみたこと（lib/triedActions.js）。ふりかえりは明朝で（自分の言葉＝読む文章）。数字・%・連続日数は出さない。
+// 🎯 実行した行動（旧 やってみたこと・lib/triedActions.js）。ふりかえりは明朝で（自分の言葉＝読む文章）。数字・%・連続日数は出さない。
 // onConsult(action): その結果を相談する（下書きを入れて相談を開く・送らない）。積み重ね → 相談 の輪を記録からも回す（2026-10-21 ui-critic）。
 function TriedCard({ books, onOpenBook, onShowActions, onConsult = null }) {
   const { allActions } = useAllActions(books);
@@ -769,7 +769,7 @@ export default function ReadingRecord({
         )}
       </section>
 
-      {/* 🎯 やってみたこと（2026-10-21・完了した行動があるときだけ）: 行動 → ふりかえり → 本。押すとその本。 */}
+      {/* 🎯 実行した行動（旧 やってみたこと・2026-10-21・完了した行動があるときだけ）: 行動 → ふりかえり → 本。押すとその本。 */}
       <TriedCard books={books} onOpenBook={onOpenBook} onShowActions={onShowActions} onConsult={onConsultAction} />
 
       {/* ⏱ 読書の時間（2026-10-10・記録が 1 回も無ければ出さない＝データの無い区画は出さない）。 */}
