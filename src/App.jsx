@@ -6398,7 +6398,7 @@ function AuthedApp() {
             {/* 📚 図書館で借りる（カーリル・2026-12-01 オーナー「本を買うためにお金を使うのはやめよう」）: 買う前に、近くの図書館に
                 あるか・借りられるか。サーバーに鍵が無い・ISBN の無い本は出さない（LibraryAvailability）。 */}
             {current.status === 'want' && (
-              <LibraryAvailability key={current.id} book={current} user={user} style={{ marginBottom: 'var(--space-4)' }} />
+              <LibraryAvailability key={current.id} book={current} user={user} />
             )}
             {current.status === 'want' && (
               <BookStoreLinks book={current} variant="cta" buy />

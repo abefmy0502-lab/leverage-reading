@@ -10,13 +10,13 @@ describe('近くの図書館（カーリル）', () => {
     expect(summarizeSystem({ status: 'ok', libs: [] }).label).toBe('この図書館にはありません');
     expect(summarizeSystem({ status: 'ok', libs: [{ name: '中央', state: '蔵書なし' }] }).tone).toBe('none');
     expect(summarizeSystem({ status: 'running' }).tone).toBe('running');
-    expect(summarizeSystem({ status: 'error' }).label).toBe('調べられませんでした');
+    expect(summarizeSystem({ status: 'error' }).label).toBe('図書館の返事が届きませんでした');
   });
   it('図書館の名前を短く', () => {
-    expect(shortLibraryName('東京都世田谷区')).toBe('世田谷区');
-    expect(shortLibraryName('神奈川県横浜市')).toBe('横浜市');
+    expect(shortLibraryName('東京都世田谷区')).toBe('世田谷区の図書館');
+    expect(shortLibraryName('神奈川県横浜市')).toBe('横浜市の図書館');
     expect(shortLibraryName('東京都立図書館')).toBe('東京都立図書館');
-    expect(shortLibraryName('北海道札幌市')).toBe('札幌市');
+    expect(shortLibraryName('北海道札幌市')).toBe('札幌市の図書館');
   });
   it('調べ終わるまで session で聞き直す（途中の答えも渡す）', async () => {
     const asked = [];

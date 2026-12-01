@@ -5,10 +5,10 @@ import { useEffect, useRef, useState } from 'react';
 import { ExternalLink, Library } from 'lucide-react';
 import { SkeletonBlock } from './Skeleton';
 import LibraryPickerSheet from './LibraryPickerSheet';
-import { btnGhost, btnLinkQuiet, groupTitle } from '../styles/ui';
+import { btnGhost, btnLink, btnLinkQuiet, groupTitle } from '../styles/ui';
 import {
   libraryConfigured, readLibraries, saveLibraries, checkLibraries, summarizeSystem, shortLibraryName,
-  LIBRARIES_CHANGED_EVENT, CALIL_URL,
+  LIBRARIES_CHANGED_EVENT, CALIL_URL, TIMEOUT_LABEL,
 } from '../lib/library';
 import { track } from '../lib/analytics';
 
@@ -22,6 +22,15 @@ const MEMO_MS = 10 * 60 * 1000;
 
 const TONE_COLOR = { ok: 'var(--success)', inside: 'var(--text)', wait: 'var(--text)', closed: 'var(--text-2)', none: 'var(--text-2)', error: 'var(--text-2)', running: 'var(--text-2)' };
 const metaText = { fontSize: 'var(--text-meta)', color: 'var(--text-2)', margin: 0 };
+// データの出どころ（カーリル）の表示。押せる高さ 44・本文の色（出どころは操作ではないので栗色にしない）。シートと共通。
+export function CalilCredit({ style }) {
+  return (
+    <a href={CALIL_URL} target="_blank" rel="noopener noreferrer" aria-label="図書館の情報：カーリル（外部リンク）"
+      style={{ ...metaText, display: 'inline-flex', alignItems: 'center', minHeight: 'var(--tap-min)', textDecoration: 'none', ...style }}>
+      図書館の情報：<span style={{ textDecoration: 'underline' }}>カーリル</span>
+    </a>
+  );
+}
 
 export default function LibraryAvailability({ book, user, style }) {
   const isbn = cleanIsbn(book?.isbn);
@@ -83,6 +92,8 @@ export default function LibraryAvailability({ book, user, style }) {
     );
   }
 
+  const needRetry = failed || (finished && !!results?.some((x) => x.status !== 'ok'));
+  const allNone = finished && !failed && !!results?.length && results.every((x) => x.status === 'ok' && summarizeSystem(x).tone === 'none');
   return (
     <section aria-label="図書館で借りる" style={style}>
       <h3 style={{ ...groupTitle, marginBottom: 'var(--space-2)' }}>図書館で借りる</h3>
@@ -91,7 +102,7 @@ export default function LibraryAvailability({ book, user, style }) {
           const r = results?.find((x) => x.systemid === l.systemid);
           let sum = failed ? summarizeSystem({ status: 'error' }) : r ? summarizeSystem(r) : null;
           // 決まった回数まで聞き直しても調べ終わらなかった図書館
-          if (finished && (!sum || sum.tone === 'running')) sum = { tone: 'error', label: '調べきれませんでした', libs: [] };
+          if (finished && (!sum || sum.tone === 'running')) sum = { tone: 'error', label: TIMEOUT_LABEL, libs: [] };
           const label = sum?.label;
           // サーバーでも絞っているが、端末でも https/http だけ（javascript: などを href に入れない）
           const safeUrl = /^https?:\/\//i.test(String(r?.reserveUrl || '')) ? r.reserveUrl : '';
@@ -105,14 +116,14 @@ export default function LibraryAvailability({ book, user, style }) {
                     {label}
                   </p>
                 ) : (
-                  <SkeletonBlock width={`${8 + (i % 2) * 3}em`} height="1.2em" style={{ marginTop: 'var(--space-1)' }} />
+                  <SkeletonBlock width={`${8 + (i % 2) * 3}em`} height="1.2em" style={{ marginTop: 'var(--space-1)', background: 'var(--fill)' }} />
                 )}
                 {sum?.libs?.length > 0 && <p style={{ ...metaText, wordBreak: 'keep-all', overflowWrap: 'anywhere' }}>{sum.libs.join('・')}</p>}
               </div>
               {link && (
                 <a href={link} target="_blank" rel="noopener noreferrer" onClick={() => track('library_reserve', {})}
                   aria-label={`${shortLibraryName(l.name, l.pref)}の図書館のページで予約する（外部リンク）`}
-                  style={{ ...btnLinkQuiet, color: 'var(--accent)', display: 'inline-flex', alignItems: 'center', gap: 'var(--space-1)', textDecoration: 'none', whiteSpace: 'nowrap', flexShrink: 0 }}>
+                  style={{ ...btnLink, display: 'inline-flex', alignItems: 'center', gap: 'var(--space-1)', textDecoration: 'none', whiteSpace: 'nowrap', flexShrink: 0, marginRight: 'calc(-1 * var(--space-1))' }}>
                   予約<ExternalLink size="1em" aria-hidden="true" />
                 </a>
               )}
@@ -120,15 +131,13 @@ export default function LibraryAvailability({ book, user, style }) {
           );
         })}
       </div>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 'var(--space-2)' }}>
+      {/* 下の行: つながらない・調べきれなかったときは「もう一度」が次の一歩（栗色・先頭）。どの図書館にも無いときは「図書館を変える」が次の一歩。 */}
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 'var(--space-2)', minHeight: 'var(--tap-min)' }}>
         <div style={{ display: 'flex', gap: 'var(--space-3)', marginLeft: 'calc(-1 * var(--space-1))' }}>
-          <button type="button" onClick={() => { track('library_open', { from: 'change' }); setPicking(true); }} style={btnLinkQuiet}>図書館を変える</button>
-          {(failed || (finished && results?.some((x) => x.status !== 'ok'))) && <button type="button" onClick={() => setRetry((n) => n + 1)} style={btnLinkQuiet}>もう一度</button>}
+          {needRetry && <button type="button" onClick={() => setRetry((n) => n + 1)} style={btnLink}>もう一度</button>}
+          <button type="button" onClick={() => { track('library_open', { from: 'change' }); setPicking(true); }} style={!needRetry && allNone ? btnLink : btnLinkQuiet}>図書館を変える</button>
         </div>
-        <p style={metaText}>
-          {'図書館の情報：'}
-          <a href={CALIL_URL} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--text-2)' }}>カーリル</a>
-        </p>
+        <CalilCredit />
       </div>
       {sheet}
     </section>

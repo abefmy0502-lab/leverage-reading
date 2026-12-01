@@ -575,7 +575,7 @@ const SCREENS = [
   { name: 'library-set', url: '/?libraries=set', steps: [{ css: 'button:has-text("すべての本")' }, { css: '.lvg-page button:has-text("チーズはどこへ消えた")' }, { waitFor: 'text=借りられます', timeout: 15000 }, { scrollTo: 'section[aria-label="図書館で借りる"]' }] },
   { name: 'library-loading', url: '/?libraries=set&library=slow', steps: [{ css: 'button:has-text("すべての本")' }, { css: '.lvg-page button:has-text("チーズはどこへ消えた")', settle: 800 }, { scrollTo: 'section[aria-label="図書館で借りる"]' }] },
   { name: 'library-none', url: '/?libraries=set&library=none', steps: [{ css: 'button:has-text("すべての本")' }, { css: '.lvg-page button:has-text("チーズはどこへ消えた")' }, { waitFor: 'text=この図書館にはありません', timeout: 15000 }, { scrollTo: 'section[aria-label="図書館で借りる"]' }] },
-  { name: 'library-fail', url: '/?libraries=set&library=fail', steps: [{ css: 'button:has-text("すべての本")' }, { css: '.lvg-page button:has-text("チーズはどこへ消えた")' }, { waitFor: 'text=調べられませんでした', timeout: 15000 }, { scrollTo: 'section[aria-label="図書館で借りる"]' }] },
+  { name: 'library-fail', url: '/?libraries=set&library=fail', steps: [{ css: 'button:has-text("すべての本")' }, { css: '.lvg-page button:has-text("チーズはどこへ消えた")' }, { waitFor: 'text=図書館の返事が届きませんでした', timeout: 15000 }, { scrollTo: 'section[aria-label="図書館で借りる"]' }] },
   { name: 'library-picker', url: '/?libraries=set', steps: [{ css: 'button:has-text("すべての本")' }, { css: '.lvg-page button:has-text("チーズはどこへ消えた")' }, { css: 'button:has-text("図書館を変える")' }, { waitFor: '[role=checkbox]', timeout: 10000 }] },
   { name: 'book-detail-want-about-open', url: '/', steps: [{ css: 'button:has-text("すべての本")' }, { css: '.lvg-page button:has-text("チーズはどこへ消えた")' }, { css: 'button:has-text("続きを読む")' }] },
   // 積読で課題・仮説があるときは畳む見出し（主ボタン「読書を開始する」を最初の画面に残す）。開いたところ

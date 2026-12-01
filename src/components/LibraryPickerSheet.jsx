@@ -8,7 +8,8 @@ import ErrorMessage from './ErrorMessage';
 import { SkeletonBlock } from './Skeleton';
 import { withPhraseBreaks } from './TightBubble';
 import { btnPrimary, btnPrimaryOff, input, groupTitle } from '../styles/ui';
-import { fetchLibrarySystems, LIBRARIES_MAX, shortLibraryName, CALIL_URL } from '../lib/library';
+import { fetchLibrarySystems, LIBRARIES_MAX, shortLibraryName } from '../lib/library';
+import { CalilCredit } from './LibraryAvailability';
 
 const PREFS = ['北海道', '青森県', '岩手県', '宮城県', '秋田県', '山形県', '福島県', '茨城県', '栃木県', '群馬県', '埼玉県', '千葉県', '東京都', '神奈川県',
   '新潟県', '富山県', '石川県', '福井県', '山梨県', '長野県', '岐阜県', '静岡県', '愛知県', '三重県', '滋賀県', '京都府', '大阪府', '兵庫県', '奈良県', '和歌山県',
@@ -118,7 +119,7 @@ export default function LibraryPickerSheet({ initial = [], onSave, onClose }) {
                 return (
                   <button key={s.systemid} type="button" role="checkbox" aria-checked={on} aria-disabled={off || undefined} onClick={() => toggle(s)} style={{ ...row(on), ...(off ? { color: 'var(--text-3)', cursor: 'default' } : null) }}>
                     <span style={{ flex: 1, minWidth: 0 }}>
-                      <span style={{ display: 'block', fontSize: 'var(--text-body)', fontWeight: on ? 600 : 400, wordBreak: 'keep-all', overflowWrap: 'anywhere' }}>{shortLibraryName(s.name, pref)}</span>
+                      <span style={{ display: 'block', fontSize: 'var(--text-body)', fontWeight: on ? 600 : 400, wordBreak: 'keep-all', overflowWrap: 'anywhere' }}>{shortLibraryName(s.name, pref, { suffix: false })}</span>
                       <span style={metaText}>{`${s.libs} 館`}</span>
                     </span>
                     {on && <Check size="1.2em" aria-hidden="true" style={{ color: 'var(--accent)', flexShrink: 0 }} />}
@@ -132,10 +133,7 @@ export default function LibraryPickerSheet({ initial = [], onSave, onClose }) {
         </>
       )}
 
-      <p style={{ ...metaText, marginTop: 'var(--space-6)' }}>
-        {'図書館の情報：'}
-        <a href={CALIL_URL} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--accent)' }}>カーリル</a>
-      </p>
+      <CalilCredit style={{ marginTop: 'var(--space-4)' }} />
     </BottomSheet>
   );
 }

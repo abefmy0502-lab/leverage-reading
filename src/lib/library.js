@@ -101,7 +101,7 @@ const CLOSED = new Set(['休館中']);
  *   libs: 借りられる館の名前（ok のとき・3 つまで）
  */
 export function summarizeSystem(sys) {
-  if (!sys || sys.status === 'error') return { tone: 'error', label: '調べられませんでした', libs: [] };
+  if (!sys || sys.status === 'error') return { tone: 'error', label: '図書館の返事が届きませんでした', libs: [] };
   if (sys.status === 'running') return { tone: 'running', label: '調べています', libs: [] };
   const libs = sys.libs || [];
   const ok = libs.filter((l) => AVAILABLE.has(l.state)).map((l) => l.name);
@@ -112,11 +112,13 @@ export function summarizeSystem(sys) {
   return { tone: 'none', label: 'この図書館にはありません', libs: [] };
 }
 
-/** 図書館の名前を短く（「東京都世田谷区」→「世田谷区」・都道府県立はそのまま） */
-export function shortLibraryName(name, pref = '') {
+/** 図書館の名前を短く（「東京都世田谷区」→「世田谷区の図書館」・名前に図書館があればそのまま＝どの行も図書館と分かる名前に） */
+//   suffix: false で「世田谷区」だけ（図書館を選ぶシートの一覧＝並んでいるのが図書館だと分かる所）
+export function shortLibraryName(name, pref = '', { suffix = true } = {}) {
   const n = String(name || '');
-  if (/[都道府県]立/.test(n)) return n;
+  if (/図書館|図書室|ライブラリ/.test(n)) return n;
   const p = pref || (n.match(/^(北海道|東京都|京都府|大阪府|.{2,3}県)/) || [])[0] || '';
-  const rest = p && n.startsWith(p) ? n.slice(p.length) : n;
-  return rest || n;
+  const rest = (p && n.startsWith(p) ? n.slice(p.length) : n) || n;
+  return suffix ? `${rest}の図書館` : rest;
 }
+export const TIMEOUT_LABEL = '図書館の返事が遅く、確かめきれませんでした';
