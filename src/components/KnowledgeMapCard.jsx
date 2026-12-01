@@ -8,6 +8,7 @@
 //   ・本を押すと、その本とつながる線だけが光り、ほかは沈む。下に重なる本（2 つのメモと「重ねて考える」）・同じ分野の本・「本を開く」。
 //   ・「育った順に見る」で、本が 1 冊ずつ空に増えていくのを、日付と書名つきで見直せる（いつでも止められる）。
 // AI は使わない（端末の中の計算・トークンを使わない・無料プランも）。%・順位は出さない。動きを減らす設定では動かさない。
+import PartialError from './PartialError';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Play, Square, ChevronRight } from 'lucide-react';
 import { MiniCover } from './BookCards';
@@ -94,6 +95,9 @@ function PairCovers({ a, b, size = 36 }) {
 // likely: 地図が出そうか（読書中・読了の本が 1 冊以上）。メモを読み込んでいる間だけ形を出すかどうかに使う。
 // onWriteMemo(book): メモの無い本を選んだときの「この本のメモを書く」
 // onOpenBook(book): 選んだ本の「本を開く」・onConsultBooks(question, bookIds): 「この 2 冊に相談する」（下書きを入れるだけ・送らない）
+// 読み込み中の表紙の形の点（7 冊ぶんの輪）
+const LOADING_RING = ringPositions(7);
+
 export default function KnowledgeMapCard({ books = [], likely = false, onWriteMemo = null, onOpenBook = null, onConsultBooks = null }) {
   const { user } = useAuth();
   const { rows, status, retry } = useAllMemoRows({ userId: user?.id || null, books, active: !!user?.id });
@@ -131,18 +135,36 @@ export default function KnowledgeMapCard({ books = [], likely = false, onWriteMe
     // 読めなかったときは黙って消さず、一部だけ失敗の 1 行（DESIGN §5・2026-12-01 ui-critic）
     if (status === 'error') {
       return (
-        <div role="status" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--space-2)', minHeight: 'var(--tap-min)' }}>
-          <p style={{ margin: 0, fontSize: 'var(--text-meta)', color: 'var(--text-2)' }}>知識の地図を読めませんでした</p>
-          <button type="button" onClick={retry} style={{ ...btnLink, flexShrink: 0, marginRight: 'calc(-1 * var(--space-1))' }}>もう一度</button>
-        </div>
+        <PartialError text="知識の地図を読めませんでした" onRetry={retry} />
       );
     }
     // 出来上がりと同じ形（カードの中に題の行と正方形の夜空）で待つ
     return (
+      // 本物と同じ組み立て（題の行 → 夜空に表紙の形の点 → 下の 1 行 → 凡例 → 2 冊の重なり）で待つ。
+      //   夜空は塗りつぶさず本物と同じ地のまま（重い塊にしない）・高さも本物と同じ（読み終えて下が押し下げられない・2026-12-01 ui-critic）。
       <div data-knowledge-map-loading="" role="status" aria-label="知識の地図を読み込み中" style={{ ...card, padding: 'var(--space-4)' }}>
-        <SkeletonBlock width="40%" height={20} radius="var(--radius)" />
-        <div style={{ width: '100%', maxWidth: 360, aspectRatio: '1 / 1', margin: 'var(--space-3) auto 0' }}>
-          <SkeletonBlock width="100%" height="100%" radius="var(--radius)" />
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', minHeight: 'var(--tap-min)' }}>
+          <SkeletonBlock width="30%" height={20} radius="var(--radius)" />
+          <SkeletonBlock width={96} height={16} radius="var(--radius)" />
+        </div>
+        <div className="kmap-stage" style={{ position: 'relative', width: '100%', aspectRatio: '1 / 1', maxHeight: 400, margin: 'var(--space-3) auto 0', borderRadius: 'var(--radius)', overflow: 'hidden' }}>
+          <div style={{ position: 'absolute', inset: 0, margin: '0 auto', maxWidth: 400 }}>
+            {LOADING_RING.map((q, i) => (
+              <SkeletonBlock key={i} width={32} height={46} radius="var(--radius-cover)" style={{ position: 'absolute', left: `${q.x * 100}%`, top: `${q.y * 100}%`, transform: 'translate(-50%, -50%)' }} />
+            ))}
+          </div>
+        </div>
+        <div style={{ marginTop: 'var(--space-2)', minHeight: 'var(--tap-min)', display: 'flex', alignItems: 'center' }}>
+          <SkeletonBlock width="70%" height={16} radius="var(--radius)" />
+        </div>
+        <SkeletonBlock width="45%" height={12} radius="var(--radius)" style={{ marginTop: 'var(--space-1)' }} />
+        <div style={{ marginTop: 'var(--space-6)', display: 'flex', alignItems: 'center', gap: 'var(--space-3)' }}>
+          <SkeletonBlock width={56} height={40} radius="var(--radius-cover)" style={{ flexShrink: 0 }} />
+          <SkeletonBlock width="50%" height={14} radius="var(--radius)" />
+        </div>
+        <div style={{ marginTop: 'var(--space-3)', display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
+          <SkeletonBlock width="90%" height={14} />
+          <SkeletonBlock width="75%" height={14} />
         </div>
       </div>
     );

@@ -216,9 +216,7 @@ const ASK_LABEL = 'あなたに聞きたいこと';
 // 問いの文字: ふつうは読む文字（--text-read）。文字が最大のとき、箱の幅に 1 行 10 字ほど入る大きさまで縮める
 //   （「報告が／遅れるのは、」のように 3 字で折り返していた・2026-10-10 ui-critic）。箱の幅は containerType で測る。
 const askQuestionSize = { fontSize: 'min(var(--text-read), 9.6cqi)' };
-// --fill の面（一歩・問いの箱）の上の骨組みは --separator の棒（ふつうの骨組みの色は --fill と同じ明るさで、暗い画面で見えなかった・
-// 2026-09-30 ui-critic）。光の流れは --separator ↔ --fill で残す。
-const skeletonOnFill = { background: 'linear-gradient(90deg, var(--separator) 0%, var(--fill) 50%, var(--separator) 100%)', backgroundSize: '200% 100%' };
+// 骨組みの色は .skeleton の既定（--separator ↔ --fill）で、--fill の面の上でも見える（2026-12-01 に既定へまとめた）。
 // 行動を決めた答えか（「心に残るもの」は行動ではない）。「行動を決める」のチップを出すかの判断に使う。
 const isActionAnswer = (p) => !!(p && p.action) && !/心に残る/.test(p.actionLabel || '');
 // 根拠の中の小さな見出し（DESIGN §5 groupTitle: 12/600/--text-2）。
@@ -2948,9 +2946,9 @@ export default function MyBookBrain({ onOpenBook, books = [], onAddAction, onBoo
               {/* その下の「読んできた本から」（小見出し＋枠つきのカード）も同じ形で待つ（2026-12-01 ui-critic） */}
               <SkeletonBlock width={128} height={18} radius="var(--radius)" style={{ margin: 'var(--space-6) 0 var(--space-2)' }} />
               <div style={{ border: '1px solid var(--separator)', borderRadius: 'var(--radius)', background: 'var(--surface)', padding: 'var(--space-4)', display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
-                <SkeletonBlock width="50%" height={14} style={skeletonOnFill} />
-                <SkeletonBlock width="90%" height={14} style={skeletonOnFill} />
-                <SkeletonBlock width="70%" height={14} style={skeletonOnFill} />
+                <SkeletonBlock width="50%" height={14} />
+                <SkeletonBlock width="90%" height={14} />
+                <SkeletonBlock width="70%" height={14} />
               </div>
             </div>
           )}
@@ -4741,7 +4739,7 @@ function ChatMessage({ message, onOpenBook, stage, slow = false, books, actions 
               {/* 最初の答え・続きの返事は問いの箱（2 行・ボタンなし）、行動を決める回は行動の箱（3 行＋押せない「行動に追加」）で待つ。 */}
               {(expectAction ? ['92%', '84%', '56%'].slice(0, STEP_SKELETON_LINES) : ['88%', '52%'].slice(0, ASK_SKELETON_LINES)).map((w) => (
                 <div key={w} style={{ display: 'flex', alignItems: 'center', height: 'calc(var(--text-read) * 1.6)' }}>
-                  <SkeletonBlock width={w} height={14} style={skeletonOnFill} />
+                  <SkeletonBlock width={w} height={14} />
                 </div>
               ))}
               {expectAction && (onAddAction || onAddActionPickBook) && (

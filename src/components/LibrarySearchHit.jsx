@@ -1,6 +1,7 @@
 // 🔎 すべての本の検索で、メモ（この本のまとめ・読書準備）の言葉から見つかった本の行（2026-09-30）。
 // 本の行（表紙 44・書名・状態 · 著者）の下に、いちばん合うメモの一節（約 40 字・見つかった言葉に印）。
 // 行ぜんぶが 1 つのボタン: 押すとその本を開き、カード式のメモならそのメモまで送って少し示す。
+import PartialError from './PartialError';
 import { memo } from 'react';
 import { ChevronRight, MessageCircle } from 'lucide-react';
 import { MiniCover, StatusLabel } from './BookCards';
@@ -163,10 +164,7 @@ export function LibrarySearchResults({ books, hits, renderBookRow, onOpen, onAut
           {memoStatus === 'error' && (
             // 13 の文と 15 の「もう一度」は文字の下端（ベースライン）でそろえる（中央だと字の下端がずれた・2026-11-23 ui-critic）。
             //   ボタンは高さ 44 の中央に文字があるので、行の高さ 44 と文の位置は読み込み中の 1 行と同じ。
-            <p role="status" style={{ ...statusRow, alignItems: 'baseline', gap: 'var(--space-2)', flexWrap: 'wrap' }}>
-              メモの中は探せませんでした
-              <button type="button" onClick={onRetry} style={{ ...btnLink, minHeight: 'var(--tap-min)' }}>もう一度</button>
-            </p>
+            <PartialError text="メモの中は探せませんでした" onRetry={onRetry} />
           )}
           {onConsult && <ConsultSearchLink onClick={onConsult} />}
         </div>

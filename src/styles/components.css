@@ -424,11 +424,13 @@ textarea[aria-invalid="true"]:not(.no-focus-ring):focus {
 
 /* ---- Skeleton (shimmer) ------------------------------------------------- */
 .skeleton {
+  /* 地（--bg）の上でも面（--surface）の上でも、明暗とも見える濃さ（--separator ↔ --fill・2026-12-01 ui-critic）。
+     以前は --fill ↔ --surface で約 1.05〜1.1:1 しかなく、画面ごとに色を手当てしていた。 */
   background: linear-gradient(
     90deg,
-    var(--color-bg-hover) 0%,
-    var(--color-bg-secondary) 50%,
-    var(--color-bg-hover) 100%
+    var(--separator) 0%,
+    var(--fill) 50%,
+    var(--separator) 100%
   );
   background-size: 200% 100%;
   animation: lvg-skeleton-shimmer 1.5s ease-in-out infinite;

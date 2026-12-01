@@ -6,6 +6,7 @@
 //   通報は理由をえらぶ画面で受け、届いたかを確かめて知らせる（あわせてブロックもできる・2026-11-22）。
 //   相手の本棚の上の「フォロー中 N」「フォロワー N」→ その人のつながりの画面（その場でフォロー・承認済みならその人の本棚へ・
 //   2026-11-23）。自分の一覧を見せるかは一覧の下のスイッチ（オフ＝見せない・ほかの人の一覧にも出ない）。
+import PartialError from './PartialError';
 import { lazy, Suspense, useCallback, useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { MoreHorizontal, ChevronLeft, ChevronRight, ChevronDown, Check, Share, QrCode, Copy } from 'lucide-react';
@@ -115,10 +116,7 @@ function ConnCounts({ conn, onOpen, onRetry }) {
   // 読めなかったときは黙らずに 1 行（見せていない人とは分ける＝見せていない人は { visible: false } で何も出さない）。
   if (conn === 'none') {
     return (
-      <p style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: 'var(--space-2)', margin: `calc(var(--space-2) + ${COUNT_PULL}) 0 ${COUNT_PULL}`, fontSize: 'var(--text-meta)', color: 'var(--text-2)', lineHeight: 1.5 }}>
-        フォロー中・フォロワーを読めませんでした。
-        <button type="button" onClick={onRetry} style={{ ...btnLink, minHeight: 'var(--tap-min)' }}>もう一度</button>
-      </p>
+      <PartialError text="フォロー中・フォロワーを読めませんでした" onRetry={onRetry} style={{ margin: `calc(var(--space-2) + ${COUNT_PULL}) 0 ${COUNT_PULL}` }} />
     );
   }
   if (!conn || typeof conn !== 'object' || !conn.visible) return null;
@@ -800,7 +798,7 @@ export default function FollowSheet({ onClose, initialId = '', onAddWant, initia
         )}
         {peek === 'none' && (
           <div style={{ marginTop: 'var(--space-6)' }}>
-            <ErrorMessage title={`${who(person)}のプロフィールを読めませんでした`} description="つながりを確かめてください。" actions={[{ label: 'もう一度', onClick: () => openPeek(person, back) }]} />
+            <ErrorMessage title={`${who(person)}のプロフィールを読めませんでした`} description="つながりを確かめて「もう一度」を押してください。" actions={[{ label: 'もう一度', onClick: () => openPeek(person, back) }]} />
           </div>
         )}
         {loaded && (
@@ -847,7 +845,7 @@ export default function FollowSheet({ onClose, initialId = '', onAddWant, initia
         )}
         {c === 'none' && (
           <div style={{ marginTop: 'var(--space-6)' }}>
-            <ErrorMessage title="フォロー中・フォロワーを読めませんでした" description="つながりを確かめてください。" actions={[{ label: 'もう一度', onClick: () => loadConns(person, { force: true }) }]} />
+            <ErrorMessage title="フォロー中・フォロワーを読めませんでした" description="つながりを確かめて「もう一度」を押してください。" actions={[{ label: 'もう一度', onClick: () => loadConns(person, { force: true }) }]} />
           </div>
         )}
         {loaded && !loaded.visible && <p style={{ ...note, marginTop: 'var(--space-4)' }}>{withPhraseBreaks(`${who(person)}は、フォロー中・フォロワーの一覧を見せていません。`)}</p>}
@@ -964,7 +962,7 @@ export default function FollowSheet({ onClose, initialId = '', onAddWant, initia
         )}
         {shelf === 'error' && (
           <div style={{ marginTop: 'var(--space-8)' }}>
-            <ErrorMessage title="本棚を読めませんでした" description="つながりを確かめてください。" actions={[{ label: 'もう一度', onClick: () => openPerson(person, view.back, { scrollTop: 0 }) }]} />
+            <ErrorMessage title="本棚を読めませんでした" description="つながりを確かめて「もう一度」を押してください。" actions={[{ label: 'もう一度', onClick: () => openPerson(person, view.back, { scrollTop: 0 }) }]} />
           </div>
         )}
         {/* まとめのある本を本棚の上に並べる行はやめた（2026-11-23 オーナー「まとめありのこの二つの表示不要」・公開のページと同じ）。

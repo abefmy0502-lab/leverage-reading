@@ -116,7 +116,7 @@ export default function LibraryAvailability({ book, user, style }) {
                     {label}
                   </p>
                 ) : (
-                  <SkeletonBlock width={`${8 + (i % 2) * 3}em`} height="1.2em" style={{ marginTop: 'var(--space-1)', background: 'var(--fill)' }} />
+                  <SkeletonBlock width={`${8 + (i % 2) * 3}em`} height="1.2em" style={{ marginTop: 'var(--space-1)' }} />
                 )}
                 {sum?.libs?.length > 0 && <p style={{ ...metaText, wordBreak: 'keep-all', overflowWrap: 'anywhere' }}>{sum.libs.join('・')}</p>}
               </div>

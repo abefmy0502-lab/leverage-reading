@@ -401,7 +401,8 @@ export function createDemoClient() {
     } catch { /* 覚えられなくても撮るだけ */ }
   }
   // &memos=none: メモを全部外す（記録の「分野」でメモの数が無い行・2026-10-11）。
-  if (params.get('memos') === 'none') db.book_memos = [];
+  // AI まとめ・この本のまとめも外す（振り返り › メモの本当の空・2026-12-01）。
+  if (params.get('memos') === 'none') { db.book_memos = []; (db.books || []).forEach((b) => { b.ai_summary = ''; b.leverage_memo = ''; }); }
   // &sessions=none: 集中モードで読んだ記録を外す・&sessions=old: 全部を 20 日前より前に（ホームのはじめの一歩の「まずは 15 分」「久しぶりに」・2026-11-27）。
   if (params.get('sessions') === 'none') db.reading_sessions = [];
   if (params.get('sessions') === 'old') {

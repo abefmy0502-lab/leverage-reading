@@ -7548,7 +7548,7 @@ function AuthedApp() {
                     // 検索語だけで探したときは「「q」は本棚にありません」（何が見つからなかったかを言う・2026-12-01 ui-critic）
                     title={libraryQuery && activeFilterCount === 0 && !folderFilter ? `「${libraryQuery.length > 12 ? `${libraryQuery.slice(0, 11)}…` : libraryQuery}」は本棚にありません` : '該当する本がありません'}
                     // 検索のときは、メモの中まで探したことを言う（書名だけを探したと思われないように・2026-09-30）。
-                    description={libraryQuery ? '書名・著者・メモの中を探しました' : undefined}
+                    description={libraryQuery ? '書名・著者・メモの中を探しました。' : undefined}
                     actions={[
                       // アーカイブにだけ見つかったときは、そこへ（見つからないと思わせない・2026-11-26 点検）
                       ...(statusFilter !== STATUS_ARCHIVED && chipStats.archived > 0 ? [{

@@ -346,21 +346,19 @@ function PlanOption({ label, selected, onSelect, placeholder = false, tag = '', 
       </span>
       {placeholder && (
         // 名前・価格・補足の 3 行の形（本物と同じ形・2026-12-01 ui-critic）。左の丸（選択の印）も置き、文字の左端を本物と同じに。
-        // 面（--surface）の上でも見えるよう、棒は --separator を地にする（相談の skeletonOnFill と同じ考え方）。
-        <span aria-hidden="true" style={{ position: 'absolute', inset: 'var(--space-3) var(--space-4)', display: 'flex', alignItems: 'center', gap: 'var(--space-3)' }}>
-          <SkeletonBlock width={24} height={24} radius="50%" style={{ ...skeletonOnSurface, flexShrink: 0 }} />
+        <span aria-hidden="true" style={{ position: 'absolute', inset: 'var(--space-3) var(--space-4)', display: 'flex', alignItems: 'center', gap: 'var(--space-3)', overflow: 'hidden' }}>
+          <SkeletonBlock width={24} height={24} radius="50%" style={{ flexShrink: 0 }} />
           <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
-            <SkeletonBlock width="40%" height="0.9em" style={skeletonOnSurface} />
-            <SkeletonBlock width="60%" height="1.3em" style={skeletonOnSurface} />
-            <SkeletonBlock width="80%" height="0.9em" style={skeletonOnSurface} />
+            <SkeletonBlock width="40%" height="0.9em" />
+            <SkeletonBlock width="60%" height="1.3em" />
+            {/* 3 行目は補足のある選択肢だけ（2 行の月額で棒が枠に触れていた・2026-12-01 ui-critic） */}
+            {(label.intro?.after || label.save || trialNote) && <SkeletonBlock width="80%" height="0.9em" />}
           </span>
         </span>
       )}
     </Tag>
   );
 }
-
-const skeletonOnSurface = { background: 'linear-gradient(90deg, var(--separator) 0%, var(--fill) 50%, var(--separator) 100%)', backgroundSize: '200% 100%' };
 
 // reason: 'free_used'（今月の無料のトークンを使い切った）のときは、本人の本の表紙を並べる
 //   （一般的な特長より、自分の本が強い）。'feature' のときは見出しで機能の名前を出す。

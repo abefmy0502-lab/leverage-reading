@@ -119,7 +119,7 @@ export default function MemoAnswer({ planLabel = '', message, onOpen, onOpenLear
       <div style={{ marginLeft: column }}>
         <ErrorMessage
           title="メモを読み込めませんでした"
-          description="つながりを確かめてください。"
+          description={onRetry ? 'つながりを確かめて「もう一度」を押してください。' : 'つながりを確かめてください。'}
           actions={onRetry ? [{ label: 'もう一度', onClick: onRetry }] : []}
         />
       </div>
