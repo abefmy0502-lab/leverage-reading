@@ -370,6 +370,8 @@ export function createDemoClient() {
     user_metadata: {
       display_name: scenario === 'new' ? '' : 'さとう',
       ai_consent: params.get('consent') === 'none' ? null : { version: AI_CONSENT_VERSION, at: '2026-10-01T00:00:00.000Z' },
+      // 📚 &libraries=set: よく使う図書館を選んである人（図書館で借りる・2026-12-01）
+      ...(params.get('libraries') === 'set' ? { app_libraries: [{ systemid: 'Demo_11', name: '東京都世田谷区', pref: '東京都' }, { systemid: 'Demo_Pref', name: '東京都立図書館', pref: '東京都' }] } : {}),
     },
     app_metadata: { provider: 'email' },
     // ?demo=freenew: 登録したばかりの人（無料プランのはじめの月＝今月は 60 トークン・2026-10-09）。

@@ -16,7 +16,7 @@ import { FIELDS_WAIT_MS, applyAutoFields, markFieldsWaiting, settleServerFields 
 import { useBookFieldsAuto, infoFeatures } from './hooks/useBookFieldsAuto';
 import { useAppDataCache } from './state/AppDataCache';
 // ⚡ 最初の画面に要らない重い部品は、使うときに読む（Suspense 付きの薄い包み・components/lazyParts.jsx）。
-import { AuthScreen, AuthCallback, BookMemoList, BookSearchModal, BookMemoEditor, ActionList, MarkdownSections, OverlayFallback, BookAbout, BookBrief } from './components/lazyParts';
+import { AuthScreen, AuthCallback, BookMemoList, BookSearchModal, BookMemoEditor, ActionList, MarkdownSections, OverlayFallback, BookAbout, BookBrief, LibraryAvailability } from './components/lazyParts';
 import { BookCoverCard, BookShelfCase, SwipeableBookCard, MiniCover, StatusLabel } from './components/BookCards';
 import { displayTitle } from './lib/bookTitle';
 import { STATUSES, getSt } from './lib/status';
@@ -6395,6 +6395,11 @@ function AuthedApp() {
             {/* 購入リンクは、まだ買っていない可能性が高い 読みたい だけ画面に出す。
                 積読（定義: 手元にある本）・読書中・読了は「⋯ → この本を買う」のシート（開示文ごと）へ
                 （2026-09-26 オーナー判断・積読は 2026-09-29 に「⋯」へ寄せた＝手元にある本に買うボタンを大きく出さない）。 */}
+            {/* 📚 図書館で借りる（カーリル・2026-12-01 オーナー「本を買うためにお金を使うのはやめよう」）: 買う前に、近くの図書館に
+                あるか・借りられるか。サーバーに鍵が無い・ISBN の無い本は出さない（LibraryAvailability）。 */}
+            {current.status === 'want' && (
+              <LibraryAvailability key={current.id} book={current} user={user} style={{ marginBottom: 'var(--space-4)' }} />
+            )}
             {current.status === 'want' && (
               <BookStoreLinks book={current} variant="cta" buy />
             )}

@@ -29,6 +29,8 @@ const loaders = {
   bookFields: () => import('./BookFields'),
   readingTimeCard: () => import('./ReadingTimeCard'),
   doneReflection: () => import('./DoneReflection'),
+  // 読みたいの本の詳細の「図書館で借りる」（カーリル・2026-12-01）
+  libraryAvailability: () => import('./LibraryAvailability'),
 };
 
 function withSuspense(load, fallback) {
@@ -145,6 +147,7 @@ export const BookFieldsSheet = named(loaders.bookFields, 'BookFieldsSheet');
 export const BookReadingTime = named(loaders.readingTimeCard, 'BookReadingTime');
 export const DoneQuestions = named(loaders.doneReflection, 'DoneQuestions');
 export const BeforeAfter = named(loaders.doneReflection, 'BeforeAfter');
+export const LibraryAvailability = withSuspense(loaders.libraryAvailability, null);
 
 // 手が空いたときに先読みする（ログイン済み・ネイティブだけ。LP を見に来た人の通信は増やさない）。
 function looksSignedIn() {
@@ -183,6 +186,7 @@ export function prefetchAppParts() {
     loaders.bookFields,
     loaders.readingTimeCard,
     loaders.doneReflection,
+    loaders.libraryAvailability,
     // 押したら重ねて開く部品（待つ間は何も出さない＝null なので、読めていないと押しても
     // しばらく何も起きないように感じる・2026-09-29）。よく押す順に温めておく。
     () => import('./HomeQuickMemo'),

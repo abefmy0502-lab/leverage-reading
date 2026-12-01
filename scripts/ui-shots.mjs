@@ -570,6 +570,13 @@ const SCREENS = [
   { name: 'book-detail-want', url: '/', steps: [{ css: 'button:has-text("すべての本")' }, { css: '.lvg-page button:has-text("チーズはどこへ消えた")' }] },
   { name: 'book-detail-before', url: '/', steps: [{ css: 'button:has-text("すべての本")' }, { css: '.lvg-page button:has-text("LIFE SHIFT")' }] },
   // 📖 この本について（2026-10-02）: 紹介文の続き・目次を開く／見つからない本（&info=none）／読み込み中（&info=slow）／読書中の畳む見出し
+  // 📚 図書館で借りる（カーリル・2026-12-01）: 選ぶ前・選んだあと（借りられる／貸出中／館内）・どこにも無い・つながらない・選ぶシート
+  { name: 'library-empty', url: '/', steps: [{ css: 'button:has-text("すべての本")' }, { css: '.lvg-page button:has-text("チーズはどこへ消えた")' }, { scrollTo: 'button:has-text("図書館にあるか調べる")' }] },
+  { name: 'library-set', url: '/?libraries=set', steps: [{ css: 'button:has-text("すべての本")' }, { css: '.lvg-page button:has-text("チーズはどこへ消えた")' }, { waitFor: 'text=借りられます', timeout: 15000 }, { scrollTo: 'section[aria-label="図書館で借りる"]' }] },
+  { name: 'library-loading', url: '/?libraries=set&library=slow', steps: [{ css: 'button:has-text("すべての本")' }, { css: '.lvg-page button:has-text("チーズはどこへ消えた")', settle: 800 }, { scrollTo: 'section[aria-label="図書館で借りる"]' }] },
+  { name: 'library-none', url: '/?libraries=set&library=none', steps: [{ css: 'button:has-text("すべての本")' }, { css: '.lvg-page button:has-text("チーズはどこへ消えた")' }, { waitFor: 'text=この図書館にはありません', timeout: 15000 }, { scrollTo: 'section[aria-label="図書館で借りる"]' }] },
+  { name: 'library-fail', url: '/?libraries=set&library=fail', steps: [{ css: 'button:has-text("すべての本")' }, { css: '.lvg-page button:has-text("チーズはどこへ消えた")' }, { waitFor: 'text=調べられませんでした', timeout: 15000 }, { scrollTo: 'section[aria-label="図書館で借りる"]' }] },
+  { name: 'library-picker', url: '/?libraries=set', steps: [{ css: 'button:has-text("すべての本")' }, { css: '.lvg-page button:has-text("チーズはどこへ消えた")' }, { css: 'button:has-text("図書館を変える")' }, { waitFor: '[role=checkbox]', timeout: 10000 }] },
   { name: 'book-detail-want-about-open', url: '/', steps: [{ css: 'button:has-text("すべての本")' }, { css: '.lvg-page button:has-text("チーズはどこへ消えた")' }, { css: 'button:has-text("続きを読む")' }] },
   // 積読で課題・仮説があるときは畳む見出し（主ボタン「読書を開始する」を最初の画面に残す）。開いたところ
   { name: 'book-detail-before-about-open', url: '/', steps: [{ css: 'button:has-text("すべての本")' }, { css: '.lvg-page button:has-text("LIFE SHIFT")' }, { css: 'summary:has-text("この本について")' }, { scrollTo: 'summary:has-text("この本について")' }] },

@@ -1108,6 +1108,36 @@ export function installDemoFetch(store) {
       }
       return json({ content: [{ type: 'text', text }], stop_reason: stopReason });
     }
+    if (url.includes('/api/cover') && /[?&](library|libraries)=/.test(url)) {
+      // 📚 図書館で借りる（カーリル・2026-12-01・本番は api/_library.js）。&library=off＝鍵なし（出さない）・fail＝つながらない・
+      //   none＝どの図書館にも無い・slow＝調べている途中のまま。はじめは 1 回「調べています」を返してから答える（本番の continue と同じ）。
+      const mode = new URLSearchParams(window.location.search).get('library');
+      const u = new URL(url, window.location.origin).searchParams;
+      if (mode === 'off') return json({ configured: false });
+      if (u.get('library') === 'status') return json({ configured: true });
+      await wait(mode === 'slow' ? 60000 : 500, signal);
+      if (mode === 'fail') return json({ error: 'unavailable' }, 502);
+      if (u.get('libraries') !== null) {
+        const pref = u.get('libraries') || '';
+        const cities = pref === '東京都' ? ['千代田区', '中央区', '港区', '新宿区', '文京区', '台東区', '墨田区', '江東区', '品川区', '目黒区', '大田区', '世田谷区', '渋谷区', '中野区', '杉並区', '練馬区']
+          : ['中央市', '東市', '西市', '南町', '北村'];
+        return json({ configured: true, systems: [
+          { systemid: 'Demo_Pref', name: `${pref}立図書館`, city: '', libs: 2 },
+          ...cities.map((c, i) => ({ systemid: `Demo_${i}`, name: `${pref}${c}`, city: c, libs: 3 + (i % 9) })),
+        ] });
+      }
+      const ids = (u.get('systems') || '').split(',').filter(Boolean);
+      if (!u.get('session')) return json({ configured: true, done: false, session: 'demo', systems: ids.map((systemid) => ({ systemid, status: 'running', reserveUrl: '', libs: [] })) });
+      const sample = [
+        [{ name: '中央図書館', state: '貸出可' }, { name: '経堂図書館', state: '貸出可' }, { name: '梅丘図書館', state: '貸出中' }],
+        [{ name: '中央図書館', state: '貸出中' }, { name: '多摩図書館', state: '予約中' }],
+        [{ name: '本館', state: '館内のみ' }],
+      ];
+      return json({ configured: true, done: true, session: 'demo', systems: ids.map((systemid, i) => ({
+        systemid, status: 'ok', reserveUrl: 'https://calil.jp/',
+        libs: mode === 'none' ? [] : sample[i % sample.length],
+      })) });
+    }
     if (url.includes('/api/cover') && /[?&]author_books=/.test(url)) {
       // ✍️ 著者の本（2026-11-25・本番は楽天の著者検索・発売日の新しい順）。お試しは「これから出る本」「最近の本」と見本の本。
       const mode = new URLSearchParams(window.location.search).get('authors');

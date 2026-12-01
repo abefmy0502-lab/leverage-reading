@@ -15,6 +15,7 @@ export const HEALTH_ENV = {
   cron_secret: ['CRON_SECRET'],
   rakuten: ['RAKUTEN_APPLICATION_ID', 'RAKUTEN_ACCESS_KEY', 'RAKUTEN_APP_URL'],
   google_books: ['GOOGLE_BOOKS_API_KEY'],
+  calil: ['CALIL_APP_KEY'], // 📚 図書館で借りる（2026-12-01・任意）
   app_store_url: ['VITE_APP_STORE_URL'],
   app_store_pt: ['VITE_APP_STORE_PT'],
   sentry: ['VITE_SENTRY_DSN'],

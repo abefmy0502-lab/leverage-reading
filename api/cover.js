@@ -24,6 +24,7 @@ import { getBookInfoCached, bookInfoResponse } from './_bookInfo.js';
 import { authorBooksServer, cachedAuthorBooks, rememberAuthorBooks, normalizeAuthorQuery } from './_authorBooks.js';
 import { createClient } from '@supabase/supabase-js';
 import { classifyBookServer, recordFieldVotes, takeUserSlot } from './_bookFields.js';
+import { handleLibraryRequest } from './_library.js';
 
 // 🏷 本の分野（?fields=1）の覚え書き（book_field_cache）を読み書きする service_role のクライアント。無ければ覚えないだけ。
 let bookFieldsDb = null;
@@ -751,6 +752,9 @@ export default async function handler(req, res) {
     res.setHeader('Cache-Control', 'public, max-age=3600, s-maxage=21600');
     return res.status(200).json({ books: data.books });
   }
+
+  // 📚 近くの図書館にあるか（カーリル・api/_library.js・2026-12-01）: ?library=status|check・?libraries=<都道府県>
+  if (await handleLibraryRequest(req, res)) return undefined;
 
   const title = clean(req.query?.title);
   const author = clean(req.query?.author);
