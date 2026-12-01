@@ -29,7 +29,7 @@ export function paceReel(reel, idx = readIndex()) {
   return {
     ...reel,
     scenes: reel.scenes.map((sc, i) => {
-      const len = voiceLength(sceneLine(sc), idx);
+      const len = voiceLength(sceneLine(sc), idx, reel.name);
       const sec = Math.max(sc.sec, len ? 0.3 + len + 0.5 : 0, readSec(sc, i === reel.scenes.length - 1));
       return sec === sc.sec ? sc : { ...sc, sec: Math.ceil(sec * 10) / 10 };
     }),

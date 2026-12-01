@@ -248,7 +248,7 @@ async function recordOne(browser, s) {
   const say = async (text) => {
     await waitVoice();
     // 声が無いときも、字幕を読み切れるだけの間を取る（1 字 0.1 秒の目安）。
-    const vl = voiceLength(text, vIdx) || (text ? String(text).length * 0.1 : 0);
+    const vl = voiceLength(text, vIdx, s.name) || (text ? String(text).length * 0.1 : 0);
     if (vl) voiceUntil = now() + vl + 0.35;
     marks.push({ at: now(), text: text || null });
     await page.evaluate((t) => { document.getElementById('cap').textContent = t || ''; }, glueSpaces(text));
@@ -317,7 +317,7 @@ async function recordOne(browser, s) {
     if (!s.problem) await page.evaluate(() => document.body.classList.add('ready'));
     await checkLayout('題');
     // 題の声（0.3 秒から読む）が終わるまで題を出しておく
-    await page.waitForTimeout(Math.max(TITLE_SEC + (s.problem ? 1.2 : 0), voiceLength(title, vIdx) - 0.3) * 1000);
+    await page.waitForTimeout(Math.max(TITLE_SEC + (s.problem ? 1.2 : 0), voiceLength(title, vIdx, s.name) - 0.3) * 1000);
     await page.evaluate(() => document.body.classList.remove('show-title'));
     await page.waitForTimeout(250); // 題が消えきってから字幕
     let shown = !s.problem;
@@ -393,7 +393,7 @@ async function recordOne(browser, s) {
     await waitVoice();
     await page.evaluate(() => document.body.classList.add('show-end'));
     endAt = now();
-    await page.waitForTimeout(Math.max(END_SEC, voiceLength(END_LINE, vIdx) + 1.0) * 1000);
+    await page.waitForTimeout(Math.max(END_SEC, voiceLength(END_LINE, vIdx, s.name) + 1.0) * 1000);
   } catch (e) {
     failed = e.message;
   }
