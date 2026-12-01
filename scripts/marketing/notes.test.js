@@ -34,6 +34,9 @@ describe('実在の著者名を映さない（全部の台本）', () => {
     for (const m of seed.matchAll(/\[\s*'[^']+',\s*'([^']+)',\s*'97\d{11}'/g)) names.add(m[1]);
     for (const m of search.matchAll(/\[\s*'[^']+',\s*'[^']*',\s*'([^']+)',\s*'[^']+',\s*'\d{4}年/g)) names.add(m[1]);
     for (const m of fetch.matchAll(/author: '([^']+)'/g)) names.add(m[1]);
+    // 本棚の写真から追加の読み取り（「書名 ／ 著者」）・フォローの見本の本棚（2026-12-01）
+    for (const m of fetch.matchAll(/'[^'／]+ ／ ([^'／]+)'/g)) names.add(m[1].trim());
+    for (const m of src('../../src/demo/demoSocial.js').matchAll(/author: '([^']+)'/g)) names.add(m[1]);
     for (const m of seed.matchAll(/^\s*'### \d+\. .+? - ([^']+)',$/gm)) names.add(m[1]);
     return [...names].filter((n) => !/見本|架空/.test(n));
   };

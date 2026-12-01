@@ -28,6 +28,7 @@ import { SAFE, layoutProblems, glueSpaces, PHRASE_BREAK_CSS } from './safeZone.m
 import { SAMPLE_NOTE } from './notes.mjs';
 import { END_LINE, END_STORE } from './explainer/reels.mjs';
 import { voiceLength, readIndex } from './voiceCache.mjs';
+import { useRealCovers } from './demoCovers.mjs';
 import { marksToCues } from './srt.mjs';
 import { finishVideo } from './finish-video.mjs';
 
@@ -230,6 +231,7 @@ async function recordOne(browser, s) {
   await ctx.route(`${BASE}/__mkt-stage`, (route) => route.fulfill({ contentType: 'text/html; charset=utf-8', body: stageHtml(BASE + (s.url || '/')) }));
   const { text: pairs, media: mediaPairs } = redactPairs(s.redact);
   await ctx.addInitScript(cleanScreen, { pairs, mediaPairs });
+  await useRealCovers(ctx); // 本物の表紙（covers/・2026-12-01）
   const page = await ctx.newPage();
   // fastForward を使う台本だけ、ページの時計を差し替える（集中モードの 30 分を一瞬で進める）。
   if ((s.steps || []).some((x) => x.fastForward)) await page.clock.install();

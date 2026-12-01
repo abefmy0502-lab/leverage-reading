@@ -7,6 +7,7 @@
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { chromium } from 'playwright-core';
+import { useRealCovers } from '../demoCovers.mjs';
 
 const BASE = process.env.BASE || 'http://localhost:5173';
 const OUT = join('scripts', 'marketing', 'explainer', 'shots');
@@ -14,6 +15,7 @@ mkdirSync(OUT, { recursive: true });
 const exe = process.env.PW_EXE || '/opt/pw-browsers/chromium';
 const browser = await chromium.launch({ executablePath: exe }).catch(() => chromium.launch({ channel: 'chrome' }));
 const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, locale: 'ja-JP', colorScheme: 'light' });
+await useRealCovers(ctx); // 本物の表紙（covers/・2026-12-01）
 // お試しモードだけの注記（「（お試しモードの応答です。…）」）は宣伝の画面に写さない
 const hideDemoNote = (page) => page.evaluate(() => {
   // 文節ごとに分けて描いているので、その文をまるごと持ついちばん内側の要素を隠す
