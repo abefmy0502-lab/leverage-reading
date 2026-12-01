@@ -268,20 +268,30 @@ function MemoPhoto({ path }) {
 function RecallCueCard({ memo, book, onReveal, questionId }) {
   const kind = memo.kind || (memo.sourceType === 'personal' ? 'personal' : memo.sourceType === 'summary' ? 'leverage_memo' : 'card');
   const cue = recallCue({ kind, createdAt: memo.createdAt, pageNumber: memo.pageNumber, tags: memo.tags, bookTitle: book?.title || '' });
+  // まとめ・収穫・ふりかえりは、めくったあとのカードと同じく 1 行目に種類・2 行目に書名
+  const meta = kind !== 'card' && kind !== 'personal' ? (KIND_META[kind] || null) : null;
+  const metaText = { fontSize: 'var(--text-meta)', color: 'var(--text-2)' };
   return (
     // カードのどこを押しても開く（指の操作のため）。読み上げ・キーボードは下の「メモを見る」ボタンで（同じ操作を 2 つ読ませない）。
     <div style={{ ...cardBase, cursor: 'pointer' }} data-recall-cue="" onClick={onReveal}>
-      {/* 見出し行はめくったあとのカード（ReviewMemoCard）と同じ組み: 左に書名（学びは「学び」）・右に いつ · ページ（「…」の場所を空ける） */}
+      {/* 見出し行はめくったあとのカード（ReviewMemoCard）と同じ組み: 左に書名（学びは「学び」・まとめ系は種類）・右に いつ · ページ（「…」の場所を空ける） */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', columnGap: 'var(--space-2)', flexWrap: 'wrap', paddingRight: 'var(--space-8)', minHeight: 'calc(var(--text-meta) * 1.5)' }}>
-        {cue.title && (
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--space-1)', flex: '1 1 0', minWidth: '50%', fontSize: 'var(--text-meta)', color: 'var(--text-2)', fontWeight: kind === 'personal' ? 600 : 400, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+        {meta ? (
+          <span style={{ ...metaText, display: 'inline-flex', alignItems: 'center', gap: 'var(--space-1)', fontWeight: 600, whiteSpace: 'nowrap' }}>
+            <meta.Icon size={14} aria-hidden="true" />{meta.label}
+          </span>
+        ) : cue.title && (
+          <span style={{ ...metaText, display: 'inline-flex', alignItems: 'center', gap: 'var(--space-1)', flex: '1 1 0', minWidth: '50%', fontWeight: kind === 'personal' ? 600 : 400, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
             {kind === 'personal' && <Lightbulb size={14} aria-hidden="true" />}{cue.title}
           </span>
         )}
         {cue.meta && <span style={{ fontSize: 'var(--text-meta)', color: 'var(--text-3)', whiteSpace: 'nowrap' }}>{cue.meta}</span>}
       </div>
-      {/* 本文が出る場所に問い（めくると問い → 本文だけが入れ替わる） */}
-      <p id={questionId} style={{ margin: 'var(--space-2) 0 0', fontSize: 'var(--text-body)', fontWeight: 600, color: 'var(--text)', lineHeight: 1.6 }}>{withPhraseBreaks(cue.question)}</p>
+      {meta && cue.title && (
+        <div style={{ ...metaText, minHeight: 44, display: 'flex', alignItems: 'center', margin: 'calc(-1 * var(--space-2)) 0', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{cue.title}</div>
+      )}
+      {/* 本文が出る場所に問い（めくると問い → 本文だけが入れ替わる）。本文 2 行ぶんの高さを取り、めくったときに下が跳ねにくく */}
+      <p id={questionId} style={{ margin: 'var(--space-2) 0 0', minHeight: 'calc(var(--text-read) * 1.7 * 2)', fontSize: 'var(--text-body)', fontWeight: 600, color: 'var(--text)', lineHeight: 1.6, wordBreak: 'keep-all', overflowWrap: 'anywhere' }}>{withPhraseBreaks(cue.question)}</p>
       {cue.hints.length > 0 && (
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-2)', marginTop: 'var(--space-2)' }}>
           {cue.hints.map((t) => <span key={t} style={{ fontSize: 'var(--text-meta)', color: 'var(--text-2)' }}>#{t}</span>)}
