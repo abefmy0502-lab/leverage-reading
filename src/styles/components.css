@@ -682,6 +682,9 @@ textarea[aria-invalid="true"]:not(.no-focus-ring):focus {
   margin: var(--space-3) auto 0;
   line-height: 1.5;
   max-width: 300px;
+  /* 文節で折り返す（withPhraseBreaks の切れ目・「この本のま／とめ」と割らない・2026-12-01） */
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 }
 
 /* ---- Section header ---------------------------------------------------- */

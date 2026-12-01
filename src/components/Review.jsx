@@ -1190,7 +1190,7 @@ export default function Review({ books = [], onOpenBook, onAddAction, onAddNote,
                 ? [{ label: 'すべての本へ', icon: <BookOpen size={18} aria-hidden="true" />, onClick: onGoToShelf, variant: 'primary' }]
                 : []
           }
-          tip={aiOnly > 0 ? `AI まとめ ${aiOnly} 件は、本の詳細の「この本のまとめ」で読めます。` : undefined}
+          tip={aiOnly > 0 ? withPhraseBreaks(`AI まとめ ${aiOnly} 件は、本の詳細の「この本のまとめ」で読めます。`) : undefined}
         />
         </div>
       </div>
