@@ -15,8 +15,8 @@ describe('目標', () => {
     expect(hasAnyGoal(normalizeGoals(null))).toBe(false);
   });
   it('期限は書いた日から数える', () => {
-    expect(fmtGoalDeadline(AT, 1)).toBe('2027 年 11 月まで');
-    expect(fmtGoalDeadline(AT, 5)).toBe('2031 年 11 月まで');
+    expect(fmtGoalDeadline(AT, 1)).toBe('2027年11月まで');
+    expect(fmtGoalDeadline(AT, 5)).toBe('2031年11月まで');
     expect(goalDeadline('2024-02-29T00:00:00', 1).getDate()).toBe(28);
   });
   it('入れた理由から欄の見当', () => {
@@ -91,8 +91,8 @@ describe('相談に渡す目標・指示文に渡す文', () => {
   const records = { all: { goalAt: AT, roadmap: { needs: [{ name: '会議の進め方' }, { name: '聞き方' }], issues: ['結論が出ない'], phases: [{ focus: '型をつくる', todos: ['議題を送る'] }] } } };
   it('目標と、いちばん近い目標のいまの区切り（600 字まで）', () => {
     const t = goalsConsultBlock(goals, records, new Date(2026, 10, 20));
-    expect(t).toContain('- 1 年後（2027 年 11 月まで）: 会議を回す');
-    expect(t).toContain('- 3 年後（2029 年 11 月まで）: リーダーになる');
+    expect(t).toContain('- 1 年後（2027年11月まで）: 会議を回す');
+    expect(t).toContain('- 3 年後（2029年11月まで）: リーダーになる');
     expect(t).toContain('必要なこと: 会議の進め方・聞き方');
     expect(t).toContain('今の課題: 結論が出ない');
     expect(t).toContain('いまの区切りで取り組むこと: 型をつくる');
@@ -183,7 +183,7 @@ describe('3 つの目標をつなぐ 1 本（2026-11-16）', () => {
   });
   it('AI に渡す文: 3 つの目標・区切りの行き先と目安', () => {
     const g = normalizeGoals({ y1: { text: 'A', at: AT }, y3: { text: 'B', at: AT }, y5: { text: 'C', at: AT } });
-    expect(goalsPromptText(g).split('\n')).toEqual(['1 年後（2027 年 11 月まで）: A', '3 年後（2029 年 11 月まで）: B', '5 年後（2031 年 11 月まで）: C']);
+    expect(goalsPromptText(g).split('\n')).toEqual(['1 年後（2027年11月まで）: A', '3 年後（2029年11月まで）: B', '5 年後（2031年11月まで）: C']);
     const sp = phaseSpecs('all', AT);
     expect(phasesPromptText(sp, [6, 2, 0]).split('\n').slice(0, 3)).toEqual([
       '1. 1〜3 か月目（2026.11–2027.1）→ 1 年後の目標へ・本は 6 冊まで',
@@ -322,7 +322,7 @@ describe('1 年後の目標だけでつくる（2026-11-22）', () => {
     expect(canBuildRoadmap(g)).toBe(true);
     expect(canBuildRoadmap({ y1: null, y3: g.y1, y5: null })).toBe(false);
     expect(combinedGoal(g).text).toBe('1 年後：A');
-    expect(gpt(g).split('\n')).toEqual(['1 年後（2027 年 11 月まで）: A', '3 年後: （まだ決めていない）', '5 年後: （まだ決めていない）']);
+    expect(gpt(g).split('\n')).toEqual(['1 年後（2027年11月まで）: A', '3 年後: （まだ決めていない）', '5 年後: （まだ決めていない）']);
     const rec = { roadmap: { phases: [] }, goals: g };
     expect(stale(rec, g)).toBe(false);
     expect(stale(rec, { ...g, y3: { text: 'B', at: g.y1.at } })).toBe(true);

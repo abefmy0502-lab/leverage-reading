@@ -77,10 +77,10 @@ export function goalDeadline(at, years) {
   return new Date(y, m, Math.min(d.getDate(), last));
 }
 
-// 「2027 年 11 月まで」
+// 「2027年11月まで」（日付は詰める・数の助数詞の空きとは別・2026-12-01 DESIGN §2）
 export function fmtGoalDeadline(at, years) {
   const d = goalDeadline(at, years);
-  return d ? `${d.getFullYear()} 年 ${d.getMonth() + 1} 月まで` : '';
+  return d ? `${d.getFullYear()}年${d.getMonth() + 1}月まで` : '';
 }
 
 // 画面の期限（過ぎていれば「2026 年 10 月まで（過ぎました）」・2026-11-17 長く使ったときの確認）。

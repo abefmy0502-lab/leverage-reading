@@ -98,8 +98,8 @@ function monthKey(iso) {
 
 function monthLabel(key) {
   const [y, m] = key.split('-');
-  // 数の前後に空き（「6 か月前」「7 件」とそろえる・ロードマップのカレンダーと同じ形・2026-12-01 ui-critic）
-  return `${y} 年 ${parseInt(m, 10)} 月`;
+  // 日付は詰めて書く（「2026年11月」・DESIGN §2・2026-12-01）
+  return `${y}年${parseInt(m, 10)}月`;
 }
 
 const transformRow = (m) => {
@@ -1627,7 +1627,7 @@ export default function Review({ books = [], onOpenBook, onAddAction, onAddNote,
           {olderYears.map(([y, months]) => (
             <details key={y} style={{ borderTop: '1px solid var(--separator)' }}>
               <summary style={{ minHeight: 44, display: 'flex', justifyContent: 'space-between', alignItems: 'center', cursor: 'pointer', listStyle: 'none' }}>
-                <span style={{ fontSize: 'var(--text-sub)', color: 'var(--text)', fontWeight: 600 }}>{`${y} 年`}</span>
+                <span style={{ fontSize: 'var(--text-sub)', color: 'var(--text)', fontWeight: 600 }}>{`${y}年`}</span>
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--space-1)', fontSize: 'var(--text-meta)', color: 'var(--text-3)' }}>
                   {`${months.reduce((n, [, g]) => n + g.length, 0)} 件`}
                   <ChevronDown className="fold-chevron" size="1.2em" aria-hidden="true" />

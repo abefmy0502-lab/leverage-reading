@@ -516,7 +516,7 @@ export function goalsConsultBlock(goals, records = {}, now = new Date()) {
     const g = goals?.[k];
     if (!g?.text) continue;
     const d = goalDeadline(g.at, horizonOf(k).years);
-    lines.push(`- ${horizonOf(k).label}${d ? `（${d.getFullYear()} 年 ${d.getMonth() + 1} 月まで）` : ''}: ${g.text}`);
+    lines.push(`- ${horizonOf(k).label}${d ? `（${d.getFullYear()}年${d.getMonth() + 1}月まで）` : ''}: ${g.text}`);
   }
   if (!lines.length) return '';
   const r = records?.[ALL_GOALS_KEY];
