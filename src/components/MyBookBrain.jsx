@@ -2525,7 +2525,10 @@ export default function MyBookBrain({ onOpenBook, books = [], onAddAction, onBoo
   const statusLine = (
     <div style={{ display: 'flex', alignItems: 'flex-start', gap: 'var(--space-1)', marginBottom: isEmpty ? 'var(--space-6)' : 'var(--space-4)' }}>
       {/* 💬 いまの相談相手のアイコン（24・1 行目の高さの中央・2026-09-30）。飾りなので読み上げない（文は右の 1 行）。 */}
-      <PartnerAvatar partner={scopePartner} size={AVATAR_SIZE_SMALL} style={{ alignSelf: 'flex-start', marginTop: 'calc((var(--text-sub) * 1.5 - 24px) / 2)', marginRight: 'var(--space-1)' }} />
+      {/* 件数を数えている間は丸い骨組み（本の無い印＝Library を一瞬出さない・2026-12-02 ui-critic） */}
+      {headCountPending
+        ? <SkeletonBlock width={24} height={24} radius="50%" style={{ flexShrink: 0, alignSelf: 'flex-start', marginTop: 'calc((var(--text-sub) * 1.5 - 24px) / 2)', marginRight: 'var(--space-1)' }} />
+        : <PartnerAvatar partner={scopePartner} size={AVATAR_SIZE_SMALL} style={{ alignSelf: 'flex-start', marginTop: 'calc((var(--text-sub) * 1.5 - 24px) / 2)', marginRight: 'var(--space-1)' }} />}
       {/* 1 冊に絞ったとき（『書名』…）は 『 の字の幅を半分に（halt・答えの開き括弧と同じ・2026-11-23）。 */}
       <p style={{ flex: 1, minWidth: 0, margin: 0, fontSize: 'var(--text-sub)', color: 'var(--text-2)', lineHeight: 1.5, wordBreak: 'auto-phrase' }}>
         {/* 件数が分かるまでは、同じ 1 行ぶんの高さに文の形の SkeletonBlock（何もない空きにしない・読み上げない。
@@ -2940,10 +2943,17 @@ export default function MyBookBrain({ onOpenBook, books = [], onAddAction, onBoo
           {((!historyLoaded && !freshStart) || (isEmpty && !memoStatsLoaded && !!user && isSupabaseConfigured)) && (
             <div role="status" aria-label="読み込み中">
               {/* 高さは文字のトークンの式（文字を大きくしても本物と同じ形・2026-12-01 ui-critic）: 見出し 20×1.3・小見出し 12×1.5 */}
-              <div style={{ height: 'calc(var(--text-heading) * 1.3)', display: 'flex', alignItems: 'center', marginBottom: 'var(--space-6)' }}><SkeletonBlock width="70%" height="var(--text-heading)" radius="var(--radius)" /></div>
-              <div style={{ height: 'calc(var(--text-caption) * 1.5)', display: 'flex', alignItems: 'center', marginBottom: 'var(--space-2)' }}><SkeletonBlock width={44} height="var(--text-caption)" /></div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
-                {[0, 1].map((i) => <SkeletonBlock key={i} width="100%" height="calc(var(--space-3) * 2 + var(--text-sub) * 1.5 * 2)" radius="var(--radius)" />)}
+              {/* 見出しと相談例は本物と同じ字を透明にして骨組みを敷く＝文字を最大にして行の数が増えても、読み終えて跳ねない（2026-12-02 ui-critic） */}
+              <div aria-hidden="true" style={{ ...headingStyle, marginBottom: 'var(--space-6)', wordBreak: 'keep-all', overflowWrap: 'anywhere' }}>
+                <span className="skeleton" style={{ color: 'transparent', boxDecorationBreak: 'clone', WebkitBoxDecorationBreak: 'clone' }}>{withPhraseBreaks('困っていることを、相談してください')}</span>
+              </div>
+              <div style={{ height: 'calc(var(--text-caption) * 1.5)', display: 'flex', alignItems: 'center', marginBottom: 'var(--space-2)' }}><SkeletonBlock width="calc(var(--text-caption) * 4)" height="var(--text-caption)" /></div>
+              <div aria-hidden="true" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
+                {shownExamples.length >= 2
+                  ? shownExamples.slice(0, 2).map(({ text: q }) => (
+                    <div key={q} className="skeleton" style={{ ...chipStyle, cursor: 'default', background: undefined, color: 'transparent', borderRadius: 'var(--radius)', minHeight: 'calc(var(--space-3) * 2 + var(--text-sub) * 1.5 * 2)' }}>{withPhraseBreaks(q)}</div>
+                  ))
+                  : [0, 1].map((i) => <SkeletonBlock key={i} width="100%" height="calc(var(--space-3) * 2 + var(--text-sub) * 1.5 * 2)" radius="var(--radius)" />)}
               </div>
               {/* その下の「読んできた本から」（小見出し＋枠つきのカード）も同じ形で待つ（2026-12-01 ui-critic） */}
               <div style={{ height: 'calc(var(--text-caption) * 1.5)', display: 'flex', alignItems: 'center', margin: 'var(--space-6) 0 var(--space-2)' }}><SkeletonBlock width={92} height="var(--text-caption)" /></div>

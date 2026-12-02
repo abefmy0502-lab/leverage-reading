@@ -69,6 +69,7 @@ import { TRIAL_TOKENS, answerCountLabel, monthDayLabelJa } from '../lib/tokens';
 import { FREE_OCR_PER_MONTH } from '../lib/tokenAmounts';
 import { nextResetLabelJa } from '../lib/freeTrial';
 import { normalizeTrialLabel, trialFirstPhrase } from '../lib/trialNudge';
+import { isLargeText, LARGE_TEXT_ROOT_PX } from '../lib/largeText';
 import { introOfferOf, introPriceLabel, billedLineParts, planCtaLabel, trialPlanOf, renewalSentence, webRenewalSentence, withTax } from '../lib/planOffers';
 import { readFoundingOffer, devFoundingParam, noBreak, FOUNDING_NAME, FOUNDING_PRICE_YEN, FOUNDING_PRICE_TEXT } from '../lib/foundingOffer';
 import Phrases from '../pages/LpPhrases';
@@ -284,6 +285,11 @@ function PlanOption({ label, selected, onSelect, placeholder = false, tag = '', 
 //   （一般的な特長より、自分の本が強い）。'feature' のときは見出しで機能の名前を出す。
 // onClose: アプリの上に重ねて開いたときに渡る。閉じるとアプリに戻る。
 // 創業メンバー価格の請求額の行の形（価格を読み込む間の骨組みに使う・字は見せない）。ストアの価格と同じ字数の見本。
+// 「（税込）／で自動更新」と「で」から始まる行を作らない: 最後の塊「で自動更新」は前の塊につなぐ（自動更新の注記の \u2060 と同じ・2026-12-02 ui-critic）
+function gluedBilledParts(parts) {
+  if (parts.length < 2 || !/^で/.test(parts.at(-1))) return parts;
+  return [...parts.slice(0, -2), `${parts.at(-2).trimEnd()}\u2060${parts.at(-1)}`];
+}
 const FOUNDING_BILLED_SHAPE = { price: '年額 ¥12,800', intro: { head: '1 年目 ¥9,800', afterHead: '2 年目から' } };
 
 export default function Paywall({ onPurchased, reason = null, feature = '', onClose = null }) {
@@ -355,8 +361,10 @@ export default function Paywall({ onPurchased, reason = null, feature = '', onCl
   // 下に固定の欄が大きな文字で画面の 4 割を超えたら、欄を請求額の行と主ボタンだけにする（ResizeObserver で測る）。
   //   戻すのは根の文字の大きさが小さくなったときだけ（欄が縮んだことで行き来しないように）。
   const footerRef = useRef(null);
-  const [compactFooter, setCompactFooter] = useState(false);
-  const compactAtRef = useRef(0);
+  // 文字の大きさの設定が大きいとき（ルート 22px 以上）は、はじめから小さく組む＝価格が届いて欄が伸びたところで形が替わって
+  //   主ボタンが跳ねない（2026-12-02 ui-critic・前は測ってからだったので、読み込み中はふつうの形→読み終えて小さな形へ動いた）。
+  const [compactFooter, setCompactFooter] = useState(() => isLargeText());
+  const compactAtRef = useRef(isLargeText() ? LARGE_TEXT_ROOT_PX : 0);
   useEffect(() => {
     const el = footerRef.current;
     if (!el || typeof window === 'undefined') return undefined;
@@ -791,7 +799,7 @@ export default function Paywall({ onPurchased, reason = null, feature = '', onCl
                   {/* 実際に請求される金額の行は、主ボタンの文字より小さくしない（大きな文字のときは主ボタンと同じ大きさ＝押すものより強く見えない・
                       塊の切れ目で 2 行・2026-10-11／2026-11-18 文字最大の点検）。 */}
                   <span style={{ display: 'block', fontSize: compactFooter ? COMPACT_TEXT : 'var(--text-body)', fontWeight: 600, color: 'var(--text)' }}>
-                    {billedLineParts({ ...selected, trial }).map((part) => (
+                    {gluedBilledParts(billedLineParts({ ...selected, trial })).map((part) => (
                       <Fragment key={part}>
                         {/* 塊の中は語の途中で割らない（keep-all・「年／額」と割れていた・2026-10-04）。1 行に入らないときは塊の中の空白で。 */}
                         <span style={{ ...chunk, wordBreak: 'keep-all', overflowWrap: 'anywhere' }}>{part.trimEnd()}</span>
@@ -808,7 +816,7 @@ export default function Paywall({ onPurchased, reason = null, feature = '', onCl
                   //   ＝文字を最大にして 3 行に折り返しても、価格が届いたときに欄の高さが変わらない（2026-11-18 → 2026-12-02 ui-critic）。
                   <p aria-hidden="true" style={{ fontSize: 'var(--text-sub)', lineHeight: 1.5, margin: compactFooter ? '0 0 var(--space-2)' : '0 0 var(--space-3)' }}>
                     <span style={{ display: 'block', fontSize: compactFooter ? COMPACT_TEXT : 'var(--text-body)', fontWeight: 600 }}>
-                      {billedLineParts(FOUNDING_BILLED_SHAPE).map((part) => (
+                      {gluedBilledParts(billedLineParts(FOUNDING_BILLED_SHAPE)).map((part) => (
                         <Fragment key={part}>
                           {/* 塊の箱は本物と同じ（折り返しが同じ）・地は中の文字の行ごと */}
                           <span style={{ ...chunk, wordBreak: 'keep-all', overflowWrap: 'anywhere' }}>
