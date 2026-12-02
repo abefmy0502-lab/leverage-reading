@@ -103,7 +103,8 @@ function stageHtml(appUrl) {
   body.show-title #cap { opacity: 0; }
   /* 画面は枠（#phclip）の中。寄る（zoom）ときは枠の中で拡大して、安全な範囲からはみ出さない（2026-12-02・字が小さくて読めなかった） */
   #phclip { position: absolute; left: ${left}px; top: ${PHONE.top}px; width: ${PHONE.w * PHONE.scale}px; height: ${PHONE.h * PHONE.scale}px; overflow: hidden;
-        border-radius: var(--radius-md); box-shadow: var(--shadow-3); background: var(--bg); opacity: 0; transition: opacity 700ms ease-out; }
+        border-radius: var(--radius-md); box-shadow: var(--shadow-3); background: var(--bg); opacity: 0;
+        transition: opacity 700ms ease-out, left 650ms cubic-bezier(0.22, 1, 0.36, 1), width 650ms cubic-bezier(0.22, 1, 0.36, 1); }
   body.ready #phclip { opacity: 1; }
   #ph, #ph-next { position: absolute; left: 0; top: 0; width: ${PHONE.w}px; height: ${PHONE.h}px; border: 0;
         transform: scale(${PHONE.scale}); transform-origin: 0 0; background: var(--bg); transition: transform 650ms cubic-bezier(0.22, 1, 0.36, 1); }
@@ -290,14 +291,24 @@ async function recordOne(browser, s) {
   let zoomed = false;
   const zoomTo = async (sel, z = 1.5) => {
     const r = sel ? await app.locator(sel).first().evaluate((el) => { const b = el.getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 }; }).catch(() => null) : null;
-    await page.evaluate(({ r, z, P }) => {
+    // 寄るときは枠を安全な範囲の横いっぱい（900）に広げ、画面の横幅をそのまま枠の幅に合わせて拡大する
+    // （横に寄ると文の行の左右が切れた・2026-12-02）。縦は寄る所が真ん中に来るように送る。
+    await page.evaluate(({ r, z, P, SAFE, W }) => {
       const ph = document.getElementById('ph');
-      if (!r || z <= 1) { ph.style.transform = `scale(${P.scale})`; return; }
-      const S = P.scale * z; const CW = P.w * P.scale; const CH = P.h * P.scale;
-      let tx = CW / 2 - r.x * S; let ty = CH / 2 - r.y * S;
-      tx = Math.min(0, Math.max(CW - P.w * S, tx)); ty = Math.min(0, Math.max(CH - P.h * S, ty));
-      ph.style.transform = `translate(${tx}px, ${ty}px) scale(${S})`;
-    }, { r, z: sel ? z : 1, P: PHONE });
+      const clip = document.getElementById('phclip');
+      const CH = P.h * P.scale;
+      if (!r || z <= 1) {
+        clip.style.left = `${(W - P.w * P.scale) / 2}px`; clip.style.width = `${P.w * P.scale}px`;
+        ph.style.transform = `scale(${P.scale})`;
+        return;
+      }
+      const CW = SAFE.right - SAFE.left;
+      const S = CW / P.w;
+      let ty = CH / 2 - r.y * S;
+      ty = Math.min(0, Math.max(CH - P.h * S, ty));
+      clip.style.left = `${SAFE.left}px`; clip.style.width = `${CW}px`;
+      ph.style.transform = `translate(0px, ${ty}px) scale(${S})`;
+    }, { r, z: sel ? z : 1, P: PHONE, SAFE, W });
     zoomed = !!(sel && z > 1);
     await page.waitForTimeout(700);
   };
@@ -335,9 +346,11 @@ async function recordOne(browser, s) {
       }, { svg: a.svg, viewBox: a.viewBox, sw: ((7 * Number(a.viewBox.split(' ')[2])) / PROBLEM.w).toFixed(2) });
     }
     await page.waitForTimeout(200);
-    trimStart = Math.max(0, now() - 0.05);
     await page.evaluate((withProblem) => document.body.classList.add('first', 'show-title', ...(withProblem ? ['show-problem'] : [])), !!s.problem);
-    await page.waitForTimeout(900);
+    // 1 コマ目は、題が出て絵の線が半分ほど描けた所から（録画の頭の薄い数コマを切る・2026-12-02）
+    await page.waitForTimeout(350);
+    trimStart = Math.max(0, now() - 0.02);
+    await page.waitForTimeout(550);
     await page.evaluate(() => document.body.classList.remove('first'));
     if (!s.problem) await page.evaluate(() => document.body.classList.add('ready'));
     await checkLayout('題');
