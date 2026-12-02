@@ -116,7 +116,7 @@ export function PaywallFallback({ onClose }) {
             <div style={{ marginTop: 'var(--space-6)', border: '1px solid var(--separator)', borderRadius: 'var(--radius)', background: 'var(--surface)' }}>
               {[0, 1].map((i) => (
                 <div key={i} style={{ padding: 'var(--space-3) var(--space-4)', borderTop: i ? '1px solid var(--separator)' : 'none', display: 'flex' }}>
-                  <PlanSkeletonRows notes={i === 0 && founding ? 1 : 0} />
+                  <PlanSkeletonRows notes={i === 0 ? (founding ? 2 : 1) : 0} />
                 </div>
               ))}
             </div>
