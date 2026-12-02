@@ -9,7 +9,7 @@
 //     npm run mkt:sfx -- marketing-out/videos/<日付>          → sfx.json がある動画ごとに sfx.wav を作る
 //   声を重ねる（voice.mjs）ときに sfx.wav があれば一緒に混ぜる（声の下・音の大きさの仕上げは声と一緒）。
 //   Earshot が無ければ何もしない（動画は今までどおり声だけ）。
-import { existsSync, mkdirSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { findFfmpeg } from './finish-video.mjs';
@@ -30,14 +30,40 @@ export function findEarshot() {
   return null;
 }
 
+// Earshot は Python 3.10 以上が要る（Mac に最初から入っている 3.9 では入らない・2026-12-02）。
+//   新しい順に探し、3.10 以上のものを使う。Homebrew の場所も見る。
+const PY_CANDIDATES = ['python3.13', 'python3.12', 'python3.11', 'python3.10',
+  '/opt/homebrew/bin/python3', '/usr/local/bin/python3', 'python3', 'python'];
+export function pyVersionOk(text) {
+  const m = String(text || '').match(/Python (\d+)\.(\d+)/);
+  return !!m && (Number(m[1]) > 3 || (Number(m[1]) === 3 && Number(m[2]) >= 10));
+}
+function findPython() {
+  for (const p of PY_CANDIDATES) {
+    const r = spawnSync(p, ['--version'], { encoding: 'utf8' });
+    if (r.status === 0 && pyVersionOk(`${r.stdout}${r.stderr}`)) return p;
+  }
+  return null;
+}
+
 function setup() {
   mkdirSync(HOME, { recursive: true });
-  const py = ['python3', 'python'].find((p) => spawnSync(p, ['--version']).status === 0);
-  if (!py) { console.error('Python 3 が見つかりません（Mac は brew install python）'); process.exit(1); }
+  const py = findPython();
+  if (!py) {
+    console.error('Python 3.10 以上が見つかりません。Mac は次を 1 回流してから、もう一度どうぞ:\n  brew install python@3.12');
+    process.exit(1);
+  }
+  // 前に 3.9 で作った箱（venv）が残っていたら作り直す
+  const venvPy = join(VENV, 'bin', 'python3');
+  if (existsSync(VENV)) {
+    const r = spawnSync(venvPy, ['--version'], { encoding: 'utf8' });
+    if (r.status !== 0 || !pyVersionOk(`${r.stdout}${r.stderr}`)) rmSync(VENV, { recursive: true, force: true });
+  }
   if (!existsSync(VENV)) {
     const v = spawnSync(py, ['-m', 'venv', VENV], { stdio: 'inherit' });
     if (v.status !== 0) process.exit(1);
   }
+  spawnSync(venvPy, ['-m', 'pip', 'install', '-q', '--upgrade', 'pip'], { stdio: 'inherit' });
   const pip = join(VENV, 'bin', 'pip');
   const r = spawnSync(pip, ['install', '-q', `earshot @ git+${EARSHOT_REPO}@${EARSHOT_COMMIT}`], { stdio: 'inherit' });
   if (r.status !== 0) { console.error('Earshot を入れられませんでした'); process.exit(1); }
