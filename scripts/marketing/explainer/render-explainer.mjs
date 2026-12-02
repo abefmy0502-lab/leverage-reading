@@ -84,6 +84,11 @@ function itemHtml(it, i) {
         style="left:${it.x}px;top:${it.y}px;width:${it.w}px;--sw:${sw}">${a.svg}</svg>`;
     }
     // ── @plainwalk_app の型（2026-12-01 オーナー「こんな感じの動画いいな」）: 小さな日付・真ん中の大きな 1 文・増えていく点と線・iPhone の枠
+    // 🎉 2026-12-02 オーナー「動画に面白みがない」: 落ちの 1 語を大きく弾ませる（stamp）・数が数え上がる（count）
+    case 'stamp':
+      return `<div class="stamp" data-at="${at}" data-anim="stamp" style="top:${it.y}px;font-size:${it.size || 140}px${it.accent ? ';color:var(--accent)' : ''}">${esc(it.text)}</div>`;
+    case 'count':
+      return `<div class="stamp" data-at="${at}" data-anim="count" data-from="${it.from}" data-to="${it.to}" data-dur="${it.dur || 1.4}" data-suffix="${esc(it.suffix || '')}" style="top:${it.y}px;font-size:${it.size || 220}px">${it.from}${esc(it.suffix || '')}</div>`;
     case 'eyebrow':
       return `<div class="eyebrow" data-at="${at}" data-anim="fade" style="top:${it.y}px">${esc(it.text)}</div>`;
     case 'center':
@@ -239,6 +244,23 @@ window.seek = (t) => {
         const p = settle(clamp((lt - at) / 0.6));
         el.style.opacity = p;
         el.style.transform = 'translateY(' + (1 - p) * 24 + 'px)';
+      } else if (anim === 'stamp') {
+        // 大きく出て、少し行き過ぎて止まる（押した判子のように・0.35 秒）
+        const p = clamp((lt - at) / 0.35);
+        const k = p >= 1 ? 1 : 1.35 - 0.35 * (1 - Math.pow(1 - p, 3)) - 0.06 * Math.sin(p * Math.PI);
+        el.style.opacity = p > 0 ? 1 : 0;
+        el.style.transform = 'scale(' + k + ') rotate(-2deg)';
+      } else if (anim === 'count') {
+        const dur = +el.dataset.dur || 1.4;
+        const p = clamp((lt - at) / dur);
+        const e = 1 - Math.pow(1 - p, 3);
+        const from = +el.dataset.from, to = +el.dataset.to;
+        // 小さな数の秒読み（3→1）は 1 つずつ同じ間で（はじめに一気に進まない）
+        const tick = from > to && from - to <= 5;
+        const v = tick ? Math.max(to, from - Math.floor(p * (from - to + 1))) : Math.round(from + (to - from) * e);
+        el.textContent = v + (el.dataset.suffix || '');
+        el.style.opacity = lt >= at ? 1 : 0;
+        el.style.transform = 'scale(' + (p >= 1 ? 1 : 1 + 0.04 * Math.sin(p * Math.PI * 6)) + ')';
       } else if (anim === 'net') {
         drawNet(el, lt - at, len);
       } else if (anim === 'draw') {
@@ -298,6 +320,7 @@ function stageHtml(reel, dark) {
   .art .t { fill: var(--text); font-family: "Noto Sans JP", var(--font-ui); font-weight: 900; }
   .eyebrow { position: absolute; left: 70px; right: 130px; text-align: center; font-size: 36px; font-weight: 700; color: var(--text-2); letter-spacing: 0.06em; }
   .center { position: absolute; left: 70px; right: 130px; text-align: center; line-height: 1.32; white-space: pre-line; color: var(--text); ${PHRASE_BREAK_CSS} }
+  .stamp { position: absolute; left: 70px; right: 130px; text-align: center; line-height: 1.1; font-weight: 900; color: var(--text); white-space: pre-line; transform-origin: 50% 50%; font-variant-numeric: tabular-nums; }
   .note { position: absolute; left: 70px; right: 130px; text-align: center; font-size: 26px; font-weight: 700; color: var(--text-3);  ${PHRASE_BREAK_CSS} }
   .net { position: absolute; left: 0; width: 1080px; height: 1000px; overflow: visible; }
   .phone { position: absolute; border-radius: 64px; border: 14px solid #141414; background: #141414; overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,0.18); }
@@ -377,7 +400,7 @@ try {
       let t0 = 0;
       for (const [i, sc] of reel.scenes.entries()) {
         await page.evaluate((t) => window.seek(t), t0 + sc.sec - EXIT_SEC - 0.05);
-        const found = await page.evaluate(layoutProblems, { selector: '.box, .line, .sub, .art, .shot, .eyebrow, .center, .note, .phone, .end-logo, .end-line, .end-store', safe: SAFE });
+        const found = await page.evaluate(layoutProblems, { selector: '.box, .line, .sub, .art, .shot, .eyebrow, .center, .note, .stamp, .phone, .end-logo, .end-line, .end-store', safe: SAFE });
         for (const f of found) problems.push(`場面 ${i + 1}: ${f}`);
         t0 += sc.sec;
       }

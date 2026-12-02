@@ -12,7 +12,7 @@ export function joinSpoken(texts) {
 export function sceneLine(scene) {
   if (scene.items[0]?.type === 'end') return END_LINE;
   if (scene.say) return scene.say; // 画面の字と読み上げを分けたいとき（orime とは何かの一言など）
-  const texts = scene.items.filter((it) => ['box', 'text', 'sub', 'center'].includes(it.type) && it.text).map((it) => it.text.replace(/\n/g, ''));
+  const texts = scene.items.filter((it) => ['box', 'text', 'sub', 'center', 'stamp'].includes(it.type) && it.text).map((it) => it.text.replace(/\n/g, ''));
   return texts.length ? joinSpoken(texts) : null;
 }
 export const explainerLines = (reel) => reel.scenes.map(sceneLine).filter(Boolean);
