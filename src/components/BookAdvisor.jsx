@@ -2416,7 +2416,7 @@ export default function BookAdvisor({ onAddBook, sessionApi, books, onSearchBook
         <ErrorMessage
           icon={null}
           title="本を確かめられませんでした"
-          description="書店の答えが届きませんでした。少しあとで「もう一度」を押してください。"
+          description="書店の答えが届きませんでした。少し時間をおいてください。"
           actions={[
             {
               label: 'もう一度',
