@@ -2033,8 +2033,9 @@ export default function BookAdvisor({ onAddBook, sessionApi, books, onSearchBook
       {interviewLoading && (
         <div style={advisorWizardCard} aria-live="polite">
           {/* 考えている一言は問いの 1 行目の場所に（問いが出る場所を取る・2026-12-01 ui-critic） */}
-          <div className="ai-thinking" style={{ display: 'flex', padding: 0, height: 'calc(var(--text-body) * 1.5)', alignItems: 'center' }}>
-            <span className="ai-thinking-dot" aria-hidden="true" style={{ marginTop: 0 }} />
+          {/* 1 行目は問いの行の高さ（17×1.5）を最小に・文字が大きく 2 行になっても伸びる（点は CSS のまま 1 行目の高さ・2026-12-01 ui-critic） */}
+          <div className="ai-thinking" style={{ display: 'flex', padding: 'calc((var(--text-body) - var(--text-sub)) * 0.75) 0 0', minHeight: 'calc(var(--text-body) * 1.5)', boxSizing: 'border-box' }}>
+            <span className="ai-thinking-dot" aria-hidden="true" />
             <span>
               {/* 待っている間の文は、いま何をしているかを 1 つだけ言う（2026-09-29・2026-10-08）。 */}
               {withPhraseBreaks(interviewAnswers.length === 0 ? 'あなたに聞くことを考えています…'

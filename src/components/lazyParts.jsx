@@ -14,6 +14,8 @@ import { btnPrimaryOff, srOnly } from '../styles/ui';
 import { isNative } from '../lib/iap';
 import { readFoundingOffer } from '../lib/foundingOffer';
 import PlanSkeletonRows from './PlanSkeletonRows';
+import PlanCompare from './PlanCompare';
+import { isAppStoreLive } from '../lib/appStore';
 import { isDemo } from '../lib/supabase';
 
 const loaders = {
@@ -76,6 +78,9 @@ export function PaywallFallback({ onClose }) {
   // 創業メンバー価格の期間中は、選択肢の下の注記 2 行・請求額 2 行・ボタンの下の注記の場所も取る（本物と同じ）。
   let founding = false;
   try { founding = !!readFoundingOffer().active; } catch { founding = false; }
+  // Web（iPhone のアプリではない）は本物と同じく 1 枚のカードに 2 行・下の欄はボタンだけ（お試しの &native=1 は iPhone の形）
+  let native = isNative;
+  try { native = isNative || (import.meta.env.DEV && new URLSearchParams(window.location.search).get('native') === '1'); } catch { /* ignore */ }
   return (
     <div aria-busy="true" style={{ position: 'relative', minHeight: '100%', background: 'var(--bg)', padding: 'calc(var(--space-8) + env(safe-area-inset-top, 0px)) var(--space-4) 0', boxSizing: 'border-box' }}>
       <div style={{ maxWidth: '36em', margin: '0 auto' }}>
@@ -96,6 +101,8 @@ export function PaywallFallback({ onClose }) {
             {[0, 1, 2, 3].map((i) => <SkeletonBlock key={i} width={60} height={85} radius="var(--radius-cover)" />)}
           </div>
           {/* プランの選択肢（名前 15×1.3 → 金額 17×1.5 → 補足 13×1.5＝Paywall.jsx の planName・billedAmount・planNote の行の高さ） */}
+          {native ? (
+            <>
           {[0, 1].map((i) => (
             <div key={i} style={{ marginTop: i ? 'var(--space-3)' : 'var(--space-6)', border: '1px solid var(--separator)', borderRadius: 'var(--radius)', background: 'var(--surface)', padding: 'var(--space-3) var(--space-4)', display: 'flex', alignItems: 'center', gap: 'var(--space-3)' }}>
               <SkeletonBlock width={24} height={24} radius="50%" style={{ flexShrink: 0 }} />
@@ -103,33 +110,30 @@ export function PaywallFallback({ onClose }) {
               <PlanSkeletonRows notes={i === 0 ? (founding ? 1 : 2) : 0} />
             </div>
           ))}
-          {founding && (
+            </>
+          ) : (
+            // Web の形（Paywall.jsx の Web の分岐）: 1 枚のカードに年額・月額の 2 行
+            <div style={{ marginTop: 'var(--space-6)', border: '1px solid var(--separator)', borderRadius: 'var(--radius)', background: 'var(--surface)' }}>
+              {[0, 1].map((i) => (
+                <div key={i} style={{ padding: 'var(--space-3) var(--space-4)', borderTop: i ? '1px solid var(--separator)' : 'none', display: 'flex' }}>
+                  <PlanSkeletonRows notes={i === 0 && founding ? 1 : 0} />
+                </div>
+              ))}
+            </div>
+          )}
+          {native && founding && (
             <div style={{ marginTop: 'var(--space-3)' }}>
               <span style={{ ...skRow, height: 'calc(var(--text-meta) * 1.6)' }}><SkeletonBlock width="90%" height="var(--text-meta)" /></span>
               <span style={{ ...skRow, height: 'calc(var(--text-meta) * 1.6)' }}><SkeletonBlock width="70%" height="var(--text-meta)" /></span>
             </div>
           )}
-          {/* 比べる表（PlanCompare）: 名前 → 量 → トークン → 使える機能 2 行、の 2 行と、最後の目安の行（2 行） */}
-          <div style={{ marginTop: 'var(--space-6)', border: '1px solid var(--separator)', borderRadius: 'var(--radius)', background: 'var(--surface)', overflow: 'hidden' }}>
-            {[0, 1].map((i) => (
-              <div key={i} style={{ padding: 'var(--space-3) var(--space-4)', borderTop: i ? '1px solid var(--separator)' : 'none' }}>
-                <span style={{ ...skRow, height: 'calc(var(--text-caption) * 1.5)' }}><SkeletonBlock width="20%" height="var(--text-caption)" /></span>
-                <span style={{ ...skRow, height: 'calc(var(--text-body) * 1.5)' }}><SkeletonBlock width="50%" height="var(--text-body)" /></span>
-                <span style={{ ...skRow, height: 'calc(var(--text-sub) * 1.5)' }}><SkeletonBlock width="35%" height="var(--text-sub)" /></span>
-                <span style={{ ...skRow, height: 'calc(var(--text-meta) * 1.6)' }}><SkeletonBlock width="75%" height="var(--text-meta)" /></span>
-                <span style={{ ...skRow, height: 'calc(var(--text-meta) * 1.6)' }}><SkeletonBlock width="60%" height="var(--text-meta)" /></span>
-              </div>
-            ))}
-            <div style={{ padding: 'var(--space-2) var(--space-4) var(--space-3)', borderTop: '1px solid var(--separator)' }}>
-              <span style={{ ...skRow, height: 'calc(var(--text-meta) * 1.5)' }}><SkeletonBlock width="85%" height="var(--text-meta)" /></span>
-              <span style={{ ...skRow, height: 'calc(var(--text-meta) * 1.5)' }}><SkeletonBlock width="55%" height="var(--text-meta)" /></span>
-            </div>
-          </div>
+          {/* 比べる表は決まった文だけなので本物をそのまま描く（PlanCompare.jsx・高さが跳ねない） */}
+          <PlanCompare />
         </div>
       </div>
       <div aria-hidden="true" style={{ position: 'fixed', left: 0, right: 0, bottom: 0, padding: 'var(--space-3) var(--space-4) calc(var(--space-3) + env(safe-area-inset-bottom))', background: 'var(--bg)', borderTop: '1px solid var(--separator)' }}>
         <div style={{ maxWidth: '36em', margin: '0 auto' }}>
-          {founding ? (
+          {!native ? null : founding ? (
             <span style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 'calc(var(--text-body) * 0.5)', minHeight: 'calc(var(--text-body) * 1.5 * 2)', marginBottom: 'var(--space-3)' }}>
               <SkeletonBlock width="70%" height="var(--text-body)" />
               <SkeletonBlock width="90%" height="var(--text-body)" />
@@ -137,8 +141,8 @@ export function PaywallFallback({ onClose }) {
           ) : (
             <span style={{ ...skRow, minHeight: 'calc(var(--text-body) * 1.5)', marginBottom: 'var(--space-3)' }}><SkeletonBlock width="70%" height="var(--text-body)" /></span>
           )}
-          <div style={{ ...btnPrimaryOff, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{founding ? '年額プランで始める' : 'プランを始める'}</div>
-          {founding && (
+          <button type="button" disabled tabIndex={-1} style={btnPrimaryOff}>{!native ? (isAppStoreLive ? 'App Store で入手' : 'App Store で近日公開') : founding ? '年額プランで始める' : 'プランを始める'}</button>
+          {native && founding && (
             <span style={{ ...skRow, justifyContent: 'center', marginTop: 'var(--space-2)', minHeight: 'calc(var(--text-meta) * 1.5)' }}><SkeletonBlock width="60%" height="var(--text-meta)" /></span>
           )}
         </div>
