@@ -756,6 +756,13 @@ const SCREENS = [
   { name: 'paywall-price-loading', url: '/?demo=paywall&native=1&price=loading', steps: [{ eval: "window.dispatchEvent(new CustomEvent('orime:paywall', { detail: { reason: null } }))" }, { wait: 800 }] },
   // 有料プランの画面の部品を読み込んでいる間（× と題の骨組み・スピナーだけにしない・2026-12-01）
   { name: 'paywall-chunk-loading', url: '/?demo=paywall&native=1&paywall=fallback', steps: [{ eval: "window.dispatchEvent(new CustomEvent('orime:paywall', { detail: { reason: null } }))" }, { wait: 300 }] },
+  // 入口ごとの部品を読む間の形（さっきの相談の 2 行・写真から書き起こしの 1 行の場所も取る・2026-12-02）と本物
+  { name: 'paywall-freeused-chunk-loading', url: '/?demo=paywall&native=1&paywall=fallback', steps: [{ eval: "window.dispatchEvent(new CustomEvent('orime:paywall', { detail: { reason: 'free_used' } }))" }, { wait: 300 }] },
+  { name: 'paywall-freeused', url: '/?demo=paywall&native=1', steps: [{ eval: "window.dispatchEvent(new CustomEvent('orime:paywall', { detail: { reason: 'free_used' } }))" }, { wait: 1200 }] },
+  { name: 'paywall-founding-loading-xxl', url: '/?demo=paywall&native=1&price=loading&founding=on', steps: [XXL, { eval: "window.dispatchEvent(new CustomEvent('orime:paywall', { detail: { reason: null } }))" }, { wait: 800 }] },
+  { name: 'paywall-founding-native-xxl', url: '/?demo=paywall&native=1&founding=on', steps: [XXL, { eval: "window.dispatchEvent(new CustomEvent('orime:paywall', { detail: { reason: null } }))" }, { wait: 800 }] },
+  { name: 'consult-loading-xxl', url: '/?load=slow', steps: [XXL, { css: nav('相談') }] },
+  { name: 'consult-xxl', url: '/', steps: [XXL, { css: nav('相談') }] },
   { name: 'paywall-founding-chunk-loading', url: '/?demo=paywall&native=1&paywall=fallback&founding=on', steps: [{ eval: "window.dispatchEvent(new CustomEvent('orime:paywall', { detail: { reason: null } }))" }, { wait: 300 }] },
   { name: 'paywall-price-fail', url: '/?demo=paywall&native=1&price=fail', steps: [{ eval: "window.dispatchEvent(new CustomEvent('orime:paywall', { detail: { reason: null } }))" }] },
   { name: 'paywall-free-used', url: '/?demo=freeused&native=1', steps: [{ eval: "window.dispatchEvent(new CustomEvent('orime:paywall', { detail: { reason: 'free_used' } }))" }] },

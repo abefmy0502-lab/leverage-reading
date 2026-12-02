@@ -8987,9 +8987,9 @@ function PaywallGate() {
         <PaywallOverlay>
           {/* お試しモードの &paywall=fallback は部品を読む間の形だけを出す（撮影用・2026-12-01） */}
           {isDemo && typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('paywall') === 'fallback' ? (
-            <PaywallFallback onClose={() => setPaywall(null)} />
+            <PaywallFallback onClose={() => setPaywall(null)} reason={paywall.reason} />
           ) : (
-          <Suspense fallback={<PaywallFallback onClose={() => setPaywall(null)} />}>
+          <Suspense fallback={<PaywallFallback onClose={() => setPaywall(null)} reason={paywall.reason} />}>
             <Paywall
               onPurchased={refresh}
               reason={paywall.reason}

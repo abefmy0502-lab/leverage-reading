@@ -2531,7 +2531,8 @@ export default function MyBookBrain({ onOpenBook, books = [], onAddAction, onBoo
         {/* 件数が分かるまでは、同じ 1 行ぶんの高さに文の形の SkeletonBlock（何もない空きにしない・読み上げない。
             「読んだ本のメモを根拠に答えます」→「あなたのメモ N 件から答えます」と入れ替わって見えていた・2026-09-30） */}
         {headCountPending
-          ? <span aria-hidden="true" style={{ display: 'flex', alignItems: 'center', height: 'calc(var(--text-sub) * 1.5)' }}><SkeletonBlock width="62%" height={14} /></span>
+          // 文の形そのもの（同じ字を透明にして、行ごとに骨組みの地を敷く）＝文字を大きくして 2 行に割れても、読み終えて高さが変わらない（2026-12-02 ui-critic）
+          ? <span aria-hidden="true" className="skeleton" style={{ color: 'transparent', boxDecorationBreak: 'clone', WebkitBoxDecorationBreak: 'clone', borderRadius: 'var(--radius-xs)' }}><span style={{ whiteSpace: 'nowrap' }}>あなたのメモ 00 件</span>{answerVerbNow}</span>
           : scopeIds.length > 0
           ? (scopeMemoCount === 0
             // メモが無いことは会話の場所で大きく伝えるので、上の行は相談相手の名前だけ（同じ文を 2 回出さない）。

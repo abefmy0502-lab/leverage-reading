@@ -73,7 +73,8 @@ export function OverlayFallback({ solid = false }) {
 //   右上の ×（すぐ閉じられる）→ 題 2 行 → 表紙 4 冊 → プランのカード 2 枚 → 下に固定の欄（押せない主ボタン）。
 //   ダイアログの名前（aria-labelledby="paywall-title"）が指す見出しも先に置く（読み上げで名前の無いダイアログにしない）。
 const skRow = { display: 'flex', alignItems: 'center' };
-export function PaywallFallback({ onClose }) {
+// reason は本物の Paywall と同じ（開いた入口）。入口で増える行（写真から書き起こしの「今月の 10 回を…」・さっきの相談の 2 行）の場所も取る（2026-12-02 ui-critic）。
+export function PaywallFallback({ onClose, reason = null }) {
   // 余白・× の位置・題の上の間・表紙の間・幅は Paywall.jsx の本物と同じ（読み終えて跳ねない・2026-12-01 ui-critic）
   // 創業メンバー価格の期間中は、選択肢の下の注記 2 行・請求額 2 行・ボタンの下の注記の場所も取る（本物と同じ）。
   let founding = false;
@@ -97,9 +98,19 @@ export function PaywallFallback({ onClose }) {
           <div style={{ height: 'calc(var(--text-title) * 1.3)', display: 'flex', alignItems: 'center' }}>
             <SkeletonBlock width="55%" height="var(--text-title)" radius="var(--radius)" />
           </div>
+          {reason === 'free_ocr_used' && (
+            <span style={{ ...skRow, height: 'calc(var(--text-sub) * 1.5)', marginTop: 'var(--space-2)' }}><SkeletonBlock width="85%" height="var(--text-sub)" /></span>
+          )}
           <div style={{ display: 'flex', gap: 'var(--space-3)', marginTop: 'var(--space-6)' }}>
             {[0, 1, 2, 3].map((i) => <SkeletonBlock key={i} width={60} height={85} radius="var(--radius-cover)" />)}
           </div>
+          {(reason === 'free_used' || reason === 'first_answer') && (
+            // さっきの相談の 1 行（22 字で切る＝ふつうは 2 行・Paywall.jsx の lastAsk の骨組みと同じ）
+            <span style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 'calc(var(--text-sub) * 0.5)', minHeight: 'calc(var(--text-sub) * 1.5 * 2)', marginTop: 'var(--space-2)' }}>
+              <SkeletonBlock width="100%" height="var(--text-sub)" radius="var(--radius)" />
+              <SkeletonBlock width="60%" height="var(--text-sub)" radius="var(--radius)" />
+            </span>
+          )}
           {/* プランの選択肢（名前 15×1.3 → 金額 17×1.5 → 補足 13×1.5＝Paywall.jsx の planName・billedAmount・planNote の行の高さ） */}
           {native ? (
             <>
