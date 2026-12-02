@@ -56,8 +56,9 @@ export default function DialogueWorld({ books = [], memoBookIds = null, userId =
           <div style={{ background: 'var(--surface)', border: '1px solid var(--separator)', borderRadius: 'var(--radius)', padding: 'var(--space-3) var(--space-4) var(--space-1)' }}>
             <p style={meta}>{withPhraseBreaks(card.lead)}</p>
             {/* 引用は左の線で示す（「」で包むと、メモの中の「」と二重になる・2026-12-01 ui-critic）。2 行まで＝主役の入力欄より軽く。 */}
-            <p style={{ margin: 'var(--space-2) 0 0', padding: '0 0 0 var(--space-3)', borderLeft: '2px solid var(--separator)', fontFamily: 'var(--font-read)', fontSize: 'var(--text-read)', lineHeight: 1.6, color: 'var(--text)', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', wordBreak: 'normal', lineBreak: 'strict', overflowWrap: 'anywhere' }}>
-              {card.quote}
+            <p style={{ margin: 'var(--space-2) 0 0', padding: '0 0 0 var(--space-3)', borderLeft: '2px solid var(--separator)', fontFamily: 'var(--font-read)', fontSize: 'var(--text-read)', lineHeight: 1.6, color: 'var(--text)', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', wordBreak: 'keep-all', lineBreak: 'strict', overflowWrap: 'anywhere' }}>
+              {/* 2 行までの短い引用は文節の切れ目で折り返す（「質／問で。」と割れて 2 行目に 3 字だけ残っていた・2026-12-02 ui-critic） */}
+              {withPhraseBreaks(card.quote)}
             </p>
             <button type="button" onClick={openCard} style={{ ...btnLink, minHeight: 'var(--tap-min)', gap: 'var(--space-1)', marginLeft: 'calc(-1 * var(--space-1))' }}>
               {card.action}<ChevronRight size="1em" aria-hidden="true" />
