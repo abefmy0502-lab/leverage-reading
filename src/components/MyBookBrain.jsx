@@ -34,6 +34,7 @@ import DialogueWorld from './DialogueWorld';
 import KeepInsightSheet from './KeepInsightSheet';
 import ErrorMessage from './ErrorMessage';
 import TightBubble, { withPhraseBreaks, glueShortTitles } from './TightBubble';
+import { isLargeText } from '../lib/largeText';
 import { createSendGuard } from '../lib/sendGuard';
 import TokensOutCard, { trialCancelLineStyle } from './TokensOutCard';
 import PoolOutCard from './PoolOutCard';
@@ -3273,7 +3274,8 @@ export default function MyBookBrain({ onOpenBook, books = [], onAddAction, onBoo
             onOpenMode={() => setModeSheetOpen(true)}
             // 深掘りのチップを出しているときは、区切り線はチップの上に 1 本だけ（入力欄のまとまりにチップを入れる）。
             noBorder={followups.length > 0 || !!regenLabel}
-            compact={!isEmpty}
+            // 文字が大きい設定では空の画面でも名前を外して 1 行に（2 行に折れて下の欄が画面の 4 割を取っていた・2026-12-02 ui-critic）
+            compact={!isEmpty || isLargeText()}
           />
           )}
           {modeSheetOpen && (

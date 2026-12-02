@@ -766,6 +766,10 @@ const SCREENS = [
   { name: 'paywall-native-xxl', url: '/?demo=paywall&native=1', steps: [XXL, { eval: "window.dispatchEvent(new CustomEvent('orime:paywall', { detail: { reason: null } }))" }, { wait: 800 }] },
   { name: 'consult-loading-xxl', url: '/?load=slow', steps: [XXL, { css: nav('相談') }] },
   { name: 'consult-xxl', url: '/', steps: [XXL, { css: nav('相談') }] },
+  { name: 'advisor-loading-xxl', url: '/?ai=slow', steps: [XXL, { css: nav('相談') }, { css: 'button[role=tab]:has-text("AI 選書")' }, { fill: ['textarea[aria-label="AI 選書への相談内容"]', '仕事が回らず、いつも時間が足りません'] }, { css: 'button[aria-label="本を探す"]' }, { wait: 800 }] },
+  { name: 'advisor-xxl', url: '/', steps: [XXL, { css: nav('相談') }, { css: 'button[role=tab]:has-text("AI 選書")' }, { wait: 600 }] },
+  // 「読んできた本から」のカードまで送った形（文字最大・2026-12-02）
+  { name: 'consult-xxl-rediscover', url: '/', steps: [XXL, { css: nav('相談') }, { wait: 900 }, { eval: "document.getElementById('dw-rediscover-h')?.scrollIntoView({ block: 'start' })" }, { wait: 400 }] },
   { name: 'paywall-founding-chunk-loading', url: '/?demo=paywall&native=1&paywall=fallback&founding=on', steps: [{ eval: "window.dispatchEvent(new CustomEvent('orime:paywall', { detail: { reason: null } }))" }, { wait: 300 }] },
   { name: 'paywall-price-fail', url: '/?demo=paywall&native=1&price=fail', steps: [{ eval: "window.dispatchEvent(new CustomEvent('orime:paywall', { detail: { reason: null } }))" }] },
   { name: 'paywall-free-used', url: '/?demo=freeused&native=1', steps: [{ eval: "window.dispatchEvent(new CustomEvent('orime:paywall', { detail: { reason: 'free_used' } }))" }] },

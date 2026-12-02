@@ -11,6 +11,7 @@ import { useMemo } from 'react';
 import { BookCopy, ChevronRight, UserRound } from 'lucide-react';
 import MiniCover from './MiniCover';
 import { withPhraseBreaks } from './TightBubble';
+import { isLargeText } from '../lib/largeText';
 import { useAllMemoRows } from '../hooks/useAllMemoRows';
 import { btnLink, groupTitle, scrollFade } from '../styles/ui';
 import { talkBooks, talkAuthors, rediscoverCard, shortBookTitle } from '../lib/dialogueWorld';
@@ -79,7 +80,8 @@ export default function DialogueWorld({ books = [], memoBookIds = null, userId =
                 style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-1)', width: '100%', minHeight: 'var(--tap-min)', background: 'none', border: 'none', padding: 0, cursor: 'pointer', textAlign: 'left' }}
               >
                 <MiniCover title={b.title} cover={b.cover} width={COVER_W} />
-                <span aria-hidden="true" style={{ fontSize: 'var(--text-caption)', color: 'var(--text-2)', lineHeight: 1.4, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', wordBreak: 'keep-all', overflowWrap: 'anywhere' }}>
+                {/* 行の頭に「ー」「ッ」を置かない（line-break: strict）。文字が大きいときは 1 行で …（表紙に書名があるので手がかりで足りる・2026-12-02 ui-critic） */}
+                <span aria-hidden="true" style={{ fontSize: 'var(--text-caption)', color: 'var(--text-2)', lineHeight: 1.4, display: '-webkit-box', WebkitLineClamp: isLargeText() ? 1 : 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', wordBreak: 'keep-all', overflowWrap: 'anywhere', lineBreak: 'strict' }}>
                   {withPhraseBreaks(shortBookTitle(b.title, 16), { scriptBreaks: true })}
                 </span>
               </button>
@@ -90,7 +92,8 @@ export default function DialogueWorld({ books = [], memoBookIds = null, userId =
           // 著者のチップと同じ枠のチップ（灰の文字だと節の見出しに見えた・2026-11-26 全体の UX 監査）
           <button type="button" onClick={() => { track('dialogue_pick', { kind: 'several' }); onPickSeveral?.(); }} style={{ display: 'inline-flex', alignItems: 'center', alignSelf: 'flex-start', gap: 'var(--space-1)', minHeight: 'var(--tap-min)', padding: '0 var(--space-3)', border: '1px solid var(--border)', borderRadius: 'var(--radius)', background: 'transparent', color: 'var(--text)', fontSize: 'var(--text-sub)', cursor: 'pointer', fontFamily: 'inherit' }}>
             <BookCopy size="1em" aria-hidden="true" style={{ color: 'var(--text-2)', flexShrink: 0 }} />
-            2 冊を選んで、考えをぶつける
+            {/* 文字が大きくて 1 行に入らないときは文節で折り返す（「ぶつけ／る」と割れていた・2026-12-02） */}
+            <span style={{ wordBreak: 'keep-all', overflowWrap: 'anywhere', textAlign: 'left', paddingBlock: 'var(--space-2)' }}>{withPhraseBreaks('2 冊を選んで、考えをぶつける')}</span>
           </button>
         )}
       </section>
