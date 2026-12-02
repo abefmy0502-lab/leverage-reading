@@ -25,7 +25,11 @@ export default function MiniCover({ title = '', cover = '', width = 72, height, 
       }}
     >
       {/* 細い表紙（56 より細い）には書名を載せない（読めない大きさになる）。 */}
-      {showTitle && (typeof width !== 'number' || width >= (small ? 48 : 56)) ? (tooLong ? title : withPhraseBreaks(title, { scriptBreaks: true })) : null}
+      {showTitle && (typeof width !== 'number' || width >= (small ? 48 : 56)) ? (() => {
+        const text = tooLong ? title : withPhraseBreaks(title, { scriptBreaks: true });
+        // 細い表紙は 3 行まで・頭から見せて末尾を …（下にそろえると、はみ出した頭が切れて末尾だけ残る・2026-12-02 ui-critic）
+        return small ? <span style={{ display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{text}</span> : text;
+      })() : null}
     </span>
   );
 }

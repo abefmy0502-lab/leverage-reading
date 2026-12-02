@@ -87,6 +87,10 @@ const readText = { fontFamily: 'var(--font-read)', fontSize: 'var(--text-read)',
 // カード内の小見出しラベル（DESIGN §5 groupTitle: 12/600/--text-2）と本文。
 const fieldLabel = { ...groupTitle, margin: 0 };
 const fieldText = { fontSize: 'var(--text-sub)', color: 'var(--text)', lineHeight: 1.6, margin: 'var(--space-1) 0 0' };
+// 推薦カードの頭（表紙の横に書名・文字が大きい設定は表紙の下に書名）
+const recHeadStyle = (large) => (large
+  ? { display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 'var(--space-3)' }
+  : { display: 'flex', alignItems: 'flex-start', gap: 'var(--space-3)' });
 // 骨組みの字（本物と同じ組みで字だけ透明にして、行の高さを本物とそろえる）
 const ghostText = { color: 'transparent', boxDecorationBreak: 'clone', WebkitBoxDecorationBreak: 'clone' };
 
@@ -2480,7 +2484,8 @@ export default function BookAdvisor({ onAddBook, sessionApi, books, onSearchBook
             const added = addedTitles.has(rec.title);
             return (
               <div key={i} style={{ ...cardStyle, overflow: 'hidden' }}>
-                <div style={{ display: 'flex', alignItems: 'flex-start', gap: 'var(--space-3)' }}>
+                {/* 文字が大きい設定では書名を表紙の下に全幅で（本の詳細の見出しと同じ・「プロフェッショナ／ル」と語の途中で割れていた・2026-12-02 ui-critic） */}
+                <div style={recHeadStyle(isLargeText())}>
                   {/* 実在検証で先読みした表紙（あれば）。本の表紙は本の形として角丸 4。 */}
                   {/* 表紙が無い・読めない本も書名入りの色面（SPEC「表紙は書名入りの色面で代用」・頭の形を骨組みとそろえる・2026-12-02 ui-critic） */}
                   <RecCover title={rec.title} cover={rec.cover} />
@@ -2568,7 +2573,7 @@ export default function BookAdvisor({ onAddBook, sessionApi, books, onSearchBook
             <div aria-hidden="true" style={cardStyle}>
               {/* 本物のカードと同じ組み（頭・なぜあなたに 2 行・核心 2 行・目安・追加・店のリンク）に字を透明にして骨組みの地を敷く
                   ＝文字を大きくしても本物と同じ高さ（2026-12-02 ui-critic） */}
-              <div style={{ display: 'flex', gap: 'var(--space-3)', alignItems: 'flex-start' }}>
+              <div style={recHeadStyle(isLargeText())}>
                 <SkeletonBlock width={52} height={74} radius="var(--radius-cover)" style={{ flexShrink: 0 }} />
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <p style={{ fontSize: 'var(--text-heading)', fontWeight: 600, lineHeight: 1.3, margin: 0 }}><span className="skeleton" style={ghostText}>『書名を確かめています』</span></p>

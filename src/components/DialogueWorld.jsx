@@ -64,8 +64,11 @@ export default function DialogueWorld({ books = [], memoBookIds = null, userId =
               <div key={b.id} style={{ position: 'relative', display: 'flex', alignItems: 'center', gap: 'var(--space-3)', padding: 'var(--space-3) var(--space-4)' }}>
                 {i > 0 && <span style={listDivider} />}
                 <SkeletonBlock width={LIST_COVER_W} height={Math.round(LIST_COVER_W * 1.5)} radius="var(--radius-cover)" style={{ flexShrink: 0 }} />
-                <span style={{ flex: 1, minWidth: 0, fontSize: 'var(--text-body)', fontWeight: 600, lineHeight: 1.4 }}><span className="skeleton" style={ghost}>書名を読んでいます</span></span>
-                <ChevronRight size="1.2em" aria-hidden="true" style={{ color: 'var(--text-3)', flexShrink: 0 }} />
+                {/* 本物と同じ書名・同じ 2 行の組みで字を透明に（行の高さと › の位置が本物と同じ・2026-12-02 ui-critic） */}
+                <span style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 'var(--space-2)', fontSize: 'var(--text-body)' }}>
+                  <span style={{ flex: 1, minWidth: 0, fontWeight: 600, lineHeight: 1.4, paddingBlock: 'var(--space-2)', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', wordBreak: 'keep-all', lineBreak: 'strict', overflowWrap: 'anywhere' }}><span className="skeleton" style={ghost}>{withPhraseBreaks(shortBookTitle(b.title, 24), { scriptBreaks: true })}</span></span>
+                  <ChevronRight size="1.2em" aria-hidden="true" style={{ color: 'var(--text-3)', flexShrink: 0 }} />
+                </span>
               </div>
             ))}
             {list.length > 4 && (
@@ -81,7 +84,7 @@ export default function DialogueWorld({ books = [], memoBookIds = null, userId =
           {list.slice(0, 6).map((b) => (
             <div key={b.id} style={{ flexShrink: 0, width: COVER_W, display: 'flex', flexDirection: 'column', gap: 'var(--space-1)' }}>
               <SkeletonBlock width={COVER_W} height={Math.round(COVER_W * 1.5)} radius="var(--radius-cover)" />
-              <span style={{ fontSize: 'var(--text-caption)', lineHeight: 1.4 }}>{['書名を', '読んでいます'].map((t) => <span key={t} style={{ display: 'block' }}><span className="skeleton" style={ghost}>{t}</span></span>)}</span>
+              <span style={{ fontSize: 'var(--text-caption)', lineHeight: 1.4, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', wordBreak: 'keep-all', lineBreak: 'strict', overflowWrap: 'anywhere' }}><span className="skeleton" style={ghost}>{withPhraseBreaks(shortBookTitle(b.title, 16), { scriptBreaks: true })}</span></span>
             </div>
           ))}
         </div>
