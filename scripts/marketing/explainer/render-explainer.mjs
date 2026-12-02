@@ -89,7 +89,7 @@ function itemHtml(it, i) {
     case 'center':
       return `<div class="center" data-at="${at}" data-anim="rise" style="top:${it.y}px;font-size:${it.size || 72}px">${esc(it.text)}</div>`;
     case 'note':
-      return `<div class="note" data-at="${at}" data-anim="fade" style="top:${it.y}px">${esc(it.text)}</div>`;
+      return `<div class="note" data-at="${at}" data-anim="fade" style="top:${it.y}px${it.size ? `;font-size:${it.size}px;color:var(--text-2);line-height:1.4` : ''}">${esc(it.text)}</div>`;
     case 'net':
       return `<svg class="net" data-at="${at}" data-anim="net" data-count="${it.count}" data-prev="${it.prev || 0}" data-dur="${it.dur || 2}"
         data-zoom="${(it.zoom || [1, 1]).join(',')}" data-label="${esc(it.label || '')}" viewBox="0 0 1080 1000" style="top:${it.y ?? 140}px"></svg>`;
@@ -298,7 +298,7 @@ function stageHtml(reel, dark) {
   .art .t { fill: var(--text); font-family: "Noto Sans JP", var(--font-ui); font-weight: 900; }
   .eyebrow { position: absolute; left: 70px; right: 130px; text-align: center; font-size: 36px; font-weight: 700; color: var(--text-2); letter-spacing: 0.06em; }
   .center { position: absolute; left: 70px; right: 130px; text-align: center; line-height: 1.32; white-space: pre-line; color: var(--text); ${PHRASE_BREAK_CSS} }
-  .note { position: absolute; left: 70px; right: 130px; text-align: center; font-size: 26px; font-weight: 700; color: var(--text-3); }
+  .note { position: absolute; left: 70px; right: 130px; text-align: center; font-size: 26px; font-weight: 700; color: var(--text-3);  ${PHRASE_BREAK_CSS} }
   .net { position: absolute; left: 0; width: 1080px; height: 1000px; overflow: visible; }
   .phone { position: absolute; border-radius: 64px; border: 14px solid #141414; background: #141414; overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,0.18); }
   .phone img { display: block; width: 100%; border-radius: 50px; }

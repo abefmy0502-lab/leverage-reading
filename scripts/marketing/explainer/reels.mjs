@@ -84,14 +84,14 @@ export const LINE_REELS = [
           { type: 'art', name: 'talk', x: 290, y: 420, w: 500, at: 0, dur: 0.8 },
           { type: 'eyebrow', text: '水曜 12:10', y: 930, at: 0 },
           { type: 'center', text: '困った日に、\n読んだ本に相談する。', y: 990, size: 76, at: 0 },
-          { type: 'note', text: `${DEFINITION}。`, y: 1240, at: 0.3 },
+          { type: 'note', text: `${DEFINITION}。`, y: 1240, size: 38, at: 0.3 },
         ],
       },
       {
         sec: 5.6,
         items: [
-          { type: 'center', text: '答えの最後に、\n明日からできる一歩。', y: 262, size: 62, at: 0 },
-          { type: 'shot', name: 'consult-answer', x: 170, y: 460, w: 740, at: 0.2, caption: '画面は見本です。答えは AI によるものです。' },
+          { type: 'center', text: '答えの最後に、\n明日からできる一歩。', y: 360, size: 66, at: 0 },
+          { type: 'shot', name: 'consult-step', x: 64, y: 600, w: 896, at: 0.2, caption: '画面は見本です。答えは AI によるものです。' },
         ],
       },
       {
@@ -138,7 +138,7 @@ export const LINE_REELS = [
         items: [
           { type: 'center', text: '書いた一行が、\n忘れかけた頃に戻ってくる。', y: 440, size: 66, at: 0 },
           { type: 'shot', name: 'recall-cue', x: 64, y: 700, w: 896, at: 0.2, caption: COVER_NOTE },
-          { type: 'note', text: `${DEFINITION}。`, y: 1200, at: 0.4 },
+          { type: 'note', text: `${DEFINITION}。`, y: 1200, size: 38, at: 0.4 },
         ],
       },
       {
@@ -173,7 +173,7 @@ export const LINE_REELS = [
     style: 'line',
     title: '悩みを書くと、次の 1 冊が決まる',
     caption: [
-      '平台の本、どれを読めばいいか分からない。',
+      '書店に並ぶ本、どれを読めばいいか分からない。',
       '',
       'orime は、読んだ本のメモから答えてくれる読書アプリ。',
       '仕事の悩みをそのまま書くと、AI が 1 つずつ聞き返して、あなたの言葉から次の 1 冊をすすめます。',
@@ -185,7 +185,7 @@ export const LINE_REELS = [
     ].join('\n'),
     hashtags: ['#読書', '#ビジネス書', '#本選び', '#仕事術', '#orime'],
     scenes: [
-      lineHook('problemWhichBook', '金曜 19:30', '平台の本、\nどれを読めばいい？'),
+      lineHook('problemWhichBook', '金曜 19:30', '書店に並ぶ本、\nどれを読めばいい？'),
       {
         sec: 5.4,
         say: `${DEFINITION}。仕事の悩みを、そのまま書く。`,
@@ -193,7 +193,7 @@ export const LINE_REELS = [
           { type: 'eyebrow', text: '金曜 19:34', y: 470, at: 0 },
           { type: 'center', text: '仕事の悩みを、\nそのまま書く。', y: 530, size: 80, at: 0 },
           { type: 'sub', text: '「仕事が回らず、\nいつも時間が足りません」', y: 830, at: 0.4 },
-          { type: 'note', text: `${DEFINITION}。`, y: 1170, at: 0.4 },
+          { type: 'note', text: `${DEFINITION}。`, y: 1170, size: 38, at: 0.4 },
         ],
       },
       {
@@ -227,7 +227,7 @@ export const LINE_REELS = [
     style: 'line',
     title: '積んだ本の、読む順番が決まる',
     caption: [
-      '積んだ本、どれから読めばいいか決められない。',
+      '成長したい。でも、何から読めばいいか分からない。',
       '',
       'orime は、読んだ本のメモから答えてくれる読書アプリ。',
       '1 年後の目標を一行書くと、1 年後までの道のりと、そのために読む本が並びます。',
@@ -239,7 +239,7 @@ export const LINE_REELS = [
     ].join('\n'),
     hashtags: ['#積読', '#読書術', '#ビジネス書', '#目標設定', '#orime'],
     scenes: [
-      lineHook('problemShelf', '土曜 10:00', '積んだ本、\nどれから読む？'),
+      lineHook('problemShelf', '土曜 10:00', '成長したい。\nでも、何から読む？'),
       {
         sec: 5.4,
         say: `${DEFINITION}。1 年後の目標を、一行書く。`,
@@ -248,14 +248,14 @@ export const LINE_REELS = [
           { type: 'center', text: '1 年後の目標を、\n一行書く。', y: 400, size: 80, at: 0 },
           { type: 'sub', text: '「チームを任される\nリーダーになる」', y: 680, at: 0.4 },
           { type: 'art', name: 'road', x: 330, y: 880, w: 420, at: 0.4, dur: 0.9 },
-          { type: 'note', text: `${DEFINITION}。`, y: 1200, at: 0.4 },
+          { type: 'note', text: `${DEFINITION}。`, y: 1200, size: 38, at: 0.4 },
         ],
       },
       {
         sec: 5.8,
         items: [
-          { type: 'center', text: '道のりと、読む本が並ぶ。', y: 300, size: 62, at: 0 },
-          { type: 'shot', name: 'goal-road', x: 230, y: 420, w: 620, at: 0.2, caption: COVER_NOTE },
+          { type: 'center', text: '道のりと、\nそのために読む本が並ぶ。', y: 380, size: 66, at: 0 },
+          { type: 'shot', name: 'goal-road', x: 64, y: 620, w: 896, at: 0.2, caption: COVER_NOTE },
         ],
       },
       {
@@ -280,7 +280,7 @@ export const LINE_REELS = [
       'orime は、読んだ本のメモから答えてくれる読書アプリ。',
       '「読む」を押して、まず 15 分。画面には、本と残り時間だけ。',
       '終わったら、心に残った一文をその場で一行メモ。読んだ時間も本ごとに残ります。',
-      'これからは、1 日 15 分、本だけの時間。',
+      'これからは、読んだ 15 分が、いつかの答えになる。',
       '',
       '無料プラン（ずっと無料）で試せます。プロフィールのリンクから。',
       '画面は見本です。本の著者・出版社とは関係ありません。',
@@ -295,7 +295,7 @@ export const LINE_REELS = [
           { type: 'art', name: 'clock', x: 370, y: 460, w: 340, at: 0, dur: 0.8 },
           { type: 'eyebrow', text: '23:50', y: 930, at: 0 },
           { type: 'center', text: '「読む」を押して、\nまず 15 分。', y: 990, size: 80, at: 0 },
-          { type: 'note', text: `${DEFINITION}。`, y: 1250, at: 0.3 },
+          { type: 'note', text: `${DEFINITION}。`, y: 1250, size: 38, at: 0.3 },
         ],
       },
       {
@@ -319,7 +319,7 @@ export const LINE_REELS = [
         items: [
           { type: 'art', name: 'personBook', x: 420, y: 400, w: 240, at: 0, dur: 0.8 },
           { type: 'eyebrow', text: '1 週間後', y: 930, at: 0 },
-          { type: 'center', text: 'これからは、\n1 日 15 分、\n本だけの時間。', y: 990, size: 74, at: 0 },
+          { type: 'center', text: 'これからは、\n読んだ 15 分が、\nいつかの答えになる。', y: 990, size: 74, at: 0 },
         ],
       },
       LINE_FREE,

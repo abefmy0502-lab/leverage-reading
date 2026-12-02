@@ -43,6 +43,11 @@ async function consultAnswer() {
   const h = Math.round((s ? s.y + s.height - b.y : Math.min(b.height, 420)) + 8);
   await page.screenshot({ path: join(OUT, 'consult-answer.png'), clip: { x: b.x, y: b.y, width: b.width, height: h } });
   console.log(`✓ ${join(OUT, 'consult-answer.png')}（${Math.round(b.width)}×${h}pt）`);
+  // 線の型の動画用: 「明日からできる一歩」と「あなたのメモ N 件から答えました」だけを大きく読ませる（2026-12-02 金魚の読み手「普通の AI チャットに見える」）
+  const step = await ans.locator('text=明日からできる一歩').first().boundingBox();
+  const ev = await ans.locator('text=から答えました').first().boundingBox();
+  await page.screenshot({ path: join(OUT, 'consult-step.png'), clip: { x: b.x, y: step.y - 20, width: b.width, height: ev.y + ev.height + 40 - (step.y - 20) } });
+  console.log(`✓ ${join(OUT, 'consult-step.png')}`);
   await page.close();
 }
 
@@ -189,7 +194,7 @@ async function goalShots() {
   await page.waitForTimeout(500);
   await save(page, 'goal-road-screen');
   const b = await road.boundingBox();
-  await save(page, 'goal-road', { x: 0, y: Math.max(0, b.y - 12), width: 390, height: Math.min(560, 844 - b.y) });
+  await save(page, 'goal-road', { x: 0, y: Math.max(0, b.y - 12), width: 390, height: Math.min(256, 844 - b.y) });
   await page.close();
 }
 
