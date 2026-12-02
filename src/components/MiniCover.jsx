@@ -25,7 +25,8 @@ export default function MiniCover({ title = '', cover = '', width = 72, height, 
       }}
     >
       {/* 細い表紙（56 より細い）には書名を載せない（読めない大きさになる）。 */}
-      {showTitle && (typeof width !== 'number' || width >= (small ? 48 : 56)) ? (() => {
+      {/* 細い表紙（small）で 1 語が表紙の幅に入らない書名は載せない（「プロ／フェッ／ショナ…」と語の途中で割れる・書名はカードの右に全部出ている・2026-12-02 ui-critic） */}
+      {showTitle && !(small && tooLong) && (typeof width !== 'number' || width >= (small ? 48 : 56)) ? (() => {
         const text = tooLong ? title : withPhraseBreaks(title, { scriptBreaks: true });
         // 細い表紙は上にそろえて 3 行まで・頭から見せて末尾を …（下にそろえると、文字が大きいとき頭が切れて末尾だけ残る・2026-12-02 ui-critic）
         return small ? <span style={{ display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{text}</span> : text;
