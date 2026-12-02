@@ -283,6 +283,9 @@ function PlanOption({ label, selected, onSelect, placeholder = false, tag = '', 
 // reason: 'free_used'（今月の無料のトークンを使い切った）のときは、本人の本の表紙を並べる
 //   （一般的な特長より、自分の本が強い）。'feature' のときは見出しで機能の名前を出す。
 // onClose: アプリの上に重ねて開いたときに渡る。閉じるとアプリに戻る。
+// 創業メンバー価格の請求額の行の形（価格を読み込む間の骨組みに使う・字は見せない）。ストアの価格と同じ字数の見本。
+const FOUNDING_BILLED_SHAPE = { price: '年額 ¥12,800', intro: { head: '1 年目 ¥9,800', afterHead: '2 年目から' } };
+
 export default function Paywall({ onPurchased, reason = null, feature = '', onClose = null }) {
   const { signOut, user } = useAuth();
   const toast = useToast();
@@ -800,12 +803,22 @@ export default function Paywall({ onPurchased, reason = null, feature = '', onCl
               )}
               {priceState === 'loading' && (
                 // 読み込み中も請求額の行と同じ高さを取っておく（価格が届いたときに欄が伸びて跳ねないように）。
-                founding.active && !compactFooter ? (
-                  // 創業メンバー価格の期間中は、請求額が 2 行（1 年目 … ／ 2 年目から …）になる高さを取る（主ボタンが跳ねない・2026-11-18 ui-critic）。
-                  <div aria-hidden="true" style={{ minHeight: 'calc(var(--text-body) * 1.5 * 2)', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 'calc(var(--text-body) * 0.5)', margin: '0 0 var(--space-3)' }}>
-                    <SkeletonBlock width="70%" height="var(--text-body)" />
-                    <SkeletonBlock width="90%" height="var(--text-body)" />
-                  </div>
+                founding.active ? (
+                  // 創業メンバー価格の期間中は、請求額の行（1 年目 …、2 年目から … で自動更新）と同じ字を透明にして、行ごとに骨組みの地を敷く
+                  //   ＝文字を最大にして 3 行に折り返しても、価格が届いたときに欄の高さが変わらない（2026-11-18 → 2026-12-02 ui-critic）。
+                  <p aria-hidden="true" style={{ fontSize: 'var(--text-sub)', lineHeight: 1.5, margin: compactFooter ? '0 0 var(--space-2)' : '0 0 var(--space-3)' }}>
+                    <span style={{ display: 'block', fontSize: compactFooter ? COMPACT_TEXT : 'var(--text-body)', fontWeight: 600 }}>
+                      {billedLineParts(FOUNDING_BILLED_SHAPE).map((part) => (
+                        <Fragment key={part}>
+                          {/* 塊の箱は本物と同じ（折り返しが同じ）・地は中の文字の行ごと */}
+                          <span style={{ ...chunk, wordBreak: 'keep-all', overflowWrap: 'anywhere' }}>
+                            <span className="skeleton" style={{ color: 'transparent', boxDecorationBreak: 'clone', WebkitBoxDecorationBreak: 'clone' }}>{part.trimEnd()}</span>
+                          </span>
+                          {part !== part.trimEnd() ? ' ' : null}
+                        </Fragment>
+                      ))}
+                    </span>
+                  </p>
                 ) : (
                 <div aria-hidden="true" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)', margin: '0 0 var(--space-3)', paddingTop: 'var(--space-1)' }}>
                   {trial && <SkeletonBlock width="40%" height="var(--space-4)" />}
