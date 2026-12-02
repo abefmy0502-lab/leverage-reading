@@ -2506,9 +2506,7 @@ export default function MyBookBrain({ onOpenBook, books = [], onAddAction, onBoo
   // 会話の上の操作（過去の相談・その他）。App のサブタブの行の右端へ出す（barSlot）。
   const barButtons = (
     <>
-      <button type="button" style={iconBtn} onClick={() => setView('history')} aria-label="過去の相談を見る" title="過去の相談">
-        <History size={22} strokeWidth={1.75} aria-hidden="true" />
-      </button>
+      {/* 🕒 は AI 選書のタブと同じく右端（タブを替えても 🕒 が横へ跳ばない・2026-12-02 ui-critic）。「…」はその左。 */}
       <button
         type="button"
         // 右端の補正は置き場（App の .sub-tabs__actions）が持つので、ここでは付けない（二重に引くと ？・⚙️ より右へずれた）。
@@ -2518,6 +2516,9 @@ export default function MyBookBrain({ onOpenBook, books = [], onAddAction, onBoo
         title="その他"
       >
         <MoreHorizontal size={22} aria-hidden="true" />
+      </button>
+      <button type="button" style={iconBtn} onClick={() => setView('history')} aria-label="過去の相談を見る" title="過去の相談">
+        <History size={22} strokeWidth={1.75} aria-hidden="true" />
       </button>
     </>
   );

@@ -6091,7 +6091,8 @@ function AuthedApp() {
               onClick={() => openSetup(current)}
               aria-label={`この本から得たいこと：${current.investPurpose.trim()}（押すと直せます）`}
               style={{
-                display: 'block', width: '100%', marginTop: 'var(--space-4)', padding: 'var(--space-3) var(--space-4)',
+                // 「読む」の行（操作）と役割が違うまとまりなので間は 24（DESIGN §1・2026-12-02 ui-critic）
+                display: 'block', width: '100%', marginTop: 'var(--space-6)', padding: 'var(--space-3) var(--space-4)',
                 textAlign: 'left', fontFamily: 'inherit', cursor: 'pointer',
                 // メモのカード（--surface＋枠）と見分けるため、枠なしの --fill の面（メモを通して読むの得たいことと同じ形・2026-10-18 ui-critic）
                 background: 'var(--fill)', border: 'none', borderRadius: 'var(--radius)',
@@ -6995,14 +6996,14 @@ function AuthedApp() {
         aria-label="写真で共有"
         title="写真で共有"
         // 2026-11-22 オーナー「写真で共有の文字は削除して。カメラマークだけで伝わる」: 文字を外し、右の ？・歯車・アイコンと同じ 44 の丸に。
-        style={{ width: 44, height: 44, display: "flex", alignItems: "center", justifyContent: "center", background: "none", border: "none", borderRadius: "50%", color: "var(--text-2)", cursor: "pointer", fontFamily: "inherit", padding: 0 , visibility: booksLoadError && books.length === 0 ? 'hidden' : undefined }}
+        style={{ width: "var(--tap-min)", height: "var(--tap-min)", display: "flex", alignItems: "center", justifyContent: "center", background: "none", border: "none", borderRadius: "50%", color: "var(--text-2)", cursor: "pointer", fontFamily: "inherit", padding: 0 , visibility: booksLoadError && books.length === 0 ? 'hidden' : undefined }}
       >
         <Camera size={22} strokeWidth={1.75} aria-hidden="true" />
       </button>
       )}
       <button
         onClick={openHelp}
-        style={{ width: 44, height: 44, display: "flex", alignItems: "center", justifyContent: "center", background: "none", border: "none", borderRadius: "50%", color: "var(--text-2)", cursor: "pointer", fontFamily: "inherit", padding: 0 }}
+        style={{ width: "var(--tap-min)", height: "var(--tap-min)", display: "flex", alignItems: "center", justifyContent: "center", background: "none", border: "none", borderRadius: "50%", color: "var(--text-2)", cursor: "pointer", fontFamily: "inherit", padding: 0 }}
         aria-label="この画面のヘルプを開く"
         title="ヘルプ"
       >
@@ -7011,7 +7012,7 @@ function AuthedApp() {
       {/* ⚙️ 設定（2026-11-22 オーナー「設定とプロフィールを二つに分けた方がいい」「アイコンと歯車を並べる」）。 */}
       <button
         onClick={() => setSettingsOpen(true)}
-        style={{ width: 44, height: 44, display: "flex", alignItems: "center", justifyContent: "center", background: "none", border: "none", borderRadius: "50%", color: "var(--text-2)", cursor: "pointer", fontFamily: "inherit", padding: 0 }}
+        style={{ width: "var(--tap-min)", height: "var(--tap-min)", display: "flex", alignItems: "center", justifyContent: "center", background: "none", border: "none", borderRadius: "50%", color: "var(--text-2)", cursor: "pointer", fontFamily: "inherit", padding: 0 }}
         aria-label="設定を開く"
         title="設定"
       >
@@ -7020,7 +7021,7 @@ function AuthedApp() {
       {/* 🙂 右上は自分のアイコン → プロフィール（フォロー・公開・編集）。見た目 28・押せる範囲 44。 */}
       <button
         onClick={() => openProfileScreen()}
-        style={{ width: 44, height: 44, display: "flex", alignItems: "center", justifyContent: "center", background: "none", border: "none", borderRadius: "50%", cursor: "pointer", fontFamily: "inherit", padding: 0 }}
+        style={{ width: "var(--tap-min)", height: "var(--tap-min)", display: "flex", alignItems: "center", justifyContent: "center", background: "none", border: "none", borderRadius: "50%", cursor: "pointer", fontFamily: "inherit", padding: 0 }}
         aria-label="プロフィールを開く"
         title="プロフィール"
       >
