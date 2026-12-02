@@ -87,6 +87,20 @@ const readText = { fontFamily: 'var(--font-read)', fontSize: 'var(--text-read)',
 // カード内の小見出しラベル（DESIGN §5 groupTitle: 12/600/--text-2）と本文。
 const fieldLabel = { ...groupTitle, margin: 0 };
 const fieldText = { fontSize: 'var(--text-sub)', color: 'var(--text)', lineHeight: 1.6, margin: 'var(--space-1) 0 0' };
+// 骨組みの字（本物と同じ組みで字だけ透明にして、行の高さを本物とそろえる）
+const ghostText = { color: 'transparent', boxDecorationBreak: 'clone', WebkitBoxDecorationBreak: 'clone' };
+
+// 推薦カードの表紙（52×74）。表紙が無い・読めないときは書名入りの色面に替える（消して書名が左へ動かない・2026-12-02 ui-critic）。
+function RecCover({ title, cover }) {
+  const [failed, setFailed] = useState(false);
+  if (cover && !failed) {
+    return (
+      <img src={cover} alt="" width="52" loading="lazy" onError={() => setFailed(true)}
+        style={{ width: 52, height: 74, objectFit: 'cover', borderRadius: 'var(--radius-cover)', flexShrink: 0, background: 'var(--fill)' }} />
+    );
+  }
+  return <MiniCover title={title} width={52} height={74} small />;
+}
 // 答えの書き出し＝入力欄の下の控えめなチップ（塗らず枠 --border・文字 --text-2・15・高さ 44。
 //   押すと入力欄に入るだけ＝答えを決めない・2026-10-08 ui-critic「自分の言葉がまだ主役に見えない」）。
 //   選択中（「どれも少し違う」）は --accent-soft ＋ --accent 600。
@@ -2468,21 +2482,8 @@ export default function BookAdvisor({ onAddBook, sessionApi, books, onSearchBook
               <div key={i} style={{ ...cardStyle, overflow: 'hidden' }}>
                 <div style={{ display: 'flex', alignItems: 'flex-start', gap: 'var(--space-3)' }}>
                   {/* 実在検証で先読みした表紙（あれば）。本の表紙は本の形として角丸 4。 */}
-                  {rec.cover ? (
-                    <img
-                      src={rec.cover}
-                      alt=""
-                      width="52"
-                      loading="lazy"
-                      style={{ width: 52, height: 74, objectFit: 'cover', borderRadius: 'var(--radius-cover)', flexShrink: 0, background: 'var(--fill)' }}
-                      onError={(e) => { e.currentTarget.style.display = 'none'; }}
-                    />
-                  ) : (
-                    // 表紙が無い本も書名入りの色面を置く（SPEC「表紙は書名入りの色面で代用」・カードの頭と骨組みの形をそろえる・2026-12-02 ui-critic）
-                    <span aria-hidden="true" style={{ width: 52, height: 74, overflow: 'hidden', borderRadius: 'var(--radius-cover)', flexShrink: 0, display: 'block' }}>
-                      <MiniCover title={rec.title} width={52} />
-                    </span>
-                  )}
+                  {/* 表紙が無い・読めない本も書名入りの色面（SPEC「表紙は書名入りの色面で代用」・頭の形を骨組みとそろえる・2026-12-02 ui-critic） */}
+                  <RecCover title={rec.title} cover={rec.cover} />
                   <div style={{ flex: 1, minWidth: 0 }}>
                     {/* 「1 冊目」は外した（カードの並びは読む順番ではない＝番号は飾りになる・2026-11-18 ui-critic） */}
                     <p style={{ fontSize: 'var(--text-heading)', fontWeight: 600, color: 'var(--text)', lineHeight: 1.3, margin: 0, overflowWrap: 'anywhere', wordBreak: 'keep-all', lineBreak: 'strict' }}>{/* 『 はぶら下げず字の幅を半分に（halt）＝著者の左端とそろう（約 10pt 左に出ていた・2026-11-18 ui-critic） */}<span style={{ fontFeatureSettings: '"halt"' }}>『</span>{/* 閉じかっこは書名の最後の文節と同じ塊に（「…マネジャー／』」と 』 だけ行の頭に出ていた・2026-12-02 ui-critic） */}{(longestPhraseLength(rec.title, { scriptBreaks: true }) >= 11 ? <span style={{ wordBreak: 'normal', lineBreak: 'strict' }}>{`${rec.title}』`}</span> : withPhraseBreaks(`${rec.title}\u2060』`, { scriptBreaks: true }))}</p>
@@ -2501,14 +2502,14 @@ export default function BookAdvisor({ onAddBook, sessionApi, books, onSearchBook
                 {rec.core && (
                   <div style={{ marginTop: 'var(--space-3)' }}>
                     <p style={fieldLabel}>この本の核心</p>
-                    <p style={{ ...fieldText, wordBreak: 'normal', lineBreak: 'strict', textWrap: 'pretty', overflowWrap: 'anywhere' }}>{rec.core}</p>
+                    <p style={{ ...fieldText, wordBreak: 'keep-all', lineBreak: 'strict', textWrap: 'pretty', overflowWrap: 'anywhere' }}>{withPhraseBreaks(rec.core)}</p>
                   </div>
                 )}
                 {/* 章番号・ページを書いた注目ポイントは出さない（AI は目次を持っていない＝推測・lib/advisorRecs.js の focusText） */}
                 {focusText(rec.focus) && (
                   <div style={{ marginTop: 'var(--space-3)' }}>
                     <p style={fieldLabel}>注目ポイント</p>
-                    <p style={{ ...fieldText, wordBreak: 'normal', lineBreak: 'strict', textWrap: 'pretty', overflowWrap: 'anywhere' }}>{focusText(rec.focus)}</p>
+                    <p style={{ ...fieldText, wordBreak: 'keep-all', lineBreak: 'strict', textWrap: 'pretty', overflowWrap: 'anywhere' }}>{withPhraseBreaks(focusText(rec.focus))}</p>
                   </div>
                 )}
                 {rec.duration && (
@@ -2564,22 +2565,32 @@ export default function BookAdvisor({ onAddBook, sessionApi, books, onSearchBook
               （確かめ終わって 1 冊のカードが後から入っても、下の文が押し下がらない・2026-10-04 ui-critic）。 */}
           <p role="status" style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap', margin: 0 }}>{mixedPending ? '本が実在するか確かめています' : ''}</p>
           {mixedPending && (
-            <div aria-hidden="true" style={{ ...cardStyle, display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
-              {/* 本物のカードと同じ頭（表紙 52×74 の横に書名・著者）・高さは文字の大きさに合わせる（2026-12-02 ui-critic） */}
+            <div aria-hidden="true" style={cardStyle}>
+              {/* 本物のカードと同じ組み（頭・なぜあなたに 2 行・核心 2 行・目安・追加・店のリンク）に字を透明にして骨組みの地を敷く
+                  ＝文字を大きくしても本物と同じ高さ（2026-12-02 ui-critic） */}
               <div style={{ display: 'flex', gap: 'var(--space-3)', alignItems: 'flex-start' }}>
                 <SkeletonBlock width={52} height={74} radius="var(--radius-cover)" style={{ flexShrink: 0 }} />
-                <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
-                  <SkeletonBlock width="80%" height="var(--text-heading)" />
-                  <SkeletonBlock width="45%" height="var(--text-meta)" />
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <p style={{ fontSize: 'var(--text-heading)', fontWeight: 600, lineHeight: 1.3, margin: 0 }}><span className="skeleton" style={ghostText}>『書名を確かめています』</span></p>
+                  <p style={{ fontSize: 'var(--text-meta)', margin: 'var(--space-1) 0 0' }}><span className="skeleton" style={ghostText}>著者の名前</span></p>
                 </div>
               </div>
-              <SkeletonBlock width="30%" height="var(--text-meta)" style={{ marginTop: 'var(--space-3)' }} />
-              <SkeletonBlock width="100%" height="var(--text-read)" />
-              <SkeletonBlock width="85%" height="var(--text-read)" />
-              <SkeletonBlock width="30%" height="var(--text-meta)" style={{ marginTop: 'var(--space-3)' }} />
-              <SkeletonBlock width="90%" height="var(--text-sub)" />
-              <SkeletonBlock width="100%" height="var(--btn-h)" radius="var(--radius)" style={{ marginTop: 'var(--space-4)' }} />
-              <SkeletonBlock width={160} height="var(--text-sub)" style={{ marginTop: 'var(--space-3)' }} />
+              <div style={{ marginTop: 'var(--space-3)' }}>
+                <p style={fieldLabel}><span className="skeleton" style={ghostText}>なぜあなたに</span></p>
+                <p style={{ ...readText, margin: 'var(--space-1) 0 0' }}>{['あなたの悩みに合う考え方が、', '次の一歩の手がかりに。'].map((t) => <span key={t} style={{ display: 'block' }}><span className="skeleton" style={ghostText}>{t}</span></span>)}</p>
+              </div>
+              <div style={{ marginTop: 'var(--space-3)' }}>
+                <p style={fieldLabel}><span className="skeleton" style={ghostText}>この本の核心</span></p>
+                <p style={fieldText}>{['この本がいちばん伝えたいことを', '短くまとめます。'].map((t) => <span key={t} style={{ display: 'block' }}><span className="skeleton" style={ghostText}>{t}</span></span>)}</p>
+              </div>
+              <div style={{ marginTop: 'var(--space-3)' }}>
+                <p style={fieldLabel}><span className="skeleton" style={ghostText}>目安</span></p>
+                <p style={fieldText}><span className="skeleton" style={ghostText}>2 週間で読了</span></p>
+              </div>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)', marginTop: 'var(--space-4)' }}>
+                <SkeletonBlock width="100%" height="var(--btn-h)" radius="var(--radius)" />
+                <div style={{ minHeight: 'var(--tap-min)', display: 'flex', alignItems: 'center' }}><SkeletonBlock width="40%" height="var(--text-sub)" /></div>
+              </div>
             </div>
           )}
         </div>

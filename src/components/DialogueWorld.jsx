@@ -55,26 +55,47 @@ export default function DialogueWorld({ books = [], memoBookIds = null, userId =
             </div>
           </div>
         )}
+        {/* 本物と同じ組み（表紙は角丸 4・縦横 2/3・書名・「2 冊を選んで…」・著者と話す）で場所を取る＝読み終えても下が動かない（2026-12-02 ui-critic） */}
         <div style={sectionGap}>
         <h3 style={{ ...groupTitle, margin: 0 }}><span className="skeleton" style={ghost}>本と話す</span></h3>
         {largeText ? (
-          // 文字が大きい設定は縦の一覧と同じ形（読み終えて形が入れ替わらない・2026-12-02 ui-critic）
           <div style={{ ...cardBox, padding: 0, overflow: 'hidden' }}>
-            {[0, 1, 2, 3].map((i) => (
-              <div key={i} style={{ position: 'relative', display: 'flex', alignItems: 'center', gap: 'var(--space-3)', padding: 'var(--space-3) var(--space-4)' }}>
+            {list.slice(0, 4).map((b, i) => (
+              <div key={b.id} style={{ position: 'relative', display: 'flex', alignItems: 'center', gap: 'var(--space-3)', padding: 'var(--space-3) var(--space-4)' }}>
                 {i > 0 && <span style={listDivider} />}
-                <SkeletonBlock width={LIST_COVER_W} height={Math.round(LIST_COVER_W * 1.5)} radius="var(--radius-xs)" style={{ flexShrink: 0 }} />
-                <span style={{ flex: 1, minWidth: 0 }}><SkeletonBlock width="70%" height="var(--text-body)" /></span>
-                <SkeletonBlock width="1.2em" height="1.2em" radius="var(--radius-xs)" style={{ flexShrink: 0 }} />
+                <SkeletonBlock width={LIST_COVER_W} height={Math.round(LIST_COVER_W * 1.5)} radius="var(--radius-cover)" style={{ flexShrink: 0 }} />
+                <span style={{ flex: 1, minWidth: 0, fontSize: 'var(--text-body)', fontWeight: 600, lineHeight: 1.4 }}><span className="skeleton" style={ghost}>書名を読んでいます</span></span>
+                <ChevronRight size="1.2em" aria-hidden="true" style={{ color: 'var(--text-3)', flexShrink: 0 }} />
               </div>
             ))}
+            {list.length > 4 && (
+              <div style={{ position: 'relative', display: 'flex', alignItems: 'center', gap: 'var(--space-2)', minHeight: 'var(--tap-min)', padding: `0 var(--space-4) 0 calc(var(--space-4) + ${LIST_COVER_W}px + var(--space-3))`, fontSize: 'var(--text-body)' }}>
+                <span style={listDivider} />
+                <span style={{ flex: 1, minWidth: 0 }}><span className="skeleton" style={ghost}>ほかの本（{list.length - 4} 冊）</span></span>
+                <ChevronRight size="1.2em" aria-hidden="true" style={{ color: 'var(--text-3)', flexShrink: 0 }} />
+              </div>
+            )}
           </div>
         ) : (
         <div style={{ display: 'flex', gap: 'var(--space-3)', overflow: 'hidden' }}>
-          {[0, 1, 2, 3, 4].map((i) => <SkeletonBlock key={i} width={COVER_W} height={Math.round(COVER_W * 1.45)} radius="var(--radius-xs)" style={{ flexShrink: 0 }} />)}
+          {list.slice(0, 6).map((b) => (
+            <div key={b.id} style={{ flexShrink: 0, width: COVER_W, display: 'flex', flexDirection: 'column', gap: 'var(--space-1)' }}>
+              <SkeletonBlock width={COVER_W} height={Math.round(COVER_W * 1.5)} radius="var(--radius-cover)" />
+              <span style={{ fontSize: 'var(--text-caption)', lineHeight: 1.4 }}>{['書名を', '読んでいます'].map((t) => <span key={t} style={{ display: 'block' }}><span className="skeleton" style={ghost}>{t}</span></span>)}</span>
+            </div>
+          ))}
         </div>
         )}
+        {list.length >= 2 && <SkeletonBlock width={largeText ? '60%' : '55%'} height="var(--tap-min)" radius="var(--radius)" />}
         </div>
+        {authors.length > 0 && (
+          <div style={sectionGap}>
+            <h3 style={{ ...groupTitle, margin: 0 }}><span className="skeleton" style={ghost}>著者と話す</span></h3>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-2)' }}>
+              {authors.map((au) => <span key={au.key} className="skeleton" style={{ display: 'inline-flex', alignItems: 'center', minHeight: 'var(--tap-min)', padding: '0 var(--space-3)', borderRadius: 'var(--radius)', color: 'transparent', fontSize: 'var(--text-sub)' }}>{au.name}</span>)}
+            </div>
+          </div>
+        )}
       </div>
     );
   }
@@ -125,7 +146,8 @@ export default function DialogueWorld({ books = [], memoBookIds = null, userId =
                     <MiniCover title={b.title} cover={b.cover} width={LIST_COVER_W} showTitle={false} />
                   </span>
                   <span style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 'var(--space-2)', fontSize: 'var(--text-body)' }}>
-                    <span aria-hidden="true" style={{ flex: 1, minWidth: 0, fontSize: 'var(--text-body)', fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{shortBookTitle(b.title, 24)}</span>
+                    {/* 書名は 2 行まで（文節で折り返す・表紙 32 には書名が無いので、書名が本を見分ける手がかり・「イシューからはじ…」と切れていた・2026-12-02 ui-critic） */}
+                    <span aria-hidden="true" style={{ flex: 1, minWidth: 0, fontSize: 'var(--text-body)', fontWeight: 600, lineHeight: 1.4, paddingBlock: 'var(--space-2)', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', wordBreak: 'keep-all', lineBreak: 'strict', overflowWrap: 'anywhere' }}>{withPhraseBreaks(shortBookTitle(b.title, 24), { scriptBreaks: true })}</span>
                     <ChevronRight size="1.2em" aria-hidden="true" style={{ color: 'var(--text-3)', flexShrink: 0 }} />
                   </span>
                 </button>
