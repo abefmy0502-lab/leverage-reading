@@ -37,8 +37,27 @@ export default function DialogueWorld({ books = [], memoBookIds = null, userId =
   // メモを読み終えるまでは、表紙の列と同じ形の骨組み（あとから区画ごと差し込まれて画面が動かないように・2026-12-01 ui-critic）。
   if (status === 'loading') {
     return (
-      <div aria-busy="true" aria-hidden="true" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)', marginTop: 'var(--space-6)' }}>
-        <SkeletonBlock width="5em" height="0.9em" />
+      <div aria-busy="true" aria-hidden="true" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)', marginTop: 'var(--space-6)' }}>
+        {/* 「読んできた本から」のカードの場所も先に取る（読み終えて上に差し込まれ、下の一覧が押し下がっていた・2026-12-02 ui-critic）。
+            メモのある本が 2 冊以上のときだけ（カードが出る見込みのあるとき）。 */}
+        {list.length >= 2 && (
+          <div style={sectionGap}>
+            <SkeletonBlock width="calc(var(--text-caption) * 7)" height="var(--text-caption)" />
+            <div style={{ ...cardBox, padding: 'var(--space-3) var(--space-4) var(--space-1)' }}>
+              <div style={{ height: 'calc(var(--text-meta) * 1.5)', display: 'flex', alignItems: 'center' }}><SkeletonBlock width="70%" height="var(--text-meta)" /></div>
+              <div style={{ marginTop: 'var(--space-2)', paddingLeft: 'var(--space-3)', borderLeft: '2px solid var(--separator)' }}>
+                {[0.9, 0.6].map((w) => (
+                  <div key={w} style={{ height: `calc(${largeText ? 'var(--text-body)' : 'var(--text-read)'} * 1.6)`, display: 'flex', alignItems: 'center' }}>
+                    <SkeletonBlock width={`${w * 100}%`} height={largeText ? 'var(--text-body)' : 'var(--text-read)'} />
+                  </div>
+                ))}
+              </div>
+              <div style={{ minHeight: 'var(--tap-min)', display: 'flex', alignItems: 'center' }}><SkeletonBlock width="45%" height="var(--text-sub)" /></div>
+            </div>
+          </div>
+        )}
+        <div style={sectionGap}>
+        <SkeletonBlock width="calc(var(--text-caption) * 4)" height="var(--text-caption)" />
         {largeText ? (
           // 文字が大きい設定は縦の一覧と同じ形（読み終えて形が入れ替わらない・2026-12-02 ui-critic）
           <div style={{ ...cardBox, padding: 0, overflow: 'hidden' }}>
@@ -56,6 +75,7 @@ export default function DialogueWorld({ books = [], memoBookIds = null, userId =
           {[0, 1, 2, 3, 4].map((i) => <SkeletonBlock key={i} width={COVER_W} height={Math.round(COVER_W * 1.45)} radius="var(--radius-xs)" style={{ flexShrink: 0 }} />)}
         </div>
         )}
+        </div>
       </div>
     );
   }
