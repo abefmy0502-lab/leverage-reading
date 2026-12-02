@@ -24,6 +24,10 @@ const LIST_COVER_W = 32; // 文字が大きい設定の縦の一覧の表紙（�
 // 区切り線は書名の頭から右端まで（DESIGN §5「まとまりの一覧」・HomeScreen.jsx と同じ引き方）
 const listDivider = { position: 'absolute', top: 0, right: 0, left: `calc(var(--space-4) + ${LIST_COVER_W}px + var(--space-3))`, borderTop: '1px solid var(--separator)' };
 const sectionGap = { display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' };
+// 骨組み: 本物と同じ字を透明にして、行ごとに地を敷く（DESIGN §5）
+const ghost = { color: 'transparent', boxDecorationBreak: 'clone', WebkitBoxDecorationBreak: 'clone' };
+// 「読んできた本から」の引用（本物と骨組みで同じ箱）
+const quoteStyle = (large) => ({ margin: 'var(--space-2) 0 0', padding: '0 0 0 var(--space-3)', borderLeft: '2px solid var(--separator)', fontFamily: 'var(--font-read)', fontSize: large ? 'var(--text-body)' : 'var(--text-read)', lineHeight: 1.6, color: 'var(--text)', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', wordBreak: 'keep-all', lineBreak: 'strict', overflowWrap: 'anywhere' });
 const meta = { margin: 0, fontSize: 'var(--text-meta)', color: 'var(--text-2)', lineHeight: 1.5, wordBreak: 'keep-all', overflowWrap: 'anywhere' };
 
 export default function DialogueWorld({ books = [], memoBookIds = null, userId = null, onPickBooks, onPickSeveral, onDraft }) {
@@ -41,23 +45,18 @@ export default function DialogueWorld({ books = [], memoBookIds = null, userId =
         {/* 「読んできた本から」のカードの場所も先に取る（読み終えて上に差し込まれ、下の一覧が押し下がっていた・2026-12-02 ui-critic）。
             メモのある本が 2 冊以上のときだけ（カードが出る見込みのあるとき）。 */}
         {list.length >= 2 && (
+          // 本物と同じ組み（見出し・題・引用 2 行・リンクの行）に同じ字を透明にして骨組みの地を敷く＝文字を大きくしても高さが合う（2026-12-02 ui-critic）
           <div style={sectionGap}>
-            <SkeletonBlock width="calc(var(--text-caption) * 7)" height="var(--text-caption)" />
+            <h3 style={{ ...groupTitle, margin: 0 }}><span className="skeleton" style={ghost}>読んできた本から</span></h3>
             <div style={{ ...cardBox, padding: 'var(--space-3) var(--space-4) var(--space-1)' }}>
-              <div style={{ height: 'calc(var(--text-meta) * 1.5)', display: 'flex', alignItems: 'center' }}><SkeletonBlock width="70%" height="var(--text-meta)" /></div>
-              <div style={{ marginTop: 'var(--space-2)', paddingLeft: 'var(--space-3)', borderLeft: '2px solid var(--separator)' }}>
-                {[0.9, 0.6].map((w) => (
-                  <div key={w} style={{ height: `calc(${largeText ? 'var(--text-body)' : 'var(--text-read)'} * 1.6)`, display: 'flex', alignItems: 'center' }}>
-                    <SkeletonBlock width={`${w * 100}%`} height={largeText ? 'var(--text-body)' : 'var(--text-read)'} />
-                  </div>
-                ))}
-              </div>
+              <p style={meta}><span className="skeleton" style={ghost}>{withPhraseBreaks('3 か月前のあなたも、近いことを考えていました')}</span></p>
+              <p style={{ ...quoteStyle(largeText), WebkitLineClamp: 'unset', display: 'block' }}><span className="skeleton" style={ghost}>{withPhraseBreaks('人に動いてもらうには、命令ではなく質問で。')}</span></p>
               <div style={{ minHeight: 'var(--tap-min)', display: 'flex', alignItems: 'center' }}><SkeletonBlock width="45%" height="var(--text-sub)" /></div>
             </div>
           </div>
         )}
         <div style={sectionGap}>
-        <SkeletonBlock width="calc(var(--text-caption) * 4)" height="var(--text-caption)" />
+        <h3 style={{ ...groupTitle, margin: 0 }}><span className="skeleton" style={ghost}>本と話す</span></h3>
         {largeText ? (
           // 文字が大きい設定は縦の一覧と同じ形（読み終えて形が入れ替わらない・2026-12-02 ui-critic）
           <div style={{ ...cardBox, padding: 0, overflow: 'hidden' }}>
@@ -95,7 +94,7 @@ export default function DialogueWorld({ books = [], memoBookIds = null, userId =
           <div style={{ background: 'var(--surface)', border: '1px solid var(--separator)', borderRadius: 'var(--radius)', padding: 'var(--space-3) var(--space-4) var(--space-1)' }}>
             <p style={meta}>{withPhraseBreaks(card.lead)}</p>
             {/* 引用は左の線で示す（「」で包むと、メモの中の「」と二重になる・2026-12-01 ui-critic）。2 行まで＝主役の入力欄より軽く（文字が大きい設定では本文の大きさ＝入力欄より目立たせない・2026-12-02 ui-critic）。 */}
-            <p style={{ margin: 'var(--space-2) 0 0', padding: '0 0 0 var(--space-3)', borderLeft: '2px solid var(--separator)', fontFamily: 'var(--font-read)', fontSize: largeText ? 'var(--text-body)' : 'var(--text-read)', lineHeight: 1.6, color: 'var(--text)', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', wordBreak: 'keep-all', lineBreak: 'strict', overflowWrap: 'anywhere' }}>
+            <p style={quoteStyle(largeText)}>
               {/* 2 行までの短い引用は文節の切れ目で折り返す（「質／問で。」と割れて 2 行目に 3 字だけ残っていた・2026-12-02 ui-critic） */}
               {withPhraseBreaks(card.quote)}
             </p>
@@ -125,7 +124,7 @@ export default function DialogueWorld({ books = [], memoBookIds = null, userId =
                   <span style={{ display: 'flex', alignItems: 'center', padding: 'var(--space-3) 0', flexShrink: 0 }}>
                     <MiniCover title={b.title} cover={b.cover} width={LIST_COVER_W} showTitle={false} />
                   </span>
-                  <span style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
+                  <span style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 'var(--space-2)', fontSize: 'var(--text-body)' }}>
                     <span aria-hidden="true" style={{ flex: 1, minWidth: 0, fontSize: 'var(--text-body)', fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{shortBookTitle(b.title, 24)}</span>
                     <ChevronRight size="1.2em" aria-hidden="true" style={{ color: 'var(--text-3)', flexShrink: 0 }} />
                   </span>
@@ -135,8 +134,9 @@ export default function DialogueWorld({ books = [], memoBookIds = null, userId =
             {/* 5 冊目からは相談相手のシートで選ぶ（文字が大きい設定は 4 冊で打ち切るので、行き先を残す・2026-12-02 ui-critic） */}
             {list.length > 4 && (
               <li style={{ position: 'relative' }}>
-                <span aria-hidden="true" style={{ ...listDivider, left: 'var(--space-4)' }} />
-                <button type="button" onClick={() => { track('dialogue_pick', { kind: 'more' }); onPickSeveral?.(); }} style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', width: '100%', minHeight: 'var(--tap-min)', padding: 'var(--space-3) var(--space-4)', background: 'none', border: 'none', cursor: 'pointer', textAlign: 'left', fontFamily: 'inherit', color: 'var(--text-2)', fontSize: 'var(--text-sub)' }}>
+                <span aria-hidden="true" style={listDivider} />
+                {/* 本の行と同じ列（書名の頭）・同じ › の大きさと位置（2026-12-02 ui-critic） */}
+                <button type="button" onClick={() => { track('dialogue_pick', { kind: 'more' }); onPickSeveral?.(); }} style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', width: '100%', minHeight: 'var(--tap-min)', padding: `var(--space-3) var(--space-4) var(--space-3) calc(var(--space-4) + ${LIST_COVER_W}px + var(--space-3))`, background: 'none', border: 'none', cursor: 'pointer', textAlign: 'left', fontFamily: 'inherit', color: 'var(--text-2)', fontSize: 'var(--text-body)' }}>
                   <span style={{ flex: 1, minWidth: 0 }}>ほかの本（{list.length - 4} 冊）</span>
                   <ChevronRight size="1.2em" aria-hidden="true" style={{ color: 'var(--text-3)', flexShrink: 0 }} />
                 </button>

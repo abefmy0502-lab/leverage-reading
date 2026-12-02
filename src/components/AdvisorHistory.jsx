@@ -17,7 +17,7 @@ import {
 import EmptyState from './EmptyState.jsx';
 import MarkdownSections from './MarkdownSections';
 import { SkeletonBlock } from './Skeleton';
-import { withPhraseBreaks, withBulletLines } from './TightBubble';
+import { withPhraseBreaks, withBulletLines, longestPhraseLength } from './TightBubble';
 import AdvisorStoreLinks from './AdvisorStoreLinks';
 import { STORE_DISCLOSURE_TEXT } from '../lib/rakutenLink';
 import { btnPrimary, btnGhost, btnGhostOff, btnText, groupTitle } from '../styles/ui';
@@ -273,9 +273,9 @@ function RecommendationCard({ book, index = 0, isAdded, isChecking, onAdd }) {
           />
         )}
         <div style={{ flex: 1, minWidth: 0 }}>
-          <p style={{ fontSize: 'var(--text-heading)', fontWeight: 600, color: 'var(--text)', lineHeight: 1.3, margin: 0 }}>
-            {/* 会話中のカードと同じく、『 は字の幅を半分に（2026-11-18） */}
-            <span style={{ fontFeatureSettings: '"halt"' }}>『</span>{book.title}』
+          <p style={{ fontSize: 'var(--text-heading)', fontWeight: 600, color: 'var(--text)', lineHeight: 1.3, margin: 0, overflowWrap: 'anywhere', wordBreak: 'keep-all', lineBreak: 'strict' }}>
+            {/* 会話中のカードと同じく、『 は字の幅を半分に（2026-11-18）・閉じかっこは書名の最後の文節と同じ塊に（2026-12-02） */}
+            <span style={{ fontFeatureSettings: '"halt"' }}>『</span>{(longestPhraseLength(book.title, { scriptBreaks: true }) >= 11 ? <span style={{ wordBreak: 'normal', lineBreak: 'strict' }}>{`${book.title}』`}</span> : withPhraseBreaks(`${book.title}\u2060』`, { scriptBreaks: true }))}
           </p>
           {book.author && (
             <p style={{ fontSize: 'var(--text-meta)', color: 'var(--text-2)', margin: 'var(--space-1) 0 0' }}>{book.author}</p>
