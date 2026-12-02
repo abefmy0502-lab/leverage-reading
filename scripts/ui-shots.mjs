@@ -682,6 +682,9 @@ const SCREENS = [
   { name: 'home-counting-december', url: '/?load=memocount&today=2026-12-03', steps: [{ wait: 800 }] },
   // 創業メンバー価格の期間中の有料プランの価格の読み込み中（年額の 2 行）
   { name: 'paywall-founding-loading', url: '/?demo=paywall&native=1&price=loading&founding=on', steps: [{ eval: "window.dispatchEvent(new CustomEvent('orime:paywall', { detail: { reason: null } }))" }, { wait: 800 }] },
+  // Web の形の有料プラン（iPhone のアプリではない）の価格の読み込み中と本物
+  { name: 'paywall-web-loading', url: '/?demo=paywall&price=loading', steps: [{ eval: "window.dispatchEvent(new CustomEvent('orime:paywall', { detail: { reason: null } }))" }, { wait: 800 }] },
+  { name: 'paywall-web', url: '/?demo=paywall', steps: [{ eval: "window.dispatchEvent(new CustomEvent('orime:paywall', { detail: { reason: null } }))" }, { wait: 800 }] },
   { name: 'paywall-founding-native', url: '/?demo=paywall&native=1&founding=on', steps: [{ eval: "window.dispatchEvent(new CustomEvent('orime:paywall', { detail: { reason: null } }))" }, { wait: 800 }] },
   { name: 'library-noresult', url: '/', steps: [{ css: 'button:has-text("すべての本")' }, { css: 'button[aria-label="本を検索"]' }, { fill: ['input[aria-label^="本を検索（"]', 'zzzz'] }, { wait: 800 }] },
   // メモの言葉で本を探す（「こんなことを書いたの、なんの本だったかな？」・2026-09-30）
