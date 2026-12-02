@@ -348,15 +348,23 @@ function PlanOption({ label, selected, onSelect, placeholder = false, tag = '', 
         // 名前・価格・補足の 3 行の形（本物と同じ形・2026-12-01 ui-critic）。左の丸（選択の印）も置き、文字の左端を本物と同じに。
         <span aria-hidden="true" style={{ position: 'absolute', inset: 'var(--space-3) var(--space-4)', display: 'flex', alignItems: 'center', gap: 'var(--space-3)', overflow: 'hidden' }}>
           <SkeletonBlock width={24} height={24} radius="50%" style={{ flexShrink: 0 }} />
-          <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
-            <SkeletonBlock width="40%" height="0.9em" />
-            <SkeletonBlock width="60%" height="1.3em" />
-            {/* 3 行目は補足（初回価格の 2 年目・割引・無料期間・月あたり）のある選択肢だけ（2 行の月額で棒が枠に触れていた・2026-12-01 ui-critic） */}
-            {(label.intro?.after || label.save || trialNote || splitPriceLabel(label.price).perMonth) && <SkeletonBlock width="80%" height="0.9em" />}
-          </span>
+          {/* 行の箱（名前 15×1.3 → 4 → 金額 17×1.5 → 補足 13×1.5）に文字の大きさの棒＝部品を読む間の形（PaywallFallback）と同じ（2026-12-01 ui-critic） */}
+          <PlanSkeletonRows extra={!!(label.intro?.after || label.save || trialNote || splitPriceLabel(label.price).perMonth)} />
         </span>
       )}
     </Tag>
+  );
+}
+
+// プランの選択肢の骨組みの中身（lazyParts.jsx の PaywallFallback と同じ形）。
+export function PlanSkeletonRows({ extra = false }) {
+  const row = { display: 'flex', alignItems: 'center' };
+  return (
+    <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
+      <span style={{ ...row, height: 'calc(var(--text-sub) * 1.3)' }}><SkeletonBlock width="40%" height="var(--text-sub)" /></span>
+      <span style={{ ...row, height: 'calc(var(--text-body) * 1.5)', marginTop: 'var(--space-1)' }}><SkeletonBlock width="60%" height="var(--text-body)" /></span>
+      {extra && <span style={{ ...row, height: 'calc(var(--text-meta) * 1.5)' }}><SkeletonBlock width="50%" height="var(--text-meta)" /></span>}
+    </span>
   );
 }
 
@@ -694,7 +702,8 @@ export default function Paywall({ onPurchased, reason = null, feature = '', onCl
   const ctaLabel = pending
     ? '購入手続き中…'
     : priceState !== 'ready'
-      ? 'プランを始める'
+      // 創業メンバー価格の期間中は年額が既定と分かっているので、読み込む前から同じ言葉（読み終えて変わらない・2026-12-01 ui-critic）
+      ? (founding.active ? '年額プランで始める' : 'プランを始める')
       : planCtaLabel({ ...selected, trial });
 
   return (

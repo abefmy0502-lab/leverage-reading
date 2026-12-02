@@ -2033,7 +2033,7 @@ export default function BookAdvisor({ onAddBook, sessionApi, books, onSearchBook
       {interviewLoading && (
         <div style={advisorWizardCard} aria-live="polite">
           {/* 考えている一言は問いの 1 行目の場所に（問いが出る場所を取る・2026-12-01 ui-critic） */}
-          <div className="ai-thinking" style={{ minHeight: 'calc(var(--text-body) * 1.5)' }}>
+          <div className="ai-thinking" style={{ padding: 0, height: 'calc(var(--text-body) * 1.5)', alignItems: 'center' }}>
             <span className="ai-thinking-dot" aria-hidden="true" />
             <span>
               {/* 待っている間の文は、いま何をしているかを 1 つだけ言う（2026-09-29・2026-10-08）。 */}
@@ -2047,16 +2047,21 @@ export default function BookAdvisor({ onAddBook, sessionApi, books, onSearchBook
             <div style={{ height: 'calc(var(--text-body) * 1.5)', display: 'flex', alignItems: 'center' }}>
               <div className="ai-skeleton-line" style={{ width: '64%', height: 'var(--text-body)' }} />
             </div>
+            {/* 欄は本物の textarea の最小の高さ・候補は文字に比例（文字を大きくしても本物と同じ） */}
             <div aria-hidden="true" style={{ display: 'flex', gap: 'var(--space-2)', marginTop: 'var(--space-3)' }}>
-              <SkeletonBlock height="var(--btn-h)" radius="var(--radius)" style={{ flex: 1 }} />
-              <SkeletonBlock width="var(--tap-min)" height="var(--tap-min)" radius="50%" style={{ flexShrink: 0, alignSelf: 'center' }} />
+              <SkeletonBlock height="max(var(--tap-min), calc(var(--text-body) * 1.5 + var(--space-2) * 2 + 2px))" radius="var(--radius)" style={{ flex: 1 }} />
+              <SkeletonBlock width="var(--tap-min)" height="var(--tap-min)" radius="50%" style={{ flexShrink: 0, alignSelf: 'flex-end' }} />
             </div>
             <div aria-hidden="true" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)', marginTop: 'var(--space-3)' }}>
-              {['60%', '60%', '50%'].map((w, k) => <SkeletonBlock key={k} width={w} height="var(--tap-min)" radius="var(--radius)" />)}
-              <div style={{ display: 'flex', gap: 'var(--space-2)' }}>
-                <SkeletonBlock width="35%" height="var(--tap-min)" radius="var(--radius)" />
-                <SkeletonBlock width="40%" height="var(--tap-min)" radius="var(--radius)" />
+              {['60%', '60%', '50%'].map((w, k) => <SkeletonBlock key={k} width={w} height="max(var(--tap-min), calc(var(--text-sub) * 1.5 + var(--space-4)))" radius="var(--radius)" />)}
+              <div style={{ display: 'flex', gap: 'var(--space-2)', marginTop: 'var(--space-1)' }}>
+                <SkeletonBlock width="35%" height="max(var(--tap-min), calc(var(--text-sub) * 1.5 + var(--space-4)))" radius="var(--radius)" />
+                <SkeletonBlock width="40%" height="max(var(--tap-min), calc(var(--text-sub) * 1.5 + var(--space-4)))" radius="var(--radius)" />
               </div>
+            </div>
+            {/* 脇役の行（「このくらいで探して」など）の場所 */}
+            <div aria-hidden="true" style={{ marginTop: 'var(--space-4)', minHeight: 'var(--tap-min)', marginBottom: 'calc(-1 * var(--space-3))', display: 'flex', alignItems: 'center' }}>
+              <SkeletonBlock width="30%" height="var(--text-sub)" />
             </div>
           </div>
           {slowWait && (

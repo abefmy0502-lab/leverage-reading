@@ -12,6 +12,7 @@ import { BookMemoListFallback, SkeletonBlock } from './Skeleton';
 import { X } from 'lucide-react';
 import { btnPrimaryOff, srOnly } from '../styles/ui';
 import { isNative } from '../lib/iap';
+import { readFoundingOffer } from '../lib/foundingOffer';
 import { isDemo } from '../lib/supabase';
 
 const loaders = {
@@ -71,6 +72,9 @@ export function OverlayFallback({ solid = false }) {
 const skRow = { display: 'flex', alignItems: 'center' };
 export function PaywallFallback({ onClose }) {
   // 余白・× の位置・題の上の間・表紙の間・幅は Paywall.jsx の本物と同じ（読み終えて跳ねない・2026-12-01 ui-critic）
+  // 創業メンバー価格の期間中は、選択肢の下の注記 2 行・請求額 2 行・ボタンの下の注記の場所も取る（本物と同じ）。
+  let founding = false;
+  try { founding = !!readFoundingOffer().active; } catch { founding = false; }
   return (
     <div aria-busy="true" style={{ position: 'relative', minHeight: '100%', background: 'var(--bg)', padding: 'calc(var(--space-8) + env(safe-area-inset-top, 0px)) var(--space-4) 0', boxSizing: 'border-box' }}>
       <div style={{ maxWidth: '36em', margin: '0 auto' }}>
@@ -101,6 +105,12 @@ export function PaywallFallback({ onClose }) {
               </span>
             </div>
           ))}
+          {founding && (
+            <div style={{ marginTop: 'var(--space-3)' }}>
+              <span style={{ ...skRow, height: 'calc(var(--text-meta) * 1.6)' }}><SkeletonBlock width="90%" height="var(--text-meta)" /></span>
+              <span style={{ ...skRow, height: 'calc(var(--text-meta) * 1.6)' }}><SkeletonBlock width="70%" height="var(--text-meta)" /></span>
+            </div>
+          )}
           {/* 比べる表（PlanCompare）の最初の 2 行ぶん */}
           <div style={{ marginTop: 'var(--space-6)', border: '1px solid var(--separator)', borderRadius: 'var(--radius)', background: 'var(--surface)', overflow: 'hidden' }}>
             {[0, 1].map((i) => (
@@ -116,8 +126,18 @@ export function PaywallFallback({ onClose }) {
       </div>
       <div aria-hidden="true" style={{ position: 'fixed', left: 0, right: 0, bottom: 0, padding: 'var(--space-3) var(--space-4) calc(var(--space-3) + env(safe-area-inset-bottom))', background: 'var(--bg)', borderTop: '1px solid var(--separator)' }}>
         <div style={{ maxWidth: '36em', margin: '0 auto' }}>
-          <span style={{ ...skRow, minHeight: 'calc(var(--text-body) * 1.5)', marginBottom: 'var(--space-3)' }}><SkeletonBlock width="70%" height="var(--text-body)" /></span>
-          <div style={btnPrimaryOff}>&nbsp;</div>
+          {founding ? (
+            <span style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 'calc(var(--text-body) * 0.5)', minHeight: 'calc(var(--text-body) * 1.5 * 2)', marginBottom: 'var(--space-3)' }}>
+              <SkeletonBlock width="70%" height="var(--text-body)" />
+              <SkeletonBlock width="90%" height="var(--text-body)" />
+            </span>
+          ) : (
+            <span style={{ ...skRow, minHeight: 'calc(var(--text-body) * 1.5)', marginBottom: 'var(--space-3)' }}><SkeletonBlock width="70%" height="var(--text-body)" /></span>
+          )}
+          <div style={{ ...btnPrimaryOff, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{founding ? '年額プランで始める' : '\u00a0'}</div>
+          {founding && (
+            <span style={{ ...skRow, justifyContent: 'center', marginTop: 'var(--space-2)', minHeight: 'calc(var(--text-meta) * 1.5)' }}><SkeletonBlock width="60%" height="var(--text-meta)" /></span>
+          )}
         </div>
       </div>
     </div>

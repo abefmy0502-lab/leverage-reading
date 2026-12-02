@@ -566,9 +566,15 @@ export function HomeBlocksSkeleton({ planRow = false, goalRow = false, nudgeRow 
     <>
       {/* 月末・12 月の 1 行（ShareNudge）の場所（本の一覧で出ると見込めるときだけ・読み終えて押し下げない・2026-12-01 ui-critic） */}
       {nudgeRow && (
-        <div style={{ minHeight: 'var(--tap-min)', display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
-          <SkeletonBlock width="1.1em" height="1.1em" radius="var(--radius-cover)" />
-          <SkeletonBlock width="55%" height="var(--text-sub)" />
+        // 本物（ShareNudge）と同じ文字の大きさ・左右の余白・右の × の場所
+        <div style={{ minHeight: 'var(--tap-min)', display: 'flex', alignItems: 'center', gap: 'var(--space-1)', fontSize: 'min(var(--text-sub), var(--text-bar-max))', margin: '0 calc(-1 * var(--space-3)) 0 calc(-1 * var(--space-1))' }}>
+          <span style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 'var(--space-2)', padding: '0 var(--space-1)' }}>
+            <SkeletonBlock width="1.1em" height="1.1em" radius="var(--radius-cover)" style={{ flexShrink: 0 }} />
+            <SkeletonBlock width="60%" height="1em" />
+          </span>
+          <span style={{ width: 'var(--tap-min)', height: 'var(--tap-min)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+            <SkeletonBlock width={18} height={18} radius="50%" />
+          </span>
         </div>
       )}
       {/* 見出し → カードは本物と同じ 12（本物は「本を追加」の上下を見出しの行の高さまで打ち消している・2026-11-23）。 */}
