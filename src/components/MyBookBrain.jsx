@@ -4932,7 +4932,8 @@ function ScopeBar({ label, scoped, onOpen, onReset, disabled, mode = null, onOpe
     <div style={{ display: 'flex', flexWrap: compact || (scoped && !showMode) ? 'nowrap' : 'wrap', alignItems: 'center', columnGap: 'var(--space-2)', rowGap: 'var(--space-3)', padding: 'var(--space-2) var(--space-4) 0', flexShrink: 0, minWidth: 0, borderTop: noBorder ? 'none' : '1px solid var(--separator)' }}>
       <BarChip name="相談相手：" value={label} active={scoped} disabled={disabled} onClick={onOpen} compact={compact} />
       {showMode && (
-        <BarChip name="答え方：" value={answerModeLabel(mode)} active={mode === 'perbook'} disabled={disabled} onClick={onOpenMode} compact={compact} />
+        {/* 名前を外した形で文字が大きいときは「まとめて答える」（「まとめて」だけだと頼みごとに読めた・2026-12-02 ui-critic） */}
+        <BarChip name="答え方：" value={compact && isLargeText() ? `${answerModeLabel(mode)}答える` : answerModeLabel(mode)} active={mode === 'perbook'} disabled={disabled} onClick={onOpenMode} compact={compact} />
       )}
       {scoped && !showMode && (
         <button type="button" onClick={onReset} disabled={disabled} style={{ ...uiBtnLink, margin: 'calc((var(--space-8) - 44px) / 2) 0', marginRight: 'calc(-1 * var(--space-1))', flexShrink: 0, whiteSpace: 'nowrap', ...(disabled ? { color: 'var(--text-3)', opacity: 1, cursor: 'default' } : null) }}>
