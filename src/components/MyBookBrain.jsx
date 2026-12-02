@@ -4931,8 +4931,8 @@ function ScopeBar({ label, scoped, onOpen, onReset, disabled, mode = null, onOpe
     // 「すべてに戻す」を出すときは折り返さず、長い書名のチップの方を縮めて（… で省略）1 行に収める。
     <div style={{ display: 'flex', flexWrap: compact || (scoped && !showMode) ? 'nowrap' : 'wrap', alignItems: 'center', columnGap: 'var(--space-2)', rowGap: 'var(--space-3)', padding: 'var(--space-2) var(--space-4) 0', flexShrink: 0, minWidth: 0, borderTop: noBorder ? 'none' : '1px solid var(--separator)' }}>
       <BarChip name="相談相手：" value={label} active={scoped} disabled={disabled} onClick={onOpen} compact={compact} />
+      {/* 名前を外した形で文字が大きいときは「まとめて答える」（「まとめて」だけだと頼みごとに読めた・2026-12-02 ui-critic） */}
       {showMode && (
-        {/* 名前を外した形で文字が大きいときは「まとめて答える」（「まとめて」だけだと頼みごとに読めた・2026-12-02 ui-critic） */}
         <BarChip name="答え方：" value={compact && isLargeText() ? `${answerModeLabel(mode)}答える` : answerModeLabel(mode)} active={mode === 'perbook'} disabled={disabled} onClick={onOpenMode} compact={compact} />
       )}
       {scoped && !showMode && (
