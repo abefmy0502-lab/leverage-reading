@@ -619,8 +619,9 @@ export default function Paywall({ onPurchased, reason = null, feature = '', onCl
   const ctaLabel = pending
     ? '購入手続き中…'
     : priceState !== 'ready'
-      // 創業メンバー価格の期間中は年額が既定と分かっているので、読み込む前から同じ言葉（読み終えて変わらない・2026-12-01 ui-critic）
-      ? (founding.active ? '年額プランで始める' : 'プランを始める')
+      // 年額がはじめから選ばれているので、読み込む前から同じ言葉（読み終えて変わらない・2026-12-01 ui-critic・
+      //   期間外も 2026-12-02 オーナー「はじめから年額」）。価格を読めなかったときだけ中立の言葉。
+      ? (priceState === 'failed' ? 'プランを始める' : '年額プランで始める')
       : planCtaLabel({ ...selected, trial });
 
   return (

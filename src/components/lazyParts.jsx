@@ -153,7 +153,7 @@ export function PaywallFallback({ onClose, reason = null }) {
         <div style={{ maxWidth: '36em', margin: '0 auto' }}>
           {/* 請求額の行は本物と同じ字の形（BilledLineSkeleton・文字最大で 3 行になっても、部品が届いて欄が伸びない・2026-12-02 ui-critic） */}
           {native && <BilledLineSkeleton shape={founding ? BILLED_SHAPE_FOUNDING : BILLED_SHAPE_ANNUAL} fontSize={large ? COMPACT_TEXT : 'var(--text-body)'} margin={large ? '0 0 var(--space-2)' : '0 0 var(--space-3)'} />}
-          <button type="button" disabled tabIndex={-1} style={{ ...btnPrimaryOff, ...(native && large ? { fontSize: COMPACT_TEXT, height: 'auto', minHeight: 'var(--btn-h)', paddingTop: 'var(--space-2)', paddingBottom: 'var(--space-2)' } : null) }}>{!native ? (isAppStoreLive ? 'App Store で入手' : 'App Store で近日公開') : founding ? '年額プランで始める' : 'プランを始める'}</button>
+          <button type="button" disabled tabIndex={-1} style={{ ...btnPrimaryOff, ...(native && large ? { fontSize: COMPACT_TEXT, height: 'auto', minHeight: 'var(--btn-h)', paddingTop: 'var(--space-2)', paddingBottom: 'var(--space-2)' } : null) }}>{!native ? (isAppStoreLive ? 'App Store で入手' : 'App Store で近日公開') : '年額プランで始める'}</button>
           {native && founding && !large && (
             <span style={{ ...skRow, justifyContent: 'center', marginTop: 'var(--space-2)', minHeight: 'calc(var(--text-meta) * 1.5)' }}><SkeletonBlock width="60%" height="var(--text-meta)" /></span>
           )}
