@@ -2582,7 +2582,7 @@ export default function BookAdvisor({ onAddBook, sessionApi, books, onSearchBook
               </div>
               <div style={{ marginTop: 'var(--space-3)' }}>
                 <p style={fieldLabel}><span className="skeleton" style={ghostText}>なぜあなたに</span></p>
-                <p style={{ ...readText, margin: 'var(--space-1) 0 0' }}>{['あなたの悩みに合う考え方が、', '次の一歩の手がかりに。'].map((t) => <span key={t} style={{ display: 'block' }}><span className="skeleton" style={ghostText}>{t}</span></span>)}</p>
+                <p style={{ ...readText, margin: 'var(--space-1) 0 0' }}>{['あなたの悩みに合う考え方が書かれていて、', '明日からの次の一歩の手がかりになります。'].map((t) => <span key={t} style={{ display: 'block' }}><span className="skeleton" style={ghostText}>{t}</span></span>)}</p>
               </div>
               <div style={{ marginTop: 'var(--space-3)' }}>
                 <p style={fieldLabel}><span className="skeleton" style={ghostText}>この本の核心</span></p>
@@ -2594,7 +2594,7 @@ export default function BookAdvisor({ onAddBook, sessionApi, books, onSearchBook
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)', marginTop: 'var(--space-4)' }}>
                 <SkeletonBlock width="100%" height="var(--btn-h)" radius="var(--radius)" />
-                <div style={{ minHeight: 'var(--tap-min)', display: 'flex', alignItems: 'center' }}><SkeletonBlock width="40%" height="var(--text-sub)" /></div>
+                <div style={{ minHeight: 'var(--tap-min)', display: 'flex', alignItems: 'center', marginBottom: 'calc(-1 * var(--space-3))' }}><SkeletonBlock width="40%" height="var(--text-sub)" /></div>
               </div>
             </div>
           )}

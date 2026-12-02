@@ -61,9 +61,10 @@ export default function DialogueWorld({ books = [], memoBookIds = null, userId =
         {largeText ? (
           <div style={{ ...cardBox, padding: 0, overflow: 'hidden' }}>
             {list.slice(0, 4).map((b, i) => (
-              <div key={b.id} style={{ position: 'relative', display: 'flex', alignItems: 'center', gap: 'var(--space-3)', padding: 'var(--space-3) var(--space-4)' }}>
+              <div key={b.id} style={{ position: 'relative', display: 'flex', alignItems: 'stretch', gap: 'var(--space-3)', minHeight: 'var(--tap-min)', padding: '0 var(--space-4)' }}>
                 {i > 0 && <span style={listDivider} />}
-                <SkeletonBlock width={LIST_COVER_W} height={Math.round(LIST_COVER_W * 1.5)} radius="var(--radius-cover)" style={{ flexShrink: 0 }} />
+                {/* 本物の行と同じ組み（行の上下は 0・表紙の包みに上下 12） */}
+                <span style={{ display: 'flex', alignItems: 'center', padding: 'var(--space-3) 0', flexShrink: 0 }}><SkeletonBlock width={LIST_COVER_W} height={Math.round(LIST_COVER_W * 1.5)} radius="var(--radius-cover)" /></span>
                 {/* 本物と同じ書名・同じ 2 行の組みで字を透明に（行の高さと › の位置が本物と同じ・2026-12-02 ui-critic） */}
                 <span style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 'var(--space-2)', fontSize: 'var(--text-body)' }}>
                   <span style={{ flex: 1, minWidth: 0, fontWeight: 600, lineHeight: 1.4, paddingBlock: 'var(--space-2)', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', wordBreak: 'keep-all', lineBreak: 'strict', overflowWrap: 'anywhere' }}><span className="skeleton" style={ghost}>{withPhraseBreaks(shortBookTitle(b.title, 24), { scriptBreaks: true })}</span></span>
@@ -72,7 +73,7 @@ export default function DialogueWorld({ books = [], memoBookIds = null, userId =
               </div>
             ))}
             {list.length > 4 && (
-              <div style={{ position: 'relative', display: 'flex', alignItems: 'center', gap: 'var(--space-2)', minHeight: 'var(--tap-min)', padding: `0 var(--space-4) 0 calc(var(--space-4) + ${LIST_COVER_W}px + var(--space-3))`, fontSize: 'var(--text-body)' }}>
+              <div style={{ position: 'relative', display: 'flex', alignItems: 'center', gap: 'var(--space-2)', minHeight: 'var(--tap-min)', padding: `var(--space-3) var(--space-4) var(--space-3) calc(var(--space-4) + ${LIST_COVER_W}px + var(--space-3))`, fontSize: 'var(--text-body)' }}>
                 <span style={listDivider} />
                 <span style={{ flex: 1, minWidth: 0 }}><span className="skeleton" style={ghost}>ほかの本（{list.length - 4} 冊）</span></span>
                 <ChevronRight size="1.2em" aria-hidden="true" style={{ color: 'var(--text-3)', flexShrink: 0 }} />
