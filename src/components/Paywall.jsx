@@ -715,7 +715,7 @@ export default function Paywall({ onPurchased, reason = null, feature = '', onCl
                 <ErrorMessage
                   icon={null}
                   title="価格を読み込めませんでした"
-                  description="App Store から価格を受け取れませんでした。時間をおいて「もう一度」を押してください。"
+                  description="App Store から価格を受け取れませんでした。"
                   actions={[{ label: 'もう一度', onClick: () => setPriceTry((n) => n + 1) }]}
                 />
               </div>
