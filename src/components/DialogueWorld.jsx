@@ -25,6 +25,7 @@ const meta = { margin: 0, fontSize: 'var(--text-meta)', color: 'var(--text-2)', 
 
 export default function DialogueWorld({ books = [], memoBookIds = null, userId = null, onPickBooks, onPickSeveral, onDraft }) {
   const list = useMemo(() => talkBooks(books, memoBookIds), [books, memoBookIds]);
+  const largeText = isLargeText();
   const authors = useMemo(() => talkAuthors(books, memoBookIds, localFavoriteAuthors(userId)), [books, memoBookIds, userId]);
   const { rows, status } = useAllMemoRows({ userId, books, active: list.length > 0 });
   const card = useMemo(() => (rows ? rediscoverCard({ rows, books, now: appNow().getTime() }) : null), [rows, books]);
@@ -80,10 +81,13 @@ export default function DialogueWorld({ books = [], memoBookIds = null, userId =
                 style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-1)', width: '100%', minHeight: 'var(--tap-min)', background: 'none', border: 'none', padding: 0, cursor: 'pointer', textAlign: 'left' }}
               >
                 <MiniCover title={b.title} cover={b.cover} width={COVER_W} />
-                {/* 行の頭に「ー」「ッ」を置かない（line-break: strict）。文字が大きいときは 1 行で …（表紙に書名があるので手がかりで足りる・2026-12-02 ui-critic） */}
-                <span aria-hidden="true" style={{ fontSize: 'var(--text-caption)', color: 'var(--text-2)', lineHeight: 1.4, display: '-webkit-box', WebkitLineClamp: isLargeText() ? 1 : 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', wordBreak: 'keep-all', overflowWrap: 'anywhere', lineBreak: 'strict' }}>
+                {/* 行の頭に「ー」「ッ」を置かない（line-break: strict）。文字が大きいときは出さない（2 字＋… では何も伝わらない・
+                    表紙に書名が描いてあり、ボタンにも名前がある・2026-12-02 ui-critic） */}
+                {!largeText && (
+                <span aria-hidden="true" style={{ fontSize: 'var(--text-caption)', color: 'var(--text-2)', lineHeight: 1.4, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', wordBreak: 'keep-all', overflowWrap: 'anywhere', lineBreak: 'strict' }}>
                   {withPhraseBreaks(shortBookTitle(b.title, 16), { scriptBreaks: true })}
                 </span>
+                )}
               </button>
             </li>
           ))}
