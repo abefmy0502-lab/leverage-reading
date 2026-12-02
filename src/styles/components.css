@@ -1604,15 +1604,12 @@ body.keyboard-open .ai-page > .sub-tabs-fold > .sub-tabs {
 .ai-skeleton-line {
   height: 12px;
   border-radius: var(--radius);
-  background: linear-gradient(90deg, var(--fill) 25%, var(--surface) 50%, var(--fill) 75%);
+  /* 色は .skeleton と同じ（--separator ↔ --fill・明暗とも見える・2026-12-01 ui-critic） */
+  background: linear-gradient(90deg, var(--separator) 0%, var(--fill) 50%, var(--separator) 100%);
   background-size: 200% 100%;
-  animation: lvg-ai-shimmer 1.6s ease-in-out infinite;
+  animation: lvg-skeleton-shimmer 1.5s ease-in-out infinite;
 }
 
-@keyframes lvg-ai-shimmer {
-  0% { background-position: 200% 0; }
-  100% { background-position: -200% 0; }
-}
 
 /* 畳む見出し（details > summary）: Safari の三角を消し、右端のシェブロンを開閉で回す。
    使い方: <summary> の中の lucide ChevronDown に className="fold-chevron"（DESIGN §5「畳む見出し」）。 */

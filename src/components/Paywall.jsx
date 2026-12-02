@@ -351,8 +351,8 @@ function PlanOption({ label, selected, onSelect, placeholder = false, tag = '', 
           <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
             <SkeletonBlock width="40%" height="0.9em" />
             <SkeletonBlock width="60%" height="1.3em" />
-            {/* 3 行目は補足のある選択肢だけ（2 行の月額で棒が枠に触れていた・2026-12-01 ui-critic） */}
-            {(label.intro?.after || label.save || trialNote) && <SkeletonBlock width="80%" height="0.9em" />}
+            {/* 3 行目は補足（初回価格の 2 年目・割引・無料期間・月あたり）のある選択肢だけ（2 行の月額で棒が枠に触れていた・2026-12-01 ui-critic） */}
+            {(label.intro?.after || label.save || trialNote || splitPriceLabel(label.price).perMonth) && <SkeletonBlock width="80%" height="0.9em" />}
           </span>
         </span>
       )}

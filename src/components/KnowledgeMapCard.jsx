@@ -147,7 +147,8 @@ export default function KnowledgeMapCard({ books = [], likely = false, onWriteMe
           <SkeletonBlock width="30%" height={20} radius="var(--radius)" />
           <SkeletonBlock width={96} height={16} radius="var(--radius)" />
         </div>
-        <div className="kmap-stage" style={{ position: 'relative', width: '100%', aspectRatio: '1 / 1', maxHeight: 400, margin: 'var(--space-3) auto 0', borderRadius: 'var(--radius)', overflow: 'hidden' }}>
+        {/* 夜空は明暗で変えない地なので、その上の骨組みは暗い範囲（.focus-dark-scope）の色で静かに（明るい画面で白く光らない・2026-12-01 ui-critic） */}
+        <div className="kmap-stage focus-dark-scope" style={{ position: 'relative', width: '100%', aspectRatio: '1 / 1', maxHeight: 400, margin: 'var(--space-3) auto 0', borderRadius: 'var(--radius)', overflow: 'hidden' }}>
           <div style={{ position: 'absolute', inset: 0, margin: '0 auto', maxWidth: 400 }}>
             {LOADING_RING.map((q, i) => (
               <SkeletonBlock key={i} width={32} height={46} radius="var(--radius-cover)" style={{ position: 'absolute', left: `${q.x * 100}%`, top: `${q.y * 100}%`, transform: 'translate(-50%, -50%)' }} />
@@ -158,13 +159,33 @@ export default function KnowledgeMapCard({ books = [], likely = false, onWriteMe
           <SkeletonBlock width="70%" height={16} radius="var(--radius)" />
         </div>
         <SkeletonBlock width="45%" height={12} radius="var(--radius)" style={{ marginTop: 'var(--space-1)' }} />
+        {/* 2 冊の重なり（表紙 2 つ＋1 行 → 2 つのメモ → 「重ねて考える」の行 → ほかの重なり）＝本物と同じ高さ */}
         <div style={{ marginTop: 'var(--space-6)', display: 'flex', alignItems: 'center', gap: 'var(--space-3)' }}>
-          <SkeletonBlock width={56} height={40} radius="var(--radius-cover)" style={{ flexShrink: 0 }} />
-          <SkeletonBlock width="50%" height={14} radius="var(--radius)" />
+          <span style={{ display: 'inline-flex', gap: 'var(--space-6)', flexShrink: 0 }}>
+            <SkeletonBlock width={36} height={50} radius="var(--radius-cover)" />
+            <SkeletonBlock width={36} height={50} radius="var(--radius-cover)" />
+          </span>
+          <span style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 'var(--space-1)' }}>
+            <SkeletonBlock width="70%" height={12} />
+            <SkeletonBlock width="45%" height={12} />
+          </span>
         </div>
-        <div style={{ marginTop: 'var(--space-3)', display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
-          <SkeletonBlock width="90%" height={14} />
-          <SkeletonBlock width="75%" height={14} />
+        <div style={{ ...quoteBox, marginTop: 'var(--space-3)' }}>
+          {[0, 1].map((k) => (
+            <div key={k} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
+              <SkeletonBlock width="35%" height={12} />
+              <SkeletonBlock width="95%" height={15} />
+              <SkeletonBlock width="90%" height={15} />
+              <SkeletonBlock width="60%" height={15} />
+            </div>
+          ))}
+        </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-4)', minHeight: 'var(--tap-min)', marginTop: 'var(--space-1)' }}>
+          <SkeletonBlock width={88} height={15} />
+          <SkeletonBlock width={120} height={15} />
+        </div>
+        <div style={{ marginTop: 'var(--space-6)', paddingTop: 'var(--space-3)', borderTop: '1px solid var(--separator)', display: 'flex', alignItems: 'center', minHeight: 'var(--tap-min)' }}>
+          <SkeletonBlock width="40%" height={15} />
         </div>
       </div>
     );

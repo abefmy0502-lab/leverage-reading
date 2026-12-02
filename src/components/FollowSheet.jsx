@@ -54,6 +54,8 @@ const rowLink = { ...btnLinkQuiet, minWidth: 'var(--tap-min)', padding: '0 var(-
 // 一覧の行の右の関係（フォロー／承認を待っています／あなた）を入れる箱。いちばん長い「承認を待っています」が収まる幅。
 // 文字が大きいときは箱が行の 3 分の 1 を超えず、収まらなければ次の行へ落ちる（名前が 1 字ずつ縦に並ばないように）。
 const relBox = { display: 'inline-flex', justifyContent: 'flex-end', alignItems: 'center', minWidth: 'min(calc(9 * var(--text-meta) + var(--space-2)), 32%)', flexShrink: 0, marginLeft: 'auto' };
+// 上の行の右端の「…」は、押せる範囲 44 のまま見た目の右端を 16 にそろえる（左の「‹ 戻る」の backChevronPull と対称・DESIGN §5・2026-12-01 ui-critic）
+const topIconPull = 'calc((1.25em - var(--tap-min)) / 2)';
 const iconBtn = { ...plainBtn, width: 'var(--tap-min)', height: 'var(--tap-min)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-2)', flexShrink: 0 };
 
 // 3 つの画面を行き来してもシートの高さが跳ねないように、中身の高さの下限をそろえる。
@@ -687,7 +689,7 @@ export default function FollowSheet({ onClose, initialId = '', onAddWant, initia
           <button
             type="button"
             aria-label={`${who(person)}の操作`}
-            style={iconBtn}
+            style={{ ...iconBtn, marginRight: topIconPull }}
             onClick={(e) => openMenu(e, [
               { label: 'フォローをやめる', onClick: () => remove(person, 'following') },
               { label: '通報する', onClick: () => report(person) },
@@ -759,7 +761,7 @@ export default function FollowSheet({ onClose, initialId = '', onAddWant, initia
           <button
             type="button"
             aria-label={`${who(person)}の操作`}
-            style={iconBtn}
+            style={{ ...iconBtn, marginRight: topIconPull }}
             onClick={(e) => openMenu(e, [
               ...(rel === 'pending' ? [{ label: '申し込みを取り消す', onClick: () => remove(p, 'following') }] : []),
               { label: '通報する', onClick: () => report(p) },
@@ -917,7 +919,7 @@ export default function FollowSheet({ onClose, initialId = '', onAddWant, initia
           <button
             type="button"
             aria-label={`${who(person)}の操作`}
-            style={iconBtn}
+            style={{ ...iconBtn, marginRight: topIconPull }}
             onClick={(e) => openMenu(e, [
               { label: 'フォローをやめる', onClick: () => remove(person, 'following') },
               { label: '通報する', onClick: () => report(person) },

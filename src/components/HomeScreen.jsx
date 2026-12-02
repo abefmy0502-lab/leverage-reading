@@ -569,7 +569,7 @@ export function HomeBlocksSkeleton() {
             <div key={i} style={{ position: 'relative', padding: 'var(--space-3) var(--space-4)', display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
               {i > 0 && <span aria-hidden="true" style={{ position: 'absolute', top: 0, right: 0, left: `calc(var(--space-4) + ${ROW_COVER_W}px + var(--space-3))`, borderTop: '1px solid var(--separator)' }} />}
               <div style={{ minHeight: 'var(--tap-min)', display: 'flex', alignItems: 'center', gap: 'var(--space-3)' }}>
-                <SkeletonBlock width={ROW_COVER_W} height={57} radius="var(--radius-sm, 4px)" style={{ flexShrink: 0 }} />
+                <SkeletonBlock width={ROW_COVER_W} height={57} radius="var(--radius-cover)" style={{ flexShrink: 0 }} />
                 <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 'var(--space-1)' }}>
                   <div style={{ height: 'calc(var(--text-body) * 1.4)', display: 'flex', alignItems: 'center' }}>
                     <SkeletonBlock width="70%" height="calc(var(--text-body) * 1.2)" radius="var(--radius)" />

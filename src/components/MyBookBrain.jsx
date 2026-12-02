@@ -2945,10 +2945,21 @@ export default function MyBookBrain({ onOpenBook, books = [], onAddAction, onBoo
               </div>
               {/* その下の「読んできた本から」（小見出し＋枠つきのカード）も同じ形で待つ（2026-12-01 ui-critic） */}
               <SkeletonBlock width={128} height={18} radius="var(--radius)" style={{ margin: 'var(--space-6) 0 var(--space-2)' }} />
-              <div style={{ border: '1px solid var(--separator)', borderRadius: 'var(--radius)', background: 'var(--surface)', padding: 'var(--space-4)', display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
-                <SkeletonBlock width="50%" height={14} />
-                <SkeletonBlock width="90%" height={14} />
-                <SkeletonBlock width="70%" height={14} />
+              {/* 本物と同じ組み立て（上の 1 行 → 左の線つきの一節 2 行 → 「いまの私にどう効く？」の行）＝同じ高さ（2026-12-01 ui-critic） */}
+              <div style={{ border: '1px solid var(--separator)', borderRadius: 'var(--radius)', background: 'var(--surface)', padding: 'var(--space-4) var(--space-4) var(--space-1)' }}>
+                <div style={{ height: 'calc(var(--text-meta) * 1.5)', display: 'flex', alignItems: 'center' }}>
+                  <SkeletonBlock width="45%" height="var(--text-meta)" />
+                </div>
+                <div style={{ marginTop: 'var(--space-2)', paddingLeft: 'var(--space-4)', borderLeft: '2px solid var(--separator)' }}>
+                  {[0.92, 0.6].map((w, i) => (
+                    <div key={i} style={{ height: 'calc(var(--text-read) * 1.6)', display: 'flex', alignItems: 'center' }}>
+                      <SkeletonBlock width={`${w * 100}%`} height="var(--text-read)" />
+                    </div>
+                  ))}
+                </div>
+                <div style={{ minHeight: 'var(--tap-min)', display: 'flex', alignItems: 'center', marginTop: 'var(--space-1)' }}>
+                  <SkeletonBlock width="40%" height="var(--text-sub)" />
+                </div>
               </div>
             </div>
           )}
