@@ -683,6 +683,7 @@ const SCREENS = [
   // 創業メンバー価格の期間中の有料プランの価格の読み込み中（年額の 2 行）
   { name: 'paywall-founding-loading', url: '/?demo=paywall&native=1&price=loading&founding=on', steps: [{ eval: "window.dispatchEvent(new CustomEvent('orime:paywall', { detail: { reason: null } }))" }, { wait: 800 }] },
   // Web の形の有料プラン（iPhone のアプリではない）の価格の読み込み中と本物
+  { name: 'paywall-web-chunk-loading', url: '/?demo=paywall&paywall=fallback', steps: [{ eval: "window.dispatchEvent(new CustomEvent('orime:paywall', { detail: { reason: null } }))" }, { wait: 300 }] },
   { name: 'paywall-web-loading', url: '/?demo=paywall&price=loading', steps: [{ eval: "window.dispatchEvent(new CustomEvent('orime:paywall', { detail: { reason: null } }))" }, { wait: 800 }] },
   { name: 'paywall-web', url: '/?demo=paywall', steps: [{ eval: "window.dispatchEvent(new CustomEvent('orime:paywall', { detail: { reason: null } }))" }, { wait: 800 }] },
   { name: 'paywall-founding-native', url: '/?demo=paywall&native=1&founding=on', steps: [{ eval: "window.dispatchEvent(new CustomEvent('orime:paywall', { detail: { reason: null } }))" }, { wait: 800 }] },
