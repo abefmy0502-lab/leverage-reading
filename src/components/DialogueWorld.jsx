@@ -13,13 +13,14 @@ import MiniCover from './MiniCover';
 import { withPhraseBreaks } from './TightBubble';
 import { isLargeText } from '../lib/largeText';
 import { useAllMemoRows } from '../hooks/useAllMemoRows';
-import { btnLink, groupTitle, scrollFade } from '../styles/ui';
+import { btnLink, card as cardBox, groupTitle, scrollFade } from '../styles/ui';
 import { talkBooks, talkAuthors, rediscoverCard, shortBookTitle } from '../lib/dialogueWorld';
 import { localFavoriteAuthors } from '../lib/favoriteAuthors';
 import { openOverlap } from '../lib/overlap';
 import { track } from '../lib/analytics';
 
 const COVER_W = 64;
+const LIST_COVER_W = 32; // 文字が大きい設定の縦の一覧の表紙（縦 48＋上下 12＝行 72）
 const sectionGap = { display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' };
 const meta = { margin: 0, fontSize: 'var(--text-meta)', color: 'var(--text-2)', lineHeight: 1.5, wordBreak: 'keep-all', overflowWrap: 'anywhere' };
 
@@ -36,9 +37,21 @@ export default function DialogueWorld({ books = [], memoBookIds = null, userId =
     return (
       <div aria-busy="true" aria-hidden="true" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)', marginTop: 'var(--space-6)' }}>
         <SkeletonBlock width="5em" height="0.9em" />
+        {largeText ? (
+          // 文字が大きい設定は縦の一覧と同じ形（読み終えて形が入れ替わらない・2026-12-02 ui-critic）
+          <div style={{ ...cardBox, padding: 0, overflow: 'hidden' }}>
+            {[0, 1, 2, 3].map((i) => (
+              <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)', padding: 'var(--space-3) var(--space-4)' }}>
+                <SkeletonBlock width={LIST_COVER_W} height={Math.round(LIST_COVER_W * 1.5)} radius="var(--radius-xs)" style={{ flexShrink: 0 }} />
+                <SkeletonBlock width="60%" height="var(--text-body)" />
+              </div>
+            ))}
+          </div>
+        ) : (
         <div style={{ display: 'flex', gap: 'var(--space-3)', overflow: 'hidden' }}>
           {[0, 1, 2, 3, 4].map((i) => <SkeletonBlock key={i} width={COVER_W} height={Math.round(COVER_W * 1.45)} radius="var(--radius-xs)" style={{ flexShrink: 0 }} />)}
         </div>
+        )}
       </div>
     );
   }
@@ -74,18 +87,23 @@ export default function DialogueWorld({ books = [], memoBookIds = null, userId =
         {largeText ? (
           // 文字が大きい設定では、表紙を横に並べず縦の一覧に（小さな表紙＋書名 1 行・高さ 56・相談相手のシートの行と同じ形）。
           //   表紙の下の書名が 2 字＋… になって、文字を大きくした人ほど本を見分けられなかった（2026-12-02 ui-critic）。
-          <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column' }}>
+          // まとまりの一覧の形（DESIGN §5）: カードの中に行・行の内側 12/16・区切り線は書名の頭から右端まで
+          <ul style={{ ...cardBox, listStyle: 'none', margin: 0, padding: 0, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
             {list.slice(0, 4).map((b, i) => (
-              <li key={b.id} style={{ borderTop: i ? '1px solid var(--separator)' : 'none' }}>
+              <li key={b.id}>
                 <button
                   type="button"
                   onClick={() => { track('dialogue_pick', { kind: 'book' }); onPickBooks?.([b.id]); }}
                   aria-label={`『${b.title}』と話す`}
-                  style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)', width: '100%', minHeight: 56, padding: 'var(--space-2) 0', background: 'none', border: 'none', cursor: 'pointer', textAlign: 'left', fontFamily: 'inherit', color: 'var(--text)' }}
+                  style={{ display: 'flex', alignItems: 'stretch', gap: 'var(--space-3)', width: '100%', minHeight: 'var(--tap-min)', padding: '0 var(--space-4)', background: 'none', border: 'none', cursor: 'pointer', textAlign: 'left', fontFamily: 'inherit', color: 'var(--text)' }}
                 >
-                  <MiniCover title={b.title} cover={b.cover} width={40} showTitle={false} />
-                  <span aria-hidden="true" style={{ flex: 1, minWidth: 0, fontSize: 'var(--text-body)', fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{shortBookTitle(b.title, 24)}</span>
-                  <ChevronRight size="1.2em" aria-hidden="true" style={{ color: 'var(--text-3)', flexShrink: 0 }} />
+                  <span style={{ display: 'flex', alignItems: 'center', padding: 'var(--space-3) 0', flexShrink: 0 }}>
+                    <MiniCover title={b.title} cover={b.cover} width={LIST_COVER_W} showTitle={false} />
+                  </span>
+                  <span style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 'var(--space-2)', borderTop: i ? '1px solid var(--separator)' : 'none' }}>
+                    <span aria-hidden="true" style={{ flex: 1, minWidth: 0, fontSize: 'var(--text-body)', fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{shortBookTitle(b.title, 24)}</span>
+                    <ChevronRight size="1.2em" aria-hidden="true" style={{ color: 'var(--text-3)', flexShrink: 0 }} />
+                  </span>
                 </button>
               </li>
             ))}
