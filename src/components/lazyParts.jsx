@@ -9,7 +9,8 @@
 import { lazy, memo, Suspense } from 'react';
 import Spinner from './Spinner';
 import { BookMemoListFallback, SkeletonBlock } from './Skeleton';
-import { btnPrimaryOff } from '../styles/ui';
+import { X } from 'lucide-react';
+import { btnPrimaryOff, srOnly } from '../styles/ui';
 import { isNative } from '../lib/iap';
 import { isDemo } from '../lib/supabase';
 
@@ -61,6 +62,43 @@ export function OverlayFallback({ solid = false }) {
         animation: 'lvg-fade-in var(--duration-fast) var(--ease-out) both',
       }}
     />
+  );
+}
+
+// 有料プランの画面を読み込んでいる間の形（2026-12-01 ui-critic: スピナーだけで、閉じる × も題も無かった）。
+//   右上の ×（すぐ閉じられる）→ 題 2 行 → 表紙 4 冊 → プランのカード 2 枚 → 下に固定の欄（押せない主ボタン）。
+//   ダイアログの名前（aria-labelledby="paywall-title"）が指す見出しも先に置く（読み上げで名前の無いダイアログにしない）。
+export function PaywallFallback({ onClose }) {
+  return (
+    <div aria-busy="true" style={{ position: 'relative', minHeight: '100%', background: 'var(--bg)', padding: 'var(--space-4) var(--space-4) 0', boxSizing: 'border-box' }}>
+      <h1 id="paywall-title" style={srOnly}>プラン</h1>
+      <div style={{ display: 'flex', justifyContent: 'flex-end', marginRight: 'calc((1.5em - var(--tap-min)) / 2)' }}>
+        <button type="button" onClick={onClose} aria-label="閉じる" style={{ width: 'var(--tap-min)', height: 'var(--tap-min)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: 'none', border: 'none', color: 'var(--text-2)', cursor: 'pointer', padding: 0 }}>
+          <X size="1.5em" aria-hidden="true" />
+        </button>
+      </div>
+      <div aria-hidden="true">
+        <SkeletonBlock width="80%" height="var(--text-title)" radius="var(--radius)" style={{ marginTop: 'var(--space-4)' }} />
+        <SkeletonBlock width="55%" height="var(--text-title)" radius="var(--radius)" style={{ marginTop: 'var(--space-3)' }} />
+        <div style={{ display: 'flex', gap: 'var(--space-6)', marginTop: 'var(--space-8)' }}>
+          {[0, 1, 2, 3].map((i) => <SkeletonBlock key={i} width={60} height={85} radius="var(--radius-cover)" />)}
+        </div>
+        {[0, 1].map((i) => (
+          <div key={i} style={{ marginTop: i ? 'var(--space-3)' : 'var(--space-6)', border: '1px solid var(--separator)', borderRadius: 'var(--radius)', background: 'var(--surface)', padding: 'var(--space-3) var(--space-4)', display: 'flex', alignItems: 'center', gap: 'var(--space-3)' }}>
+            <SkeletonBlock width={24} height={24} radius="50%" style={{ flexShrink: 0 }} />
+            <span style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
+              <SkeletonBlock width="40%" height="var(--text-sub)" />
+              <SkeletonBlock width="60%" height="var(--text-body)" />
+              {i === 0 && <SkeletonBlock width="80%" height="var(--text-meta)" />}
+            </span>
+          </div>
+        ))}
+      </div>
+      <div aria-hidden="true" style={{ position: 'fixed', left: 0, right: 0, bottom: 0, padding: 'var(--space-3) var(--space-4) calc(var(--space-4) + env(safe-area-inset-bottom))', background: 'var(--bg)', borderTop: '1px solid var(--separator)' }}>
+        <SkeletonBlock width="70%" height="var(--text-meta)" style={{ marginBottom: 'var(--space-3)' }} />
+        <div style={btnPrimaryOff}>&nbsp;</div>
+      </div>
+    </div>
   );
 }
 

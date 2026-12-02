@@ -16,7 +16,7 @@ import { FIELDS_WAIT_MS, applyAutoFields, markFieldsWaiting, settleServerFields 
 import { useBookFieldsAuto, infoFeatures } from './hooks/useBookFieldsAuto';
 import { useAppDataCache } from './state/AppDataCache';
 // ⚡ 最初の画面に要らない重い部品は、使うときに読む（Suspense 付きの薄い包み・components/lazyParts.jsx）。
-import { AuthScreen, AuthCallback, BookMemoList, BookSearchModal, BookMemoEditor, ActionList, MarkdownSections, OverlayFallback, BookAbout, BookBrief, LibraryAvailability } from './components/lazyParts';
+import { AuthScreen, AuthCallback, BookMemoList, BookSearchModal, BookMemoEditor, ActionList, MarkdownSections, OverlayFallback, PaywallFallback, BookAbout, BookBrief, LibraryAvailability } from './components/lazyParts';
 import { BookCoverCard, BookShelfCase, SwipeableBookCard, MiniCover, StatusLabel } from './components/BookCards';
 import { displayTitle } from './lib/bookTitle';
 import { STATUSES, getSt } from './lib/status';
@@ -8985,7 +8985,7 @@ function PaywallGate() {
         // アプリの上に重ねる（閉じればアプリに戻る＝書きかけも消えない）。
         // ♿ ダイアログとして読み上げ・Tab を中に閉じ込め・後ろは inert・閉じたら開いたボタンへ戻す（2026-10-11）。
         <PaywallOverlay>
-          <Suspense fallback={<Spinner />}>
+          <Suspense fallback={<PaywallFallback onClose={() => setPaywall(null)} />}>
             <Paywall
               onPurchased={refresh}
               reason={paywall.reason}

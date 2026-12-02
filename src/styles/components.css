@@ -1597,12 +1597,12 @@ body.keyboard-open .ai-page > .sub-tabs-fold > .sub-tabs {
 .ai-skeleton {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 4px 0;
+  gap: var(--space-2);
+  padding: var(--space-1) 0;
 }
 
 .ai-skeleton-line {
-  height: 12px;
+  height: var(--text-meta);
   border-radius: var(--radius);
   /* 色は .skeleton と同じ（--separator ↔ --fill・明暗とも見える・2026-12-01 ui-critic） */
   background: linear-gradient(90deg, var(--separator) 0%, var(--fill) 50%, var(--separator) 100%);
