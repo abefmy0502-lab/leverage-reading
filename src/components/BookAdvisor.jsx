@@ -2032,7 +2032,8 @@ export default function BookAdvisor({ onAddBook, sessionApi, books, onSearchBook
       {/* 問いを考えている途中（最初・次・「まだ言葉にできない」のあと）。読み上げにも知らせる。 */}
       {interviewLoading && (
         <div style={advisorWizardCard} aria-live="polite">
-          <div className="ai-thinking">
+          {/* 考えている一言は問いの 1 行目の場所に（問いが出る場所を取る・2026-12-01 ui-critic） */}
+          <div className="ai-thinking" style={{ minHeight: 'calc(var(--text-body) * 1.5)' }}>
             <span className="ai-thinking-dot" aria-hidden="true" />
             <span>
               {/* 待っている間の文は、いま何をしているかを 1 つだけ言う（2026-09-29・2026-10-08）。 */}
@@ -2041,13 +2042,22 @@ export default function BookAdvisor({ onAddBook, sessionApi, books, onSearchBook
                   : '次に聞くことを考えています…')}
             </span>
           </div>
-          {/* 問い（17・行間 1.5）の 2 行と同じ大きさ（読み終えて形が変わらない・2026-12-01 ui-critic）。.ai-skeleton はほかと共有なのでここだけ */}
-          <div aria-label="問いを準備中" style={{ marginTop: 'var(--space-2)' }}>
-            {['82%', '64%'].map((w) => (
-              <div key={w} style={{ height: 'calc(var(--text-body) * 1.5)', display: 'flex', alignItems: 'center' }}>
-                <div className="ai-skeleton-line" style={{ width: w, height: 'var(--text-body)' }} />
+          {/* 問いの 2 行目と、いつも出る部品（自分の言葉の欄・答えの候補・決まった 2 つ）の形（読み終えて伸びない・2026-12-01 ui-critic） */}
+          <div aria-label="問いを準備中">
+            <div style={{ height: 'calc(var(--text-body) * 1.5)', display: 'flex', alignItems: 'center' }}>
+              <div className="ai-skeleton-line" style={{ width: '64%', height: 'var(--text-body)' }} />
+            </div>
+            <div aria-hidden="true" style={{ display: 'flex', gap: 'var(--space-2)', marginTop: 'var(--space-3)' }}>
+              <SkeletonBlock height="var(--btn-h)" radius="var(--radius)" style={{ flex: 1 }} />
+              <SkeletonBlock width="var(--tap-min)" height="var(--tap-min)" radius="50%" style={{ flexShrink: 0, alignSelf: 'center' }} />
+            </div>
+            <div aria-hidden="true" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)', marginTop: 'var(--space-3)' }}>
+              {['60%', '60%', '50%'].map((w, k) => <SkeletonBlock key={k} width={w} height="var(--tap-min)" radius="var(--radius)" />)}
+              <div style={{ display: 'flex', gap: 'var(--space-2)' }}>
+                <SkeletonBlock width="35%" height="var(--tap-min)" radius="var(--radius)" />
+                <SkeletonBlock width="40%" height="var(--tap-min)" radius="var(--radius)" />
               </div>
-            ))}
+            </div>
           </div>
           {slowWait && (
             // 形の下に足す（骨組みは動かさない）。文ごとのまとまりで折り返す（相談と同じ）。

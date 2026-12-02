@@ -68,6 +68,7 @@ export function OverlayFallback({ solid = false }) {
 // 有料プランの画面を読み込んでいる間の形（2026-12-01 ui-critic: スピナーだけで、閉じる × も題も無かった）。
 //   右上の ×（すぐ閉じられる）→ 題 2 行 → 表紙 4 冊 → プランのカード 2 枚 → 下に固定の欄（押せない主ボタン）。
 //   ダイアログの名前（aria-labelledby="paywall-title"）が指す見出しも先に置く（読み上げで名前の無いダイアログにしない）。
+const skRow = { display: 'flex', alignItems: 'center' };
 export function PaywallFallback({ onClose }) {
   // 余白・× の位置・題の上の間・表紙の間・幅は Paywall.jsx の本物と同じ（読み終えて跳ねない・2026-12-01 ui-critic）
   return (
@@ -89,21 +90,33 @@ export function PaywallFallback({ onClose }) {
           <div style={{ display: 'flex', gap: 'var(--space-3)', marginTop: 'var(--space-6)' }}>
             {[0, 1, 2, 3].map((i) => <SkeletonBlock key={i} width={60} height={85} radius="var(--radius-cover)" />)}
           </div>
+          {/* プランの選択肢（名前 15×1.3 → 金額 17×1.5 → 補足 13×1.5＝Paywall.jsx の planName・billedAmount・planNote の行の高さ） */}
           {[0, 1].map((i) => (
             <div key={i} style={{ marginTop: i ? 'var(--space-3)' : 'var(--space-6)', border: '1px solid var(--separator)', borderRadius: 'var(--radius)', background: 'var(--surface)', padding: 'var(--space-3) var(--space-4)', display: 'flex', alignItems: 'center', gap: 'var(--space-3)' }}>
               <SkeletonBlock width={24} height={24} radius="50%" style={{ flexShrink: 0 }} />
-              <span style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
-                <SkeletonBlock width="40%" height="var(--text-sub)" />
-                <SkeletonBlock width="60%" height="var(--text-body)" />
-                {i === 0 && <SkeletonBlock width="80%" height="var(--text-meta)" />}
+              <span style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+                <span style={{ ...skRow, height: 'calc(var(--text-sub) * 1.3)' }}><SkeletonBlock width="40%" height="var(--text-sub)" /></span>
+                <span style={{ ...skRow, height: 'calc(var(--text-body) * 1.5)', marginTop: 'var(--space-1)' }}><SkeletonBlock width="60%" height="var(--text-body)" /></span>
+                {i === 0 && <span style={{ ...skRow, height: 'calc(var(--text-meta) * 1.5)' }}><SkeletonBlock width="50%" height="var(--text-meta)" /></span>}
               </span>
             </div>
           ))}
+          {/* 比べる表（PlanCompare）の最初の 2 行ぶん */}
+          <div style={{ marginTop: 'var(--space-6)', border: '1px solid var(--separator)', borderRadius: 'var(--radius)', background: 'var(--surface)', overflow: 'hidden' }}>
+            {[0, 1].map((i) => (
+              <div key={i} style={{ padding: 'var(--space-3) var(--space-4)', borderTop: i ? '1px solid var(--separator)' : 'none' }}>
+                <span style={{ ...skRow, height: 'calc(var(--text-meta) * 1.5)' }}><SkeletonBlock width="20%" height="var(--text-meta)" /></span>
+                <span style={{ ...skRow, height: 'calc(var(--text-body) * 1.5)' }}><SkeletonBlock width="50%" height="var(--text-body)" /></span>
+                <span style={{ ...skRow, height: 'calc(var(--text-meta) * 1.6)' }}><SkeletonBlock width="35%" height="var(--text-meta)" /></span>
+                <span style={{ ...skRow, height: 'calc(var(--text-meta) * 1.6)' }}><SkeletonBlock width="75%" height="var(--text-meta)" /></span>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
-      <div aria-hidden="true" style={{ position: 'fixed', left: 0, right: 0, bottom: 0, padding: 'var(--space-3) var(--space-4) calc(var(--space-4) + env(safe-area-inset-bottom))', background: 'var(--bg)', borderTop: '1px solid var(--separator)' }}>
+      <div aria-hidden="true" style={{ position: 'fixed', left: 0, right: 0, bottom: 0, padding: 'var(--space-3) var(--space-4) calc(var(--space-3) + env(safe-area-inset-bottom))', background: 'var(--bg)', borderTop: '1px solid var(--separator)' }}>
         <div style={{ maxWidth: '36em', margin: '0 auto' }}>
-          <SkeletonBlock width="70%" height="var(--text-meta)" style={{ marginBottom: 'var(--space-3)' }} />
+          <span style={{ ...skRow, minHeight: 'calc(var(--text-body) * 1.5)', marginBottom: 'var(--space-3)' }}><SkeletonBlock width="70%" height="var(--text-body)" /></span>
           <div style={btnPrimaryOff}>&nbsp;</div>
         </div>
       </div>
