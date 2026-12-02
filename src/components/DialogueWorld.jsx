@@ -57,8 +57,8 @@ export default function DialogueWorld({ books = [], memoBookIds = null, userId =
           <h3 id="dw-rediscover-h" style={{ ...groupTitle, margin: 0 }}>読んできた本から</h3>
           <div style={{ background: 'var(--surface)', border: '1px solid var(--separator)', borderRadius: 'var(--radius)', padding: 'var(--space-3) var(--space-4) var(--space-1)' }}>
             <p style={meta}>{withPhraseBreaks(card.lead)}</p>
-            {/* 引用は左の線で示す（「」で包むと、メモの中の「」と二重になる・2026-12-01 ui-critic）。2 行まで＝主役の入力欄より軽く。 */}
-            <p style={{ margin: 'var(--space-2) 0 0', padding: '0 0 0 var(--space-3)', borderLeft: '2px solid var(--separator)', fontFamily: 'var(--font-read)', fontSize: 'var(--text-read)', lineHeight: 1.6, color: 'var(--text)', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', wordBreak: 'keep-all', lineBreak: 'strict', overflowWrap: 'anywhere' }}>
+            {/* 引用は左の線で示す（「」で包むと、メモの中の「」と二重になる・2026-12-01 ui-critic）。2 行まで＝主役の入力欄より軽く（文字が大きい設定では本文の大きさ＝入力欄より目立たせない・2026-12-02 ui-critic）。 */}
+            <p style={{ margin: 'var(--space-2) 0 0', padding: '0 0 0 var(--space-3)', borderLeft: '2px solid var(--separator)', fontFamily: 'var(--font-read)', fontSize: largeText ? 'var(--text-body)' : 'var(--text-read)', lineHeight: 1.6, color: 'var(--text)', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', wordBreak: 'keep-all', lineBreak: 'strict', overflowWrap: 'anywhere' }}>
               {/* 2 行までの短い引用は文節の切れ目で折り返す（「質／問で。」と割れて 2 行目に 3 字だけ残っていた・2026-12-02 ui-critic） */}
               {withPhraseBreaks(card.quote)}
             </p>
@@ -71,33 +71,54 @@ export default function DialogueWorld({ books = [], memoBookIds = null, userId =
 
       <section aria-labelledby="dw-books-h" style={sectionGap}>
         <h3 id="dw-books-h" style={{ ...groupTitle, margin: 0 }}>本と話す</h3>
+        {largeText ? (
+          // 文字が大きい設定では、表紙を横に並べず縦の一覧に（小さな表紙＋書名 1 行・高さ 56・相談相手のシートの行と同じ形）。
+          //   表紙の下の書名が 2 字＋… になって、文字を大きくした人ほど本を見分けられなかった（2026-12-02 ui-critic）。
+          <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column' }}>
+            {list.slice(0, 4).map((b, i) => (
+              <li key={b.id} style={{ borderTop: i ? '1px solid var(--separator)' : 'none' }}>
+                <button
+                  type="button"
+                  onClick={() => { track('dialogue_pick', { kind: 'book' }); onPickBooks?.([b.id]); }}
+                  aria-label={`『${b.title}』と話す`}
+                  style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)', width: '100%', minHeight: 56, padding: 'var(--space-2) 0', background: 'none', border: 'none', cursor: 'pointer', textAlign: 'left', fontFamily: 'inherit', color: 'var(--text)' }}
+                >
+                  <MiniCover title={b.title} cover={b.cover} width={40} showTitle={false} />
+                  <span aria-hidden="true" style={{ flex: 1, minWidth: 0, fontSize: 'var(--text-body)', fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{shortBookTitle(b.title, 24)}</span>
+                  <ChevronRight size="1.2em" aria-hidden="true" style={{ color: 'var(--text-3)', flexShrink: 0 }} />
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : (
         <ul style={{ listStyle: 'none', margin: '0 calc(-1 * var(--space-4))', padding: '0 var(--space-4)', display: 'flex', gap: 'var(--space-3)', overflowX: 'auto', scrollbarWidth: 'none', ...scrollFade }}>
-          {list.map((b) => (
-            <li key={b.id} style={{ flexShrink: 0, width: COVER_W }}>
-              <button
-                type="button"
-                onClick={() => { track('dialogue_pick', { kind: 'book' }); onPickBooks?.([b.id]); }}
-                aria-label={`『${b.title}』と話す`}
-                style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-1)', width: '100%', minHeight: 'var(--tap-min)', background: 'none', border: 'none', padding: 0, cursor: 'pointer', textAlign: 'left' }}
-              >
-                <MiniCover title={b.title} cover={b.cover} width={COVER_W} />
-                {/* 行の頭に「ー」「ッ」を置かない（line-break: strict）。文字が大きいときは出さない（2 字＋… では何も伝わらない・
-                    表紙に書名が描いてあり、ボタンにも名前がある・2026-12-02 ui-critic） */}
-                {!largeText && (
-                <span aria-hidden="true" style={{ fontSize: 'var(--text-caption)', color: 'var(--text-2)', lineHeight: 1.4, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', wordBreak: 'keep-all', overflowWrap: 'anywhere', lineBreak: 'strict' }}>
-                  {withPhraseBreaks(shortBookTitle(b.title, 16), { scriptBreaks: true })}
-                </span>
-                )}
-              </button>
-            </li>
-          ))}
-        </ul>
+            {list.map((b) => (
+              <li key={b.id} style={{ flexShrink: 0, width: COVER_W }}>
+                <button
+                  type="button"
+                  onClick={() => { track('dialogue_pick', { kind: 'book' }); onPickBooks?.([b.id]); }}
+                  aria-label={`『${b.title}』と話す`}
+                  style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-1)', width: '100%', minHeight: 'var(--tap-min)', background: 'none', border: 'none', padding: 0, cursor: 'pointer', textAlign: 'left' }}
+                >
+                  <MiniCover title={b.title} cover={b.cover} width={COVER_W} />
+                  {/* 行の頭に「ー」「ッ」を置かない（line-break: strict）。文字が大きいときは出さない（2 字＋… では何も伝わらない・
+                      表紙に書名が描いてあり、ボタンにも名前がある・2026-12-02 ui-critic） */}
+                  {!largeText && (
+                  <span aria-hidden="true" style={{ fontSize: 'var(--text-caption)', color: 'var(--text-2)', lineHeight: 1.4, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', wordBreak: 'keep-all', overflowWrap: 'anywhere', lineBreak: 'strict' }}>
+                    {withPhraseBreaks(shortBookTitle(b.title, 16), { scriptBreaks: true })}
+                  </span>
+                  )}
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
         {list.length >= 2 && (
           // 著者のチップと同じ枠のチップ（灰の文字だと節の見出しに見えた・2026-11-26 全体の UX 監査）
           <button type="button" onClick={() => { track('dialogue_pick', { kind: 'several' }); onPickSeveral?.(); }} style={{ display: 'inline-flex', alignItems: 'center', alignSelf: 'flex-start', gap: 'var(--space-1)', minHeight: 'var(--tap-min)', padding: '0 var(--space-3)', border: '1px solid var(--border)', borderRadius: 'var(--radius)', background: 'transparent', color: 'var(--text)', fontSize: 'var(--text-sub)', cursor: 'pointer', fontFamily: 'inherit' }}>
             <BookCopy size="1em" aria-hidden="true" style={{ color: 'var(--text-2)', flexShrink: 0 }} />
             {/* 文字が大きくて 1 行に入らないときは文節で折り返す（「ぶつけ／る」と割れていた・2026-12-02） */}
-            <span style={{ wordBreak: 'keep-all', overflowWrap: 'anywhere', textAlign: 'left', paddingBlock: 'var(--space-2)' }}>{withPhraseBreaks('2 冊を選んで、考えをぶつける')}</span>
+            <span style={{ wordBreak: 'keep-all', overflowWrap: 'anywhere', textAlign: 'left', paddingBlock: 'var(--space-2)' }}>{largeText ? '2 冊を選んで話す' : withPhraseBreaks('2 冊を選んで、考えをぶつける')}</span>
           </button>
         )}
       </section>
