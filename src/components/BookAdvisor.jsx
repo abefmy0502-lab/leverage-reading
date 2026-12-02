@@ -59,6 +59,7 @@ import { AdvisorNavBar, AdvisorHistoryList, AdvisorSessionDetail, formatDate as 
 import ErrorMessage from './ErrorMessage';
 import { SkeletonBlock } from './Skeleton';
 import TightBubble, { withPhraseBreaks, withBulletLines, longestPhraseLength } from './TightBubble';
+import MiniCover from './MiniCover';
 import CareNote from './CareNote';
 import { displayUserText, concernOf, interviewPairsOf, confirmedOf, advisorSetupPayload, spaceDurationUnits } from '../lib/advisorText';
 import { MAX_INTERVIEW_QUESTIONS, OPT_UNSURE, OFF_PLACEHOLDER, parseInterviewStep, interviewChips, starterOf, toggleChoice, choiceSelected, buildPriorQA, buildRecoMessage, spokenAnswers, needsCareLine } from '../lib/advisorInterview';
@@ -2467,7 +2468,7 @@ export default function BookAdvisor({ onAddBook, sessionApi, books, onSearchBook
               <div key={i} style={{ ...cardStyle, overflow: 'hidden' }}>
                 <div style={{ display: 'flex', alignItems: 'flex-start', gap: 'var(--space-3)' }}>
                   {/* 実在検証で先読みした表紙（あれば）。本の表紙は本の形として角丸 4。 */}
-                  {rec.cover && (
+                  {rec.cover ? (
                     <img
                       src={rec.cover}
                       alt=""
@@ -2476,6 +2477,11 @@ export default function BookAdvisor({ onAddBook, sessionApi, books, onSearchBook
                       style={{ width: 52, height: 74, objectFit: 'cover', borderRadius: 'var(--radius-cover)', flexShrink: 0, background: 'var(--fill)' }}
                       onError={(e) => { e.currentTarget.style.display = 'none'; }}
                     />
+                  ) : (
+                    // 表紙が無い本も書名入りの色面を置く（SPEC「表紙は書名入りの色面で代用」・カードの頭と骨組みの形をそろえる・2026-12-02 ui-critic）
+                    <span aria-hidden="true" style={{ width: 52, height: 74, overflow: 'hidden', borderRadius: 'var(--radius-cover)', flexShrink: 0, display: 'block' }}>
+                      <MiniCover title={rec.title} width={52} />
+                    </span>
                   )}
                   <div style={{ flex: 1, minWidth: 0 }}>
                     {/* 「1 冊目」は外した（カードの並びは読む順番ではない＝番号は飾りになる・2026-11-18 ui-critic） */}
