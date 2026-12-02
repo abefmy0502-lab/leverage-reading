@@ -2573,13 +2573,13 @@ export default function BookAdvisor({ onAddBook, sessionApi, books, onSearchBook
                   <SkeletonBlock width="45%" height="var(--text-meta)" />
                 </div>
               </div>
-              <SkeletonBlock width="30%" height={13} style={{ marginTop: 'var(--space-3)' }} />
-              <SkeletonBlock width="100%" height={18} />
-              <SkeletonBlock width="85%" height={18} />
-              <SkeletonBlock width="30%" height={13} style={{ marginTop: 'var(--space-3)' }} />
-              <SkeletonBlock width="90%" height={15} />
-              <SkeletonBlock width="100%" height={48} radius="var(--radius)" style={{ marginTop: 'var(--space-4)' }} />
-              <SkeletonBlock width={160} height={20} style={{ marginTop: 'var(--space-3)' }} />
+              <SkeletonBlock width="30%" height="var(--text-meta)" style={{ marginTop: 'var(--space-3)' }} />
+              <SkeletonBlock width="100%" height="var(--text-read)" />
+              <SkeletonBlock width="85%" height="var(--text-read)" />
+              <SkeletonBlock width="30%" height="var(--text-meta)" style={{ marginTop: 'var(--space-3)' }} />
+              <SkeletonBlock width="90%" height="var(--text-sub)" />
+              <SkeletonBlock width="100%" height="var(--btn-h)" radius="var(--radius)" style={{ marginTop: 'var(--space-4)' }} />
+              <SkeletonBlock width={160} height="var(--text-sub)" style={{ marginTop: 'var(--space-3)' }} />
             </div>
           )}
         </div>

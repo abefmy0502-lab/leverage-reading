@@ -50,7 +50,7 @@ export default function DialogueWorld({ books = [], memoBookIds = null, userId =
             <h3 style={{ ...groupTitle, margin: 0 }}><span className="skeleton" style={ghost}>読んできた本から</span></h3>
             <div style={{ ...cardBox, padding: 'var(--space-3) var(--space-4) var(--space-1)' }}>
               <p style={meta}><span className="skeleton" style={ghost}>{withPhraseBreaks('3 か月前のあなたも、近いことを考えていました')}</span></p>
-              <p style={{ ...quoteStyle(largeText), WebkitLineClamp: 'unset', display: 'block' }}><span className="skeleton" style={ghost}>{withPhraseBreaks('人に動いてもらうには、命令ではなく質問で。')}</span></p>
+              <p style={{ ...quoteStyle(largeText), WebkitLineClamp: 'unset', display: 'block' }}>{/* 本物の一文と同じ 2 行の幅に（読点で改行＝「、」まで／その後・2026-12-02 ui-critic） */}{['人に動いてもらうには、', '命令ではなく質問で。'].map((t) => <span key={t} style={{ display: 'block' }}><span className="skeleton" style={ghost}>{t}</span></span>)}</p>
               <div style={{ minHeight: 'var(--tap-min)', display: 'flex', alignItems: 'center' }}><SkeletonBlock width="45%" height="var(--text-sub)" /></div>
             </div>
           </div>

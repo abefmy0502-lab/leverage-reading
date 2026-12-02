@@ -6,6 +6,12 @@ describe('scriptBreakPieces', () => {
   it('カタカナ↔漢字で分ける（「アウトプット大全」→「アウトプット|大全」）', () => {
     expect(scriptBreakPieces('アウトプット大全')).toEqual(['アウトプット', '大全']);
   });
+  it('カタカナだけの長い語は語の切れ目で分け、細切れにしない', () => {
+    expect(scriptBreakPieces('プロフェッショナルマネジャー')).toEqual(['プロフェッショナル', 'マネジャー']);
+    expect(scriptBreakPieces('ファクトフルネス')).toEqual(['ファクトフルネス']);
+    expect(scriptBreakPieces('プロフェッショナルマネジャー\u2060』')).toEqual(['プロフェッショナル', 'マネジャー\u2060』']);
+    expect(longestPhraseLength('プロフェッショナルマネジャー', { scriptBreaks: true })).toBe(9);
+  });
   it('「1兆ドルコーチ」は「コーチ」の中で割らない（1 字の切れ端も作らない）', () => {
     const pieces = scriptBreakPieces('1兆ドルコーチ');
     expect(pieces.join('')).toBe('1兆ドルコーチ');

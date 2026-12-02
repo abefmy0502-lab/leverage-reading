@@ -84,7 +84,29 @@ export function scriptBreakPieces(phrase, minLen = SCRIPT_BREAK_MIN) {
     else merged.push(pc);
   });
   if (merged.length > 1 && [...merged[0]].length < 2) { merged[1] = merged[0] + merged[1]; merged.shift(); }
-  return merged;
+  return merged.flatMap(splitLongKatakana);
+}
+
+// カタカナだけの長い語（10 字以上・「プロフェッショナルマネジャー」）は、語の切れ目（Intl.Segmenter）で分ける
+//   （「プロフェッショナルマ／ネジャー」と語の途中で割れていた・2026-12-02 ui-critic）。4 字に満たない切れ端は前へ
+//   （「ファクト／フル／ネス」のような細切れを作らない）。Segmenter が無い端末はそのまま。
+const KATA_LONG_MIN = 10;
+let kataSegmenter;
+function splitLongKatakana(piece) {
+  // 終わりの結び・閉じかっこ（「…マネジャー\u2060』」）は最後の切れ端に付けたまま
+  const m = /^([\u30a0-\u30ff]+)([\u2060』」）)]*)$/.exec(piece);
+  if (!m || [...m[1]].length < KATA_LONG_MIN) return [piece];
+  try {
+    if (kataSegmenter === undefined) kataSegmenter = typeof Intl !== 'undefined' && Intl.Segmenter ? new Intl.Segmenter('ja', { granularity: 'word' }) : null;
+  } catch { kataSegmenter = null; }
+  if (!kataSegmenter) return [piece];
+  const out = [];
+  for (const { segment } of kataSegmenter.segment(m[1])) {
+    if (out.length && ([...segment].length < 4 || [...out[out.length - 1]].length < 4)) out[out.length - 1] += segment;
+    else out.push(segment);
+  }
+  out[out.length - 1] += m[2];
+  return out;
 }
 
 // 数字と助数詞の間の空白（「1 つ」「800 トークン」「2 か月」）は折り返さない空白（U+00A0）に。
