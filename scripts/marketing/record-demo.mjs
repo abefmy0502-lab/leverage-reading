@@ -81,6 +81,8 @@ function stageHtml(appUrl) {
   #band { position: absolute; left: ${SAFE.left}px; right: ${W - SAFE.right}px; top: ${BAND.top}px; height: ${BAND.h}px; display: flex; align-items: center; justify-content: center; text-align: center; }
   #cap, #title { margin: 0; white-space: pre-line; ${PHRASE_BREAK_CSS} text-wrap: balance; transition: opacity 200ms; }
   #title { transition: opacity 700ms ease-out; }
+  /* 1 コマ目から題が読める（スクロールの指を止める・2026-12-02 地の色だけの 0.6 秒をやめた） */
+  body.first #title { transition: none; }
   #cap { font-size: 56px; line-height: 1.4; font-weight: 700; }
   #title { position: absolute; font-size: 64px; line-height: 1.3; font-weight: 700; color: var(--accent); opacity: 0; }
   #cap, #title { max-width: 100%; }
@@ -99,10 +101,12 @@ function stageHtml(appUrl) {
   body.show-title #title { opacity: 1; }
   body:not(.show-title) #title { transition-duration: 150ms; } /* 消えるときは早く（字幕と重ねない） */
   body.show-title #cap { opacity: 0; }
-  #ph { position: absolute; left: ${left}px; top: ${PHONE.top}px; width: ${PHONE.w}px; height: ${PHONE.h}px; border: 0;
-        transform: scale(${PHONE.scale}); transform-origin: 0 0; border-radius: var(--radius-md); box-shadow: var(--shadow-3);
-        background: var(--bg); opacity: 0; transition: opacity 700ms ease-out; }
-  body.ready #ph { opacity: 1; }
+  /* 画面は枠（#phclip）の中。寄る（zoom）ときは枠の中で拡大して、安全な範囲からはみ出さない（2026-12-02・字が小さくて読めなかった） */
+  #phclip { position: absolute; left: ${left}px; top: ${PHONE.top}px; width: ${PHONE.w * PHONE.scale}px; height: ${PHONE.h * PHONE.scale}px; overflow: hidden;
+        border-radius: var(--radius-md); box-shadow: var(--shadow-3); background: var(--bg); opacity: 0; transition: opacity 700ms ease-out; }
+  body.ready #phclip { opacity: 1; }
+  #ph, #ph-next { position: absolute; left: 0; top: 0; width: ${PHONE.w}px; height: ${PHONE.h}px; border: 0;
+        transform: scale(${PHONE.scale}); transform-origin: 0 0; background: var(--bg); transition: transform 650ms cubic-bezier(0.22, 1, 0.36, 1); }
   /* 画面は見本だと示す注記（景品表示法の優良誤認・2026-10-11）。最初から最後まで、--plain でも出す */
   #sample { position: absolute; left: ${SAFE.left}px; right: ${W - SAFE.right}px; top: ${SAMPLE_TOP}px; margin: 0; text-align: center; font-size: 26px; line-height: 1.3;
             color: var(--text-2); ${PHRASE_BREAK_CSS} }
@@ -119,7 +123,7 @@ function stageHtml(appUrl) {
 </style></head>
 <body class="${plain ? 'plain' : ''}">
   <div id="band"><p id="cap"></p><p id="title"></p></div>
-  <iframe id="ph" src="${escapeHtml(appUrl)}" title="orime"></iframe>
+  <div id="phclip"><iframe id="ph" src="${escapeHtml(appUrl)}" title="orime"></iframe></div>
   <svg id="problem" aria-hidden="true"></svg>
   <p id="sample">${escapeHtml(SAMPLE_NOTE)}</p>
   <div id="endcard"><img src="/logo-lockup.png" alt="orime"><div class="end-line">${escapeHtml(END_LINE)}</div><div class="end-store">${escapeHtml(END_STORE)}</div></div>
@@ -268,7 +272,7 @@ async function recordOne(browser, s) {
   }, id);
   const checkLayout = async (where) => {
     if (plain) return;
-    const found = await page.evaluate(layoutProblems, { selector: '#cap, #title, #ph, #sample, #problem', safe: SAFE });
+    const found = await page.evaluate(layoutProblems, { selector: '#cap, #title, #phclip, #sample, #problem', safe: SAFE });
     for (const f of found) layoutIssues.push(`${where}: ${f}`);
   };
   const tapMark = async (locator) => {
@@ -281,6 +285,23 @@ async function recordOne(browser, s) {
       document.body.appendChild(d); setTimeout(() => d.remove(), 800);
     }, { x: box.x + box.width / 2, y: box.y + box.height / 2 });
   };
+
+  // 🔍 寄る（step.zoom: 寄る所のセレクタ・step.z: 倍率 既定 1.5）。押す・打つ・送る前は自動で引く（押す場所がずれないように）。
+  let zoomed = false;
+  const zoomTo = async (sel, z = 1.5) => {
+    const r = sel ? await app.locator(sel).first().evaluate((el) => { const b = el.getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 }; }).catch(() => null) : null;
+    await page.evaluate(({ r, z, P }) => {
+      const ph = document.getElementById('ph');
+      if (!r || z <= 1) { ph.style.transform = `scale(${P.scale})`; return; }
+      const S = P.scale * z; const CW = P.w * P.scale; const CH = P.h * P.scale;
+      let tx = CW / 2 - r.x * S; let ty = CH / 2 - r.y * S;
+      tx = Math.min(0, Math.max(CW - P.w * S, tx)); ty = Math.min(0, Math.max(CH - P.h * S, ty));
+      ph.style.transform = `translate(${tx}px, ${ty}px) scale(${S})`;
+    }, { r, z: sel ? z : 1, P: PHONE });
+    zoomed = !!(sel && z > 1);
+    await page.waitForTimeout(700);
+  };
+  const unzoom = async () => { if (zoomed) await zoomTo(null); };
 
   let trimStart = 0;
   let endAt = null;
@@ -304,22 +325,24 @@ async function recordOne(browser, s) {
         el.style.setProperty('--sw', sw);
         el.innerHTML = svg;
         const lines = [...el.querySelectorAll('.d')];
-        const dur = 1.8; const each = (dur / Math.max(1, lines.length)) * 1.6;
+        // 1 コマ目から絵の形が分かるよう、0.7 秒で描き終える（ゆっくり描かれるだけの 2 秒をやめた・2026-12-02）
+        const dur = 0.7; const each = (dur / Math.max(1, lines.length)) * 2;
         lines.forEach((ln, k) => {
-          ln.style.setProperty('--delay', `${0.4 + (dur - each) * (lines.length > 1 ? k / (lines.length - 1) : 0)}s`);
-          ln.style.setProperty('--dur', `${each}s`);
+          ln.style.setProperty('--delay', `${(dur - each) * (lines.length > 1 ? k / (lines.length - 1) : 0)}s`);
+          ln.style.setProperty('--dur', `${Math.max(0.15, each)}s`);
         });
-        el.style.setProperty('--after', `${0.4 + dur * 0.85}s`);
+        el.style.setProperty('--after', `${dur * 0.6}s`);
       }, { svg: a.svg, viewBox: a.viewBox, sw: ((7 * Number(a.viewBox.split(' ')[2])) / PROBLEM.w).toFixed(2) });
     }
     await page.waitForTimeout(200);
     trimStart = Math.max(0, now() - 0.05);
-    await page.evaluate((withProblem) => document.body.classList.add('show-title', ...(withProblem ? ['show-problem'] : [])), !!s.problem);
+    await page.evaluate((withProblem) => document.body.classList.add('first', 'show-title', ...(withProblem ? ['show-problem'] : [])), !!s.problem);
     await page.waitForTimeout(900);
+    await page.evaluate(() => document.body.classList.remove('first'));
     if (!s.problem) await page.evaluate(() => document.body.classList.add('ready'));
     await checkLayout('題');
     // 題の声（0.3 秒から読む）が終わるまで題を出しておく
-    await page.waitForTimeout(Math.max(TITLE_SEC + (s.problem ? 1.2 : 0), voiceLength(title, vIdx, s.name) - 0.3) * 1000);
+    await page.waitForTimeout(Math.max(TITLE_SEC + (s.problem ? 0.4 : 0), voiceLength(title, vIdx, s.name) - 0.3) * 1000);
     await page.evaluate(() => document.body.classList.remove('show-title'));
     await page.waitForTimeout(250); // 題が消えきってから字幕
     let shown = !s.problem;
@@ -350,6 +373,7 @@ async function recordOne(browser, s) {
             old.remove(); next.id = 'ph'; next.style.opacity = '';
           });
         }
+        if (step.tap || step.type || step.upload || step.scrollTo || step.scrollBy || step.goto || step.fill) await unzoom();
         if (step.fastForward) await page.clock.fastForward(step.fastForward);
         if (step.waitFor) await app.locator(step.waitFor).first().waitFor({ state: 'visible', timeout: step.timeout || 20000 });
         if (step.tap) {
@@ -384,12 +408,14 @@ async function recordOne(browser, s) {
           await page.waitForTimeout(600);
         }
         if (step.eval) await app.locator('body').evaluate((_, code) => (0, eval)(code), step.eval);
+        if (step.zoom !== undefined) await zoomTo(step.zoom || null, step.z || 1.5);
         await page.waitForTimeout(step.hold ?? 700);
       } catch (e) {
         if (step.optional) continue;
         throw new Error(`段 ${i + 1}（${JSON.stringify(step).slice(0, 80)}）: ${e.message.split('\n')[0]}`);
       }
     }
+    await unzoom();
     await page.waitForTimeout(400);
     // 最後に orime のロゴのカード（ロゴ・「読んだ本と、会話できる。」・App Store）。声は「読んだ本と、会話できる。」を読む。
     await waitVoice();

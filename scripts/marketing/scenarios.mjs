@@ -21,6 +21,7 @@
 //   fastForward: '30:00'    … アプリの時計を進める（集中モードのタイマーを一瞬で終わらせる・Playwright の clock）
 //   goto: '/?focus=done'    … アプリを別のお試しのシナリオで開き直す（裏で読み込んでから差し替える。読み込みの間は前の画面のまま）
 //   eval: '式'              … アプリの中で JS を実行（最後の手段）
+//   zoom: 'セレクタ', z: 1.5 … その要素へ寄る（画面の枠の中で拡大・読ませたい所だけ・押す・打つ・送る前は自動で引く・2026-12-02）
 //   hold: ミリ秒            … そのまま見せる（既定は操作のあと 700）
 //   optional: true          … 見つからなくても止めない
 //
@@ -121,12 +122,13 @@ export const SCENARIOS = [
       { tap: nav('相談') },
       { say: '困ったら、悩みをそのまま書いて送る', type: [ASK, '部下の報告がいつも遅くて、困っています'] },
       { tap: SEND, eval: CLOSE_KB },
-      { say: 'まず、状況を 1 つ聞き返してくれる', waitFor: CHIPS, timeout: 30000, hold: 1600 },
+      { say: 'まず、状況を 1 つ聞き返してくれる', waitFor: CHIPS, timeout: 30000, zoom: '[aria-label="相談への答え"] >> nth=-1', z: 1.45, hold: 1800 },
       { say: '「ここで答えと行動を」を押すと', tap: DECIDE },
-      { say: '自分のメモをもとに、答えが返ってくる', waitFor: ANSWER_DONE, timeout: 40000, hold: 1200 },
-      { scrollTo: EVIDENCE, block: 'center', hold: 800 },
-      { say: 'どの本の、どのメモから答えたかも見られる', tap: EVIDENCE, hold: 600 },
-      { scrollBy: 260, hold: 2600 },
+      { say: '自分のメモをもとに、答えが返ってくる', waitFor: ANSWER_DONE, timeout: 40000, zoom: '[aria-label="相談への答え"] >> nth=-1', z: 1.45, hold: 2200 },
+      { scrollTo: EVIDENCE, block: 'center', hold: 600 },
+      { say: 'どの本の、どのメモから答えたかも見られる', tap: EVIDENCE, hold: 400 },
+      { scrollBy: 260, hold: 400 },
+      { zoom: 'details[open] >> nth=-1', z: 1.5, hold: 2600 },
       { say: '明日やることを 1 つ、「行動」に入れておける', scrollTo: 'button:has-text("行動に追加")', block: 'center', hold: 600 },
       { tap: 'button:has-text("行動に追加")', hold: 1200 },
       { say: 'これからは、困った日に、読んだ本に聞ける', hold: 2400 },
@@ -199,7 +201,7 @@ export const SCENARIOS = [
       { tap: '[role=dialog] button:text-is("保存")', hold: 1400 },
       { say: '15 分後', fastForward: '15:00', waitFor: 'button:text-is("おわる")', hold: 1800 },
       { tap: 'button:text-is("おわる")', hold: 600 },
-      { say: 'これからは、1 日 15 分。読んだ時間も残る', hold: 2800 },
+      { say: 'これからは、1 日 15 分。読んだ時間も残る', zoom: '[role="status"][aria-label^="今日"]', z: 1.35, hold: 2800 },
       { say: '無料プランで、今日から試せます', hold: 2200 }, // 入手への道（SNS 戦略 §3-2 の 4・2026-11-22 オーナー「目的はダウンロード」）
     ],
   },
@@ -244,7 +246,8 @@ export const SCENARIOS = [
       { tap: 'button[aria-label="答える"]' },
       { say: '受け取った悩みを、確かめてから', waitFor: 'button:has-text("合っている")', timeout: 30000, hold: 1800 },
       { tap: 'button:has-text("合っている")' },
-      { say: 'すすめるのは、書店で確かめた本だけ', waitFor: 'button:has-text("読みたいに追加")', timeout: 40000, hold: 2400 },
+      { say: 'すすめるのは、書店で確かめた本だけ', waitFor: 'button:has-text("読みたいに追加")', timeout: 40000, scrollTo: 'button:has-text("読みたいに追加") >> nth=0', block: 'center', hold: 300 },
+      { zoom: 'button:has-text("読みたいに追加") >> nth=0', z: 1.35, hold: 2400 },
       { say: '読む順番まで分かる', scrollTo: ':text("読む順番")', block: 'start', optional: true, hold: 2200 },
       { scrollTo: 'button:has-text("読みたいに追加") >> nth=0', block: 'center', hold: 500 },
       { say: 'これからは、次に読む 1 冊で迷わない', tap: 'button:has-text("読みたいに追加") >> nth=0' },
@@ -266,9 +269,10 @@ export const SCENARIOS = [
       { say: DEFINITION, hold: 1400 },
       { say: '読み返す画面を開くと', tap: nav('振り返り') },
       { tap: 'button[role=tab]:has-text("メモ")', hold: 600 },
-      { say: '前に書いたメモが、1 枚のカードで戻ってくる', waitFor: '[data-recall-cue]', timeout: 20000, scrollTo: '[data-recall-cue]', block: 'center', hold: 1600 },
-      { say: 'まず、どんな一行だったか、自分で思い出す', hold: 2400 },
-      { say: '「メモを見る」で、答え合わせ', tap: 'button:has-text("メモを見る")', hold: 2200 },
+      { say: '前に書いたメモが、1 枚のカードで戻ってくる', waitFor: '[data-recall-cue]', timeout: 20000, scrollTo: '[data-recall-cue]', block: 'center', hold: 400 },
+      { say: 'まず、どんな一行だったか、自分で思い出す', zoom: '[data-recall-cue]', z: 1.5, hold: 2400 },
+      { say: '「メモを見る」で、答え合わせ', tap: 'button:has-text("メモを見る")', hold: 400 },
+      { zoom: 'button:has-text("覚えた")', z: 1.4, hold: 2400 },
       { say: '覚えていたら「覚えた」。次は、もっとあとに出てくる', tap: 'button:has-text("覚えた")', hold: 2000 },
       { say: 'これからは、読んだ本を忘れにくくなる', hold: 2400 },
       { say: '無料プランで、今日から試せます', hold: 2200 },
@@ -311,8 +315,9 @@ export const SCENARIOS = [
       { say: 'AI の質問に 1 つ答えると', waitFor: 'button.goal-chip', timeout: 30000, hold: 900 },
       { tap: 'button.goal-chip >> nth=0', hold: 600 },
       { tap: 'button:has-text("このくらいでつくる")' },
-      { say: '1 年後までの道のりができる', waitFor: '#rm-road', timeout: 40000, hold: 2000 },
-      { say: '道のりに合わせて、読む本も並ぶ', scrollTo: '#rm-road', block: 'start', hold: 2400 },
+      { say: '1 年後までの道のりができる', waitFor: '#rm-road', timeout: 40000, hold: 1200 },
+      { say: '道のりに合わせて、読む本も並ぶ', scrollTo: '#rm-road', block: 'start', hold: 400 },
+      { zoom: '#rm-road', z: 1.4, hold: 2400 },
       { say: 'これからは、今月読む 1 冊が決まっている', scrollBy: 420, hold: 2600 },
       { say: '無料プランで、今日から試せます', hold: 2200 }, // 入手への道（SNS 戦略 §3-2 の 4・2026-11-22 オーナー「目的はダウンロード」）
     ],
