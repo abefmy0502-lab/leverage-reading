@@ -560,10 +560,17 @@ function useGoalRowSeed(enabled, uid) {
   return (lastHomeMemoCount() || 0) > 0;
 }
 
-export function HomeBlocksSkeleton({ planRow = false, goalRow = false } = {}) {
+export function HomeBlocksSkeleton({ planRow = false, goalRow = false, nudgeRow = false } = {}) {
   // 本物と同じ形: 見出しの行（右に「本を追加」）→ 2 冊の行のまとまり → 下の行のまとまり（2026-10-16）。
   return (
     <>
+      {/* 月末・12 月の 1 行（ShareNudge）の場所（本の一覧で出ると見込めるときだけ・読み終えて押し下げない・2026-12-01 ui-critic） */}
+      {nudgeRow && (
+        <div style={{ minHeight: 'var(--tap-min)', display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
+          <SkeletonBlock width="1.1em" height="1.1em" radius="var(--radius-cover)" />
+          <SkeletonBlock width="55%" height="var(--text-sub)" />
+        </div>
+      )}
       {/* 見出し → カードは本物と同じ 12（本物は「本を追加」の上下を見出しの行の高さまで打ち消している・2026-11-23）。 */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
         {/* 大きさは文字に比例（文字最大でも本物と同じ形・見出しの下に「本を追加」が回るのも同じ・2026-11-18）。
@@ -883,7 +890,7 @@ export default function HomeScreen({
         <StartCard onQuickstart={onQuickstart} onAddBook={onAddReadingBook || onAddBook} onAdvisor={onAdvisor} onImport={onImport} onShelfScan={onShelfScan} />
       ) : !homeKnown ? (
         <div role="status" aria-busy="true" aria-label="読み込み中" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' }}>
-          <HomeBlocksSkeleton planRow={hasPlanSeed} goalRow={goalRowSeed} />
+          <HomeBlocksSkeleton planRow={hasPlanSeed} goalRow={goalRowSeed} nudgeRow={shareNudge.likely} />
         </div>
       ) : (
         <>

@@ -93,7 +93,9 @@ export function useShareNudge(books, active) {
   };
   // 決まった描画のうちに出す（effect で覚える前の 1 コマで、1 行が遅れて差し込まれないように）。
   const nudge = decided !== undefined ? decided : (ready ? pickShareNudge({ now, books, monthMemoCount: count, state }) : null);
-  return { ready: !active || ready, nudge, dismiss };
+  // 決まる前の見込み（本の一覧だけで決まる分＝今年・今月の読了）。ホームの読み込み中の骨組みに 1 行の場所を取るため（2026-12-01 ui-critic）。
+  const likely = active && decided === undefined && !ready ? !!pickShareNudge({ now, books, monthMemoCount: count ?? 0, state }) : !!nudge;
+  return { ready: !active || ready, nudge, dismiss, likely };
 }
 
 export default function ShareNudge({ nudge, onOpen, onDismiss }) {

@@ -678,6 +678,11 @@ const SCREENS = [
   { name: 'home-noreading-done', url: '/?demo=noreadingdone' },
   { name: 'home-noreading-none', url: '/?demo=noreadingnone' },
   { name: 'home-loading', url: '/?load=slow' },
+  // 本は読めて、メモの件数を数えている間（12 月＝今年の読書の 1 行の場所を取る・2026-12-01）
+  { name: 'home-counting-december', url: '/?load=memocount&today=2026-12-03', steps: [{ wait: 800 }] },
+  // 創業メンバー価格の期間中の有料プランの価格の読み込み中（年額の 2 行）
+  { name: 'paywall-founding-loading', url: '/?demo=paywall&native=1&price=loading&founding=on', steps: [{ eval: "window.dispatchEvent(new CustomEvent('orime:paywall', { detail: { reason: null } }))" }, { wait: 800 }] },
+  { name: 'paywall-founding-native', url: '/?demo=paywall&native=1&founding=on', steps: [{ eval: "window.dispatchEvent(new CustomEvent('orime:paywall', { detail: { reason: null } }))" }, { wait: 800 }] },
   { name: 'library-noresult', url: '/', steps: [{ css: 'button:has-text("すべての本")' }, { css: 'button[aria-label="本を検索"]' }, { fill: ['input[aria-label^="本を検索（"]', 'zzzz'] }, { wait: 800 }] },
   // メモの言葉で本を探す（「こんなことを書いたの、なんの本だったかな？」・2026-09-30）
   { name: 'library-memo-search', url: '/', steps: [{ css: 'button:has-text("すべての本")' }, { css: 'button[aria-label="本を検索"]' }, { fill: ['input[aria-label^="本を検索（"]', '断る'] }, { wait: 800 }] },
