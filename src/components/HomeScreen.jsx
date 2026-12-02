@@ -553,8 +553,14 @@ function useHasPlanSeed() {
   const { roadmaps } = useGoals();
   return !!roadmaps?.[ALL_GOALS_KEY]?.roadmap;
 }
+// 同じく「目標を書く」の行を出すか（目標の控え・閉じたか・前回のメモの件数から先に決める）
+function useGoalRowSeed(enabled, uid) {
+  const { goals, loaded, seeded } = useGoals();
+  if (!enabled || !(loaded || seeded) || hasAnyGoal(goals) || readGoalNudgeClosed(uid)) return false;
+  return (lastHomeMemoCount() || 0) > 0;
+}
 
-export function HomeBlocksSkeleton({ planRow = false } = {}) {
+export function HomeBlocksSkeleton({ planRow = false, goalRow = false } = {}) {
   // 本物と同じ形: 見出しの行（右に「本を追加」）→ 2 冊の行のまとまり → 下の行のまとまり（2026-10-16）。
   return (
     <>
@@ -599,17 +605,26 @@ export function HomeBlocksSkeleton({ planRow = false } = {}) {
         <div style={{ minHeight: 68, display: 'flex', alignItems: 'center', gap: 'var(--space-3)', padding: 'var(--space-3) var(--space-4)', boxSizing: 'border-box' }}>
           <SkeletonBlock width="1.2em" height="1.2em" radius="var(--radius)" />
           <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
-            <SkeletonBlock width="40%" height={20} radius="var(--radius)" />
-            <SkeletonBlock width="75%" height={14} radius="var(--radius)" />
+            <SkeletonBlock width="40%" height="var(--text-body)" radius="var(--radius)" />
+            <SkeletonBlock width="75%" height="var(--text-meta)" radius="var(--radius)" />
           </div>
         </div>
         {navDivider}
         </>)}
         <div style={{ minHeight: 56, display: 'flex', alignItems: 'center', gap: 'var(--space-3)', padding: 'var(--space-3) var(--space-4)', boxSizing: 'border-box' }}>
           <SkeletonBlock width="1.2em" height="1.2em" radius="var(--radius)" />
-          <SkeletonBlock width="35%" height={20} radius="var(--radius)" />
+          <SkeletonBlock width="35%" height="var(--text-body)" radius="var(--radius)" />
+          {/* 右の「11 冊 ›」の場所 */}
+          <SkeletonBlock width="3em" height="var(--text-sub)" radius="var(--radius)" style={{ marginLeft: 'auto' }} />
         </div>
       </div>
+      {/* 「目標を書く」の行（目標が無い人だけ・本物と同じ 1 行のカード） */}
+      {goalRow && (
+        <div style={{ ...skeletonCard, background: 'var(--surface)', border: '1px solid var(--separator)', borderRadius: 'var(--radius)', minHeight: 56, display: 'flex', alignItems: 'center', gap: 'var(--space-3)', padding: 'var(--space-3) var(--space-4)', boxSizing: 'border-box' }}>
+          <SkeletonBlock width="1.2em" height="1.2em" radius="var(--radius)" />
+          <SkeletonBlock width="30%" height="var(--text-body)" radius="var(--radius)" />
+        </div>
+      )}
     </>
   );
 }
@@ -698,6 +713,7 @@ export default function HomeScreen({
   const renewal = useRenewalReview(!!onOpenRecord && !loading && !loadError && books.length > 0, books);
   const annual = useAnnualNudge(!!onOpenPlan && !loading && !loadError && books.length > 0);
   const hasPlanSeed = useHasPlanSeed();
+  const goalRowSeed = useGoalRowSeed(!!onOpenGoals, user?.id);
   const planToday = usePlanToday(books, !!onOpenReadingPlan && !loading && !loadError && books.length > 0);
   // 🧭 目標を書いていない人に、ホームで 1 行（初日のメモがまだの人には出さない）。
   const goalNudge = useGoalNudge(!!onOpenGoals && !loading && !loadError && books.length > 0 && memoState.known && memoState.hasMemos, user?.id);
@@ -853,7 +869,7 @@ export default function HomeScreen({
       {loading && books.length === 0 ? (
         // 読み込み中は形だけ（既存ユーザーに新規用の「はじめる」カードを一瞬見せない）。
         <div role="status" aria-busy="true" aria-label="読み込み中" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' }}>
-          <HomeBlocksSkeleton planRow={hasPlanSeed} />
+          <HomeBlocksSkeleton planRow={hasPlanSeed} goalRow={goalRowSeed} />
         </div>
       ) : loadError && books.length === 0 ? (
         // 読み込みに失敗したときに、既存ユーザーへ初回用の「はじめましょう」を見せない。
@@ -867,7 +883,7 @@ export default function HomeScreen({
         <StartCard onQuickstart={onQuickstart} onAddBook={onAddReadingBook || onAddBook} onAdvisor={onAdvisor} onImport={onImport} onShelfScan={onShelfScan} />
       ) : !homeKnown ? (
         <div role="status" aria-busy="true" aria-label="読み込み中" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' }}>
-          <HomeBlocksSkeleton planRow={hasPlanSeed} />
+          <HomeBlocksSkeleton planRow={hasPlanSeed} goalRow={goalRowSeed} />
         </div>
       ) : (
         <>

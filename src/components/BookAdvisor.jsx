@@ -2041,9 +2041,13 @@ export default function BookAdvisor({ onAddBook, sessionApi, books, onSearchBook
                   : '次に聞くことを考えています…')}
             </span>
           </div>
-          <div className="ai-skeleton" aria-label="問いを準備中" style={{ marginTop: 'var(--space-2)' }}>
-            <div className="ai-skeleton-line" style={{ width: '82%' }} />
-            <div className="ai-skeleton-line" style={{ width: '64%' }} />
+          {/* 問い（17・行間 1.5）の 2 行と同じ大きさ（読み終えて形が変わらない・2026-12-01 ui-critic）。.ai-skeleton はほかと共有なのでここだけ */}
+          <div aria-label="問いを準備中" style={{ marginTop: 'var(--space-2)' }}>
+            {['82%', '64%'].map((w) => (
+              <div key={w} style={{ height: 'calc(var(--text-body) * 1.5)', display: 'flex', alignItems: 'center' }}>
+                <div className="ai-skeleton-line" style={{ width: w, height: 'var(--text-body)' }} />
+              </div>
+            ))}
           </div>
           {slowWait && (
             // 形の下に足す（骨組みは動かさない）。文ごとのまとまりで折り返す（相談と同じ）。

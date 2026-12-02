@@ -2938,13 +2938,14 @@ export default function MyBookBrain({ onOpenBook, books = [], onAddAction, onBoo
           {/* 読み込み中は空の画面と同じ形（見出し → 「たとえば」 → 相談例のチップ 3 つ）で待つ（出来上がりで形が跳ねないように）。 */}
           {((!historyLoaded && !freshStart) || (isEmpty && !memoStatsLoaded && !!user && isSupabaseConfigured)) && (
             <div role="status" aria-label="読み込み中">
-              <SkeletonBlock width="70%" height={26} radius="var(--radius)" style={{ marginBottom: 'var(--space-6)' }} />
-              <SkeletonBlock width={64} height={18} radius="var(--radius)" style={{ marginBottom: 'var(--space-2)' }} />
+              {/* 高さは文字のトークンの式（文字を大きくしても本物と同じ形・2026-12-01 ui-critic）: 見出し 20×1.3・小見出し 12×1.5 */}
+              <SkeletonBlock width="70%" height="calc(var(--text-heading) * 1.3)" radius="var(--radius)" style={{ marginBottom: 'var(--space-6)' }} />
+              <SkeletonBlock width={64} height="calc(var(--text-caption) * 1.5)" radius="var(--radius)" style={{ marginBottom: 'var(--space-2)' }} />
               <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
-                {[0, 1].map((i) => <SkeletonBlock key={i} width="100%" height={69} radius="var(--radius)" />)}
+                {[0, 1].map((i) => <SkeletonBlock key={i} width="100%" height="calc(var(--space-3) * 2 + var(--text-sub) * 1.5 * 2)" radius="var(--radius)" />)}
               </div>
               {/* その下の「読んできた本から」（小見出し＋枠つきのカード）も同じ形で待つ（2026-12-01 ui-critic） */}
-              <SkeletonBlock width={128} height={18} radius="var(--radius)" style={{ margin: 'var(--space-6) 0 var(--space-2)' }} />
+              <SkeletonBlock width={128} height="calc(var(--text-caption) * 1.5)" radius="var(--radius)" style={{ margin: 'var(--space-6) 0 var(--space-2)' }} />
               {/* 本物と同じ組み立て（上の 1 行 → 左の線つきの一節 2 行 → 「いまの私にどう効く？」の行）＝同じ高さ（2026-12-01 ui-critic） */}
               <div style={{ border: '1px solid var(--separator)', borderRadius: 'var(--radius)', background: 'var(--surface)', padding: 'var(--space-3) var(--space-4) var(--space-1)' }}>
                 <div style={{ height: 'calc(var(--text-meta) * 1.5)', display: 'flex', alignItems: 'center' }}>

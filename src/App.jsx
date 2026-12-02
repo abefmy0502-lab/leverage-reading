@@ -8985,6 +8985,10 @@ function PaywallGate() {
         // アプリの上に重ねる（閉じればアプリに戻る＝書きかけも消えない）。
         // ♿ ダイアログとして読み上げ・Tab を中に閉じ込め・後ろは inert・閉じたら開いたボタンへ戻す（2026-10-11）。
         <PaywallOverlay>
+          {/* お試しモードの &paywall=fallback は部品を読む間の形だけを出す（撮影用・2026-12-01） */}
+          {isDemo && typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('paywall') === 'fallback' ? (
+            <PaywallFallback onClose={() => setPaywall(null)} />
+          ) : (
           <Suspense fallback={<PaywallFallback onClose={() => setPaywall(null)} />}>
             <Paywall
               onPurchased={refresh}
@@ -8993,6 +8997,7 @@ function PaywallGate() {
               onClose={() => setPaywall(null)}
             />
           </Suspense>
+          )}
         </PaywallOverlay>
       )}
       {tokenSheetOpen && canBuyTokens && (
