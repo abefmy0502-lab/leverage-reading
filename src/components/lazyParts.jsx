@@ -99,8 +99,8 @@ export function PaywallFallback({ onClose }) {
           {[0, 1].map((i) => (
             <div key={i} style={{ marginTop: i ? 'var(--space-3)' : 'var(--space-6)', border: '1px solid var(--separator)', borderRadius: 'var(--radius)', background: 'var(--surface)', padding: 'var(--space-3) var(--space-4)', display: 'flex', alignItems: 'center', gap: 'var(--space-3)' }}>
               <SkeletonBlock width={24} height={24} radius="50%" style={{ flexShrink: 0 }} />
-              {/* 年額は補足 2 行（期間外＝月あたり・お得／期間中＝2 年目から・月あたり）・月額は補足なし（本物の行の数） */}
-              <PlanSkeletonRows notes={i === 0 ? 2 : 0} />
+              {/* 年額の補足は期間外 2 行（月あたり・お得）／期間中 1 行（2 年目から）・月額は補足なし（本物の行の数） */}
+              <PlanSkeletonRows notes={i === 0 ? (founding ? 1 : 2) : 0} />
             </div>
           ))}
           {founding && (
