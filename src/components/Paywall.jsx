@@ -62,6 +62,7 @@ import { MiniCover } from './BookCards';
 import { btnPrimary, btnPrimaryOff, btnLink, groupTitle, card } from '../styles/ui';
 import ErrorMessage from './ErrorMessage';
 import { SkeletonBlock } from './Skeleton';
+import PlanSkeletonRows from './PlanSkeletonRows';
 import { TERMS_URL, PRIVACY_URL, SCT_URL } from '../lib/legalLinks';
 import { FREE_TOKENS, FREE_FIRST_MONTH_TOKENS, PAID_TOKENS, TRIAL_TOKENS, TOKEN_COSTS, CONSULT_ANSWERS_NOTE, answerCountLabel, monthDayLabelJa } from '../lib/tokens';
 import { FREE_OCR_PER_MONTH } from '../lib/tokenAmounts';
@@ -349,22 +350,10 @@ function PlanOption({ label, selected, onSelect, placeholder = false, tag = '', 
         <span aria-hidden="true" style={{ position: 'absolute', inset: 'var(--space-3) var(--space-4)', display: 'flex', alignItems: 'center', gap: 'var(--space-3)', overflow: 'hidden' }}>
           <SkeletonBlock width={24} height={24} radius="50%" style={{ flexShrink: 0 }} />
           {/* 行の箱（名前 15×1.3 → 4 → 金額 17×1.5 → 補足 13×1.5）に文字の大きさの棒＝部品を読む間の形（PaywallFallback）と同じ（2026-12-01 ui-critic） */}
-          <PlanSkeletonRows extra={!!(label.intro?.after || label.save || trialNote || splitPriceLabel(label.price).perMonth)} />
+          <PlanSkeletonRows notes={[label.intro?.after, splitPriceLabel(label.price).perMonth, label.save, trialNote].filter(Boolean).length} />
         </span>
       )}
     </Tag>
-  );
-}
-
-// プランの選択肢の骨組みの中身（lazyParts.jsx の PaywallFallback と同じ形）。
-export function PlanSkeletonRows({ extra = false }) {
-  const row = { display: 'flex', alignItems: 'center' };
-  return (
-    <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
-      <span style={{ ...row, height: 'calc(var(--text-sub) * 1.3)' }}><SkeletonBlock width="40%" height="var(--text-sub)" /></span>
-      <span style={{ ...row, height: 'calc(var(--text-body) * 1.5)', marginTop: 'var(--space-1)' }}><SkeletonBlock width="60%" height="var(--text-body)" /></span>
-      {extra && <span style={{ ...row, height: 'calc(var(--text-meta) * 1.5)' }}><SkeletonBlock width="50%" height="var(--text-meta)" /></span>}
-    </span>
   );
 }
 

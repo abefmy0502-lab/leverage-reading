@@ -13,6 +13,7 @@ import { X } from 'lucide-react';
 import { btnPrimaryOff, srOnly } from '../styles/ui';
 import { isNative } from '../lib/iap';
 import { readFoundingOffer } from '../lib/foundingOffer';
+import PlanSkeletonRows from './PlanSkeletonRows';
 import { isDemo } from '../lib/supabase';
 
 const loaders = {
@@ -98,11 +99,8 @@ export function PaywallFallback({ onClose }) {
           {[0, 1].map((i) => (
             <div key={i} style={{ marginTop: i ? 'var(--space-3)' : 'var(--space-6)', border: '1px solid var(--separator)', borderRadius: 'var(--radius)', background: 'var(--surface)', padding: 'var(--space-3) var(--space-4)', display: 'flex', alignItems: 'center', gap: 'var(--space-3)' }}>
               <SkeletonBlock width={24} height={24} radius="50%" style={{ flexShrink: 0 }} />
-              <span style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
-                <span style={{ ...skRow, height: 'calc(var(--text-sub) * 1.3)' }}><SkeletonBlock width="40%" height="var(--text-sub)" /></span>
-                <span style={{ ...skRow, height: 'calc(var(--text-body) * 1.5)', marginTop: 'var(--space-1)' }}><SkeletonBlock width="60%" height="var(--text-body)" /></span>
-                {i === 0 && <span style={{ ...skRow, height: 'calc(var(--text-meta) * 1.5)' }}><SkeletonBlock width="50%" height="var(--text-meta)" /></span>}
-              </span>
+              {/* 年額は補足 2 行（期間外＝月あたり・お得／期間中＝2 年目から・月あたり）・月額は補足なし（本物の行の数） */}
+              <PlanSkeletonRows notes={i === 0 ? 2 : 0} />
             </div>
           ))}
           {founding && (
@@ -111,16 +109,21 @@ export function PaywallFallback({ onClose }) {
               <span style={{ ...skRow, height: 'calc(var(--text-meta) * 1.6)' }}><SkeletonBlock width="70%" height="var(--text-meta)" /></span>
             </div>
           )}
-          {/* 比べる表（PlanCompare）の最初の 2 行ぶん */}
+          {/* 比べる表（PlanCompare）: 名前 → 量 → トークン → 使える機能 2 行、の 2 行と、最後の目安の行（2 行） */}
           <div style={{ marginTop: 'var(--space-6)', border: '1px solid var(--separator)', borderRadius: 'var(--radius)', background: 'var(--surface)', overflow: 'hidden' }}>
             {[0, 1].map((i) => (
               <div key={i} style={{ padding: 'var(--space-3) var(--space-4)', borderTop: i ? '1px solid var(--separator)' : 'none' }}>
-                <span style={{ ...skRow, height: 'calc(var(--text-meta) * 1.5)' }}><SkeletonBlock width="20%" height="var(--text-meta)" /></span>
+                <span style={{ ...skRow, height: 'calc(var(--text-caption) * 1.5)' }}><SkeletonBlock width="20%" height="var(--text-caption)" /></span>
                 <span style={{ ...skRow, height: 'calc(var(--text-body) * 1.5)' }}><SkeletonBlock width="50%" height="var(--text-body)" /></span>
-                <span style={{ ...skRow, height: 'calc(var(--text-meta) * 1.6)' }}><SkeletonBlock width="35%" height="var(--text-meta)" /></span>
+                <span style={{ ...skRow, height: 'calc(var(--text-sub) * 1.5)' }}><SkeletonBlock width="35%" height="var(--text-sub)" /></span>
                 <span style={{ ...skRow, height: 'calc(var(--text-meta) * 1.6)' }}><SkeletonBlock width="75%" height="var(--text-meta)" /></span>
+                <span style={{ ...skRow, height: 'calc(var(--text-meta) * 1.6)' }}><SkeletonBlock width="60%" height="var(--text-meta)" /></span>
               </div>
             ))}
+            <div style={{ padding: 'var(--space-2) var(--space-4) var(--space-3)', borderTop: '1px solid var(--separator)' }}>
+              <span style={{ ...skRow, height: 'calc(var(--text-meta) * 1.5)' }}><SkeletonBlock width="85%" height="var(--text-meta)" /></span>
+              <span style={{ ...skRow, height: 'calc(var(--text-meta) * 1.5)' }}><SkeletonBlock width="55%" height="var(--text-meta)" /></span>
+            </div>
           </div>
         </div>
       </div>
@@ -134,7 +137,7 @@ export function PaywallFallback({ onClose }) {
           ) : (
             <span style={{ ...skRow, minHeight: 'calc(var(--text-body) * 1.5)', marginBottom: 'var(--space-3)' }}><SkeletonBlock width="70%" height="var(--text-body)" /></span>
           )}
-          <div style={{ ...btnPrimaryOff, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{founding ? '年額プランで始める' : '\u00a0'}</div>
+          <div style={{ ...btnPrimaryOff, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{founding ? '年額プランで始める' : 'プランを始める'}</div>
           {founding && (
             <span style={{ ...skRow, justifyContent: 'center', marginTop: 'var(--space-2)', minHeight: 'calc(var(--text-meta) * 1.5)' }}><SkeletonBlock width="60%" height="var(--text-meta)" /></span>
           )}

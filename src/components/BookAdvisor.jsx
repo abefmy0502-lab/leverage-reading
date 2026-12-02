@@ -2033,8 +2033,8 @@ export default function BookAdvisor({ onAddBook, sessionApi, books, onSearchBook
       {interviewLoading && (
         <div style={advisorWizardCard} aria-live="polite">
           {/* 考えている一言は問いの 1 行目の場所に（問いが出る場所を取る・2026-12-01 ui-critic） */}
-          <div className="ai-thinking" style={{ padding: 0, height: 'calc(var(--text-body) * 1.5)', alignItems: 'center' }}>
-            <span className="ai-thinking-dot" aria-hidden="true" />
+          <div className="ai-thinking" style={{ display: 'flex', padding: 0, height: 'calc(var(--text-body) * 1.5)', alignItems: 'center' }}>
+            <span className="ai-thinking-dot" aria-hidden="true" style={{ marginTop: 0 }} />
             <span>
               {/* 待っている間の文は、いま何をしているかを 1 つだけ言う（2026-09-29・2026-10-08）。 */}
               {withPhraseBreaks(interviewAnswers.length === 0 ? 'あなたに聞くことを考えています…'
@@ -2060,8 +2060,9 @@ export default function BookAdvisor({ onAddBook, sessionApi, books, onSearchBook
               </div>
             </div>
             {/* 脇役の行（「このくらいで探して」など）の場所 */}
-            <div aria-hidden="true" style={{ marginTop: 'var(--space-4)', minHeight: 'var(--tap-min)', marginBottom: 'calc(-1 * var(--space-3))', display: 'flex', alignItems: 'center' }}>
-              <SkeletonBlock width="30%" height="var(--text-sub)" />
+            <div aria-hidden="true" style={{ marginTop: 'var(--space-4)', minHeight: 'var(--tap-min)', marginBottom: 'calc(-1 * var(--space-3))', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <SkeletonBlock width="40%" height="var(--text-sub)" />
+              <SkeletonBlock width="32%" height="var(--text-sub)" />
             </div>
           </div>
           {slowWait && (
