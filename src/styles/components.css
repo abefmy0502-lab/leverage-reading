@@ -1205,6 +1205,9 @@ body:has(.bottom-nav:not(.is-hidden)):not(.chat-scroll-down) .ai-input-area {
   border-color: var(--separator);
   background: var(--fill);
   cursor: not-allowed;
+  /* 書きかけの文が残っているときも、止まっていると見て分かる薄い字に（文は消さない・2026-12-02 ui-critic） */
+  color: var(--text-3);
+  -webkit-text-fill-color: var(--text-3);
 }
 .ai-input-area .send-btn {
   flex-shrink: 0;

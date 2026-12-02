@@ -33,7 +33,7 @@ import EmptyState from './EmptyState';
 import DialogueWorld from './DialogueWorld';
 import KeepInsightSheet from './KeepInsightSheet';
 import ErrorMessage from './ErrorMessage';
-import TightBubble, { withPhraseBreaks } from './TightBubble';
+import TightBubble, { withPhraseBreaks, glueShortTitles } from './TightBubble';
 import { createSendGuard } from '../lib/sendGuard';
 import TokensOutCard, { trialCancelLineStyle } from './TokensOutCard';
 import PoolOutCard from './PoolOutCard';
@@ -3789,7 +3789,7 @@ function PlainAnswer({ text, gap = 'var(--space-2)' }) {
     <>
       {(text || '').split('\n').filter((l) => l.trim() && !REF_NOTE_RE.test(l.trim())).map((line, idx) => {
         // Markdown の見出し記号・箇条書き記号をそのまま見せない（「- 『…』」→「・『…』」）
-        const shown = line.replace(/^【(.+?)】\s*/, '$1：').replace(/^\s*#{1,6}\s*/, '').replace(/^\s*[-*]\s+/, '・');
+        const shown = glueShortTitles(line.replace(/^【(.+?)】\s*/, '$1：').replace(/^\s*#{1,6}\s*/, '').replace(/^\s*[-*]\s+/, '・'));
         // 「・」で始まる行はぶら下げ（折り返した 2 行目を「・」の後ろの文字の頭に揃える）。
         const bullet = /^\s*・/.test(shown);
         return (

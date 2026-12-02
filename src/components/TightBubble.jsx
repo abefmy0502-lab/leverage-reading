@@ -108,6 +108,12 @@ const glueMiddots = (t) => t.replace(BEFORE_MIDDOT_RE, '$1\u00a0');
 
 // 文節で割らない文（ふつうの日本語の折り返しで流す Markdown の箇条書き・段落など）にも、上の 2 つだけかける
 //   （数と助数詞の間・日本語の後ろの「 — 」）。文字列を返す（<wbr> は入れない・2026-10-04）。
+// AI の文の中の短い書名（『…』が 12 字まで）は途中で割らない（「『1／兆ドルコーチ』」と数字のあとで割れていた・2026-12-02 ui-critic）。
+//   字の間に U+2060（幅 0 の結び）を入れる。長い書名は割れてよい（1 行に入らないので）。
+export function glueShortTitles(text) {
+  return String(text ?? '').replace(/『([^』\n]{1,12})』/g, (_, t) => `『${[...t].join('\u2060')}』`);
+}
+
 export function keepUnitsTogether(text) {
   return glueMiddots(glueUnits(String(text ?? '')).replace(JA_BEFORE_DASH_RE, '$1\u2060'));
 }

@@ -1977,7 +1977,8 @@ export default function BookAdvisor({ onAddBook, sessionApi, books, onSearchBook
         </div>
       )}
       {/* Scroll 領域: 見出し / 例チップ / メッセージ / 推薦カード をまとめる */}
-      <div ref={chatScrollRef} onScroll={onChatScroll} className="chat-scroll" style={{ padding: `${barSlot ? 'var(--space-6)' : 'var(--space-2)'} var(--space-4) var(--space-4)` }}>
+      {/* 上はサブタブの行の下 12＝相談のタブと同じ（タブを替えても中身の始まりが上下に跳ねない・2026-12-02 ui-critic） */}
+      <div ref={chatScrollRef} onScroll={onChatScroll} className="chat-scroll" style={{ padding: `${barSlot ? 'var(--space-3)' : 'var(--space-2)'} var(--space-4) var(--space-4)` }}>
       {/* 見出しは「次に読む本を探す」＋説明 1 行（相談の空の画面と、どちらに書くか迷わせない・2026-10-09。
           旧「いま、どんなことに困っていますか」は相談の「困っていることを、相談してください」と同じ問いに見えた） */}
       {showStartHeading && <>
