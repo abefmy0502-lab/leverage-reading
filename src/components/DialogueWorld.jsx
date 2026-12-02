@@ -21,6 +21,8 @@ import { track } from '../lib/analytics';
 
 const COVER_W = 64;
 const LIST_COVER_W = 32; // 文字が大きい設定の縦の一覧の表紙（縦 48＋上下 12＝行 72）
+// 区切り線は書名の頭から右端まで（DESIGN §5「まとまりの一覧」・HomeScreen.jsx と同じ引き方）
+const listDivider = { position: 'absolute', top: 0, right: 0, left: `calc(var(--space-4) + ${LIST_COVER_W}px + var(--space-3))`, borderTop: '1px solid var(--separator)' };
 const sectionGap = { display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' };
 const meta = { margin: 0, fontSize: 'var(--text-meta)', color: 'var(--text-2)', lineHeight: 1.5, wordBreak: 'keep-all', overflowWrap: 'anywhere' };
 
@@ -41,9 +43,11 @@ export default function DialogueWorld({ books = [], memoBookIds = null, userId =
           // 文字が大きい設定は縦の一覧と同じ形（読み終えて形が入れ替わらない・2026-12-02 ui-critic）
           <div style={{ ...cardBox, padding: 0, overflow: 'hidden' }}>
             {[0, 1, 2, 3].map((i) => (
-              <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)', padding: 'var(--space-3) var(--space-4)' }}>
+              <div key={i} style={{ position: 'relative', display: 'flex', alignItems: 'center', gap: 'var(--space-3)', padding: 'var(--space-3) var(--space-4)' }}>
+                {i > 0 && <span style={listDivider} />}
                 <SkeletonBlock width={LIST_COVER_W} height={Math.round(LIST_COVER_W * 1.5)} radius="var(--radius-xs)" style={{ flexShrink: 0 }} />
-                <SkeletonBlock width="60%" height="var(--text-body)" />
+                <span style={{ flex: 1, minWidth: 0 }}><SkeletonBlock width="70%" height="var(--text-body)" /></span>
+                <SkeletonBlock width="1.2em" height="1.2em" radius="var(--radius-xs)" style={{ flexShrink: 0 }} />
               </div>
             ))}
           </div>
@@ -90,7 +94,8 @@ export default function DialogueWorld({ books = [], memoBookIds = null, userId =
           // まとまりの一覧の形（DESIGN §5）: カードの中に行・行の内側 12/16・区切り線は書名の頭から右端まで
           <ul style={{ ...cardBox, listStyle: 'none', margin: 0, padding: 0, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
             {list.slice(0, 4).map((b, i) => (
-              <li key={b.id}>
+              <li key={b.id} style={{ position: 'relative' }}>
+                {i > 0 && <span aria-hidden="true" style={listDivider} />}
                 <button
                   type="button"
                   onClick={() => { track('dialogue_pick', { kind: 'book' }); onPickBooks?.([b.id]); }}
@@ -100,13 +105,23 @@ export default function DialogueWorld({ books = [], memoBookIds = null, userId =
                   <span style={{ display: 'flex', alignItems: 'center', padding: 'var(--space-3) 0', flexShrink: 0 }}>
                     <MiniCover title={b.title} cover={b.cover} width={LIST_COVER_W} showTitle={false} />
                   </span>
-                  <span style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 'var(--space-2)', borderTop: i ? '1px solid var(--separator)' : 'none' }}>
+                  <span style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
                     <span aria-hidden="true" style={{ flex: 1, minWidth: 0, fontSize: 'var(--text-body)', fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{shortBookTitle(b.title, 24)}</span>
                     <ChevronRight size="1.2em" aria-hidden="true" style={{ color: 'var(--text-3)', flexShrink: 0 }} />
                   </span>
                 </button>
               </li>
             ))}
+            {/* 5 冊目からは相談相手のシートで選ぶ（文字が大きい設定は 4 冊で打ち切るので、行き先を残す・2026-12-02 ui-critic） */}
+            {list.length > 4 && (
+              <li style={{ position: 'relative' }}>
+                <span aria-hidden="true" style={{ ...listDivider, left: 'var(--space-4)' }} />
+                <button type="button" onClick={() => { track('dialogue_pick', { kind: 'more' }); onPickSeveral?.(); }} style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', width: '100%', minHeight: 'var(--tap-min)', padding: 'var(--space-3) var(--space-4)', background: 'none', border: 'none', cursor: 'pointer', textAlign: 'left', fontFamily: 'inherit', color: 'var(--text-2)', fontSize: 'var(--text-sub)' }}>
+                  <span style={{ flex: 1, minWidth: 0 }}>ほかの本（{list.length - 4} 冊）</span>
+                  <ChevronRight size="1.2em" aria-hidden="true" style={{ color: 'var(--text-3)', flexShrink: 0 }} />
+                </button>
+              </li>
+            )}
           </ul>
         ) : (
         <ul style={{ listStyle: 'none', margin: '0 calc(-1 * var(--space-4))', padding: '0 var(--space-4)', display: 'flex', gap: 'var(--space-3)', overflowX: 'auto', scrollbarWidth: 'none', ...scrollFade }}>
