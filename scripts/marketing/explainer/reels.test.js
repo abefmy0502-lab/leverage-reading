@@ -58,7 +58,7 @@ import { clarityProblems } from '../clarity.mjs';
 import { explainerLines } from './lines.mjs';
 describe('初めての人にも分かる順と言葉', () => {
   it('概念の動画: 困っていること → orime とは → 使い方 → これからは → 無料で試せる', () => {
-    for (const r of REELS.filter((x) => x.name.startsWith('concept-'))) {
+    for (const r of REELS.filter((x) => /^(concept|line)-/.test(x.name))) {
       expect(clarityProblems(explainerLines(r).slice(0, -1), { checkLength: false })).toEqual([]);
     }
   });

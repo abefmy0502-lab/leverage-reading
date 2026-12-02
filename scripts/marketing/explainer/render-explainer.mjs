@@ -103,7 +103,7 @@ function itemHtml(it, i) {
       const file = resolve('scripts/marketing/explainer/shots', `${it.name}.png`);
       if (!existsSync(file)) throw new Error(`画面の切り抜きが見つかりません: ${file}（capture-shots.mjs で撮る）`);
       return `<figure class="shot" data-at="${at}" data-anim="rise" style="left:${it.x ?? 64}px;top:${it.y}px;width:${it.w}px">
-        <img src="${pathToFileURL(file).href}" alt=""><figcaption>${esc(SAMPLE_NOTE)}</figcaption></figure>`;
+        <img src="${pathToFileURL(file).href}" alt=""><figcaption>${esc(it.caption || SAMPLE_NOTE)}</figcaption></figure>`;
     }
     case 'end':
       return `<div class="end" data-at="0" data-anim="fade">
@@ -305,7 +305,7 @@ function stageHtml(reel, dark) {
   .phone-pill { position: absolute; top: 18px; left: 50%; width: 30%; height: 34px; margin-left: -15%; border-radius: 20px; background: #141414; }
   .shot { position: absolute; margin: 0; }
   .shot img { display: block; width: 100%; border-radius: 28px; border: 3px solid var(--border); background: var(--bg); box-shadow: 0 18px 48px rgba(0,0,0,0.10); }
-  .shot figcaption { margin-top: 14px; font-size: 26px; font-weight: 700; color: var(--text-2); text-align: center; white-space: nowrap; }
+  .shot figcaption { margin: 14px -240px 0; font-size: 26px; font-weight: 700; color: var(--text-2); text-align: center; white-space: nowrap; }
   .end { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
          gap: 40px; padding-bottom: 320px; }
   .end-logo { width: 360px; }

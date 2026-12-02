@@ -83,7 +83,136 @@ async function knowledgeMapScreen() {
   await page.close();
 }
 
-await consultAnswer();
-await consultScreen();
-await knowledgeMapScreen();
+// ── 2026-12-02 今週の動画を「線の型」で作り直すための画面（オーナー「根本的にもっといい感じに」）。
+// 切り抜き（shot）は読ませる所を大きく・画面まるごと（phone）は場面の手がかりに。
+// いちばん近い「カードらしい」親（枠か面の色と角丸がある・高さ 80 以上）の四角を返す。
+const cardBox = (loc) => loc.evaluate((el) => {
+  for (let p = el; p && p !== document.body; p = p.parentElement) {
+    const cs = getComputedStyle(p); const r = p.getBoundingClientRect();
+    const hasFace = parseFloat(cs.borderTopWidth) > 0 || (cs.backgroundColor && cs.backgroundColor !== 'rgba(0, 0, 0, 0)');
+    if (hasFace && parseFloat(cs.borderTopLeftRadius) > 0 && r.height > 80 && r.width > 300) return { x: r.left, y: r.top, width: r.width, height: r.height };
+  }
+  const r = el.getBoundingClientRect(); return { x: r.left, y: r.top, width: r.width, height: r.height };
+});
+const pad = (b, p = 8) => ({ x: Math.max(0, b.x - p), y: Math.max(0, b.y - p), width: Math.min(390, b.width + p * 2), height: b.height + p * 2 });
+const save = async (page, name, clip) => {
+  await page.screenshot({ path: join(OUT, `${name}.png`), ...(clip ? { clip } : {}) });
+  console.log(`✓ ${join(OUT, `${name}.png`)}`);
+};
+
+async function actionShots() {
+  const page = await ctx.newPage();
+  await page.goto(`${BASE}/?seen=all`);
+  await page.locator('nav button[aria-label="振り返り"]').click();
+  await page.locator('button[role=tab]:has-text("行動")').click();
+  await page.waitForTimeout(1200);
+  await save(page, 'actions-screen');
+  // 明日・今週のやること（一覧の上の部分）を大きく読ませる
+  const tomorrow = await page.locator('text=明日').first().boundingBox();
+  await save(page, 'actions-list', { x: 0, y: Math.max(0, tomorrow.y - 12), width: 390, height: 296 });
+  await page.close();
+}
+
+async function recallShots() {
+  const page = await ctx.newPage();
+  await page.goto(`${BASE}/?seen=all`);
+  await page.locator('nav button[aria-label="振り返り"]').click();
+  await page.locator('button[role=tab]:has-text("メモ")').click();
+  const cue = page.locator('[data-recall-cue]').first();
+  await cue.waitFor({ timeout: 20000 });
+  await cue.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  await page.waitForTimeout(500);
+  await save(page, 'recall-screen');
+  const top = await cue.boundingBox();
+  await save(page, 'recall-cue', pad(top));
+  await page.locator('button:has-text("メモを見る")').first().click();
+  await page.waitForTimeout(900);
+  const done = page.locator('button:has-text("覚えた")').first();
+  await done.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(300);
+  // めくったカードの上端（カードの位置は問いのときと同じ）から「覚えた」の下端まで＝思い出したメモ全体
+  const d = await done.boundingBox();
+  const c = { y: Math.max(0, top.y) };
+  await save(page, 'recall-reveal', pad({ x: 16, y: c.y, width: 358, height: d.y + d.height - c.y }, 12));
+  await save(page, 'recall-reveal-screen');
+  await page.close();
+}
+
+async function advisorShots() {
+  const page = await ctx.newPage();
+  await page.goto(`${BASE}/?seen=all`);
+  await page.locator('nav button[aria-label="相談"]').click();
+  await page.locator('button[role=tab]:has-text("AI 選書")').click();
+  await page.locator('textarea[aria-label="AI 選書への相談内容"]').fill('仕事が回らず、いつも時間が足りません');
+  await page.locator('button[aria-label="本を探す"]').click();
+  const chips = page.locator('[aria-label^="答えの候補"]').first();
+  await chips.waitFor({ timeout: 30000 });
+  await page.waitForTimeout(600);
+  await save(page, 'advisor-question-screen');
+  await save(page, 'advisor-question', pad(await cardBox(chips)));
+  await page.locator('[aria-label^="答えの候補"] button:has-text("大事なことほど後回しになる")').click();
+  await page.locator('button[aria-label="答える"]').click();
+  await page.locator('[aria-label^="答えの候補"] button:has-text("夕方に自分の仕事を進めたい")').click({ timeout: 30000 });
+  await page.locator('button[aria-label="答える"]').click();
+  await page.locator('button:has-text("合っている")').click({ timeout: 30000 });
+  const add = page.locator('button:has-text("読みたいに追加")').first();
+  await add.waitFor({ timeout: 40000 });
+  await page.waitForTimeout(800);
+  await hideDemoNote(page);
+  await add.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  await page.waitForTimeout(400);
+  await save(page, 'advisor-rec-screen');
+  // 本のカードの上（表紙・書名・なぜあなたに）を大きく読ませる
+  const recCard = await cardBox(add);
+  await add.evaluate((el) => { let p = el; for (let i = 0; i < 12 && p; i++) p = p.parentElement; });
+  await page.evaluate((y) => window.scrollBy(0, 0), 0);
+  const why = page.locator('text=この本の核心').first();
+  await page.locator('text=なぜあなたに').first().evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  await page.waitForTimeout(400);
+  const w = await page.locator('text=なぜあなたに').first().boundingBox();
+  const k = await why.boundingBox();
+  await save(page, 'advisor-rec', pad({ x: 16, y: Math.max(0, w.y - 112), width: 358, height: k.y + k.height + 40 - Math.max(0, w.y - 112) }, 4));
+  void recCard;
+  await page.close();
+}
+
+async function goalShots() {
+  const page = await ctx.newPage();
+  await page.goto(`${BASE}/?seen=all&goals=on`);
+  await page.locator('nav button[aria-label="振り返り"]').click();
+  await page.locator('button[role=tab]:has-text("行動")').click();
+  await page.locator('button.goal-entry').click();
+  const road = page.locator('#rm-road');
+  await road.waitFor({ timeout: 30000 });
+  await road.evaluate((el) => el.scrollIntoView({ block: 'start' }));
+  await page.evaluate(() => { const sc = [...document.querySelectorAll('*')].find((e) => e.scrollTop > 0 && e.scrollHeight > e.clientHeight + 10); if (sc) sc.scrollTop -= 16; });
+  await page.waitForTimeout(500);
+  await save(page, 'goal-road-screen');
+  const b = await road.boundingBox();
+  await save(page, 'goal-road', { x: 0, y: Math.max(0, b.y - 12), width: 390, height: Math.min(560, 844 - b.y) });
+  await page.close();
+}
+
+async function focusShots() {
+  const page = await ctx.newPage();
+  await page.goto(`${BASE}/?seen=all&focus=fresh`);
+  await page.waitForTimeout(2500);
+  await save(page, 'focus-screen');
+  await page.goto(`${BASE}/?seen=all&focus=summary`);
+  const sum = page.locator('[role="status"][aria-label^="今日"]').first();
+  await sum.waitFor({ timeout: 20000 });
+  await page.waitForTimeout(800);
+  await save(page, 'focus-done-screen');
+  await page.close();
+}
+
+const only = process.argv.slice(2);
+const want = (n) => !only.length || only.includes(n);
+if (want('consult')) { await consultAnswer(); await consultScreen(); }
+if (want('map')) await knowledgeMapScreen();
+if (want('action')) await actionShots();
+if (want('recall')) await recallShots();
+if (want('advisor')) await advisorShots();
+if (want('goal')) await goalShots();
+if (want('focus')) await focusShots();
 await browser.close();
