@@ -205,3 +205,12 @@ export function webRenewalSentence({ labels = {}, foundingPrice = '' } = {}) {
   if (!foundingPrice) return base;
   return `${base}年額プランの 1 年目を ${foundingPrice} で始めたときは、1 年目の終わりの 24 時間前までに解約しない限り、2 年目から${annual}で自動更新されます。`;
 }
+
+// 「（税込）／で自動更新」と「で」から始まる行を作らない: 最後の塊「で自動更新」は前の塊につなぐ（自動更新の注記の \u2060 と同じ・2026-12-02 ui-critic）
+export function gluedBilledParts(parts) {
+  if (parts.length < 2 || !/^で/.test(parts.at(-1))) return parts;
+  return [...parts.slice(0, -2), `${parts.at(-2).trimEnd()}\u2060${parts.at(-1)}`];
+}
+// 請求額の行の形の見本（価格を読み込む間の骨組みに使う・字は見せない）。ストアの価格と同じ字数。
+export const BILLED_SHAPE_FOUNDING = { price: '年額 ¥12,800', intro: { head: '1 年目 ¥9,800', afterHead: '2 年目から' } };
+export const BILLED_SHAPE_ANNUAL = { price: '年額 ¥12,800' };

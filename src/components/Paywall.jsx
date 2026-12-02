@@ -62,6 +62,7 @@ import { MiniCover } from './BookCards';
 import { btnPrimary, btnPrimaryOff, btnLink, card } from '../styles/ui';
 import ErrorMessage from './ErrorMessage';
 import { SkeletonBlock } from './Skeleton';
+import BilledLineSkeleton from './BilledLineSkeleton';
 import PlanSkeletonRows from './PlanSkeletonRows';
 import PlanCompare, { TOKEN_EXAMPLE, TOKEN_EXAMPLE_OCR } from './PlanCompare';
 import { TERMS_URL, PRIVACY_URL, SCT_URL } from '../lib/legalLinks';
@@ -70,7 +71,7 @@ import { FREE_OCR_PER_MONTH } from '../lib/tokenAmounts';
 import { nextResetLabelJa } from '../lib/freeTrial';
 import { normalizeTrialLabel, trialFirstPhrase } from '../lib/trialNudge';
 import { isLargeText, LARGE_TEXT_ROOT_PX } from '../lib/largeText';
-import { introOfferOf, introPriceLabel, billedLineParts, planCtaLabel, trialPlanOf, renewalSentence, webRenewalSentence, withTax } from '../lib/planOffers';
+import { introOfferOf, introPriceLabel, billedLineParts, gluedBilledParts, BILLED_SHAPE_FOUNDING, BILLED_SHAPE_ANNUAL, planCtaLabel, trialPlanOf, renewalSentence, webRenewalSentence, withTax } from '../lib/planOffers';
 import { readFoundingOffer, devFoundingParam, noBreak, FOUNDING_NAME, FOUNDING_PRICE_YEN, FOUNDING_PRICE_TEXT } from '../lib/foundingOffer';
 import Phrases from '../pages/LpPhrases';
 
@@ -285,13 +286,6 @@ function PlanOption({ label, selected, onSelect, placeholder = false, tag = '', 
 //   （一般的な特長より、自分の本が強い）。'feature' のときは見出しで機能の名前を出す。
 // onClose: アプリの上に重ねて開いたときに渡る。閉じるとアプリに戻る。
 // 創業メンバー価格の請求額の行の形（価格を読み込む間の骨組みに使う・字は見せない）。ストアの価格と同じ字数の見本。
-// 「（税込）／で自動更新」と「で」から始まる行を作らない: 最後の塊「で自動更新」は前の塊につなぐ（自動更新の注記の \u2060 と同じ・2026-12-02 ui-critic）
-function gluedBilledParts(parts) {
-  if (parts.length < 2 || !/^で/.test(parts.at(-1))) return parts;
-  return [...parts.slice(0, -2), `${parts.at(-2).trimEnd()}\u2060${parts.at(-1)}`];
-}
-const FOUNDING_BILLED_SHAPE = { price: '年額 ¥12,800', intro: { head: '1 年目 ¥9,800', afterHead: '2 年目から' } };
-
 export default function Paywall({ onPurchased, reason = null, feature = '', onClose = null }) {
   const { signOut, user } = useAuth();
   const toast = useToast();
@@ -812,26 +806,14 @@ export default function Paywall({ onPurchased, reason = null, feature = '', onCl
               {priceState === 'loading' && (
                 // 読み込み中も請求額の行と同じ高さを取っておく（価格が届いたときに欄が伸びて跳ねないように）。
                 founding.active ? (
-                  // 創業メンバー価格の期間中は、請求額の行（1 年目 …、2 年目から … で自動更新）と同じ字を透明にして、行ごとに骨組みの地を敷く
-                  //   ＝文字を最大にして 3 行に折り返しても、価格が届いたときに欄の高さが変わらない（2026-11-18 → 2026-12-02 ui-critic）。
-                  <p aria-hidden="true" style={{ fontSize: 'var(--text-sub)', lineHeight: 1.5, margin: compactFooter ? '0 0 var(--space-2)' : '0 0 var(--space-3)' }}>
-                    <span style={{ display: 'block', fontSize: compactFooter ? COMPACT_TEXT : 'var(--text-body)', fontWeight: 600 }}>
-                      {gluedBilledParts(billedLineParts(FOUNDING_BILLED_SHAPE)).map((part) => (
-                        <Fragment key={part}>
-                          {/* 塊の箱は本物と同じ（折り返しが同じ）・地は中の文字の行ごと */}
-                          <span style={{ ...chunk, wordBreak: 'keep-all', overflowWrap: 'anywhere' }}>
-                            <span className="skeleton" style={{ color: 'transparent', boxDecorationBreak: 'clone', WebkitBoxDecorationBreak: 'clone' }}>{part.trimEnd()}</span>
-                          </span>
-                          {part !== part.trimEnd() ? ' ' : null}
-                        </Fragment>
-                      ))}
-                    </span>
-                  </p>
+                  // 創業メンバー価格の期間中は、請求額の行（1 年目 …、2 年目から … で自動更新）と同じ字の形の骨組み（BilledLineSkeleton・2026-12-02 ui-critic）
+                  <BilledLineSkeleton shape={BILLED_SHAPE_FOUNDING} fontSize={compactFooter ? COMPACT_TEXT : 'var(--text-body)'} margin={compactFooter ? '0 0 var(--space-2)' : '0 0 var(--space-3)'} />
                 ) : (
-                <div aria-hidden="true" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)', margin: '0 0 var(--space-3)', paddingTop: 'var(--space-1)' }}>
-                  {trial && <SkeletonBlock width="40%" height="var(--space-4)" />}
-                  <SkeletonBlock width="70%" height="calc(var(--space-4) + var(--space-1))" />
-                </div>
+                <>
+                  {trial && <span aria-hidden="true" style={{ display: 'flex', alignItems: 'center', height: 'calc(var(--text-sub) * 1.5)' }}><SkeletonBlock width="40%" height="var(--text-sub)" /></span>}
+                  {/* 年額（既定の選択）の請求額の行と同じ字の形（文字を大きくしても行の数が変わらない・2026-12-02 ui-critic） */}
+                  <BilledLineSkeleton shape={BILLED_SHAPE_ANNUAL} fontSize={compactFooter ? COMPACT_TEXT : 'var(--text-body)'} margin={compactFooter ? '0 0 var(--space-2)' : '0 0 var(--space-3)'} />
+                </>
                 )
               )}
               <button

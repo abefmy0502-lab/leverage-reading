@@ -14,6 +14,9 @@ import { btnPrimaryOff, srOnly } from '../styles/ui';
 import { isNative } from '../lib/iap';
 import { readFoundingOffer } from '../lib/foundingOffer';
 import PlanSkeletonRows from './PlanSkeletonRows';
+import BilledLineSkeleton from './BilledLineSkeleton';
+import { BILLED_SHAPE_FOUNDING, BILLED_SHAPE_ANNUAL } from '../lib/planOffers';
+import { isLargeText } from '../lib/largeText';
 import PlanCompare from './PlanCompare';
 import { isAppStoreLive } from '../lib/appStore';
 import { isDemo } from '../lib/supabase';
@@ -73,6 +76,8 @@ export function OverlayFallback({ solid = false }) {
 //   右上の ×（すぐ閉じられる）→ 題 2 行 → 表紙 4 冊 → プランのカード 2 枚 → 下に固定の欄（押せない主ボタン）。
 //   ダイアログの名前（aria-labelledby="paywall-title"）が指す見出しも先に置く（読み上げで名前の無いダイアログにしない）。
 const skRow = { display: 'flex', alignItems: 'center' };
+// Paywall.jsx の COMPACT_TEXT と同じ（大きな文字のときの下の欄の字）
+const COMPACT_TEXT = 'min(var(--text-body), calc(var(--text-bar-max) + var(--space-1)))';
 // reason は本物の Paywall と同じ（開いた入口）。入口で増える行（写真から書き起こしの「今月の 10 回を…」・さっきの相談の 2 行）の場所も取る（2026-12-02 ui-critic）。
 export function PaywallFallback({ onClose, reason = null }) {
   // 余白・× の位置・題の上の間・表紙の間・幅は Paywall.jsx の本物と同じ（読み終えて跳ねない・2026-12-01 ui-critic）
@@ -80,6 +85,8 @@ export function PaywallFallback({ onClose, reason = null }) {
   let founding = false;
   try { founding = !!readFoundingOffer().active; } catch { founding = false; }
   // Web（iPhone のアプリではない）は本物と同じく 1 枚のカードに 2 行・下の欄はボタンだけ（お試しの &native=1 は iPhone の形）
+  // 文字が大きい設定のときは、本物（Paywall.jsx の compactFooter）と同じく下の欄を小さく組む
+  const large = isLargeText();
   let native = isNative;
   try { native = isNative || (import.meta.env.DEV && new URLSearchParams(window.location.search).get('native') === '1'); } catch { /* ignore */ }
   return (
@@ -144,16 +151,10 @@ export function PaywallFallback({ onClose, reason = null }) {
       </div>
       <div aria-hidden="true" style={{ position: 'fixed', left: 0, right: 0, bottom: 0, padding: 'var(--space-3) var(--space-4) calc(var(--space-3) + env(safe-area-inset-bottom))', background: 'var(--bg)', borderTop: '1px solid var(--separator)' }}>
         <div style={{ maxWidth: '36em', margin: '0 auto' }}>
-          {!native ? null : founding ? (
-            <span style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 'calc(var(--text-body) * 0.5)', minHeight: 'calc(var(--text-body) * 1.5 * 2)', marginBottom: 'var(--space-3)' }}>
-              <SkeletonBlock width="70%" height="var(--text-body)" />
-              <SkeletonBlock width="90%" height="var(--text-body)" />
-            </span>
-          ) : (
-            <span style={{ ...skRow, minHeight: 'calc(var(--text-body) * 1.5)', marginBottom: 'var(--space-3)' }}><SkeletonBlock width="70%" height="var(--text-body)" /></span>
-          )}
-          <button type="button" disabled tabIndex={-1} style={btnPrimaryOff}>{!native ? (isAppStoreLive ? 'App Store で入手' : 'App Store で近日公開') : founding ? '年額プランで始める' : 'プランを始める'}</button>
-          {native && founding && (
+          {/* 請求額の行は本物と同じ字の形（BilledLineSkeleton・文字最大で 3 行になっても、部品が届いて欄が伸びない・2026-12-02 ui-critic） */}
+          {native && <BilledLineSkeleton shape={founding ? BILLED_SHAPE_FOUNDING : BILLED_SHAPE_ANNUAL} fontSize={large ? COMPACT_TEXT : 'var(--text-body)'} margin={large ? '0 0 var(--space-2)' : '0 0 var(--space-3)'} />}
+          <button type="button" disabled tabIndex={-1} style={{ ...btnPrimaryOff, ...(native && large ? { fontSize: COMPACT_TEXT, height: 'auto', minHeight: 'var(--btn-h)', paddingTop: 'var(--space-2)', paddingBottom: 'var(--space-2)' } : null) }}>{!native ? (isAppStoreLive ? 'App Store で入手' : 'App Store で近日公開') : founding ? '年額プランで始める' : 'プランを始める'}</button>
+          {native && founding && !large && (
             <span style={{ ...skRow, justifyContent: 'center', marginTop: 'var(--space-2)', minHeight: 'calc(var(--text-meta) * 1.5)' }}><SkeletonBlock width="60%" height="var(--text-meta)" /></span>
           )}
         </div>
