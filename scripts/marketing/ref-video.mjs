@@ -64,7 +64,8 @@ function fetchUrl(url, dir) {
     console.error('URL から取るには yt-dlp が要ります（brew install yt-dlp）。iPhone の画面収録で撮った動画のファイルでも分けられます。');
     return null;
   }
-  const r = spawnSync('yt-dlp', ['--cookies-from-browser', 'chrome', '-f', 'mp4/best', '-o', join(dir, 'source.%(ext)s'), url], { stdio: 'inherit' });
+  // 説明文（キャプション）も取る＝notes.txt に入れる（2026-12-03）
+  const r = spawnSync('yt-dlp', ['--cookies-from-browser', 'chrome', '-f', 'mp4/best', '--write-description', '-o', join(dir, 'source.%(ext)s'), url], { stdio: 'inherit' });
   if (r.status !== 0) return null;
   const f = readdirSync(dir).find((n) => n.startsWith('source.'));
   return f ? join(dir, f) : null;
@@ -73,7 +74,9 @@ function fetchUrl(url, dir) {
 const done = [];
 for (const [i, arg] of args.entries()) {
   const isUrl = /^https?:\/\//.test(arg);
-  const name = isUrl ? `url-${i + 1}` : basename(arg, extname(arg)).replace(/[^\w\-ぁ-んァ-ヶ一-龠]+/g, '_').slice(0, 40) || `video-${i + 1}`;
+  // URL は投稿の ID でフォルダを分ける（前の回の分を上書きしない・2026-12-03）
+  const urlId = isUrl ? (arg.match(/\/(?:reel|reels|p|video|status)\/([\w-]+)/) || [])[1] : null;
+  const name = isUrl ? (urlId ? `url-${urlId}` : `url-${i + 1}`) : basename(arg, extname(arg)).replace(/[^\w\-ぁ-んァ-ヶ一-龠]+/g, '_').slice(0, 40) || `video-${i + 1}`;
   const dir = join('marketing-out', 'reference', name);
   mkdirSync(dir, { recursive: true });
   const file = isUrl ? fetchUrl(arg, dir) : resolve(arg);
@@ -108,6 +111,7 @@ for (const [i, arg] of args.entries()) {
     '',
     '■ 声の書き起こし',
     ...(tr.lines.length ? tr.lines : [tr.note]),
+    ...(existsSync(join(dir, 'source.description')) ? ['', '■ 投稿の説明文', readFileSync(join(dir, 'source.description'), 'utf8').trim()] : []),
   ].join('\n');
   writeFileSync(join(dir, 'notes.txt'), notes + '\n');
   console.log(`✓ ${dir}  （画像 ${sheets.length + 1 + (audio ? 1 : 0)} 枚・場面 ${list.length}）`);
