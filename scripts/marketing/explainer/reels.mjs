@@ -418,8 +418,7 @@ export const SPREAD_REELS = [
         sec: 2.6,
         items: [
           { type: 'ori', pose: 'cheer', y: 300, w: 380, at: 0 },
-          { type: 'eyebrow', text: '買った日', y: 700, at: 0 },
-          { type: 'center', text: 'この本で、\n仕事が変わる。', y: 760, size: 88, at: 0 },
+          { type: 'center', text: '本を買った日が、\nいちばん\n読む気がある。', y: 700, size: 92, at: 0 },
         ],
       },
       {
@@ -428,6 +427,7 @@ export const SPREAD_REELS = [
           { type: 'text', text: '1 日目　帯を読む', x: 120, y: 420, size: 76, at: 0 },
           { type: 'text', text: '3 日目　机の上', x: 120, y: 600, size: 76, at: 1.1 },
           { type: 'box', text: '1 か月後　本の下に、本', x: 110, y: 790, size: 78, at: 2.2 },
+          { type: 'ori', pose: 'reading', y: 1080, w: 300, at: 0.4 },
         ],
       },
       {
@@ -457,7 +457,7 @@ export const SPREAD_REELS = [
       '何秒で当てられたか、コメントで教えてください。',
       '本の著者・出版社とは関係ありません。',
     ].join('\n'),
-    hashtags: ['#読書クイズ', '#ビジネス書', '#7つの習慣', '#読書'],
+    hashtags: ['#読書クイズ', '#ビジネス書', '#自己啓発', '#読書'],
     scenes: [
       {
         sec: 3.0,
@@ -469,9 +469,10 @@ export const SPREAD_REELS = [
       {
         sec: 3.2,
         items: [
-          { type: 'eyebrow', text: '3 秒で思い出して', y: 380, at: 0 },
-          { type: 'count', from: 3, to: 1, dur: 2.6, y: 520, size: 300, at: 0 },
-          { type: 'ori', pose: 'think', y: 960, w: 340, at: 0.3 },
+          { type: 'center', text: '「終わりを思い描く\nことから始める」', y: 300, size: 64, at: 0 },
+          { type: 'eyebrow', text: '3 秒で思い出して', y: 540, at: 0 },
+          { type: 'count', from: 3, to: 1, dur: 2.6, y: 610, size: 280, at: 0 },
+          { type: 'ori', pose: 'think', y: 1000, w: 320, at: 0.3 },
         ],
       },
       {
