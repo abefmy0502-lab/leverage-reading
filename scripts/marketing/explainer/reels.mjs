@@ -47,14 +47,21 @@ const LINE_FREE = { sec: 3.2, items: [{ type: 'ori', pose: 'normal', y: 500, w: 
 const LINE_END = { sec: 3.4, items: [{ type: 'end' }] };
 // 💬 会話の場面（2026-12-03 オーナー「一行が返ってくるじゃなく、ほんとに会話して答えが見つかる」→「今日からの動画もこの方向で」）。
 //   自分の悩み → 相手（あなたの本棚・AI 選書 など）が聞き返す → 自分が答える → 明日の一歩。下に「画面は見本です。答えは AI …」。
-const lineChat = ({ when, label, msgs, say, sec }) => ({
+const BOOK_CHAT_NOTE = '画面は見本です。答えは AI によるもので、著者本人の言葉ではありません。本の著者・出版社とは関係ありません。';
+//   book（表紙の名前）を渡すと、読み終えた本と話す見た目（表紙・『書名』と話す・読了）。
+const lineChat = ({ when, label, book, books, msgs, say, sec }) => ({
   sec,
   say,
-  items: [
-    { type: 'eyebrow', text: when, y: 270, at: 0 },
-    { type: 'chat', y: 340, label, msgs },
-    { type: 'note', text: '画面は見本です。答えは AI によるものです。', y: 1396, size: 28, at: 0.4 },
-  ],
+  items: book || books
+    ? [ // 読み終えた本と話す: 時刻は見出しの下に（上の小さな字を 1 つ減らす）
+      { type: 'chat', y: 254, book, books, sub: when, msgs },
+      { type: 'note', text: BOOK_CHAT_NOTE, y: 1366, size: 24, at: 0.4 },
+    ]
+    : [
+      { type: 'eyebrow', text: when, y: 270, at: 0 },
+      { type: 'chat', y: 340, label, msgs },
+      { type: 'note', text: '画面は見本です。答えは AI によるものです。', y: 1396, size: 28, at: 0.4 },
+    ],
 });
 // 冒頭の困っていること: 線の絵（大きく）＋小さな時刻＋真ん中の 1 文。1 コマ目から字が出ている（at 0）。
 const lineHook = (art, when, text) => ({
@@ -118,13 +125,15 @@ export const LINE_REELS = [
       },
       lineChat({
         when: '月曜 22:10',
+        books: ['1兆ドルコーチ', 'HIGH OUTPUT MANAGEMENT', 'エッセンシャル思考'],
         sec: 9.8,
-        say: '任せた仕事、結局自分でやってしまう。さんがつのメモに、任せたら口を出さない、とありますね。いちばん不安なのは？ 納期に間に合うか。なら、途中で見る日を 1 回だけ先に決めて。',
+        say: '任せた仕事、結局自分でやってしまう。読み終えた日のメモに、任せたら口を出さない。いちばん不安なのは、どこですか？ 納期に間に合うか。なら、途中で見る日を 1 回だけ先に決めて。',
         msgs: [
           { who: 'me', text: '任せた仕事、\n結局自分でやってしまう', at: 0.2 },
-          { who: 'book', text: '3 月のメモに「任せたら、口を出さない」とありますね。いちばん不安なのは？', at: 1.4 },
-          { who: 'me', text: '納期に間に合うか', at: 3.6 },
-          { who: 'book', text: 'なら、途中で見る日を\n1 回だけ先に決めて。', at: 4.6, label: false },
+          { who: 'book', book: '1兆ドルコーチ', text: '読み終えた日のメモに\n「任せたら、口を出さない」。', at: 1.4 },
+          { who: 'book', book: 'HIGH OUTPUT MANAGEMENT', text: 'いちばん不安なのは、\nどこですか？', at: 2.8 },
+          { who: 'me', text: '納期に間に合うか', at: 4.2 },
+          { who: 'books', text: 'なら、途中で見る日を\n1 回だけ先に決めて。', at: 5.0 },
         ],
       }),
       {
@@ -200,13 +209,15 @@ export const LINE_REELS = [
       },
       lineChat({
         when: '翌週、会議の前夜',
+        books: ['レバレッジ・リーディング', '数値化の鬼', '人を動かす'],
         sec: 10.2,
-        say: '研修の予算、削られそう。どう話せばいい？ 半年前のメモに、読書は投資、とありますね。削られて困るのは誰？ 入ったばかりの新人。なら、新人 1 人に月 1 冊の投資、と数字で話してみては。',
+        say: '研修の予算、削られそう。どう話せばいい？ 読み終えた日のメモに、読書は投資。削られて困るのは、誰ですか？ 入ったばかりの新人。なら、新人 1 人に月 1 冊、と数字で話してみては。',
         msgs: [
           { who: 'me', text: '研修の予算、削られそう。\nどう話せばいい？', at: 0.2 },
-          { who: 'book', text: '半年前のメモに「読書は投資。」とありますね。削られて困るのは誰？', at: 1.6 },
-          { who: 'me', text: '入ったばかりの新人', at: 4.0 },
-          { who: 'book', text: 'なら「新人 1 人に、月 1 冊の投資」と数字で話してみては。', at: 5.0, label: false },
+          { who: 'book', book: 'レバレッジ・リーディング', text: '読み終えた日のメモに\n「読書は投資。」', at: 1.4 },
+          { who: 'book', book: '数値化の鬼', text: '削られて困るのは、\n誰ですか？', at: 2.8 },
+          { who: 'me', text: '入ったばかりの新人', at: 4.2 },
+          { who: 'books', text: '「新人 1 人に、月 1 冊」と\n数字で話してみては。', at: 5.0 },
         ],
       }),
       {
@@ -557,19 +568,19 @@ export const SPREAD_REELS = [
       {
         // 2026-12-03 オーナー「一行が返ってくるじゃなく、ほんとに会話して答えが見つかる」＝聞く → 本棚が聞き返す → 答える → 一歩が決まる
         sec: 10.2,
-        say: '部下の評価面談、何から話せばいい？ 半年前、先に聞く、とメモしていましたね。いちばん気になる人は？ 結果は出てるけど、最近元気がない。なら、最近どう？から。最初の 10 分は、聞くだけに。',
+        say: '部下の評価面談、何から話せばいい？ 読み終えた日のメモに、先に聞く。いちばん気になるのは、どんな人ですか？ 結果は出てるのに、元気がない。なら、最近どう？から。最初の 10 分は、聞くだけに。',
         items: [
-          { type: 'eyebrow', text: '半年後、夜 23 時', y: 270, at: 0 },
           {
-            type: 'chat', y: 340,
+            type: 'chat', y: 254, books: ['7つの習慣', '嫌われる勇気', 'HIGH OUTPUT MANAGEMENT'], sub: '半年後、夜 23 時',
             msgs: [
               { who: 'me', text: '部下の評価面談、\n何から話せばいい？', at: 0.2 },
-              { who: 'book', text: '半年前、「先に聞く」とメモしていましたね。いちばん気になる人は？', at: 1.6 },
-              { who: 'me', text: '結果は出てるけど、\n最近元気がない', at: 4.0 },
-              { who: 'book', text: 'なら「最近どう？」から。最初の 10 分は、聞くだけに。', at: 5.0, label: false },
+              { who: 'book', book: '7つの習慣', text: '読み終えた日のメモに\n「先に聞く」。', at: 1.4 },
+              { who: 'book', book: '嫌われる勇気', text: 'いちばん気になるのは、\nどんな人ですか？', at: 2.8 },
+              { who: 'me', text: '結果は出てるのに、元気がない', at: 4.2 },
+              { who: 'books', text: 'なら「最近どう？」から。\n最初の 10 分は、聞くだけに。', at: 5.0 },
             ],
           },
-          { type: 'note', text: '画面は見本です。答えは AI によるものです。', y: 1396, size: 28, at: 0.4 },
+          { type: 'note', text: BOOK_CHAT_NOTE, y: 1366, size: 24, at: 0.4 },
         ],
       },
       {
@@ -619,48 +630,48 @@ export const SPREAD_REELS = [
         say: '何から話せばいい？ まず理解に徹し、そして理解される。最初の 10 分は、言い換えて返すだけ。',
         sec: 7.0,
         items: [
-          { type: 'eyebrow', text: 'STEP 1/3　7つの習慣', y: 300, at: 0 },
+          { type: 'eyebrow', text: 'STEP 1/3', y: 270, at: 0 },
           {
-            type: 'chat', y: 380,
+            type: 'chat', y: 330, books: ['7つの習慣', '嫌われる勇気', 'HIGH OUTPUT MANAGEMENT'],
             msgs: [
               { who: 'me', text: '何から話せばいい？', at: 0.2 },
-              { who: 'book', text: '「まず理解に徹し、\nそして理解される」。\n最初の 10 分は、\n言い換えて返すだけ。', at: 1.4 },
+              { who: 'book', book: '7つの習慣', text: '「まず理解に徹し、\nそして理解される」。\n最初の 10 分は、\n言い換えて返すだけ。', at: 1.4 },
             ],
           },
           { type: 'ori', pose: 'normal', y: 1060, w: 260, at: 0.2 },
-          { type: 'note', text: '画面は見本です。答えは AI によるものです。', y: 1396, size: 28, at: 0.4 },
+          { type: 'note', text: BOOK_CHAT_NOTE, y: 1366, size: 24, at: 0.4 },
         ],
       },
       {
         say: '相手の悩み、どこまで背負う？ 課題の分離。相手が決めることと、手伝えることを分けて。',
         sec: 7.0,
         items: [
-          { type: 'eyebrow', text: 'STEP 2/3　嫌われる勇気', y: 300, at: 0 },
+          { type: 'eyebrow', text: 'STEP 2/3', y: 270, at: 0 },
           {
-            type: 'chat', y: 380,
+            type: 'chat', y: 330, books: ['7つの習慣', '嫌われる勇気', 'HIGH OUTPUT MANAGEMENT'],
             msgs: [
               { who: 'me', text: '相手の悩み、どこまで背負う？', at: 0.2 },
-              { who: 'book', text: '「課題の分離」。\n相手が決めることと、\n手伝えることを分けて。', at: 1.4 },
+              { who: 'book', book: '嫌われる勇気', text: '「課題の分離」。\n相手が決めることと、\n手伝えることを分けて。', at: 1.4 },
             ],
           },
           { type: 'ori', pose: 'reading', y: 1060, w: 260, at: 0.2 },
-          { type: 'note', text: '画面は見本です。答えは AI によるものです。', y: 1396, size: 28, at: 0.4 },
+          { type: 'note', text: BOOK_CHAT_NOTE, y: 1366, size: 24, at: 0.4 },
         ],
       },
       {
         say: '議題が決まらない。1on1 は部下のための時間。議題は、相手に先に書いてもらう。',
         sec: 7.0,
         items: [
-          { type: 'eyebrow', text: 'STEP 3/3　HIGH OUTPUT MANAGEMENT', y: 300, at: 0 },
+          { type: 'eyebrow', text: 'STEP 3/3', y: 270, at: 0 },
           {
-            type: 'chat', y: 380,
+            type: 'chat', y: 330, books: ['7つの習慣', '嫌われる勇気', 'HIGH OUTPUT MANAGEMENT'],
             msgs: [
               { who: 'me', text: '議題が決まらない', at: 0.2 },
-              { who: 'book', text: '1on1 は、部下のための時間\n（要旨）。\n議題は、相手に先に\n書いてもらう。', at: 1.4 },
+              { who: 'book', book: 'HIGH OUTPUT MANAGEMENT', text: '1on1 は、部下のための時間\n（要旨）。\n議題は、相手に先に\n書いてもらう。', at: 1.4 },
             ],
           },
           { type: 'ori', pose: 'idea', y: 1060, w: 260, at: 0.2 },
-          { type: 'note', text: '画面は見本です。答えは AI によるものです。', y: 1396, size: 28, at: 0.4 },
+          { type: 'note', text: BOOK_CHAT_NOTE, y: 1366, size: 24, at: 0.4 },
         ],
       },
       {

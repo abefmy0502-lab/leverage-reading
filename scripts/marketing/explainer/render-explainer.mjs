@@ -60,6 +60,14 @@ const document_text = (reel) => [...reelTexts(reel), END_LINE, END_STORE, ...Obj
 
 const esc = (s) => glueSpaces(String(s)).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
+const coverFile = (name) => {
+  for (const ext of ['jpg', 'png', 'webp']) {
+    const f = resolve('company/appstore-screenshots/covers', `${name}.${ext}`);
+    if (existsSync(f)) return f;
+  }
+  throw new Error(`表紙が見つかりません: company/appstore-screenshots/covers/${name}.jpg`);
+};
+
 function itemHtml(it, i) {
   const at = it.at ?? 0;
   const pos = (x, y) => `left:${x ?? 64}px;top:${y}px;`;
@@ -100,9 +108,38 @@ function itemHtml(it, i) {
     }
     // 💬 会話（2026-12-03 オーナー「一行が返ってくるじゃなく、ほんとに会話して答えが見つかる」）: 吹き出しが 1 つずつ出る。
     //   me＝自分（右・栗色）・book＝あなたの本棚（左・ふちどり・出る前に「・・・」を 0.6 秒）。場所は先に取っておく（あとから押し下げない）。
-    case 'chat':
-      return `<div class="chat" style="top:${it.y}px">${it.msgs.map((m) => `<div class="bubble ${m.who}" data-at="${m.at}" data-anim="bubble"${m.who === 'book' ? ' data-typing="1"' : ''}>`
-        + `${m.who === 'book' && m.label !== false ? `<span class="who">${esc(it.label || 'あなたの本棚')}</span>` : ''}<span class="msg">${esc(m.text)}</span><span class="dots">・・・</span></div>`).join('')}</div>`;
+    case 'chat': {
+      // 📚 読み終えた本と話す（2026-12-03 オーナー「読了した本と会話している感じに」→「一つの本だけじゃなく、複数の本が考えてくれる感じ」）:
+      //   books（表紙の名前の並び・1 冊なら book）を渡すと、上に扇のように並べた表紙・「読んだ本 N 冊と話す」・読了。
+      //   本の吹き出しは、その本の小さな表紙と『書名』つき。話している本の表紙が持ち上がる（考えている間＝「・・・」も）。
+      //   who: 'books' は「N 冊から」（重ねた表紙）＝何冊もの本から出した答え。
+      //   表紙は company/appstore-screenshots/covers/ の本物だけ（全画面にしない・注記「本の著者・出版社とは関係ありません。」を一緒に）。
+      const books = it.books || (it.book ? [it.book] : []);
+      const many = books.length > 1;
+      const src = (name) => pathToFileURL(coverFile(name)).href;
+      const win = (name) => it.msgs.filter((m) => (m.who === 'book' && (m.book || books[0]) === name) || m.who === 'books')
+        .map((m) => `${m.at - 0.7},${m.at + 0.9}`).join('|');
+      const head = books.length ? `<div class="chat-head"><div class="chat-covers">${books.map((b, k) => `<img class="chat-cover" data-at="0" data-anim="cover" data-win="${win(b)}" data-rot="${many ? (k - (books.length - 1) / 2) * 7 : 0}" src="${src(b)}" alt="">`).join('')}</div>`
+        + `<div><div class="chat-title">${esc(it.title || (many ? `読んだ本 ${books.length} 冊と話す` : `『${books[0]}』と話す`))}</div><div class="chat-sub"><span class="done-chip">読了</span>${esc(it.sub || '')}</div></div></div>` : '';
+      const avatar = (m) => {
+        if (m.who === 'books') return `<span class="av-stack">${books.slice(0, 3).map((b) => `<img src="${src(b)}" alt="">`).join('')}</span>`;
+        if (m.who === 'book' && books.length) return `<img class="av" src="${src(m.book || books[0])}" alt="">`;
+        return '';
+      };
+      const who = (m) => {
+        if (m.who === 'books') return `${books.length} 冊から`;
+        if (m.who === 'book' && many) return `『${m.book || books[0]}』`;
+        if (m.who === 'book' && !books.length && m.label !== false) return it.label || 'あなたの本棚';
+        return '';
+      };
+      const row = (m) => {
+        const side = m.who === 'me' ? 'me' : 'book';
+        return `<div class="mrow ${side}" data-at="${m.at}" data-anim="bubble"${side === 'book' ? ' data-typing="1"' : ''}>${avatar(m)}`
+          + `<div class="bubble ${side}${m.who === 'books' ? ' all' : ''}">${who(m) ? `<span class="who">${esc(who(m))}</span>` : ''}`
+          + `<span class="msg">${esc(m.text)}</span><span class="dots">・・・</span></div></div>`;
+      };
+      return `<div class="chat" style="top:${it.y}px">${head}${it.msgs.map(row).join('')}</div>`;
+    }
     case 'eyebrow':
       return `<div class="eyebrow" data-at="${at}" data-anim="fade" style="top:${it.y}px">${esc(it.text)}</div>`;
     case 'center':
@@ -278,6 +315,16 @@ window.seek = (t) => {
         el.classList.toggle('typing', typing);
         el.style.opacity = typing ? 1 : p;
         el.style.transform = typing ? 'none' : 'translateY(' + (1 - p) * 18 + 'px)';
+      } else if (anim === 'cover') {
+        // 話している本（考えている「・・・」の間も）の表紙が、少し持ち上がって前に出る
+        let k = 0;
+        for (const w of (el.dataset.win || '').split('|').filter(Boolean)) {
+          const [a, b] = w.split(',').map(Number);
+          k = Math.max(k, settle(clamp((lt - a) / 0.25)) * settle(clamp((b - lt) / 0.35)));
+        }
+        el.style.transform = 'translateY(' + (-22 * k) + 'px) rotate(' + (+el.dataset.rot || 0) * (1 - k) + 'deg) scale(' + (1 + 0.16 * k) + ')';
+        el.style.zIndex = k > 0.05 ? 2 : 1;
+        el.style.filter = k > 0.05 ? 'drop-shadow(0 10px 16px rgba(0,0,0,' + (0.10 + 0.18 * k) + '))' : 'none';
       } else if (anim === 'count') {
         const dur = +el.dataset.dur || 1.4;
         const p = clamp((lt - at) / dur);
@@ -348,14 +395,31 @@ function stageHtml(reel, dark) {
   .art .t { fill: var(--text); font-family: "Noto Sans JP", var(--font-ui); font-weight: 900; }
   .eyebrow { position: absolute; left: 70px; right: 130px; text-align: center; font-size: 36px; font-weight: 700; color: var(--text-2); letter-spacing: 0.06em; }
   .center { position: absolute; left: 70px; right: 130px; text-align: center; line-height: 1.32; white-space: pre-line; color: var(--text); ${PHRASE_BREAK_CSS} }
-  .chat { position: absolute; left: 70px; right: 130px; display: flex; flex-direction: column; gap: 28px; }
-  .bubble { max-width: 760px; padding: 26px 34px; border-radius: 40px; font-size: 50px; white-space: pre-line; font-weight: 700; line-height: 1.42; opacity: 0; ${PHRASE_BREAK_CSS} }
-  .bubble.me { align-self: flex-end; background: var(--accent); color: var(--accent-ink); border-bottom-right-radius: 12px; }
-  .bubble.book { align-self: flex-start; background: var(--bg); color: var(--text); border: 3px solid var(--border); border-bottom-left-radius: 12px; }
-  .bubble .who { display: block; font-size: 28px; color: var(--text-2); margin-bottom: 6px; }
+  .chat { position: absolute; left: 70px; right: 130px; display: flex; flex-direction: column; gap: 16px; }
+  .chat-head { display: flex; align-items: center; gap: 22px; padding: 6px 0 16px; margin-bottom: 4px; border-bottom: 3px solid var(--separator); }
+  .chat-covers { display: flex; flex: none; padding-top: 14px; }
+  .chat-cover { position: relative; width: 72px; border-radius: 6px; box-shadow: 0 8px 18px rgba(0,0,0,0.16); transform-origin: 50% 90%; }
+  .chat-cover + .chat-cover { margin-left: -20px; }
+  .chat-title { font-size: 42px; line-height: 1.25; color: var(--text); ${PHRASE_BREAK_CSS} }
+  .chat-sub { margin-top: 8px; font-size: 28px; font-weight: 700; color: var(--text-2); display: flex; align-items: center; gap: 12px; }
+  .done-chip { background: var(--accent-soft); color: var(--accent); padding: 4px 14px; border-radius: 999px; }
+  .av-stack { display: flex; flex: none; width: 82px; }
+  .av-stack img { width: 40px; border-radius: 4px; box-shadow: 0 3px 8px rgba(0,0,0,0.16); }
+  .av-stack img + img { margin-left: -19px; }
+  .mrow { display: flex; align-items: flex-end; gap: 16px; opacity: 0; max-width: 100%; }
+  .mrow.me { align-self: flex-end; }
+  .mrow.book { align-self: flex-start; }
+  .av { width: 58px; flex: none; border-radius: 6px; box-shadow: 0 4px 10px rgba(0,0,0,0.14); }
+  .bubble { max-width: 780px; padding: 18px 28px; border-radius: 36px; font-size: 42px; white-space: pre-line; font-weight: 700; line-height: 1.42; ${PHRASE_BREAK_CSS} }
+  .mrow.book .av + .bubble, .mrow.book .av-stack + .bubble { max-width: 700px; }
+  .bubble.all { border-color: var(--accent); }
+  .bubble.me { background: var(--accent); color: var(--accent-ink); border-bottom-right-radius: 12px; }
+  .bubble.book { background: var(--bg); color: var(--text); border: 3px solid var(--border); border-bottom-left-radius: 12px; }
+  .bubble .who { display: block; font-size: 26px; color: var(--text-2); margin-bottom: 4px; }
+  .bubble.all .who { color: var(--accent); }
   .bubble .dots { display: none; color: var(--text-3); letter-spacing: 0.1em; }
-  .bubble.typing .msg { visibility: hidden; display: block; height: 0; overflow: hidden; }
-  .bubble.typing .dots { display: inline; }
+  .mrow.typing .msg { visibility: hidden; display: block; height: 0; overflow: hidden; }
+  .mrow.typing .dots { display: inline; }
   .ori { position: absolute; height: auto; transform-origin: 50% 100%; opacity: 0; }
   .stamp { position: absolute; left: 70px; right: 130px; text-align: center; line-height: 1.1; font-weight: 900; color: var(--text); white-space: pre-line; transform-origin: 50% 50%; font-variant-numeric: tabular-nums; }
   .note { position: absolute; left: 70px; right: 130px; text-align: center; font-size: 26px; font-weight: 700; color: var(--text-3);  ${PHRASE_BREAK_CSS} }
