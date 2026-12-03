@@ -116,5 +116,5 @@ for (const [i, arg] of args.entries()) {
 
 if (done.length) {
   console.log('\nチャットに貼るもの: 各フォルダの hook.jpg・sheet-*.jpg・wave.png（画像）と notes.txt の中身（文）');
-  if (process.platform === 'darwin') for (const d of done) spawnSync('open', [d]);
+  if (process.platform === 'darwin' && !process.argv.includes('--no-open')) for (const d of done) spawnSync('open', [d]);
 }
