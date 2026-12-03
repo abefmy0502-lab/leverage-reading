@@ -71,7 +71,7 @@ function xWeight(text) {
 export function checkShape(text) {
   const out = [];
   const lines = String(text || '').split('\n');
-  let heading = ''; let inBlock = false; let block = []; let blockStart = 0;
+  let heading = ''; let inBlock = false; let block = []; let blockStart = 0; let label = ''; let lastText = '';
   const sloganCount = new Map();
   let threads = 0; let threadsAsk = 0;
   const channelCount = {};
@@ -81,11 +81,13 @@ export function checkShape(text) {
     if (!body) return;
     const firstLine = block.find((l) => l.trim())?.trim() || '';
     const ch = channelOf(heading);
+    // 「返信 1：」の行のあとの ``` は、同じ見出しの下でも返信の投稿として読む（リンクを置く所・2026-12-03 まで本文と見なしていた）
+    const where = /^返信/.test(label) ? `${heading} 返信` : heading;
     const isX = ch === 'x';
     const isThreads = ch === 'threads';
     const isPost = !!ch || /^(C\d|D\d|A\d)/.test(heading);
-    if (isX && !/返信|スレッド/.test(heading)) { xPosts += 1; const ls = block.map((l) => l.trim()).filter(Boolean); const last = ls[ls.length - 1] || ''; if (ls.some((l) => /[？?]$/.test(l))) xAsk += 1; xClosings.set(last, (xClosings.get(last) || 0) + 1); }
-    if (ch) { channelCount[ch] = (channelCount[ch] || 0) + 1; for (const h of channelRules(ch, heading, body)) out.push({ line: blockStart, ...h }); }
+    if (isX && !/返信|スレッド/.test(where)) { xPosts += 1; const ls = block.map((l) => l.trim()).filter(Boolean); const last = ls[ls.length - 1] || ''; if (ls.some((l) => /[？?]$/.test(l))) xAsk += 1; xClosings.set(last, (xClosings.get(last) || 0) + 1); }
+    if (ch) { channelCount[ch] = (channelCount[ch] || 0) + 1; for (const h of channelRules(ch, where, body)) out.push({ line: blockStart, ...h }); }
     if (!isPost && !/^#{2,3}\s/.test('## ' + heading)) return;
     const firstSentence = firstLine.split('。')[0] + (firstLine.includes('。') ? '。' : '');
     for (const [re, why] of HOOK_WEAK) { if (re.test(firstSentence) && isPost) { out.push({ line: blockStart, word: firstLine.slice(0, 24), why }); break; } }
@@ -96,9 +98,10 @@ export function checkShape(text) {
     if (isThreads) { threads += 1; const last = block.filter((l) => l.trim()).pop() || ''; if (/[？?]\s*$/.test(last)) threadsAsk += 1; }
   };
   lines.forEach((line, i) => {
-    const h = line.match(/^#{2,4}\s+(.*)$/); if (h && !inBlock) { heading = h[1].trim(); return; }
-    if (/^```/.test(line)) { if (inBlock) { flush(i); block = []; inBlock = false; } else { inBlock = true; blockStart = i + 2; } return; }
+    const h = line.match(/^#{2,4}\s+(.*)$/); if (h && !inBlock) { heading = h[1].trim(); lastText = ''; return; }
+    if (/^```/.test(line)) { if (inBlock) { flush(i); block = []; inBlock = false; } else { inBlock = true; blockStart = i + 2; label = lastText; } return; }
     if (inBlock) block.push(line);
+    else if (line.trim()) lastText = line.trim();
   });
   for (const [sl, n] of sloganCount) if (n >= 3) out.push({ line: 0, word: sl, why: `同じ締めの決まり文句が ${n} 回。投稿ごとに違う一言で締める（連発すると広告に見える）` });
   if (threads >= 4 && threadsAsk * 2 < threads) out.push({ line: 0, word: `Threads ${threadsAsk}/${threads}`, why: 'Threads は問いで終わる投稿を半分以上に（返信をもらう場）' });
@@ -115,7 +118,7 @@ export function channelOf(heading) {
   if (/^(T\d|Threads)/.test(h)) return 'threads';
   if (/^(TikTok|TT\d)/i.test(h)) return 'tiktok';
   if (/^(IG|Instagram|リール|カルーセル|ストーリーズ)/.test(h)) return 'instagram';
-  if (/^(X\d|X\s|X$|P\d|スレッド|\d\/\d)/.test(h)) return 'x';
+  if (/^(X\d|X\s|X$|X[（(]|P\d|スレッド|\d\/\d)/.test(h)) return 'x'; // 「X（画像…）」も X（2026-12-03 まで漏れていた）
   return '';
 }
 const URL_RE = /https?:\/\/\S+|\{APP_STORE_URL\}/;
@@ -128,6 +131,8 @@ export function channelRules(ch, heading, body) {
   const first = lines[0] || '';
   const isReply = /返信/.test(heading);
   const preLaunch = /承認前/.test(heading);
+  // 中身だけの投稿（2026-12-03・sns-spread-strategy §3 の箱 A〜D＝あるある・保存版・クイズ・物語）は、入手への 1 行と検索の言葉を付けない（付けると宣伝に戻る）。見出しに「中身」と書く
+  const contentOnly = /中身/.test(heading);
   const ph = body.match(/◯◯|〇〇|【[^】]*】/);
   if (ph) out.push({ word: ph[0], why: '伏せ字が残っている。実物（書名・一行・実数）に替えるまで予約しない' });
   if (emojis(body) > 1) out.push({ word: `絵文字 ${emojis(body)}`, why: '絵文字は 1 本に 1 つまで' });
@@ -137,8 +142,8 @@ export function channelRules(ch, heading, body) {
     if (!isReply && URL_RE.test(body)) out.push({ word: 'リンク', why: 'X は本文にリンクを入れない（返信の 1 本目へ・外部リンクは表示が減りやすい）' });
     const tags = hashtags(body);
     if (tags > 1) out.push({ word: `ハッシュタグ ${tags}`, why: 'X のハッシュタグは 0〜1（月末の「#◯月読了本」だけ）' });
-    if (xWeight(first) > 50) out.push({ word: first.slice(0, 14), why: '1 行目が長い（25 字まで）。最初の 1 行で止めてもらう' });
-    if (!isReply && !preLaunch && !/スレッド [1-4]\//.test(heading) && !/返信に|リンクは返信|App Store|プロフィール/.test(body)) out.push({ word: '入手への道', why: '入手への 1 行が無い（「無料プラン（ずっと無料）で試せます。リンクは返信に。」など・承認前の投稿は除く）' });
+    if (!isReply && xWeight(first) > 50) out.push({ word: first.slice(0, 14), why: '1 行目が長い（25 字まで）。最初の 1 行で止めてもらう' });
+    if (!isReply && !preLaunch && !contentOnly && !/スレッド [1-4]\//.test(heading) && !/返信に|リンクは返信|App Store|プロフィール/.test(body)) out.push({ word: '入手への道', why: '入手への 1 行が無い（「無料プラン（ずっと無料）で試せます。リンクは返信に。」など・承認前の投稿は除く）' });
   }
   if (ch === 'threads') {
     const n = [...body].length;
@@ -155,7 +160,7 @@ export function channelRules(ch, heading, body) {
   if (ch === 'tiktok') {
     const tags = hashtags(body);
     if (tags > 5) out.push({ word: `ハッシュタグ ${tags}`, why: 'TikTok の説明のハッシュタグは 3〜5 個' });
-    if (!/orime/.test(body)) out.push({ word: '検索の言葉', why: 'リンクが使えないので「App Store で「orime」と検索」を説明か最後の字幕に' });
+    if (!contentOnly && !/orime/.test(body)) out.push({ word: '検索の言葉', why: 'リンクが使えないので「App Store で「orime」と検索」を説明か最後の字幕に' });
   }
   return out;
 }
@@ -208,7 +213,8 @@ export function buildPrompt({ today, releaseLines, scenarios, plan, guard, playb
 
 # 守ること（破った下書きは使えません）
 - 芯は「読んだ本と、会話できる。今日の一行が、いつかのあなたの答えになる。」（company/lp-axis-2026-11-15.md）。誰に＝とにかく成長したい人（入口 A 成長したい／B 読まなきゃ／C 読んでも残らない）。
-- 1 本の型（company/sns-strategy-2026-11-22.md §3-2）：前の状態（ビフォー・1 行目・25 字まで）→ きっかけ（機能 1 つ）→ 後の状態（アフター・言い切らない）→ 入手への道の 1 行。機能の名前から始めない。1 本に機能 1 つ・変化 1 つ。
+- **広がる配分（company/sns-spread-strategy-2026-12-03.md・いちばん大事）**：投稿の 7 割は orime を知らなくても役に立つ・笑える・参加できる中身（A 一行の保存版・B あるある・C クイズと参加・D 物語）。この 7 割には orime の名前も入手への 1 行も入れない（見出しに「中身」と書く）。締めは「誰かに送りたくなる 1 行」か「答えやすい問い（1 冊・1 行・1 語で答えられる）」。残り 3 割（E）が下のアプリの型。
+- 1 本の型（E・アプリ・company/sns-strategy-2026-11-22.md §3-2）：前の状態（ビフォー・1 行目・25 字まで）→ きっかけ（機能 1 つ）→ 後の状態（アフター・言い切らない）→ 入手への道の 1 行。機能の名前から始めない。1 本に機能 1 つ・変化 1 つ。
 - 「著者と話せる」「著者が答える」とは書かない。書けるのは「本の語り口で（AI が）答える」「本と会話する」まで。
 - 動画の台本の候補は、初めて orime を知る人にも分かる順にする: 困っていること → 「orime は、読んだ本のメモから答えてくれる読書アプリ」→ 使い方（ふつうの言葉）→「これからは、…」→「無料プランで、今日から試せます」。行動リスト・根拠・ロードマップ・区切りのようなアプリの中の言葉は使わない。
 - オーナーの名前・「1 人で作った」「個人開発」のような言い方・「orime（オリメ）」の読みがなは書かない（orime とだけ書く）。

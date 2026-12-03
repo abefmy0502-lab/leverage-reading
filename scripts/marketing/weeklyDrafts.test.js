@@ -70,6 +70,7 @@ describe('checkShape（投稿の形・2026-11-10）', () => {
 describe('場ごとの決まり（2026-11-23・sns-playbooks）', () => {
   const kit = (posts) => posts.map(([h, body]) => `### ${h}\n\`\`\`\n${body}\n\`\`\``).join('\n\n');
   it('見出しから場を決める', () => {
+    expect(channelOf('X（画像 `02-header.png`）')).toBe('x');
     expect(channelOf('X3 火 7:30｜入口 C')).toBe('x');
     expect(channelOf('スレッド 2/5｜相談')).toBe('x');
     expect(channelOf('T1 月｜入口 C')).toBe('threads');
@@ -105,6 +106,15 @@ describe('場ごとの決まり（2026-11-23・sns-playbooks）', () => {
   it('TikTok: 検索の言葉（orime）が無いと指す', () => {
     expect(checkShape(kit([['TikTok 1', '本棚を撮ったら、20 冊が入った。']])).map((h) => h.word)).toContain('検索の言葉');
     expect(checkShape(kit([['TikTok 1', '本棚を撮ったら、20 冊が入った。\nApp Store で「orime」と検索']]))).toEqual([]);
+  });
+  it('中身だけの投稿（見出しに「中身」）は、入手への道と検索の言葉を求めない（sns-spread-strategy §3）', () => {
+    expect(checkShape(kit([['X 中身 あるある', '本を買った日が、いちばん読む気がある。\n\n積読、何冊ありますか？']]))).toEqual([]);
+    expect(checkShape(kit([['TikTok 中身 あるある', '積読ができるまで。\n積読、何冊ありますか？']]))).toEqual([]);
+    expect(checkShape(kit([['X 1 月', '本を買った日が、いちばん読む気がある。\n\n積読、何冊ありますか？']])).map((h) => h.word)).toContain('入手への道');
+  });
+  it('「返信 1：」の行のあとの塊は返信として読む（リンクを通す・入手への道を求めない）', () => {
+    const md = '### X（画像）\n```\n本を買った日が、いちばん読む気がある。\n\n無料プラン（ずっと無料）で試せます。リンクは返信に。\n```\n返信 1：\n```\nhttps://example.com/a\n```\n';
+    expect(checkShape(md)).toEqual([]);
   });
   it('数えた本数を場ごとに返す', () => {
     const r = checkShape(kit([['X1 月', 'a。\nリンクは返信に。'], ['T1 月', 'b？'], ['リール 1（15 秒）', 'c']]));

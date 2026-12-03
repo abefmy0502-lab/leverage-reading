@@ -399,6 +399,109 @@ export const LINE_REELS = [
   },
 ];
 
+// 📣 広がる続きもの（2026-12-03 オーナー「広がる・拡散されるように徹底的に戦略を」・company/sns-spread-strategy-2026-12-03.md §5）
+//   orime の使い方は入れない（最後まで見られる・もう一度見られる・送られることだけを狙う）。名前は最後のロゴだけ。
+//   ① オリの積読あるある（日曜）② この言葉、どの本？（水曜）。頭と終わりの絵がつながる＝もう一度見る。
+export const SPREAD_REELS = [
+  {
+    name: 'ori-tsundoku',
+    style: 'line',
+    title: '積読ができるまで',
+    caption: [
+      '買った日がいちばん読む気がある。',
+      '',
+      '積読、何冊ありますか？',
+    ].join('\n'),
+    hashtags: ['#積読', '#読書あるある', '#ビジネス書', '#本好き'],
+    scenes: [
+      {
+        sec: 2.6,
+        items: [
+          { type: 'ori', pose: 'cheer', y: 300, w: 380, at: 0 },
+          { type: 'eyebrow', text: '買った日', y: 700, at: 0 },
+          { type: 'center', text: 'この本で、\n仕事が変わる。', y: 760, size: 88, at: 0 },
+        ],
+      },
+      {
+        sec: 4.8,
+        items: [
+          { type: 'text', text: '1 日目　帯を読む', x: 120, y: 420, size: 76, at: 0 },
+          { type: 'text', text: '3 日目　机の上', x: 120, y: 600, size: 76, at: 1.1 },
+          { type: 'box', text: '1 か月後　本の下に、本', x: 110, y: 790, size: 78, at: 2.2 },
+        ],
+      },
+      {
+        sec: 3.4,
+        items: [
+          { type: 'stamp', text: '積読、\n完成。', y: 560, size: 150, at: 0 },
+          { type: 'ori', pose: 'sleep', y: 1000, w: 340, at: 0.5 },
+        ],
+      },
+      {
+        sec: 3.4,
+        items: [
+          { type: 'ori', pose: 'think', y: 330, w: 340, at: 0 },
+          { type: 'center', text: '積読、\n何冊ありますか？', y: 760, size: 88, at: 0 },
+        ],
+      },
+      { sec: 3.4, items: [{ type: 'end' }] },
+    ],
+  },
+  {
+    name: 'quiz-book-1',
+    style: 'line',
+    title: 'この言葉、どの本？',
+    caption: [
+      'この言葉、どの本の言葉か分かりますか？（答えは動画の中で）',
+      '',
+      '何秒で当てられたか、コメントで教えてください。',
+      '本の著者・出版社とは関係ありません。',
+    ].join('\n'),
+    hashtags: ['#読書クイズ', '#ビジネス書', '#7つの習慣', '#読書'],
+    scenes: [
+      {
+        sec: 3.0,
+        items: [
+          { type: 'eyebrow', text: 'この言葉、どの本？', y: 420, at: 0 },
+          { type: 'stamp', text: '「終わりを思い描く\nことから始める」', y: 560, size: 92, at: 0 },
+        ],
+      },
+      {
+        sec: 3.2,
+        items: [
+          { type: 'eyebrow', text: '3 秒で思い出して', y: 380, at: 0 },
+          { type: 'count', from: 3, to: 1, dur: 2.6, y: 520, size: 300, at: 0 },
+          { type: 'ori', pose: 'think', y: 960, w: 340, at: 0.3 },
+        ],
+      },
+      {
+        sec: 4.0,
+        say: '答えは、ななつの習慣。だいにの習慣です。',
+        items: [
+          { type: 'ori', pose: 'idea', y: 280, w: 320, at: 0 },
+          { type: 'box', text: '答え', x: 100, y: 640, size: 72, at: 0 },
+          { type: 'center', text: '『7つの習慣』\n第 2 の習慣', y: 820, size: 84, at: 0.2 },
+        ],
+      },
+      {
+        sec: 4.4,
+        items: [
+          { type: 'eyebrow', text: '仕事で使うなら', y: 520, at: 0 },
+          { type: 'center', text: '1 年後の自分を決めてから、\n今日やることを決める。', y: 580, size: 66, at: 0 },
+          { type: 'note', text: '本の著者・出版社とは関係ありません。', y: 1000, size: 34, at: 0.3 },
+        ],
+      },
+      {
+        sec: 3.0,
+        items: [
+          { type: 'center', text: '何秒で\n当てられた？', y: 700, size: 92, at: 0 },
+        ],
+      },
+      { sec: 3.4, items: [{ type: 'end' }] },
+    ],
+  },
+];
+
 export const REELS = [
   {
     // 2026-12-01 オーナー「@plainwalk_app のお昼の動画いいな」の型: 習慣への問い → 小さな日付で日が進む → 1 本の線が増えて網になる
@@ -785,6 +888,7 @@ export const REELS = [
     ],
   },
   ...LINE_REELS,
+  ...SPREAD_REELS,
 ];
 
 export const END_LINE = '読んだ本と、会話できる。'; // 2026-11-22 訴求の軸（lp-axis）に合わせた
