@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { checkCopy, checkShape, checkNote, channelOf, recentReleaseLines, buildPrompt } from './weekly-drafts.mjs';
+import { checkCopy, checkShape, checkNote, channelOf, channelRules, isVideoNote, recentReleaseLines, buildPrompt } from './weekly-drafts.mjs';
 import { SCENARIOS } from './scenarios.mjs';
 
 describe('weekly-drafts', () => {
@@ -150,5 +150,15 @@ describe('週ぜんたいの癖（2026-11-23・採点の指摘）', () => {
       ['X6 月', '場面 6。\n\nApp Store で「orime」。'],
     ];
     expect(checkShape(kit(posts)).filter((h) => h.line === 0)).toEqual([]);
+  });
+});
+
+describe('夜の動画の投稿（2026-12-03 オーナー「返信は不要・今後もその方針で」）', () => {
+  it('「X 夜」「Threads 夜」の動画の投稿は、入手への 1 行を求めない', () => {
+    expect(isVideoNote('X 夜（動画 `line-recall`＋画像 `05-header.png`）')).toBe(true);
+    expect(isVideoNote('Threads 夜（中身・動画 `ori-tsundoku`）')).toBe(true);
+    expect(isVideoNote('X 朝（画像 `05-header.png`）')).toBe(false);
+    const body = '半年前の自分のメモに「読書は投資。」\n書いた僕が、どの本の一行か思い出せませんでした。\n\norime は、そんな一行を忘れかけた頃に見せてくれます。\n動画はその様子です。';
+    expect(channelRules('x', 'X 夜（動画 `line-recall`）', body).map((h) => h.word)).not.toContain('入手への道');
   });
 });

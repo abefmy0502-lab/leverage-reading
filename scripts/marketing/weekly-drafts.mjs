@@ -86,7 +86,9 @@ export function checkShape(text) {
     const isX = ch === 'x';
     const isThreads = ch === 'threads';
     const isPost = !!ch || /^(C\d|D\d|A\d)/.test(heading);
-    if (isX && !/返信|スレッド/.test(where)) { xPosts += 1; const ls = block.map((l) => l.trim()).filter(Boolean); const last = ls[ls.length - 1] || ''; if (ls.some((l) => /[？?]$/.test(l))) xAsk += 1; xClosings.set(last, (xClosings.get(last) || 0) + 1); }
+    // 夜の動画の投稿（2026-12-03 オーナー）は動画の説明の文＝問いで終えない・返信なし。問いの数には数えない
+    const videoNote = isVideoNote(heading);
+    if (isX && !videoNote && !/返信|スレッド/.test(where)) { xPosts += 1; const ls = block.map((l) => l.trim()).filter(Boolean); const last = ls[ls.length - 1] || ''; if (ls.some((l) => /[？?]$/.test(l))) xAsk += 1; xClosings.set(last, (xClosings.get(last) || 0) + 1); }
     if (ch) { channelCount[ch] = (channelCount[ch] || 0) + 1; for (const h of channelRules(ch, where, body)) out.push({ line: blockStart, ...h }); }
     if (!isPost && !/^#{2,3}\s/.test('## ' + heading)) return;
     const firstSentence = firstLine.split('。')[0] + (firstLine.includes('。') ? '。' : '');
@@ -95,7 +97,7 @@ export function checkShape(text) {
     for (const sl of SLOGANS) if (body.includes(sl)) sloganCount.set(sl, (sloganCount.get(sl) || 0) + 1);
     if (isPost) { const m = body.match(OWNER_NG); if (m) out.push({ line: blockStart, word: m[0], why: '名前・「1 人で作った」の類・「（オリメ）」は書かない（オーナーの決まり）' }); }
     if (isPost) for (const re of AI_TONE) { const m = body.match(re); if (m) { out.push({ line: blockStart, word: m[0], why: 'AI っぽい文の定型。具体（数字・固有名詞・起きたこと）に置き換える' }); break; } }
-    if (isThreads) { threads += 1; const last = block.filter((l) => l.trim()).pop() || ''; if (/[？?]\s*$/.test(last)) threadsAsk += 1; }
+    if (isThreads && !videoNote && !/返信/.test(where)) { threads += 1; const last = block.filter((l) => l.trim()).pop() || ''; if (/[？?]\s*$/.test(last)) threadsAsk += 1; }
   };
   lines.forEach((line, i) => {
     const h = line.match(/^#{2,4}\s+(.*)$/); if (h && !inBlock) { heading = h[1].trim(); lastText = ''; return; }
@@ -113,6 +115,11 @@ export function checkShape(text) {
 
 // 場ごとの決まり（2026-11-23・company/sns-playbooks-2026-11.md §1〜§5）。見出しから場を決める。
 //   x: 「X1 月」「X 承認前 1」「スレッド 1/5」「P02」／threads: 「T1」「Threads」／instagram: 「リール」「カルーセル」「IG」「Instagram」／tiktok: 「TikTok」「TT」
+/** 夜の動画の投稿（「### X 夜（…動画 `…`）」「### Threads 夜（…）」）。2026-12-03 オーナー「動画の説明の文章に・サービスの説明に・人間味を感じる文章に」「返信は不要」「今後もその方針で」 */
+export function isVideoNote(heading) {
+  return /^(X|Threads) 夜/.test(String(heading || '')) && /動画/.test(String(heading || ''));
+}
+
 export function channelOf(heading) {
   const h = String(heading || '');
   if (/^(T\d|Threads)/.test(h)) return 'threads';
@@ -133,6 +140,7 @@ export function channelRules(ch, heading, body) {
   const preLaunch = /承認前/.test(heading);
   // 中身だけの投稿（2026-12-03・sns-spread-strategy §3 の箱 A〜D＝あるある・保存版・クイズ・物語）は、入手への 1 行と検索の言葉を付けない（付けると宣伝に戻る）。見出しに「中身」と書く
   const contentOnly = /中身/.test(heading);
+  const videoNote = isVideoNote(heading);
   const ph = body.match(/◯◯|〇〇|【[^】]*】/);
   if (ph) out.push({ word: ph[0], why: '伏せ字が残っている。実物（書名・一行・実数）に替えるまで予約しない' });
   if (emojis(body) > 1) out.push({ word: `絵文字 ${emojis(body)}`, why: '絵文字は 1 本に 1 つまで' });
@@ -143,7 +151,7 @@ export function channelRules(ch, heading, body) {
     const tags = hashtags(body);
     if (tags > 1) out.push({ word: `ハッシュタグ ${tags}`, why: 'X のハッシュタグは 0〜1（月末の「#◯月読了本」だけ）' });
     if (!isReply && xWeight(first) > 50) out.push({ word: first.slice(0, 14), why: '1 行目が長い（25 字まで）。最初の 1 行で止めてもらう' });
-    if (!isReply && !preLaunch && !contentOnly && !/スレッド [1-4]\//.test(heading) && !/返信に|リンクは返信|App Store|プロフィール/.test(body)) out.push({ word: '入手への道', why: '入手への 1 行が無い（「無料プラン（ずっと無料）で試せます。リンクは返信に。」など・承認前の投稿は除く）' });
+    if (!isReply && !preLaunch && !contentOnly && !videoNote && !/スレッド [1-4]\//.test(heading) && !/返信に|リンクは返信|App Store|プロフィール/.test(body)) out.push({ word: '入手への道', why: '入手への 1 行が無い（「無料プラン（ずっと無料）で試せます。リンクは返信に。」など・承認前の投稿は除く）' });
   }
   if (ch === 'threads') {
     const n = [...body].length;
