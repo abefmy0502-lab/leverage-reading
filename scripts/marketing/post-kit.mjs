@@ -29,7 +29,7 @@ kit.days.forEach((d) => { d.iso = isoOf(monday, d.date); });
 
 const OUT = 'public/note-kit/post';
 mkdirSync(join(OUT, 'img'), { recursive: true });
-const SEARCH = ['company/note/manual/images', 'company/note/stories', 'company/note/announce', join(KIT_DIR, 'img', monday)];
+const SEARCH = ['company/note/manual/images', 'company/note/stories', 'company/note/announce', 'scripts/marketing/explainer/scenes', join(KIT_DIR, 'img', monday)];
 const missing = [];
 for (const d of kit.days) for (const p of Object.values(d.posts)) {
   if (!p.image) continue;
