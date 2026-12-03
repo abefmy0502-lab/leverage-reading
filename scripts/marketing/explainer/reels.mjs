@@ -198,7 +198,7 @@ export const LINE_REELS = [
         say: '答えは、レバレッジ・リーディング。書いた僕も、忘れていました。',
         items: [
           { type: 'box', text: '答え', x: 100, y: 330, size: 72, at: 0 },
-          { type: 'shot', name: 'recall-reveal', x: 64, y: 480, w: 896, at: 0.1, caption: COVER_NOTE },
+          { type: 'clip', name: 'recall-flip', frame: 'card', x: 64, y: 470, w: 896, at: 0.1, caption: COVER_NOTE }, // 2026-12-03 めくる動き
           { type: 'center', text: '書いた僕も、\n忘れていました。', y: 1190, size: 62, at: 0.6 },
         ],
       },
@@ -295,8 +295,9 @@ export const LINE_REELS = [
       {
         sec: 5.4,
         items: [
-          { type: 'center', text: 'あなたの言葉から、\n次の 1 冊。', y: 320, size: 66, at: 0 },
-          { type: 'shot', name: 'advisor-rec', x: 100, y: 540, w: 860, at: 0.2, caption: COVER_NOTE },
+          { type: 'center', text: 'あなたの言葉から、\n次の 1 冊。', y: 262, size: 56, at: 0 },
+          { type: 'clip', name: 'advisor-rec', y: 420, w: 410, at: 0.1, rate: 1.25 }, // 2026-12-03 「合っている」→ 確かめる間 → 本のカード
+          { type: 'note', text: COVER_NOTE, y: 1396, size: 24, at: 0.3 },
         ],
       },
       {
@@ -362,8 +363,9 @@ export const LINE_REELS = [
       {
         sec: 5.6,
         items: [
-          { type: 'center', text: '道のりと、\nそのために読む本が並ぶ。', y: 380, size: 66, at: 0 },
-          { type: 'shot', name: 'goal-road', x: 64, y: 620, w: 896, at: 0.2, caption: COVER_NOTE },
+          { type: 'center', text: '道のりと、\nそのために読む本が並ぶ。', y: 262, size: 56, at: 0 },
+          { type: 'clip', name: 'goal-road', y: 420, w: 410, at: 0.1 }, // 2026-12-03 道のりをゆっくり下へ
+          { type: 'note', text: COVER_NOTE, y: 1396, size: 24, at: 0.3 },
         ],
       },
       {
@@ -426,7 +428,7 @@ export const LINE_REELS = [
         sec: 4.6,
         items: [
           { type: 'center', text: '画面には、本と残り時間だけ。', y: 270, size: 56, at: 0 },
-          { type: 'phone', name: 'focus-screen', y: 380, w: 450, at: 0 },
+          { type: 'clip', name: 'focus-start', y: 380, w: 450, at: 0 }, // 2026-12-03 15 分 →「はじめる」→ 本と残り時間だけ
           { type: 'note', text: COVER_NOTE, y: 1400, at: 0.2 },
         ],
       },
@@ -434,7 +436,7 @@ export const LINE_REELS = [
         sec: 4.4,
         items: [
           { type: 'center', text: '終わったら、その場で一行メモ。', y: 270, size: 56, at: 0 },
-          { type: 'phone', name: 'focus-done-screen', y: 380, w: 450, at: 0 },
+          { type: 'clip', name: 'focus-done', y: 380, w: 450, at: 0 }, // 2026-12-03 「おわる」を長押し → 今日読んだ時間
           { type: 'note', text: COVER_NOTE, y: 1400, at: 0.2 },
         ],
       },

@@ -206,10 +206,8 @@ const CLIPS = {
   },
   // 読み終える: 「おわる」を長押し → 今日読んだ時間と「メモを書く」
   'focus-done': async (page, mark, tap) => {
-    await page.goto(`${BASE}/?seen=all&focus=start`);
-    const start = page.locator('button:has-text("はじめる")').last();
-    await start.waitFor({ timeout: 20000 });
-    await start.click();
+    // 32 分読んでいる途中から（お試しモードの &focus=count）。30 秒より短い回は記録しないので、短い回では「読み終えた」画面が出ない
+    await page.goto(`${BASE}/?seen=all&focus=count`);
     const end = page.locator('button[aria-label^="おわる"]').last();
     await end.waitFor({ timeout: 20000 });
     await page.waitForTimeout(1500);

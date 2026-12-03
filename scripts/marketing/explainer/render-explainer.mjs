@@ -179,8 +179,14 @@ function itemHtml(it, i) {
       const start = at + (it.delay || 0);
       // 押した所に、指で触れたような丸い波紋（押した時刻・位置は capture-clips.mjs が残した taps）
       const ripples = taps.map((p) => `<span class="tap" data-at="${(start + p.t / rate).toFixed(3)}" data-anim="tap" style="left:${(p.x * 100).toFixed(1)}%;top:${(p.y * 100).toFixed(1)}%"></span>`).join('');
+      const img = `<img data-at="${start}" data-anim="clip" data-n="${n}" data-rate="${rate}" data-base="${pathToFileURL(dir).href}/" src="${pathToFileURL(first).href}" alt="">`;
+      // frame: 'card'＝切り抜いた所を角丸のカードで大きく（shot と同じ見た目・下に注記）／既定は iPhone の枠
+      if (it.frame === 'card') {
+        return `<figure class="shot" data-at="${at}" data-anim="rise" style="left:${it.x ?? 64}px;top:${it.y}px;width:${it.w}px">
+          <div class="clipwrap">${img}${ripples}</div><figcaption>${esc(it.caption || SAMPLE_NOTE)}</figcaption></figure>`;
+      }
       return `<div class="phone" data-at="${at}" data-anim="fade" style="top:${it.y}px;width:${it.w}px;left:${(1080 - it.w) / 2}px">
-        <img data-at="${start}" data-anim="clip" data-n="${n}" data-rate="${rate}" data-base="${pathToFileURL(dir).href}/" src="${pathToFileURL(first).href}" alt="">${ripples}<span class="phone-pill"></span></div>`;
+        ${img}${ripples}<span class="phone-pill"></span></div>`;
     }
     case 'phone': {
       const file = resolve('scripts/marketing/explainer/shots', `${it.name}.png`);
@@ -518,6 +524,7 @@ function stageHtml(reel, dark) {
   .net { position: absolute; left: 0; width: 1080px; height: 1000px; overflow: visible; }
   .phone { position: absolute; border-radius: 64px; border: 14px solid #141414; background: #141414; overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,0.18); }
   .phone img { display: block; width: 100%; border-radius: 50px; }
+  .clipwrap { position: relative; }
   .tap { position: absolute; width: 96px; height: 96px; border-radius: 50%; opacity: 0; pointer-events: none;
          background: rgba(138, 75, 42, 0.18); border: 4px solid rgba(138, 75, 42, 0.55); box-sizing: border-box; }
   .phone-pill { position: absolute; top: 18px; left: 50%; width: 30%; height: 34px; margin-left: -15%; border-radius: 20px; background: #141414; }
