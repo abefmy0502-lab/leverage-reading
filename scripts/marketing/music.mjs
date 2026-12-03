@@ -7,7 +7,7 @@
 //        （オーナーが使ってよい曲を置く: Artlist・Epidemic Sound など SNS で使える契約の曲、DOVA-SYNDROME などの利用条件を守った曲）
 //     3. ElevenLabs の音楽（鍵があるとき・キーチェーン「orime-elevenlabs」）で気分ごとに 1 曲作り、作り置きする
 //        （marketing-out/music/gen/<気分>.mp3・有料のプランなら商用で使える＝ElevenLabs の利用規約を確かめてから）
-//     どれも無ければ何もしない（今までどおり声と効果音だけ）。
+//     4. どれも無ければ、orime のための曲をその場で作曲して使う（bgm-synth.mjs・外の素材なし・権利の心配なし・2026-12-03 オーナー「bgm も入れて欲しい」）
 //   作るもの: 動画のフォルダに bgm.wav（動画の長さ・頭 0.8 秒で上がり・最後 1.6 秒で下がる・終わりのカードで少し大きく）。
 //   声を重ねる（voice.mjs）ときに bgm.wav があれば、声の下に敷き、声が出ている間は自動で下げる（ダッキング）。
 //
@@ -17,6 +17,7 @@ import { join, basename, extname } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { findFfmpeg } from './finish-video.mjs';
+import { builtinPath, writeBuiltin } from './bgm-synth.mjs';
 
 export const MUSIC_DIR = process.env.MKT_MUSIC_DIR || join('marketing-out', 'music');
 const AUDIO_EXT = new Set(['.mp3', '.wav', '.m4a', '.aac']);
@@ -63,6 +64,8 @@ export function bgmFilter({ duration, endAt = null, fadeIn = 0.8, fadeOut = 1.6 
   const d = Number(duration);
   const parts = [
     'aresample=48000', 'aformat=channel_layouts=stereo',
+    // 声の居場所を空ける: いちばん低い所を切り、声の芯（2〜4 kHz）を少し下げる（声の下でも濁らない）
+    'highpass=f=45', 'equalizer=f=300:t=q:w=1:g=-1.5', 'equalizer=f=2800:t=q:w=1.2:g=-4',
     // 声の下に敷く大きさ（−26 LUFS ほど）。最後の仕上げ（−14 LUFS）で全体が上がる
     'loudnorm=I=-26:TP=-4:LRA=11',
     `atrim=0:${d.toFixed(3)}`, 'asetpts=PTS-STARTPTS',
@@ -117,8 +120,9 @@ export async function buildBgm(dir, ffmpeg, root = MUSIC_DIR) {
   const timing = readTiming(dir);
   if (!timing?.duration) return null;
   const name = basename(dir);
-  const track = findTrack(name, root) || await generateMood(moodOf(name), root);
-  if (!track) return null;
+  const mood = moodOf(name);
+  let track = findTrack(name, root) || await generateMood(mood, root);
+  if (!track) track = existsSync(builtinPath(root, mood)) ? builtinPath(root, mood) : writeBuiltin(root, mood);
   const out = join(dir, 'bgm.wav');
   // 曲が動画より短ければ繰り返す（-stream_loop）
   const r = spawnSync(ffmpeg, ['-hide_banner', '-loglevel', 'error', '-y', '-stream_loop', '-1', '-i', track,
@@ -140,5 +144,5 @@ if (process.argv[1] && process.argv[1].endsWith('music.mjs')) {
       if (r) { made += 1; console.log(`  ✓ ${r.out}（${basename(r.track)}）`); }
     } catch (e) { console.log(`  ✗ ${d}: ${e.message}`); }
   }
-  if (!made) console.log(`（音楽: 曲が無いので飛ばしました。${MUSIC_DIR}/<warm|playful|cinematic>/ に曲を置くか、ElevenLabs の鍵をキーチェーン「orime-elevenlabs」に）`);
+  if (!made) console.log('（音楽: sfx.json のある動画がありませんでした）');
 }

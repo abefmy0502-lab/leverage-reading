@@ -245,7 +245,7 @@ npm run mkt:record -- --file my-scenarios.json  # JSON の台本を足す
 
 **音**
 - **効果音を会話にも**（`sfxCues.js`）：自分の吹き出し＝やわらかいボタンの音・本の吹き出し＝指先で触れた音・判子の字が収まった瞬間・数が数え上がりはじめに 1 つずつ。
-- **音楽（BGM）**（`npm run mkt:music`・`mkt:videos` が自動で）：曲は ① `marketing-out/music/<動画の名前>.mp3` ② `marketing-out/music/<warm|playful|cinematic>/` に置いた曲（動画の名前で決まった 1 曲）③ ElevenLabs の鍵があれば気分ごとに 1 曲作って作り置き。どれも無ければ音楽なし。頭 0.8 秒で上がり、最後 1.6 秒で下がり、終わりのカードで少し大きくなる。**声が出ている間は自動で下がる**（ダッキング＝声を鍵にした sidechaincompress）。仕上げは今までどおり −14 LUFS。
+- **音楽（BGM）**（`npm run mkt:music`・`mkt:videos` が自動で）：曲は ① `marketing-out/music/<動画の名前>.mp3` ② `marketing-out/music/<warm|playful|cinematic>/` に置いた曲（動画の名前で決まった 1 曲）③ ElevenLabs の鍵があれば気分ごとに 1 曲作って作り置き ④ どれも無ければ **orime のための曲をその場で作曲**（`bgm-synth.mjs`・外の素材なし・権利の心配なし・warm＝84 BPM のエレピとブラシ／playful＝100 BPM のはじく弦とマリンバと手拍子／cinematic＝72 BPM の弦とピアノと後半の低い鼓動・`npm run mkt:bgm` で `marketing-out/music/builtin/` に書き出して聞ける）。2026-12-03 オーナー「bgm も入れて欲しい」から、**どの動画にも音楽が入る**。音楽は声の居場所を空けるように、いちばん低い所を切り、声の芯（2〜4 kHz）を少し下げてから敷く。頭 0.8 秒で上がり、最後 1.6 秒で下がり、終わりのカードで少し大きくなる。**声が出ている間は自動で下がる**（ダッキング＝声を鍵にした sidechaincompress）。仕上げは今までどおり −14 LUFS。
   - 気分：あるある・クイズ・AI 選書＝playful（軽い）・もしも・目標＝cinematic（映画のように）・ほか＝warm（温かいピアノ）（`music.mjs` の `MOODS`）。
   - 置いてよい曲：SNS で使える契約の曲（Artlist・Epidemic Sound など・有料）か、利用条件を守った曲（DOVA-SYNDROME など・条件は曲ごとに**確かめてから**）。リポジトリには入れない（`marketing-out/` は git 管理外）。
   - 動画に音楽を入れたら、Instagram のアプリの中で曲を重ねない（二重になる）。アプリの中の流行りの曲を使いたい回は、音楽なし（`marketing-out/music/` を空に）で作って、アプリで足す。

@@ -76,3 +76,27 @@ describe('会話の効果音', () => {
     expect(roles).toEqual(['whoosh.long', 'land.light', 'click', 'land.light', 'land.light']);
   });
 });
+
+import { synthSong, SONGS, wavBuffer, rng } from './bgm-synth.mjs';
+describe('orime の BGM（その場で作曲）', () => {
+  it('同じ気分なら同じ音・小節の頭で戻る長さ・壊れた値なし・大きすぎない', () => {
+    const a = synthSong('playful');
+    const b = synthSong('playful');
+    const song = SONGS.playful;
+    expect(a.seconds).toBeCloseTo(song.bars * 4 * 60 / song.bpm, 5);
+    expect(a.L.length).toBe(Math.round(a.seconds * 44100));
+    let peak = 0;
+    for (let i = 0; i < a.L.length; i += 97) { expect(Number.isFinite(a.L[i])).toBe(true); peak = Math.max(peak, Math.abs(a.L[i]), Math.abs(a.R[i])); }
+    expect(peak).toBeLessThanOrEqual(1);
+    expect(peak).toBeGreaterThan(0.3);
+    expect(a.L[12345]).toBe(b.L[12345]);
+  }, 20000);
+  it('wav の頭（44.1 kHz・16 bit・ステレオ）', () => {
+    const buf = wavBuffer(new Float32Array(10), new Float32Array(10));
+    expect(buf.toString('ascii', 0, 4)).toBe('RIFF');
+    expect(buf.readUInt32LE(24)).toBe(44100);
+    expect(buf.readUInt16LE(22)).toBe(2);
+    expect(buf.length).toBe(44 + 40);
+  });
+  it('乱数は種で決まる', () => { const r1 = rng(5); const r2 = rng(5); expect(r1()).toBe(r2()); });
+});
