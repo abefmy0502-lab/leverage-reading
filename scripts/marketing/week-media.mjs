@@ -35,4 +35,4 @@ for (const d of days) {
   ok++;
 }
 console.log(`✓ ${out} に ${ok} 本${existsSync(ICLOUD) ? '（iCloud Drive）' : '（iCloud Drive が無いので marketing-out の中）'}`);
-if (miss.length) { console.log(`⚠ 動画が見つかりません: ${miss.join('・')}（npm run mkt:videos -- <名前>）`); process.exitCode = 1; }
+if (miss.length) console.log(`⚠ まだ作っていない動画: ${miss.join('・')}（npm run mkt:videos -- <名前>）`);

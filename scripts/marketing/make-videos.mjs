@@ -63,6 +63,13 @@ tryRun(['scripts/marketing/sfx.mjs', out], '効果音'); // 説明の動画（�
 // 音楽（marketing-out/music/ に置いた曲か、ElevenLabs の音楽・どちらも無ければ何もしない）
 tryRun(['scripts/marketing/music.mjs', out], '音楽');
 if (withVoice) run(['scripts/marketing/voice.mjs', out, ...engineArgs]);
+// 2026-12-03 オーナー「iCloud の orime SNS が最新になっていない」: 作ったあと、今週と来週の投稿キットの動画を iCloud Drive の「orime SNS」へ写す（week-media.mjs）
+{
+  const { readdirSync: rd } = await import('node:fs');
+  const weekAgo = new Date(Date.now() + 9 * 3600e3 - 7 * 86400e3).toISOString().slice(0, 10);
+  const kits = rd('company/weekly').filter((f) => /^\d{4}-\d{2}-\d{2}(-[a-z]+)?\.md$/.test(f) && f.slice(0, 10) >= weekAgo).sort();
+  for (const k of kits) tryRun(['scripts/marketing/week-media.mjs', join('company/weekly', k)], `iCloud へ（${k}）`);
+}
 if (failedSteps.length) {
   console.error(`\n✗ 一部が作れませんでした（${failedSteps.join('・')}）。上の「✗ 名前」の動画だけ作り直す: caffeinate -i npm run mkt:videos -- <名前> <名前>`);
   process.exit(1);
