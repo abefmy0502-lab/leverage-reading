@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { rowsToPosts, diagnosePost, summarizePlatform, judgeExperiments, readExperiments, reviewMarkdown } from './snsReview.js';
+import { rowsToPosts, diagnosePost, summarizePlatform, judgeExperiments, readExperiments, reviewMarkdown, keepWrittenTail, REVIEW_MARK } from './snsReview.js';
 
 const IG_COLS = ['date', 'text', 'url', 'views', 'reach', 'likes', 'comments', 'saves', 'shares', 'avgWatch', 'duration', 'retention', 'skipRate'];
 
@@ -32,7 +32,12 @@ describe('SNS の振り返りと軌道修正', () => {
     expect(readExperiments('なし')).toEqual([]);
     const md = reviewMarkdown({ today: '2026-12-03', from: '2026-11-27', to: '2026-12-03', summaries: [{ platform: 'instagram', posts: 1, reach: 86, medianReach: 86, medianAvgWatch: 3, medianSkip: 77, keepPer1000: 0, talkPerPost: 0, followersGained: null, weakest: 'hook' }], judged: [] });
     expect(md).toContain('| Instagram（リール） | 1 | 86・86 | 3 | 77% | 0 | 0 | — | **見られる** |');
-    expect(md).toContain('## 6. 来週の打ち手と実験');
+    expect(md).toContain('## 8. 来週の打ち手と実験');
+  });
+  it('作り直しても、Claude が書いた打ち手は消えない', () => {
+    const old = `# 前\n${REVIEW_MARK}\n\n### 課題 1\n打ち手`;
+    expect(keepWrittenTail(`# 新\n${REVIEW_MARK}\n`, old)).toContain('### 課題 1\n打ち手');
+    expect(keepWrittenTail(`# 新\n${REVIEW_MARK}\n`, '')).toBe(`# 新\n${REVIEW_MARK}\n`);
   });
   it('はじめの振り返り（2026-12-03）に、来週の実験が機械で読める形で入っている', () => {
     const ex = readExperiments(readFileSync('company/weekly/review-sns-2026-12-03.md', 'utf8'));

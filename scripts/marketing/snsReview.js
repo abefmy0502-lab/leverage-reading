@@ -105,6 +105,17 @@ export function readExperiments(md) {
   try { const j = JSON.parse(m[1]); return Array.isArray(j) ? j : []; } catch { return []; }
 }
 
+/** ここから下は Claude が書く（作り直しても消さない） */
+export const REVIEW_MARK = '<!-- ここから下は /sns-review の手順で埋める（作り直しても消さない） -->';
+
+/** 作り直すとき、前の版の REVIEW_MARK より下（Claude が書いた打ち手）を引き継ぐ */
+export function keepWrittenTail(newMd, oldMd) {
+  const i = String(oldMd || '').indexOf(REVIEW_MARK);
+  if (i < 0) return newMd;
+  const tail = oldMd.slice(i + REVIEW_MARK.length).replace(/^\n+/, '');
+  return tail.trim() ? newMd.replace(REVIEW_MARK, `${REVIEW_MARK}\n\n${tail.trimEnd()}`) + '\n' : newMd;
+}
+
 const PLATFORM_NAMES = { instagram: 'Instagram（リール）', threads: 'Threads', tiktok: 'TikTok', x: 'X', note: 'note' };
 const fmt = (v, unit = '') => (v == null ? '—' : `${v}${unit}`);
 const stageName = (id) => STAGES.find((s) => s.id === id)?.name || '—';
@@ -132,6 +143,6 @@ export function reviewMarkdown({ today, from, to, summaries, judged, manual = {}
   else { L.push('| 実験 | 場 | 見る数字 | 前 | 目標 | 今週 | 判定 |', '|---|---|---|---|---|---|---|'); for (const j of judged) L.push(`| ${j.change} | ${PLATFORM_NAMES[j.platform] || j.platform} | ${j.metric} | ${fmt(j.before)} | ${fmt(j.target)} | ${fmt(j.now)} | ${j.verdict} |`); L.push(''); }
   L.push('## 5. 課題（いちばん前の弱い段）', '');
   for (const s of summaries) if (s.weakest) L.push(`- **${PLATFORM_NAMES[s.platform] || s.platform}: ${stageName(s.weakest)}**（${STAGES.find((x) => x.id === s.weakest).ask}）`);
-  L.push('', '## 6. 来週の打ち手と実験（Claude が書く）', '', '<!-- ここから下は /sns-review の手順 4〜5 で埋める -->', '');
+  L.push('', '## 8. 来週の打ち手と実験（Claude が書く）', '', REVIEW_MARK, '');
   return L.join('\n');
 }

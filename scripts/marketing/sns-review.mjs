@@ -10,7 +10,11 @@
 //   打ち手の節は、このあと Claude が書く（学んだノウハウ company/research/sns-knowhow/ と合わせて）。
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
-import { rowsToPosts, summarizePlatform, judgeExperiments, readExperiments, reviewMarkdown } from './snsReview.js';
+import { rowsToPosts, summarizePlatform, judgeExperiments, readExperiments, reviewMarkdown, keepWrittenTail } from './snsReview.js';
+import { scorePosts, learnMarkdown } from './snsLearn.js';
+
+// 来週の本数（2026-12-03 オーナー「中くらい」: Instagram リール 1・TikTok 2・Threads 2・X 3 を 7 日）
+export const SLOTS_PER_WEEK = { instagram: 7, tiktok: 14, threads: 14 };
 
 const file = process.argv[2];
 if (!file || !existsSync(file)) { console.error('使い方: node scripts/marketing/sns-review.mjs company/weekly/sns-data/<日付>.json'); process.exit(1); }
@@ -29,7 +33,13 @@ for (const platform of ['instagram', 'threads', 'tiktok']) {
 const prev = readdirSync('company/weekly').filter((f) => /^review-sns-\d{4}-\d{2}-\d{2}\.md$/.test(f) && f < `review-sns-${today}.md`).sort().pop();
 const judged = prev ? judgeExperiments(readExperiments(readFileSync(join('company/weekly', prev), 'utf8')), summaries) : [];
 const out = join('company/weekly', `review-sns-${today}.md`);
-writeFileSync(out, reviewMarkdown({ today, from: data.from, to: data.to, summaries, judged, manual: data.manual || {} }));
+// 型ごとの学び（投稿の台帳 posts.json があれば・直近 8 週）
+const DB = 'company/weekly/sns-data/posts.json';
+const since = new Date(Date.parse(data.to) - 56 * 86400000).toISOString().slice(0, 10);
+const ledger = existsSync(DB) ? Object.values(JSON.parse(readFileSync(DB, 'utf8')).posts || {}).filter((p) => p.date >= since) : [];
+const learn = learnMarkdown({ scored: scorePosts(ledger), slotsPerPlatform: SLOTS_PER_WEEK });
+const fresh = reviewMarkdown({ today, from: data.from, to: data.to, summaries, judged, manual: data.manual || {} }).replace('## 8. 来週の打ち手と実験（Claude が書く）', `${learn}\n## 8. 来週の打ち手と実験（Claude が書く）`);
+writeFileSync(out, keepWrittenTail(fresh, existsSync(out) ? readFileSync(out, 'utf8') : ''));
 writeFileSync(join('company/weekly/sns-data', `${today}.summary.json`), JSON.stringify({ today, summaries, judged }, null, 2));
 console.log(`✓ ${out}（場 ${summaries.length}・前の実験 ${judged.length}）`);
 for (const s of summaries) console.log(`  ${s.platform}: いちばん弱い段＝${s.weakest || 'なし'}・届いた人 ${s.reach}・平均の視聴 ${s.medianAvgWatch ?? '—'} 秒`);

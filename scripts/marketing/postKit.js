@@ -4,6 +4,8 @@
 //   → それぞれ最初の ``` の中が本文・「返信 1：」の後ろ（同じ行の `…` か、次の ``` の中）が返信）。
 //   「### ストーリー（画像 `…`）」があればそれを、無ければ X の画像が note の見出し画像（NN-header.png）のとき NN-story.png を使う。
 
+import { parseTags } from './snsLearn.js';
+
 // ストーリーのリンクのスタンプの文字（英字を入れない＝Instagram は英字を大文字にする・company/note/stories/README.md）
 export const STORY_STICKER = {
   '00': '説明書を読む', '01': '相談の使い方を読む', '02': 'メモの書き方を読む', '03': '本の入れ方を読む',
@@ -13,7 +15,8 @@ export const STORY_STICKER = {
 
 // Threads も同じく「Threads 朝」＝画像と問い・「Threads」か「Threads 夜」＝動画と問い（2026-12-03 オーナー「Threads も朝と夜に分けて」）
 // X は 1 日 2 本まで（2026-12-03 オーナー「画像の投稿と動画の投稿二つやるのはアリ」）: 「X 朝」＝note の告知（見出し画像）・「X」か「X 夜」＝その日の動画と問い
-const PLATFORM = { X: 'x', 'X 夜': 'x', 'X 朝': 'xam', Threads: 'threads', 'Threads 夜': 'threads', 'Threads 朝': 'thram', Instagram: 'instagram', TikTok: 'tiktok', ストーリー: 'story' };
+// 2026-12-03 オーナー「投稿の量は中くらい」: X は 1 日 3 本（朝・昼・夜）・TikTok は 2 本（出だし違い）
+const PLATFORM = { X: 'x', 'X 夜': 'x', 'X 朝': 'xam', 'X 昼': 'xnoon', Threads: 'threads', 'Threads 夜': 'threads', 'Threads 朝': 'thram', Instagram: 'instagram', TikTok: 'tiktok', 'TikTok 2': 'tiktok2', ストーリー: 'story' };
 
 const firstCode = (lines, from) => {
   let i = from;
@@ -41,11 +44,13 @@ export function parseKit(md) {
     if (d) { day = { date: d[1], dow: d[2], theme: d[3].trim(), notes: [], posts: {} }; days.push(day); continue; }
     if (/^##\s/.test(l)) { day = null; continue; }
     if (!day) continue;
-    const h = l.match(/^###\s+(X 朝|X 夜|X|Threads 朝|Threads 夜|Threads|Instagram|TikTok|ストーリー)（(.*)）\s*$/);
+    const h = l.match(/^###\s+(X 朝|X 昼|X 夜|X|Threads 朝|Threads 夜|Threads|Instagram|TikTok 2|TikTok|ストーリー)（(.*)）\s*$/);
     if (h) {
       const kind = PLATFORM[h[1]];
       const { text, end } = firstCode(lines, i + 1);
       const post = { text };
+      // 印（2026-12-03・型ごとの学び＝snsLearn.js）: 見出しのすぐ下か、本文の下の「印：出だし=…・テーマ=…」
+      for (let k = i + 1; k < end; k++) if (/^印[:：]/.test(lines[k])) post.tags = parseTags(lines[k]);
       const inner = h[2];
       const file = (inner.match(/`([^`]+\.(?:png|jpg|jpeg|webp))`/) || [])[1];
       if (file) post.image = file;
@@ -58,6 +63,7 @@ export function parseKit(md) {
       for (; j < lines.length && !/^#{2,3}\s/.test(lines[j]) && !/^---\s*$/.test(lines[j]); j++) {
         const note = lines[j].match(/^>\s?(.+)$/);
         if (note) { day.notes.push(note[1].replace(/`/g, '').trim()); continue; }
+        if (/^印[:：]/.test(lines[j])) { post.tags = parseTags(lines[j]); continue; }
         const r = lines[j].match(/^(返信\s*1|リンク|スタンプ)[:：]\s*(.*)$/);
         if (!r) continue;
         let val = tick(r[2]) || r[2].trim();
