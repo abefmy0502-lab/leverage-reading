@@ -332,11 +332,10 @@ export const LINE_REELS = [
         sec: 3.4,
         say: '積読、気づけばこの数。どれから読む？',
         items: [
-          { type: 'photo', name: 'book-stack', mode: 'back', at: 0 },
           { type: 'eyebrow', text: '僕の積読', y: 360, at: 0 },
           { type: 'count', from: 3, to: 47, dur: 1.6, suffix: ' 冊', y: 460, size: 260, at: 0 },
           { type: 'center', text: 'どれから読む？', y: 860, size: 84, at: 0.8 },
-          { type: 'ori', pose: 'think', y: 1000, w: 320, at: 1.0 },
+          { type: 'photo', name: 'book-stack', mode: 'bottom', y: 940, at: 0, fallback: { type: 'ori', pose: 'think', y: 1000, w: 320, at: 1.0 } },
         ],
       },
       {
@@ -556,7 +555,7 @@ export const SPREAD_REELS = [
         sec: 2.6,
         say: 'でも、1 年後。じゅうはっさつの中身、言えますか？',
         items: [
-          { type: 'photo', name: 'shelf-dust', mode: 'back', at: 0 },
+          { type: 'photo', name: 'shelf-dust', mode: 'bottom', y: 820, at: 0 },
           { type: 'eyebrow', text: 'でも、1 年後', y: 480, at: 0 },
           { type: 'center', text: '18 冊の中身、\n言えますか？', y: 540, size: 96, at: 0 },
         ],
