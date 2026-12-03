@@ -58,6 +58,6 @@ describe('X は朝（画像）と夜（動画）の 2 本', () => {
     expect(d.posts.thram.image).toBe('05-header.png');
     expect(d.posts.thram.reply).toContain('n7b180198a948');
     expect(d.posts.threads.video).toBe('line-recall');
-    expect(d.posts.threads.image).toBeUndefined();
+    expect(d.posts.threads.image).toBe('05-header.png'); // 1 枚目は動画・2 枚目に画像
   });
 });

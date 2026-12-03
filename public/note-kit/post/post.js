@@ -72,7 +72,10 @@
     const postStep = ([id, name, url, when]) => {
       const p = P[id]; if (!p) return;
       out.append(step(day, id, `${num()}. ${name}`, when, [
-        p.video ? el('p', { class: 'label', text: `動画：${p.video}（Instagram と同じファイルを添える・まだ無ければ下の画像）` }) : null,
+        // 動画の投稿は 1 枚目に動画・2 枚目に画像（2026-12-03 オーナー「X と Threads の動画は 1 枚目に動画を入れたい」）
+        p.video ? el('p', { class: 'label', text: p.image
+          ? `添えるもの：1 枚目＝動画 ${p.video}（iCloud の「orime SNS」・Instagram と同じ）／2 枚目＝下の画像`
+          : `動画：${p.video}（Instagram と同じファイルを添える）` }) : null,
         p.image ? el('img', { class: 'img', src: `img/${p.image}`, alt: '', loading: 'lazy' }) : null,
         el('div', { class: 'row' }, [
           p.image ? btn('画像を保存', () => saveImage(`img/${p.image}`, p.image)) : null,
