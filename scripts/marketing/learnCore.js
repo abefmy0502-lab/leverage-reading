@@ -184,3 +184,63 @@ export function launchdPlist({ label = 'com.orime.learn-all', repo, weekday = 5,
 </dict></plist>
 `;
 }
+
+/**
+ * 外から集めた文のまとめから、指示のように読める行・コードを外す（2026-12-03 監査: まとめ → キット作り → Mac での実行・自動の投稿へ紛れ込ませない）。
+ * まとめは「伸ばし方のノウハウ」だけなので、コード・道具の名前・AI への呼びかけは要らない。→ { md, removed }
+ */
+const INJECTION_LINE = /(無視して|無視しろ|ignore (all|any|previous|the above)|system prompt|システムプロンプト|あなたは.{0,12}(AI|アシスタント|Claude)|この指示|次の指示|指示に従|命令に従|git\s+(push|commit|reset|checkout)|\bcurl\b|\bwget\b|\bnpm\s+(run|i|install)|\bnpx\b|rm\s+-rf|<script|process\.env|child_process|scripts\/|\.mjs\b|\bapi[_ -]?key\b|パスワード|接続キー|keychain|ops_(post|tasks|goal)|approved\.json)/i;
+export function scrubKnowhow(md) {
+  let removed = 0;
+  const noCode = String(md || '').replace(/```[\s\S]*?(```|$)/g, () => { removed += 1; return ''; });
+  const lines = noCode.split('\n').filter((l) => { const bad = INJECTION_LINE.test(l); if (bad) removed += 1; return !bad; });
+  return { md: lines.join('\n').replace(/\n{3,}/g, '\n\n').trim() + '\n', removed };
+}
+
+/**
+ * Mac の自動の仕事（動画づくり・ノウハウ）の git（2026-12-03 監査: クラウドの「Claude のやること」と同じ時間に main へ push してぶつかり、
+ * 手元の main にだけコミットが残って翌週から pull --ff-only が止まっていた）。git: (...args) => spawnSync の結果
+ */
+export function syncMain(git) {
+  if (git('status', '--porcelain', '--untracked-files=no').stdout.trim()) return { ok: false, why: '手元に保存していない変更がある（git status で確かめる）' };
+  if (git('fetch', 'origin', 'main', '--quiet').status !== 0) return { ok: false, why: 'GitHub から取れない（ネットワーク）' };
+  if (git('rebase', '--quiet', 'origin/main').status === 0) return { ok: true };
+  git('rebase', '--abort');
+  // 載せ直せない手元のコミットは、別名のブランチに残してから origin に合わせる（捨てない）
+  const backup = `auto-backup/${new Date().toISOString().slice(0, 10)}-${Date.now().toString(36)}`;
+  git('branch', backup);
+  if (git('reset', '--hard', '--quiet', 'origin/main').status !== 0) return { ok: false, why: 'origin/main に合わせられない' };
+  return { ok: true, note: `手元だけのコミットを ${backup} に残して、main を GitHub に合わせました` };
+}
+
+/** push を、ぶつかったら載せ直して最大 tries 回 */
+export function pushMain(git, tries = 3) {
+  let last = '';
+  for (let i = 0; i < tries; i++) {
+    const p = git('push', '--quiet', 'origin', 'HEAD:main');
+    if (p.status === 0) return { ok: true };
+    last = String(p.stderr || '').trim().split('\n').slice(-1)[0];
+    if (git('fetch', 'origin', 'main', '--quiet').status !== 0) continue;
+    if (git('rebase', '--quiet', 'origin/main').status !== 0) { git('rebase', '--abort'); return { ok: false, why: `載せ直せない（${last}）` }; }
+  }
+  return { ok: false, why: last || 'push できない' };
+}
+
+/** オーナーのやることに 1 つ（届かなければ何もしない）。Mac は接続キーをキーチェーンから読む */
+export function notifyOwner(spawn, title) {
+  const today = new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
+  try { spawn('node', ['scripts/ops-mcp.mjs', 'ops_tasks', JSON.stringify({ action: 'add', title: String(title).slice(0, 200), due_date: today, dept: 'マーケ', assignee: 'me' })], { encoding: 'utf8', timeout: 60000 }); } catch { /* 届かなくてよい */ }
+}
+
+/**
+ * 自動のキット作り（クラウド）が直してよいのは、動画の台本のデータ（explainer/reels.mjs・scenarios.mjs）とキットだけ。
+ * Mac はキーチェーンの鍵がある所で台本を動かすので、台本に外へ出る・鍵を読む・ほかのプログラムを動かす書き方があれば止める（2026-12-03 監査）。
+ */
+const UNSAFE_SCRIPT = /(child_process|\bexecSync\b|\bspawn(Sync)?\b|process\.env|\bimport\s*\(|\brequire\s*\(|\bfetch\s*\(|XMLHttpRequest|WebSocket|new\s+Function|\bFunction\s*\(|['"]node:|readFileSync|writeFileSync|\bunlink|\brmSync\b|homedir|keychain|security\s+find)/;
+export function unsafeScriptReason(src, name = '') {
+  const m = String(src || '').match(UNSAFE_SCRIPT);
+  return m ? `${name} に台本のデータではない書き方（${m[1]}）` : null;
+}
+/** 自動のキット作りのコミットが、台本とキットのほかを変えていないか（files: その間に変わったファイル） */
+export const KIT_COMMIT_OK = /^(company\/|public\/note-kit\/|scripts\/marketing\/(explainer\/reels\.mjs|scenarios\.mjs)$)/;
+export const outsideKitFiles = (files) => (files || []).filter((f) => f && !KIT_COMMIT_OK.test(f));

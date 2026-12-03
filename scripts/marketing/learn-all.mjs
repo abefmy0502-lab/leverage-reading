@@ -23,7 +23,7 @@ import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import {
   KNOWHOW_DIR, readSources, itemsFromGalleryDl, itemsFromYtDlp, itemsFromNoteList, htmlToText,
-  matchesKeywords, newItems, buildSummaryPrompt, knowhowIndex, freshCount, launchdPlist,
+  matchesKeywords, newItems, buildSummaryPrompt, knowhowIndex, freshCount, launchdPlist, scrubKnowhow, syncMain, pushMain, notifyOwner,
 } from './learnCore.js';
 
 const argv = process.argv.slice(2);
@@ -144,7 +144,7 @@ async function collect(src) {
 
 function summarize(src, items) {
   const file = join(KNOWHOW_DIR, `${src.key}.md`);
-  const existing = existsSync(file) ? readFileSync(file, 'utf8') : '';
+  const existing = existsSync(file) ? scrubKnowhow(readFileSync(file, 'utf8')).md : '';
   const prompt = buildSummaryPrompt({ src, existing, items, today });
   // リポジトリの外の空の場所で動かす（CLAUDE.md などを読ませない・道具は使わせない）
   const cwd = mkdtempSync(join(tmpdir(), 'orime-learn-'));
@@ -152,8 +152,10 @@ function summarize(src, items) {
   rmSync(cwd, { recursive: true, force: true });
   const out = String(r.stdout || '').trim();
   if (r.status !== 0 || !out.startsWith('# ')) throw new Error(`まとめを作れませんでした（${(r.stderr || out).split('\n').filter(Boolean).slice(-1)[0] || r.status}）`);
-  writeFileSync(file, `${out}\n`);
-  return out;
+  const clean = scrubKnowhow(out);
+  if (clean.removed) log(`  （指示のように読める行・コードを ${clean.removed} か所外しました）`);
+  writeFileSync(file, clean.md);
+  return clean.md;
 }
 
 // ── 回す ───────────────────────────
@@ -193,11 +195,11 @@ if (!has('--no-push')) {
   if (!changed) log('（まとめに変わりがないので push しません）');
   else if (branch !== 'main') log(`⚠ いまのブランチが ${branch} なので push しません（main で動かすか、手で push してください）`);
   else {
-    git('pull', '--ff-only', '--quiet');
     git('add', KNOWHOW_DIR);
     const c = git('commit', '-m', `docs(sns): SNS の伸ばし方のノウハウを自動で更新（${today}・mkt:learn-all）`, '--', KNOWHOW_DIR);
-    const p = c.status === 0 ? git('push', 'origin', 'HEAD:main') : c;
-    log(p.status === 0 ? '✓ main に push しました' : `⚠ push できませんでした: ${(p.stderr || '').trim().split('\n').slice(-1)[0]}`);
+    const p = c.status === 0 ? pushMain(git) : { ok: false, why: 'コミットできない' };
+    if (p.ok) log('✓ main に push しました');
+    else { log(`⚠ push できませんでした: ${p.why}`); notifyOwner(spawnSync, `Mac のノウハウ集め（mkt:learn-all）が push できませんでした: ${p.why}`); }
   }
 }
 log('おわり');

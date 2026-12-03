@@ -8,17 +8,23 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { parseKit } from './postKit.js';
+import { parseKit, latestKitMonday, kitFileFor } from './postKit.js';
 import { findFfmpeg } from './finish-video.mjs';
 import { kitVideoNames } from './snsPublish.js';
 
 const KIT_DIR = 'company/weekly';
-const file = process.argv[2] || join(KIT_DIR, readdirSync(KIT_DIR).filter((f) => /^\d{4}-\d{2}-\d{2}(-[a-z]+)?\.md$/.test(f)).sort().pop());
+const picked = process.argv[2] ? { file: basename(process.argv[2]) } : kitFileFor(readdirSync(KIT_DIR), latestKitMonday(readdirSync(KIT_DIR)));
+if (!picked.file) { console.error(`✗ ${picked.error}`); process.exit(1); }
+const file = process.argv[2] || join(KIT_DIR, picked.file);
 const monday = basename(file).slice(0, 10);
 const names = kitVideoNames(parseKit(readFileSync(file, 'utf8')));
 const VID = 'marketing-out/videos';
-const dates = existsSync(VID) ? readdirSync(VID).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort().reverse() : [];
-const find = (name) => { for (const d of dates) { const f = join(VID, d, name, 'final-voice.mp4'); if (existsSync(f)) return f; } return null; };
+// この 7 日に書き出した動画だけ（今週の書き出しが失敗したとき、古い週の同じ名前の動画を上げない・2026-12-03 監査）
+const since = new Date(Date.now() + 9 * 3600000 - 6 * 86400000).toISOString().slice(0, 10);
+const dates = existsSync(VID) ? readdirSync(VID).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d) && d >= since).sort().reverse() : [];
+// 声つきを先に。声の鍵が無い週は、声なしの書き出し（final.mp4）を上げる
+const find = (name) => { for (const f of ['final-voice.mp4', 'final.mp4']) for (const d of dates) { const p = join(VID, d, name, f); if (existsSync(p)) return p; } return null; };
+let failed = 0;
 const ops = (args) => {
   const r = spawnSync('node', ['scripts/ops-mcp.mjs', 'ops_post', JSON.stringify(args)], { encoding: 'utf8' });
   if (r.status !== 0) throw new Error((r.stderr || r.stdout || '').trim().split('\n').slice(-1)[0]);
@@ -51,9 +57,11 @@ for (const name of names) {
     }
     media[name] = entry;
     console.log(`  ✓ ${name}`);
-  } catch (e) { console.log(`  ✗ ${name}: ${e.message}`); }
+  } catch (e) { failed += 1; console.log(`  ✗ ${name}: ${e.message}`); }
 }
 mkdirSync(join(KIT_DIR, 'media'), { recursive: true });
 writeFileSync(outFile, JSON.stringify(media, null, 2) + '\n');
 console.log(`✓ ${outFile}（${Object.keys(media).length} 本）${missing.length ? `・まだ作っていない動画: ${missing.join('・')}` : ''}`);
 try { ops({ action: 'media_cleanup', days: 14 }); } catch { /* 古いものの片付けは次の回に */ }
+// 上げられなかった・まだ無い動画があれば失敗で終える（mkt:week-auto がオーナーに知らせる）
+if (failed || missing.length) process.exit(1);

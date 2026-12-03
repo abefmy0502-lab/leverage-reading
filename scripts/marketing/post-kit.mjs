@@ -6,20 +6,28 @@
 //   文はボタンでコピー・X と Threads は本文入りで開く・画像は「画像を保存」で写真へ・出したら「済」（端末に覚える）。
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
-import { parseKit, isoOf, noteNumbersByKey, noteTagsOf } from './postKit.js';
+import { parseKit, isoOf, noteNumbersByKey, noteTagsOf, latestKitMonday, kitFileFor } from './postKit.js';
 
 const KIT_DIR = 'company/weekly';
 const arg = process.argv[2];
-const file = arg || join(KIT_DIR, readdirSync(KIT_DIR).filter((f) => /^\d{4}-\d{2}-\d{2}\.md$/.test(f)).sort().pop());
+// 省いたときは、いちばん新しい月曜のキット（同じ週に 2 つあれば止める＝予約・動画づくりと同じ 1 つを読む）
+const picked = arg ? { file: basename(arg) } : kitFileFor(readdirSync(KIT_DIR), latestKitMonday(readdirSync(KIT_DIR)));
+if (!picked.file) { console.error(`✗ ${picked.error}`); process.exit(1); }
+const file = arg || join(KIT_DIR, picked.file);
 const monday = basename(file, '.md');
 const kit = parseKit(readFileSync(file, 'utf8'));
 if (!kit.days.length) { console.error(`✗ ${file}: 「## N. MM/DD（曜）…」の日が見つかりません（形は company/weekly/2026-11-30.md）`); process.exit(1); }
 kit.days.forEach((d) => { d.iso = isoOf(monday, d.date); });
 // 自動で予約される日か（2026-12-03 SNS の自動運転）: 承認済みの週・または承認の要らない日。手で出して二重にならないよう、ページに出す
 {
-  const { isApproved } = await import('./snsPublish.js');
+  const { isApproved, publishPlan, kitVideoNames } = await import('./snsPublish.js');
   const approvals = existsSync('company/weekly/approved.json') ? JSON.parse(readFileSync('company/weekly/approved.json', 'utf8')) : {};
-  kit.days.forEach((d) => { d.auto = isApproved(approvals, monday.slice(0, 10), d.iso); });
+  // 投稿ごとに、自動で予約されるか（動画は置き場に上がる前提で見る）。止められる投稿（【 】・返信つき・X の動画・カルーセル）は手で
+  const fake = Object.fromEntries(kitVideoNames(kit).map((n) => [n, { video: 'v', poster: 'p' }]));
+  kit.days.forEach((d) => {
+    d.auto = isApproved(approvals, monday.slice(0, 10), d.iso);
+    d.autoSlots = d.auto ? publishPlan({ kit, monday: monday.slice(0, 10), iso: d.iso, media: fake, approvals }).jobs.map((j) => j.slot) : [];
+  });
 }
 // note に付けるハッシュタグ（2026-12-03 オーナー「ここに入れるべきタグを入れてほしい」）: 下書きのキー → 説明書の番号 → その記事の「ハッシュタグ（案）」
 {

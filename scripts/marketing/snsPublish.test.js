@@ -25,13 +25,33 @@ describe('投稿の自動予約の計画', () => {
     const { jobs, skipped } = publishPlan({ kit, monday: '2026-12-07', iso: '2026-12-07', media, approvals: ok, imageBase: 'https://o/img/' });
     const by = Object.fromEntries(jobs.map((j) => [j.slot, j]));
     expect(by.xam).toMatchObject({ channel: 'ops:x', at: '2026-12-07T07:05:00+09:00', image: 'https://o/img/09-header.png' });
-    expect(by.x.image).toBe('https://s/p.jpg'); // 夜の X は動画の 1 コマ目
     expect(by.thram).toMatchObject({ channel: 'buffer:threads', image: 'https://o/img/shelf-dust.jpg' });
     expect(by.xnoon.image).toBe('https://s/p.jpg'); // その日の動画の 1 コマ目
     expect(by.instagram).toMatchObject({ channel: 'buffer:instagram', video: 'https://s/v.mp4', aiLabel: true });
     expect(by.threads.video).toBe('https://s/v.mp4');
-    expect(skipped.map((s) => s.slot)).toEqual(['tiktok2']);
-    expect(skipped[0].why).toContain('【');
+    // X に動画は付けられないので、動画の説明の夜の X は手で（静止画に「動画はその様子です。」を付けない）
+    const why = Object.fromEntries(skipped.map((s) => [s.slot, s.why]));
+    expect(Object.keys(why).sort()).toEqual(['tiktok2', 'x']);
+    expect(why.x).toContain('X に動画');
+    expect(why.tiktok2).toContain('【');
+  });
+  it('返信が前提の投稿・TikTok 2 に別の動画が無い・曜日の書き間違いは出さない', () => {
+    const k = (posts, dow) => ({ days: [{ date: '12/7', dow, posts }] });
+    const plan = (posts, dow) => publishPlan({ kit: k(posts, dow), monday: '2026-12-07', iso: '2026-12-07', media, approvals: ok });
+    expect(plan({ xam: { text: '告知', reply: 'https://note.com/orime_app/n/x' } }).skipped[0].why).toContain('返信つき');
+    expect(plan({ xam: { text: 'リンクは返信に。' } }).skipped[0].why).toContain('返信を前提');
+    expect(plan({ tiktok2: { text: 'b' }, instagram: { text: 'a', video: 'ori-tsundoku' } }).skipped.find((s) => s.slot === 'tiktok2').why).toContain('TikTok 2');
+    expect(plan({ xam: { text: 'a' } }, '日').skipped[0].why).toContain('曜日が違う');
+    expect(plan({ xam: { text: 'a' } }, '月').jobs).toHaveLength(1);
+  });
+  it('外の文が紛れ込んだ印（https の無いリンク・@ の呼びかけ・外の連絡先への誘い）を止める', () => {
+    expect(blockReason('くわしくは example.com/free で')).toContain('決まった所のほか');
+    expect(blockReason('orime.vercel.app/lp から')).toBe(null);
+    expect(blockReason('@someone さんに聞いて')).toContain('@');
+    expect(blockReason('@orime_app のプロフィールから')).toBe(null);
+    expect(blockReason('公式LINE に登録して')).toContain('外の連絡先');
+    expect(blockReason('「1on1」とコメントすると、シートを DM で送ります。')).toBe(null);
+    expect(blockReason('読書は投資。ver.2 の話')).toBe(null);
   });
   it('承認されていない週は 1 本も出さない・キットに無い日も', () => {
     expect(publishPlan({ kit, monday: '2026-12-07', iso: '2026-12-07', media, approvals: { requireUntil: '2026-12-20', weeks: [] } }).jobs).toEqual([]);

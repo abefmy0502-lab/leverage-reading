@@ -53,6 +53,9 @@ describe('checkShape（投稿の形・2026-11-10）', () => {
     const hits = checkShape(kit([['X01', long], ['T01', 'こんにちは。'], ['T02', 'こんにちは。'], ['T03', 'こんにちは。'], ['T04', 'どう思いますか？']]));
     expect(hits.some((h) => /重み 282/.test(h.word))).toBe(true);
     expect(hits.some((h) => /Threads 1\/4/.test(h.word))).toBe(true);
+    // 本文の最後の断り書き（AI の写真）は締めに数えない＝その前の問いで終わったと見る
+    const q = 'どう思いますか？\n\n（写真は AI で作りました）';
+    expect(checkShape(kit([['T01', q], ['T02', q], ['T03', q], ['T04', 'こんにちは。']])).some((h) => /Threads/.test(h.word))).toBe(false);
   });
   it('AI っぽい文の定型に注意を出す', () => {
     const hits = checkShape(kit([['X01', '読書メモを残すことが重要です。\n\nいかがでしたか。']]));

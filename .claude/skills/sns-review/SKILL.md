@@ -8,6 +8,7 @@ description: SNS の自分の数字（Metricool の Instagram・Threads・TikTok
 オーナー「限りなく高度に分析と改善を繰り返す仕組みを」「フォロワー、再生回数、そして最終的にアプリのダウンロードと課金を増やすため」。全体は `company/sns-autopilot.md`。
 
 ## 毎日（どの曜日も）
+0. **日付は日本時間で**: 今日＝`TZ=Asia/Tokyo date +%F`・曜日＝`TZ=Asia/Tokyo date +%u`（6 が土曜）。このタスクは日本時間の 5:11（UTC では前の日の 20:11）に動くので、`date` だけだと前の日になる。
 1. **数字を読む**（Metricool の道具・brand `8512423`・timezone Asia/Tokyo）。期間は「今日から 14 日前」〜「今日」。
    - Instagram のリール: `getAnalyticsDataByMetrics` の metrics = `["IGRE02","IGRE03","IGRE06","IGRE23","IGRE11","IGRE10","IGRE07","IGRE12","IGRE21","IGRE24","IGRE26","IGRE27","IGRE30"]` → cols `["date","text","url","views","reach","likes","comments","saves","shares","avgWatch","duration","retention","skipRate"]`
    - Instagram のフィード（カルーセル）: `["IGPO02","IGPO03","IGPO06","IGPO28","IGPO14","IGPO13","IGPO08","IGPO15","IGPO27"]` → cols `["date","text","url","views","reach","likes","comments","saves","shares"]`（行があれば instagram の rows に足す）
@@ -24,8 +25,8 @@ description: SNS の自分の数字（Metricool の Instagram・Threads・TikTok
 6. md の「## 8. 来週の打ち手と実験」の印の下に書く（3,000 字まで）:
    - 課題を 1〜3（いちばん前の弱い段から・事実は数字で・原因は「仮説」と書く）。
    - 打ち手（その課題に効く、学んだノウハウの出どころ .md を添える）。キット作りが実行できる形で（例「1 秒目に答えの吹き出し」「20 秒以内」「1 日 10 件の返信」）。
-   - 前の週の判定が「やめて別の手」の実験は、別の手に替える。「続ける」は、配分と決まりに入れる。
-   - 機械で読める実験の囲み ```json experiments（`platform`・`metric`＝summaries の名前 medianSkip／medianAvgWatch／reach／keepPer1000／talkPerPost／followersGained・`before`・`target`・`dir` up|down・`change`）。1 週に 3〜5 個。
+   - 前の週の判定が「やめて別の手」の実験は、別の手に替える。「続ける」は、配分と決まりに入れる。**「判定はまだ」の実験は、そのまま（同じ id・week）新しい囲みに写す**（試す週が終わって 3 日たつまで判定しない）。
+   - 機械で読める実験の囲み ```json experiments（`id`・`platform`・`metric`＝summaries の名前 medianSkip／medianAvgWatch／reach／keepPer1000／talkPerPost／followersGained・`before`・`target`・`week`＝試す週の月曜（次の月曜）・`dir` up|down・`change`）。1 週に 3〜5 個（写したものを含めて）。
    - お金まで: 運営の数字（`node scripts/ops-mcp.mjs ops_dashboard '{}'`）の LP・登録・7 日間無料・有料の週の数を 1 行（届けば）。
 7. 3 週続けて同じ結果の打ち手は、`company/sns-playbooks-2026-11.md` の決まりに書き足す（出どころの review-sns を添える）。
 8. `git add company/weekly && git commit -m "docs(sns): SNS の振り返り（YYYY-MM-DD）"` → `git push origin HEAD:main`。

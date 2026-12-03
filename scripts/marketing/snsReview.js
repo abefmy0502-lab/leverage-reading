@@ -39,7 +39,7 @@ export function rowsToPosts(rows, cols, platform) {
     const o = {}; cols.forEach((c, i) => { o[c] = row[i]; });
     const reach = n(o.reach); const views = n(o.views);
     return {
-      platform, date: day(o.date), url: o.url || '', hook: firstLine(o.text).slice(0, 40),
+      platform, date: day(o.date), stamp: String(o.date || ''), url: o.url || '', hook: firstLine(o.text).slice(0, 40),
       views, reach: reach ?? views, likes: n(o.likes), comments: n(o.comments ?? o.replies), saves: n(o.saves), shares: n(o.shares ?? o.reposts),
       avgWatch: n(o.avgWatch), duration: n(o.duration), skipRate: n(o.skipRate), fullWatch: n(o.fullWatch), forYou: n(o.forYou), search: n(o.search),
     };
@@ -89,9 +89,17 @@ export function summarizePlatform(platform, posts, account = {}) {
 }
 
 /** 前の週の実験の判定: 実験 = { id, platform, metric（medianAvgWatch など）, before, target, dir: 'up'|'down', change } */
-export function judgeExperiments(experiments, summaries) {
+export function judgeExperiments(experiments, summaries, { today, summariesFor } = {}) {
   return (experiments || []).map((e) => {
-    const s = summaries.find((x) => x.platform === e.platform);
+    // 実験の週（week＝始まりの月曜）があれば、その週の投稿だけで、週が終わって 3 日たってから判定する
+    // （2026-12-03 監査: まだ試していない実験を前の週の数字で「やめて別の手」にしていた）
+    let pool = summaries;
+    if (e.week && /^\d{4}-\d{2}-\d{2}$/.test(e.week)) {
+      const end = addDays(e.week, 6);
+      if (!today || today < addDays(end, 3)) return { ...e, now: null, pending: true, verdict: `判定はまだ（実験の週 ${e.week.slice(5).replace('-', '/')}〜 が終わって 3 日たってから・このまま続ける）` };
+      if (summariesFor) pool = summariesFor(e.week, end);
+    }
+    const s = (pool || []).find((x) => x.platform === e.platform);
     const now = s ? s[e.metric] : null;
     if (now == null) return { ...e, now: null, verdict: '判定できない（数字が無い）' };
     const better = e.dir === 'down' ? now <= e.target : now >= e.target;
@@ -99,6 +107,7 @@ export function judgeExperiments(experiments, summaries) {
     return { ...e, now, verdict: better ? '続ける（目標に届いた）' : moved ? 'もう 1 週（良くなったが目標に届かない）' : 'やめて別の手（変わらない・悪くなった）' };
   });
 }
+const addDays = (iso, n) => new Date(Date.parse(`${iso}T12:00:00+09:00`) + n * 86400000 + 9 * 3600000).toISOString().slice(0, 10);
 
 /** 前の振り返りの md から、実験の JSON（```json experiments の囲み）を読む */
 export function readExperiments(md) {

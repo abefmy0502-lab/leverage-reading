@@ -41,7 +41,9 @@
     box.checked = done;
     const card = el('section', { class: `step${done ? ' done' : ''}` });
     box.addEventListener('change', () => { store.set(key, box.checked ? '1' : '0'); card.classList.toggle('done', box.checked); });
-    card.append(el('div', { class: 'head' }, [el('h2', { text: title }), when ? el('span', { class: 'when', text: when }) : null, el('label', { class: 'check' }, [box, '済'])]));
+    // 自動で予約される投稿（2026-12-03）: 手で出すと二重になるので印を付ける
+    const auto = (day.autoSlots || []).includes(id);
+    card.append(el('div', { class: 'head' }, [el('h2', { text: title }), auto ? el('span', { class: 'when', text: '🤖 自動' }) : when ? el('span', { class: 'when', text: when }) : null, el('label', { class: 'check' }, [box, '済'])]));
     body.forEach((b) => b && card.append(b));
     return card;
   }
@@ -51,7 +53,7 @@
     out.append(el('p', { class: 'theme', text: `${day.date}（${day.dow}）${day.theme}` }));
     // 自動で予約される日（2026-12-03 SNS の自動運転）: X・Threads・Instagram（リール）・TikTok は手で出さない＝二重になる
     out.append(el('p', { class: 'note', text: day.auto
-      ? '🤖 この日は自動で予約されます（前の晩に）。X・Threads・Instagram のリール・TikTok は手で出さないでください。手で出すのは note・ストーリー・カルーセルと、【 】の残る投稿だけ。'
+      ? '🤖 の付いた投稿は、前の晩に自動で予約されます。手で出さないでください。手で出すのは 🤖 の無い投稿（note・ストーリー・カルーセル・【 】の残る投稿・返信つきの投稿・X の動画）だけ。'
       : '✋ この日はまだ自動で出ません（承認前）。手で出すか、Claude に「この週を承認」と伝えてください。' }));
     day.notes.forEach((n) => out.append(el('p', { class: 'note', text: n })));
     const P = day.posts;
@@ -70,7 +72,7 @@
     const after = day.noteEdit ? 'note のあと' : '朝';
     // Threads も朝（画像）と夜（動画）に分ける日がある（2026-12-03 オーナー「Threads も朝と夜に分けて」）
     const posts = [
-      ...(P.xam ? [['xam', 'X（朝・画像）', 'x', '朝'], ...(P.xnoon ? [['xnoon', 'X（昼）', 'x', '12:17']] : []), ['x', 'X（夜・動画）', 'x', '21:00']] : [['x', 'X', 'x', after]]),
+      ...(P.xam ? [['xam', 'X（朝・画像）', 'x', '朝'], ...(P.xnoon ? [['xnoon', 'X（昼）', 'x', '13:13']] : []), ['x', 'X（夜・動画）', 'x', '21:00']] : [['x', 'X', 'x', after]]),
       ...(P.thram ? [['thram', 'Threads（朝・画像）', 'threads', after], ['threads', 'Threads（夜・動画）', 'threads', '21:00']] : [['threads', 'Threads', 'threads', after]]),
     ].sort((a, b) => (a[3] === '21:00') - (b[3] === '21:00')); // 朝と昼の分を先に（並びは X → Threads のまま）
     const postStep = ([id, name, url, when]) => {

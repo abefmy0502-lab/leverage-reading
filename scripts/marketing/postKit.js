@@ -30,6 +30,21 @@ const firstCode = (lines, from) => {
   return { text: out.join('\n').trim(), end: i + 1 };
 };
 
+/** キットのファイル名（company/weekly/<月曜>.md か <月曜>-<名前>.md） */
+export const KIT_FILE_RE = /^(\d{4}-\d{2}-\d{2})(-[a-z0-9]+)?\.md$/;
+/** いちばん新しい月曜（キットのファイル名から） */
+export const latestKitMonday = (files) => (files || []).map((f) => (f.match(KIT_FILE_RE) || [])[1]).filter(Boolean).sort().pop() || null;
+/**
+ * その月曜のキット。どの道具（予約・動画づくり・置き場・投稿のページ）も同じ 1 つを読む（2026-12-03 監査: 2 つあると道具ごとに別のほうを読んだ）。
+ * → { file } か { error }（無い・2 つ以上）
+ */
+export function kitFileFor(files, monday) {
+  const hits = (files || []).filter((f) => (f.match(KIT_FILE_RE) || [])[1] === monday).sort();
+  if (!hits.length) return { error: `この週のキット（${monday}）が無い` };
+  if (hits.length > 1) return { error: `この週のキットが ${hits.length} つある（${hits.join('・')}）。1 つにまとめる` };
+  return { file: hits[0] };
+}
+
 const tick = (s) => (String(s).match(/`([^`]+)`/) || [])[1] || '';
 
 /** キットの Markdown → { title, days: [{ date:'11/30', dow:'月', theme, notes:[], posts:{ x, threads, instagram, tiktok, story } }] } */
@@ -72,7 +87,8 @@ export function parseKit(md) {
         else if (r[1] === 'リンク') post.link = val;
         else post.sticker = val;
       }
-      day.posts[kind] = post;
+      if (day.posts[kind]) day.notes.push(`⚠ 同じ枠（${h[1]}）が 2 つあります。あとのほうは使いません`);
+      else day.posts[kind] = post;
       i = j - 1;
       continue;
     }

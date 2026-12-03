@@ -30,6 +30,16 @@ describe('SNS の振り返りと軌道修正', () => {
     ], s);
     expect(j.map((x) => x.verdict)).toEqual(['続ける（目標に届いた）', 'もう 1 週（良くなったが目標に届かない）', '判定できない（数字が無い）']);
   });
+  it('実験の週が終わって 3 日たつまでは判定しない・判定はその週の投稿だけで', () => {
+    const e = [{ platform: 'instagram', metric: 'medianSkip', before: 62, target: 50, dir: 'down', change: '出だし', week: '2026-12-07' }];
+    const early = judgeExperiments(e, [{ platform: 'instagram', medianSkip: 90 }], { today: '2026-12-12' });
+    expect(early[0]).toMatchObject({ pending: true });
+    expect(early[0].verdict).toContain('判定はまだ');
+    const weeks = [];
+    const late = judgeExperiments(e, [{ platform: 'instagram', medianSkip: 90 }], { today: '2026-12-19', summariesFor: (f, t) => { weeks.push([f, t]); return [{ platform: 'instagram', medianSkip: 45 }]; } });
+    expect(weeks).toEqual([['2026-12-07', '2026-12-13']]);
+    expect(late[0].verdict).toContain('続ける');
+  });
   it('振り返りの md から実験を読み、数字の表を書く', () => {
     expect(readExperiments('前\n```json experiments\n[{"id":"a"}]\n```\n後')).toEqual([{ id: 'a' }]);
     expect(readExperiments('なし')).toEqual([]);
@@ -45,6 +55,6 @@ describe('SNS の振り返りと軌道修正', () => {
   it('はじめの振り返り（2026-12-03）に、来週の実験が機械で読める形で入っている', () => {
     const ex = readExperiments(readFileSync('company/weekly/review-sns-2026-12-03.md', 'utf8'));
     expect(ex.length).toBeGreaterThan(0);
-    for (const e of ex) expect(e).toMatchObject({ platform: expect.any(String), metric: expect.any(String), target: expect.any(Number), dir: expect.stringMatching(/^(up|down)$/) });
+    for (const e of ex) expect(e).toMatchObject({ platform: expect.any(String), metric: expect.any(String), target: expect.any(Number), dir: expect.stringMatching(/^(up|down)$/), week: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/) });
   });
 });

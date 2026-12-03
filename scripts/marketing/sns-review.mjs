@@ -24,19 +24,24 @@ const di = process.argv.indexOf('--days');
 const days = Number(di > 0 ? process.argv[di + 1] : 7) || 7;
 data.from = new Date(Date.parse(`${data.to}T12:00:00+09:00`) - (days - 1) * 86400000).toISOString().slice(0, 10);
 const today = basename(file, '.json');
-const summaries = [];
-for (const platform of ['instagram', 'threads', 'tiktok']) {
-  const d = data[platform];
-  if (!d?.rows?.length) continue;
-  const posts = rowsToPosts(d.rows, d.cols, platform).filter((p) => p.date >= data.from && p.date <= data.to).sort((a, b) => (b.reach ?? 0) - (a.reach ?? 0));
-  if (!posts.length) continue;
-  const s = summarizePlatform(platform, posts, d.account || {});
-  Object.defineProperty(s, '_posts', { value: posts, enumerable: false });
-  summaries.push(s);
-}
+/** 期間の場ごとのまとめ（振り返りの週・実験の週） */
+const summariesFor = (from, to, withAccount = false) => {
+  const out = [];
+  for (const platform of ['instagram', 'threads', 'tiktok']) {
+    const d = data[platform];
+    if (!d?.rows?.length) continue;
+    const posts = rowsToPosts(d.rows, d.cols, platform).filter((p) => p.date >= from && p.date <= to).sort((a, b) => (b.reach ?? 0) - (a.reach ?? 0));
+    if (!posts.length) continue;
+    const s = summarizePlatform(platform, posts, withAccount ? d.account || {} : {});
+    Object.defineProperty(s, '_posts', { value: posts, enumerable: false });
+    out.push(s);
+  }
+  return out;
+};
+const summaries = summariesFor(data.from, data.to, true);
 // 前の振り返り（いちばん新しい review-sns-*.md）の実験を判定する
 const prev = readdirSync('company/weekly').filter((f) => /^review-sns-\d{4}-\d{2}-\d{2}\.md$/.test(f) && f < `review-sns-${today}.md`).sort().pop();
-const judged = prev ? judgeExperiments(readExperiments(readFileSync(join('company/weekly', prev), 'utf8')), summaries) : [];
+const judged = prev ? judgeExperiments(readExperiments(readFileSync(join('company/weekly', prev), 'utf8')), summaries, { today, summariesFor }) : [];
 const out = join('company/weekly', `review-sns-${today}.md`);
 // 型ごとの学び（投稿の台帳 posts.json があれば・直近 8 週）
 const DB = 'company/weekly/sns-data/posts.json';

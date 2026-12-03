@@ -58,6 +58,9 @@ export const OWNER_NG = /阿部|一人で(作|開発)|1 人で(作|開発)|ひ�
 const AI_TONE = [/することが重要です|が重要です。/, /いかがでしたか/, /ぜひ[^。]{0,12}てみてください/, /まず第一に|次に、|最後に、/, /探っていきましょう|見ていきましょう/, /と言われています/];
 const X_WEIGHT_LIMIT = 280;
 const CH_NAMES = { x: 'X', threads: 'Threads', instagram: 'Instagram', tiktok: 'TikTok' };
+// 本文の最後に置く断り書き（AI の写真・画面は見本）は締めの 1 行に数えない（2026-12-03 自動の予約は返信を付けないので本文の最後に置く）
+const DISCLAIMER_LINE = /^（?(写真は AI で作りました|画面は見本です|画面はアプリの実際の動き)/;
+const contentLines = (block) => block.map((l) => l.trim()).filter((l) => l && !DISCLAIMER_LINE.test(l));
 function xWeight(text) {
   const urlRe = /https?:\/\/[^\s]+/g;
   const urls = (text.match(urlRe) || []).length;
@@ -88,7 +91,7 @@ export function checkShape(text) {
     const isPost = !!ch || /^(C\d|D\d|A\d)/.test(heading);
     // 夜の動画の投稿（2026-12-03 オーナー）は動画の説明の文＝問いで終えない・返信なし。問いの数には数えない
     const videoNote = isVideoNote(heading);
-    if (isX && !videoNote && !/返信|スレッド/.test(where)) { xPosts += 1; const ls = block.map((l) => l.trim()).filter(Boolean); const last = ls[ls.length - 1] || ''; if (ls.some((l) => /[？?]$/.test(l))) xAsk += 1; xClosings.set(last, (xClosings.get(last) || 0) + 1); }
+    if (isX && !videoNote && !/返信|スレッド/.test(where)) { xPosts += 1; const ls = contentLines(block); const last = ls[ls.length - 1] || ''; if (ls.some((l) => /[？?]$/.test(l))) xAsk += 1; xClosings.set(last, (xClosings.get(last) || 0) + 1); }
     if (ch) { channelCount[ch] = (channelCount[ch] || 0) + 1; for (const h of channelRules(ch, where, body)) out.push({ line: blockStart, ...h }); }
     if (!isPost && !/^#{2,3}\s/.test('## ' + heading)) return;
     const firstSentence = firstLine.split('。')[0] + (firstLine.includes('。') ? '。' : '');
@@ -97,7 +100,7 @@ export function checkShape(text) {
     for (const sl of SLOGANS) if (body.includes(sl)) sloganCount.set(sl, (sloganCount.get(sl) || 0) + 1);
     if (isPost) { const m = body.match(OWNER_NG); if (m) out.push({ line: blockStart, word: m[0], why: '名前・「1 人で作った」の類・「（オリメ）」は書かない（オーナーの決まり）' }); }
     if (isPost) for (const re of AI_TONE) { const m = body.match(re); if (m) { out.push({ line: blockStart, word: m[0], why: 'AI っぽい文の定型。具体（数字・固有名詞・起きたこと）に置き換える' }); break; } }
-    if (isThreads && !videoNote && !/返信/.test(where)) { threads += 1; const last = block.filter((l) => l.trim()).pop() || ''; if (/[？?]\s*$/.test(last)) threadsAsk += 1; }
+    if (isThreads && !videoNote && !/返信/.test(where)) { threads += 1; const last = contentLines(block).pop() || ''; if (/[？?]\s*$/.test(last)) threadsAsk += 1; }
   };
   lines.forEach((line, i) => {
     const h = line.match(/^#{2,4}\s+(.*)$/); if (h && !inBlock) { heading = h[1].trim(); lastText = ''; return; }

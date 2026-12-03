@@ -84,11 +84,11 @@
 
 ```json experiments
 [
-  { "id": "2026-12-03-ig-hook", "platform": "instagram", "metric": "medianSkip", "before": 62.2, "target": 50, "dir": "down", "change": "1 秒目に答えの場面を先出し・20 秒前後に" },
-  { "id": "2026-12-03-ig-watch", "platform": "instagram", "metric": "medianAvgWatch", "before": 4.8, "target": 6, "dir": "up", "change": "1 秒目に答えの場面を先出し・20 秒前後に" },
-  { "id": "2026-12-03-tt-watch", "platform": "tiktok", "metric": "medianAvgWatch", "before": 4, "target": 6, "dir": "up", "change": "1 秒目に答えの場面を先出し・20 秒前後に" },
-  { "id": "2026-12-03-th-reach", "platform": "threads", "metric": "reach", "before": 7, "target": 100, "dir": "up", "change": "1 日 10 件の返信（読書・ビジネス書の投稿へ）" },
-  { "id": "2026-12-03-ig-keep", "platform": "instagram", "metric": "keepPer1000", "before": 0, "target": 5, "dir": "up", "change": "保存版とクイズを出す（12/7〜）" }
+  { "id": "2026-12-03-ig-hook", "platform": "instagram", "metric": "medianSkip", "before": 62.2, "target": 50, "week": "2026-12-07", "dir": "down", "change": "1 秒目に答えの場面を先出し・20 秒前後に" },
+  { "id": "2026-12-03-ig-watch", "platform": "instagram", "metric": "medianAvgWatch", "before": 4.8, "target": 6, "week": "2026-12-07", "dir": "up", "change": "1 秒目に答えの場面を先出し・20 秒前後に" },
+  { "id": "2026-12-03-tt-watch", "platform": "tiktok", "metric": "medianAvgWatch", "before": 4, "target": 6, "week": "2026-12-07", "dir": "up", "change": "1 秒目に答えの場面を先出し・20 秒前後に" },
+  { "id": "2026-12-03-th-reach", "platform": "threads", "metric": "reach", "before": 7, "target": 100, "week": "2026-12-07", "dir": "up", "change": "1 日 10 件の返信（読書・ビジネス書の投稿へ）" },
+  { "id": "2026-12-03-ig-keep", "platform": "instagram", "metric": "keepPer1000", "before": 0, "target": 5, "week": "2026-12-07", "dir": "up", "change": "保存版とクイズを出す（12/7〜）" }
 ]
 ```
 

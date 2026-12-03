@@ -56,6 +56,13 @@ export function blockReason(text, channel) {
   if (/意識高い系|今すぐ/.test(t) || OWNER_NG.test(t)) return '使わない言葉が入っている';
   const bad = (t.match(/https?:\/\/[^\s）)」]+/g) || []).find((u) => !LINK_OK.test(u));
   if (bad) return `決まった所のほかへのリンク（${bad.slice(0, 40)}）`;
+  // https の無い書き方（example.com/…）・@ の呼びかけ・DM への誘いも、外の文が紛れ込んだ印として止める（2026-12-03 監査）
+  const bare = (t.replace(/https?:\/\/[^\s）)」]+/g, '').match(/(?:^|[^\w@.\/-])((?:[a-z0-9-]+\.)+(?:com|net|org|jp|io|co|app|me|ly|xyz|link|info|biz|site|page|dev|ai|tv|gg|to)\b[^\s）)」]*)/i) || [])[1];
+  if (bare && !LINK_OK.test(`https://${bare}`)) return `決まった所のほかへのリンク（${bare.slice(0, 40)}）`;
+  const at = (t.match(/(?:^|[^\w])@([A-Za-z0-9_.]{2,30})/) || [])[1];
+  if (at && !/^orime/i.test(at)) return `@ での呼びかけ（@${at}）`;
+  // （コメントで DM を送る仕組みはオーナーの設計なので止めない。外の連絡先への誘いだけ止める）
+  if (/LINE ?(登録|追加)|公式 ?LINE|友だち追加|Discord|オープンチャット/i.test(t)) return '外の連絡先への誘い';
   if (channel && LIMITS[channel]) {
     const len = channel === 'ops:x' ? xWeightedLength(t) : [...t].length;
     if (len > LIMITS[channel]) return `長すぎる（${len}・上限 ${LIMITS[channel]}）`;
@@ -71,6 +78,9 @@ export function blockReason(text, channel) {
 export function publishPlan({ kit, monday, iso, media = {}, approvals, imageBase = 'https://orime.vercel.app/note-kit/post/img/' }) {
   const day = (kit.days || []).find((d) => isoOf(monday, d.date) === iso);
   if (!day) return { jobs: [], skipped: [{ slot: '-', why: 'その日はキットに無い' }] };
+  // 曜日の書き間違い（「12/7（日）」など）は、続きもの（月・水・日）がずれるので出さない（2026-12-03 監査）
+  const dow = '日月火水木金土'[new Date(`${iso}T12:00:00+09:00`).getUTCDay()];
+  if (day.dow && day.dow !== dow) return { jobs: [], skipped: [{ slot: '-', why: `キットの曜日が違う（${day.date}（${day.dow}）→ 本当は（${dow}））` }] };
   if (!isApproved(approvals, monday, iso)) return { jobs: [], skipped: [{ slot: '-', why: 'まだ承認されていない週（company/weekly/approved.json）' }] };
   const jobs = []; const skipped = [];
   const dayVideo = day.posts.instagram?.video || day.posts.tiktok?.video || null;
@@ -79,6 +89,13 @@ export function publishPlan({ kit, monday, iso, media = {}, approvals, imageBase
     if (!p) continue;
     const bad = blockReason(p.text, conf.channel);
     if (bad) { skipped.push({ slot, why: bad }); continue; }
+    // 返信は自動では付けない。返信が前提の投稿（「リンクは返信に」・AI の断り書きを返信に置いた）は手で出す（2026-12-03 監査）
+    if (p.reply) { skipped.push({ slot, why: '返信つきの投稿（自動では返信を付けない・手で出すか、本文だけで完結させる）' }); continue; }
+    if (/返信に|リプ欄|リプに/.test(p.text)) { skipped.push({ slot, why: '本文が返信を前提にしている（自動では返信を付けない）' }); continue; }
+    // X は動画を付けられない（いまは画像だけ）。「動画はその様子です。」に静止画を付けないよう、動画の説明の投稿は手で出す
+    if (conf.channel === 'ops:x' && p.video) { skipped.push({ slot, why: 'X に動画は自動で付けられない（手で出す・毎日の投稿のページ）' }); continue; }
+    // TikTok 2 は出だし違いの別の動画（同じ動画を 1 日に 2 回出さない）
+    if (slot === 'tiktok2' && (!p.video || p.video === dayVideo)) { skipped.push({ slot, why: 'TikTok 2 に別の動画の名前が無い（`<名前>-b`）' }); continue; }
     const name = p.video || (conf.media === 'poster' || conf.media === 'video' ? dayVideo : null);
     const m = name ? media[name] : null;
     const job = { key: `${iso}:${slot}`, slot, channel: conf.channel, at: `${iso}T${conf.time}:00+09:00`, text: p.text, aiLabel: !!name };
@@ -87,9 +104,8 @@ export function publishPlan({ kit, monday, iso, media = {}, approvals, imageBase
       if (!m?.video) { skipped.push({ slot, why: `動画がまだ置き場に無い（${name}・Mac の mkt:week-auto を待つ）` }); continue; }
       job.video = m.video;
     } else if (conf.media === 'poster') {
-      // 動画の説明の投稿（キットに動画の名前がある＝夜の X）は動画の 1 コマ目を、それ以外はキットの画像を先に
-      if (p.video && m?.poster) job.image = m.poster;
-      else if (p.image) job.image = imageBase + p.image;
+      // キットの画像を先に、無ければその日の動画の 1 コマ目
+      if (p.image) job.image = imageBase + p.image;
       else if (m?.poster) job.image = m.poster;
     } else if (conf.media === 'image' && p.image) {
       job.image = imageBase + p.image;

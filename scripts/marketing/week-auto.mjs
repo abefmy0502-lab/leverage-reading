@@ -11,9 +11,9 @@ import { readdirSync, readFileSync, rmSync, writeFileSync, mkdirSync } from 'nod
 import { join, resolve } from 'node:path';
 import { homedir } from 'node:os';
 import { spawnSync } from 'node:child_process';
-import { parseKit } from './postKit.js';
+import { parseKit, latestKitMonday, kitFileFor } from './postKit.js';
 import { kitVideoNames } from './snsPublish.js';
-import { launchdPlist } from './learnCore.js';
+import { launchdPlist, syncMain, pushMain, notifyOwner, unsafeScriptReason, outsideKitFiles } from './learnCore.js';
 
 const argv = process.argv.slice(2);
 const PLIST = join(homedir(), 'Library', 'LaunchAgents', 'com.orime.week-auto.plist');
@@ -32,24 +32,43 @@ if (argv.includes('--install') || argv.includes('--uninstall')) {
   process.exit(0);
 }
 
-const branch = spawnSync('git', ['rev-parse', '--abbrev-ref', 'HEAD'], { encoding: 'utf8' }).stdout.trim();
-if (branch !== 'main') { log(`⚠ いまのブランチが ${branch} です。main で動かしてください（git checkout main）`); process.exit(1); }
-if (!run('git', ['pull', '--ff-only', '--quiet'])) { log('⚠ git pull できませんでした（手元に直したファイルが無いか確かめる）'); process.exit(1); }
+const git = (...a) => spawnSync('git', a, { encoding: 'utf8' });
+const stop = (why) => { log(`⚠ ${why}`); notifyOwner(spawnSync, `Mac の動画づくり（mkt:week-auto）が止まりました: ${why}`); process.exit(1); };
+const branch = git('rev-parse', '--abbrev-ref', 'HEAD').stdout.trim();
+if (branch !== 'main') stop(`いまのブランチが ${branch} です。main で動かしてください（git checkout main）`);
+const before = git('rev-parse', 'HEAD').stdout.trim();
+const synced = syncMain(git);
+if (!synced.ok) stop(`GitHub の main に合わせられませんでした（${synced.why}）`);
+if (synced.note) log(synced.note);
 
-// 来週のキット（いちばん新しい月曜）
+// 自動のキット作り（クラウド）のコミットが、台本とキットのほかを変えていたら動かさない（外から学んだ文が紛れ込んだ印・2026-12-03 監査）
+const kitCommits = git('log', '--format=%H', `--grep=来週の投稿キット`, `${before}..HEAD`).stdout.trim().split('\n').filter(Boolean);
+const touched = kitCommits.flatMap((c) => git('show', '--name-only', '--format=', c).stdout.trim().split('\n'));
+const outside = outsideKitFiles(touched);
+if (outside.length) stop(`自動のキット作りが台本とキットのほかを変えています（${[...new Set(outside)].slice(0, 5).join('・')}）。中身を確かめてから手で動かしてください`);
+for (const f of ['scripts/marketing/explainer/reels.mjs', 'scripts/marketing/scenarios.mjs']) {
+  const bad = unsafeScriptReason(readFileSync(f, 'utf8'), f);
+  if (bad) stop(`${bad}。中身を確かめてから手で動かしてください`);
+}
+
+// 来週のキット（いちばん新しい月曜・同じ週に 2 つあれば止める＝予約と同じ 1 つを読む）
 const K = 'company/weekly';
-const kitFile = readdirSync(K).filter((f) => /^\d{4}-\d{2}-\d{2}(-[a-z]+)?\.md$/.test(f)).sort().pop();
-const monday = kitFile.slice(0, 10);
+const monday = latestKitMonday(readdirSync(K));
+const picked = kitFileFor(readdirSync(K), monday);
+if (!picked.file) stop(picked.error);
+const kitFile = picked.file;
 const names = kitVideoNames(parseKit(readFileSync(join(K, kitFile), 'utf8')));
 log(`来週のキット ${kitFile}・動画 ${names.length} 本: ${names.join(' ')}`);
 if (names.length && !run('npm', ['run', 'mkt:videos', '--', ...names])) log('⚠ 動画づくりで止まった所があります（作れた分で続けます）');
-run('npm', ['run', 'mkt:media', '--', join(K, kitFile)]);
+if (!run('npm', ['run', 'mkt:media', '--', join(K, kitFile)])) notifyOwner(spawnSync, `Mac の動画を置き場に上げられませんでした（${monday} の週・marketing-out/week-auto.log を見る）`);
 run('node', ['scripts/marketing/week-media.mjs', join(K, kitFile)]);
 
-const changed = spawnSync('git', ['status', '--porcelain', join(K, 'media')], { encoding: 'utf8' }).stdout.trim();
+const changed = git('status', '--porcelain', join(K, 'media')).stdout.trim();
 if (changed) {
   run('git', ['add', join(K, 'media')]);
   run('git', ['commit', '-m', `chore(sns): 来週の動画を置き場へ（${monday}・mkt:week-auto）`, '--', join(K, 'media')]);
-  if (!run('git', ['push', 'origin', 'HEAD:main'])) log('⚠ push できませんでした（次の回に）');
+  const p = pushMain(git);
+  if (p.ok) log('✓ main に push しました');
+  else stop(`置き場の一覧を push できませんでした（${p.why}）。予約が動画を見つけられません`);
 }
 log('おわり');

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { parseKit, composeUrl, isoOf, STORY_STICKER } from './postKit.js';
+import { parseKit, composeUrl, isoOf, STORY_STICKER, kitFileFor, latestKitMonday } from './postKit.js';
 
 const kit = parseKit(readFileSync('company/weekly/2026-11-30.md', 'utf8'));
 
@@ -59,5 +59,17 @@ describe('X は朝（画像）と夜（動画）の 2 本', () => {
     expect(d.posts.thram.reply).toContain('n7b180198a948');
     expect(d.posts.threads.video).toBe('line-recall');
     expect(d.posts.threads.image).toBe('05-header.png'); // 1 枚目は動画・2 枚目に画像
+  });
+  it('その月曜のキットは 1 つだけ（2 つあれば止める・どの道具も同じ 1 つを読む）', () => {
+    const files = ['2026-11-30.md', '2026-12-07-spread.md', 'review-sns-2026-12-03.md', 'README.md', '2026-12-07.html'];
+    expect(latestKitMonday(files)).toBe('2026-12-07');
+    expect(kitFileFor(files, '2026-12-07')).toEqual({ file: '2026-12-07-spread.md' });
+    expect(kitFileFor([...files, '2026-12-07.md'], '2026-12-07').error).toContain('2 つ');
+    expect(kitFileFor(files, '2026-12-14').error).toContain('無い');
+  });
+  it('同じ枠が 2 つあれば、あとのほうで上書きしない', () => {
+    const k = parseKit('## 1. 12/7（月）題\n\n### X（a）\n```\n一つ目\n```\n\n### X 夜（b）\n```\n二つ目\n```\n');
+    expect(k.days[0].posts.x.text).toBe('一つ目');
+    expect(k.days[0].notes.join()).toContain('同じ枠');
   });
 });

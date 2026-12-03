@@ -20,4 +20,23 @@ describe('投稿ごとの台帳', () => {
     expect(n).toBe(1);
     expect(Object.values(db.posts)[0].tags).toMatchObject({ 出だし: 'あるある', テーマ: '積読', 動画: 'ori-tsundoku', 長さ: '短' });
   });
+  it('同じ日に 1 行目が同じ朝と夜の Threads は、時刻の近いほうに 1 つずつ結ぶ・1 行目の無い投稿は結ばない', () => {
+    const TC = ['date', 'text', 'url', 'views', 'likes', 'replies', 'reposts', 'shares'];
+    const db = mergeSnapshot(null, { threads: { cols: TC, rows: [
+      ['20261212075300', '本を読んでも残らない。', 'https://th/1', '5', null, null, null, null],
+      ['20261212210300', '本を読んでも残らない。', 'https://th/2', '9', null, null, null, null],
+      ['20261212120000', '', 'https://th/3', '1', null, null, null, null],
+    ] } }, '2026-12-13');
+    const byUrl = (u) => Object.values(db.posts).find((p) => p.url === u);
+    expect(byUrl('https://th/1').tags.時刻).toBe('朝');
+    expect(byUrl('https://th/2').tags.時刻).toBe('夜');
+    const n = attachKitTags(db, [{ monday: '2026-12-07', days: [{ date: '12/12', posts: {
+      thram: { text: '本を読んでも残らない。\n朝', tags: { 出だし: 'あるある' } },
+      threads: { text: '本を読んでも残らない。\n夜', tags: { 出だし: '問い' } },
+    } }] }]);
+    expect(n).toBe(2);
+    expect(byUrl('https://th/1').tags.出だし).toBe('あるある');
+    expect(byUrl('https://th/2').tags.出だし).toBe('問い');
+    expect(byUrl('https://th/3').kit).toBeUndefined();
+  });
 });
