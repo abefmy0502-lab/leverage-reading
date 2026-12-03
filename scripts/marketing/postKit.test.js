@@ -53,4 +53,11 @@ describe('X は朝（画像）と夜（動画）の 2 本', () => {
     expect(d.noteUrl).toBe('https://note.com/orime_app/n/n7b180198a948');
     expect(d.posts.story.image).toBe('05-story.png');
   });
+  it('Threads も朝（画像）と夜（動画）に分けて読む', () => {
+    const d = kit.days.find((x) => x.date === '12/3');
+    expect(d.posts.thram.image).toBe('05-header.png');
+    expect(d.posts.thram.reply).toContain('n7b180198a948');
+    expect(d.posts.threads.video).toBe('line-recall');
+    expect(d.posts.threads.image).toBeUndefined();
+  });
 });

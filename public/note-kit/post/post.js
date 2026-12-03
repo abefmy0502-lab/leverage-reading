@@ -64,9 +64,11 @@
     const num = () => { no += 1; return no; };
     if (day.noteEdit) num();
     const after = day.noteEdit ? 'note のあと' : '朝';
-    const posts = P.xam
-      ? [['xam', 'X（朝・画像）', 'x', '朝'], ['threads', 'Threads', 'threads', after], ['x', 'X（夜・動画）', 'x', '21:00']]
-      : [['x', 'X', 'x', after], ['threads', 'Threads', 'threads', after]];
+    // Threads も朝（画像）と夜（動画）に分ける日がある（2026-12-03 オーナー「Threads も朝と夜に分けて」）
+    const posts = [
+      ...(P.xam ? [['xam', 'X（朝・画像）', 'x', '朝'], ['x', 'X（夜・動画）', 'x', '21:00']] : [['x', 'X', 'x', after]]),
+      ...(P.thram ? [['thram', 'Threads（朝・画像）', 'threads', after], ['threads', 'Threads（夜・動画）', 'threads', '21:00']] : [['threads', 'Threads', 'threads', after]]),
+    ].sort((a, b) => (a[3] === '21:00') - (b[3] === '21:00')); // 朝の分を先に（並びは X → Threads のまま）
     const postStep = ([id, name, url, when]) => {
       const p = P[id]; if (!p) return;
       out.append(step(day, id, `${num()}. ${name}`, when, [

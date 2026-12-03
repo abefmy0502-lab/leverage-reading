@@ -11,8 +11,9 @@ export const STORY_STICKER = {
   '08': '集中モードの使い方を読む', '09': '読了の使い方を読む', '10': 'プランの違いを読む',
 };
 
+// Threads も同じく「Threads 朝」＝画像と問い・「Threads」か「Threads 夜」＝動画と問い（2026-12-03 オーナー「Threads も朝と夜に分けて」）
 // X は 1 日 2 本まで（2026-12-03 オーナー「画像の投稿と動画の投稿二つやるのはアリ」）: 「X 朝」＝note の告知（見出し画像）・「X」か「X 夜」＝その日の動画と問い
-const PLATFORM = { X: 'x', 'X 夜': 'x', 'X 朝': 'xam', Threads: 'threads', Instagram: 'instagram', TikTok: 'tiktok', ストーリー: 'story' };
+const PLATFORM = { X: 'x', 'X 夜': 'x', 'X 朝': 'xam', Threads: 'threads', 'Threads 夜': 'threads', 'Threads 朝': 'thram', Instagram: 'instagram', TikTok: 'tiktok', ストーリー: 'story' };
 
 const firstCode = (lines, from) => {
   let i = from;
@@ -40,7 +41,7 @@ export function parseKit(md) {
     if (d) { day = { date: d[1], dow: d[2], theme: d[3].trim(), notes: [], posts: {} }; days.push(day); continue; }
     if (/^##\s/.test(l)) { day = null; continue; }
     if (!day) continue;
-    const h = l.match(/^###\s+(X 朝|X 夜|X|Threads|Instagram|TikTok|ストーリー)（(.*)）\s*$/);
+    const h = l.match(/^###\s+(X 朝|X 夜|X|Threads 朝|Threads 夜|Threads|Instagram|TikTok|ストーリー)（(.*)）\s*$/);
     if (h) {
       const kind = PLATFORM[h[1]];
       const { text, end } = firstCode(lines, i + 1);
@@ -75,7 +76,7 @@ export function parseKit(md) {
   for (const dy of days) {
     const x = dy.posts.x;
     const url = (s) => (String(s || '').match(/https:\/\/note\.com\/[^\s）)]+/) || [])[0] || '';
-    const noteUrl = url(dy.posts.xam?.reply) || url(x?.reply) || url(dy.posts.threads?.reply);
+    const noteUrl = url(dy.posts.xam?.reply) || url(x?.reply) || url(dy.posts.thram?.reply) || url(dy.posts.threads?.reply);
     if (noteUrl) {
       dy.noteUrl = noteUrl;
       const key = (noteUrl.match(/\/n\/(n[0-9a-z]+)/) || [])[1];
