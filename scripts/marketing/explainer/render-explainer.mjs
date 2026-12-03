@@ -103,12 +103,13 @@ function itemHtml(it, i) {
     //   ぽんと弾んで出て、そのあとゆっくり揺れる。絵は scripts/marketing/explainer/ori/<ポーズ>.png（背景は透明）。
     //   「これからは、…」の場面（答えが出る瞬間）はいつも「ひらめいた」（idea）＝どの動画でも同じ決めの絵。
     // 🖼 場面の写真（2026-12-03・photos.mjs）: オーナーが作って置いた写真を敷く。無ければ fallback（今までの絵）か何も出さない。
-    //   back＝全面に薄く（紙の色を 7 割重ね、少しぼかす）・bottom＝y から下（上はぼかして紙に溶ける）・top＝上から h まで（下が紙に溶ける）
+    //   back＝全面に薄く（紙の色を 7 割重ね、少しぼかす）・bottom＝y から下（上はぼかして紙に溶ける・写真の下のほうを見せる）・top＝上から h まで（下が紙に溶ける）
+    //   dark＝全面に暗いまま（夜の場面・字は白に＝その場面だけ data-dark）
     case 'photo': {
       const file = photoFile(it.name);
       if (!file) { missingPhotos.add(it.name); return it.fallback ? itemHtml(it.fallback, i) : ''; }
       const mode = it.mode || 'back';
-      const box = mode === 'bottom' ? `top:${it.y ?? 820}px;bottom:0` : mode === 'top' ? `top:0;height:${it.h ?? 900}px` : 'inset:0';
+      const box = mode === 'bottom' ? `top:${it.y ?? 820}px;bottom:0` : mode === 'top' ? `top:0;height:${it.h ?? 900}px` : 'top:0;bottom:0';
       return `<div class="photo ${mode}" data-at="${at}" data-anim="photo" style="${box}"><img src="${pathToFileURL(file).href}" alt=""></div>`;
     }
     case 'ori': {
@@ -446,7 +447,8 @@ window.seek = (t) => {
 function stageHtml(reel, dark) {
   let start = 0;
   const scenes = reel.scenes.map((s, i) => {
-    const html = `<section class="scene" data-start="${start}" data-end="${start + s.sec}" data-last="${i === reel.scenes.length - 1 ? 1 : 0}">
+    const dark = s.items.some((it) => it.type === 'photo' && it.mode === 'dark' && photoFile(it.name));
+    const html = `<section class="scene"${dark ? ' data-dark' : ''} data-start="${start}" data-end="${start + s.sec}" data-last="${i === reel.scenes.length - 1 ? 1 : 0}">
       ${s.items.map(itemHtml).join('\n')}</section>`;
     start += s.sec;
     return html;
@@ -515,6 +517,10 @@ function stageHtml(reel, dark) {
   .photo { position: absolute; left: 0; right: 0; overflow: hidden; opacity: 0; pointer-events: none; }
   .photo img { width: 100%; height: 100%; object-fit: cover; display: block; transform-origin: 50% 40%; }
   .photo.back img { filter: blur(3px) saturate(0.9); }
+  .photo.bottom img { object-position: 50% 82%; }
+  .photo.dark::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(16,12,10,0.72) 0%, rgba(16,12,10,0.38) 45%, rgba(16,12,10,0.2) 100%); }
+  .scene[data-dark] .line, .scene[data-dark] .center, .scene[data-dark] .eyebrow, .scene[data-dark] .stamp, .scene[data-dark] .note { color: #f7f1e8; text-shadow: 0 2px 18px rgba(0,0,0,0.45); }
+  .scene[data-dark] .box { background: #f7f1e8; color: #2b2825; }
   .photo.back::after { content: ''; position: absolute; inset: 0; background: var(--surface); opacity: 0.72; }
   .photo.bottom { -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 22%); mask-image: linear-gradient(to bottom, transparent 0%, #000 22%); }
   .photo.top { -webkit-mask-image: linear-gradient(to bottom, #000 70%, transparent 100%); mask-image: linear-gradient(to bottom, #000 70%, transparent 100%); }

@@ -246,6 +246,8 @@ npm run mkt:record -- --file my-scenarios.json  # JSON の台本を足す
 **場面の写真**（2026-12-03 オーナー「画像生成は私がやる・費用はかけたくない」）
 - オーナーが ChatGPT（無料の範囲）で作った画像を `marketing-out/scenes/<名前>.png` に置くと、その場面に敷かれてゆっくり寄る（`explainer/photos.mjs`・部品 `photo`）。置き方は 3 つ：冒頭の下半分（上の字の下から紙に溶ける）・会話の背景（紙の色を 7 割重ねて少しぼかす）・上半分。置いていない写真の場面は今までの絵（オリ）のまま書き出す。
 - 指示文は `npm run mkt:photos`（まだ無い写真と、ChatGPT に貼る文を `marketing-out/scenes/PROMPTS.md` に）・同じ中身を `company/brand/scene-photo-prompts.md` に。決まりの文（顔を映さない・実在の人に似せない・文字/ロゴ/本の表紙の絵を入れない・上 3 分の 1 は余白）は全部の指示文に付く。
+- **オーナーは画像をチャットに貼るだけでよい**（2026-12-03 オーナー「名前つけるの面倒」）：Claude が場面に合わせて名前を付け、`scripts/marketing/explainer/scenes/<名前>.jpg`（リポジトリに入れる・JPEG で 100 KB ほどに）に置く。Mac の `marketing-out/scenes/` に置いた画像のほうが先に使われる。
+- 置き方は 4 つ：bottom（字の下から・写真の下のほうを見せる）・back（紙の色を重ねて薄く）・top（上から）・**dark**（夜の場面は暗いまま全面に出し、その場面の字を白に＝`phone-night`）。
 - 写真を入れた投稿は「AI 情報」のラベル（§1-4）。
 
 **本物のアプリの動き**（無料）：止めた切り抜きの代わりに、お試しモードの操作を数秒の動画で（`explainer/capture-clips.mjs`・`npm run demo` を起こして `node scripts/marketing/explainer/capture-clips.mjs`）。Chrome の画面配信でコマを集めるので高精細のまま（Playwright の録画は高精細で撮れない）。押した所と時刻を残し、動画では指で触れた丸い波紋を出す。撮った動画は `scripts/marketing/explainer/clips/<名前>.mp4`（リポジトリに入れる＝Mac で書き出すときにお試しモードを起こさなくてよい）。台本では `{ type: 'clip', name, y, w, at, rate? }`（iPhone の枠）。いま：`add-action`（「行動に追加」→ 知らせ → 振り返りの「行動」・行動）・`recall-flip`（思い出しカードをめくる・カードの所だけを大きく＝`frame: 'card'`・振り返り）・`advisor-rec`（「合っている」→ 確かめる間 → 本のカード・AI 選書）・`goal-road`（道のりをゆっくり下へ・目標）・`focus-start`（15 分 →「はじめる」）・`focus-done`（「おわる」を長押し → 今日読んだ時間・読む）・`consult-stream`（答えが流れて出る・使う場面はこれから）。線の型の動画の止めた切り抜きは、2026-12-03 にすべて動きに替えた。

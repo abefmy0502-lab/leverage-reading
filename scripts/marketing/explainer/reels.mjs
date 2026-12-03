@@ -400,16 +400,16 @@ export const LINE_REELS = [
         sec: 2.2,
         say: '21 時、本を開く。',
         items: [
-          { type: 'photo', name: 'sunday-sofa', mode: 'top', h: 640, at: 0, fallback: { type: 'ori', pose: 'hero', y: 260, w: 460, at: 0 } },
-          { type: 'eyebrow', text: '日曜', y: 640, at: 0 },
-          { type: 'center', text: '21:00　本を開く。', y: 700, size: 88, at: 0 },
+          { type: 'photo', name: 'sunday-sofa', mode: 'bottom', y: 620, at: 0, fallback: { type: 'ori', pose: 'hero', y: 200, w: 400, at: 0 } },
+          { type: 'eyebrow', text: '日曜', y: 420, at: 0 },
+          { type: 'center', text: '21:00　本を開く。', y: 480, size: 88, at: 0 },
         ],
       },
       {
         sec: 5.2,
         say: '21 時 3 分、通知を見る。5 分、ちょっとだけ。22 時 40 分、まだスマホ。',
         items: [
-          { type: 'photo', name: 'phone-night', mode: 'back', at: 0 },
+          { type: 'photo', name: 'phone-night', mode: 'dark', at: 0 },
           { type: 'text', text: '21:03　通知を見る', x: 110, y: 400, size: 72, at: 0 },
           { type: 'text', text: '21:05　ちょっとだけ', x: 110, y: 570, size: 72, at: 1.1 },
           { type: 'box', text: '22:40　まだスマホ', x: 100, y: 760, size: 84, at: 2.3 },
