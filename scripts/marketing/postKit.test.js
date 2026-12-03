@@ -44,3 +44,13 @@ describe('note のハッシュタグ', () => {
     expect(d.posts.x.video).toBe('line-recall');
   });
 });
+
+describe('X は朝（画像）と夜（動画）の 2 本', () => {
+  it('「X 朝」は note の告知の画像・「X 夜」はその日の動画として読む', () => {
+    const d = kit.days.find((x) => x.date === '12/3');
+    expect(d.posts.xam.image).toBe('05-header.png');
+    expect(d.posts.x.video).toBe('line-recall');
+    expect(d.noteUrl).toBe('https://note.com/orime_app/n/n7b180198a948');
+    expect(d.posts.story.image).toBe('05-story.png');
+  });
+});

@@ -58,9 +58,13 @@
       el('div', { class: 'row' }, tags.map((t) => btn(t, () => copy(t, t), 'tag')).concat([btn('全部コピー', () => copy(tags.join(' '), 'ハッシュタグ'))])),
     ] : [];
     if (day.noteEdit) out.append(step(day, 'note', '1. note を公開', '朝', [el('div', { class: 'row' }, [link('note の下書きを開く', day.noteEdit, 'main'), day.noteUrl ? btn('公開の URL をコピー', () => copy(day.noteUrl, 'URL')) : null]), ...tagRow]));
-    for (const [id, name, url] of [['x', 'X', 'x'], ['threads', 'Threads', 'threads']]) {
-      const p = P[id]; if (!p) continue;
-      out.append(step(day, id, `${id === 'x' ? '2' : '3'}. ${name}`, 'note のあと', [
+    // X は朝（note の告知・画像）と夜（動画と問い・21:00）の 2 本（2026-12-03）。朝が無い日は X 1 本（note のあと）
+    const posts = P.xam
+      ? [['xam', 'X（朝・画像）', 'x', '2', '朝'], ['threads', 'Threads', 'threads', '3', 'note のあと'], ['x', 'X（夜・動画）', 'x', '5', '21:00']]
+      : [['x', 'X', 'x', '2', 'note のあと'], ['threads', 'Threads', 'threads', '3', 'note のあと']];
+    const postStep = ([id, name, url, no, when]) => {
+      const p = P[id]; if (!p) return;
+      out.append(step(day, id, `${no}. ${name}`, when, [
         p.video ? el('p', { class: 'label', text: `動画：${p.video}（Instagram と同じファイルを添える・まだ無ければ下の画像）` }) : null,
         p.image ? el('img', { class: 'img', src: `img/${p.image}`, alt: '', loading: 'lazy' }) : null,
         el('div', { class: 'row' }, [
@@ -70,7 +74,8 @@
         el('div', { class: 'row' }, [btn('本文をコピー', () => copy(p.text, '本文')), p.reply ? btn('返信をコピー', () => copy(p.reply, '返信'), 'ok') : null]),
         preview(p.text), p.reply ? el('p', { class: 'label', text: `返信 1：${p.reply}` }) : null,
       ]));
-    }
+    };
+    posts.filter((x) => x[4] !== '21:00').forEach(postStep); // 朝と note のあと
     if (P.story) {
       const s = P.story;
       out.append(step(day, 'story', '4. Instagram のストーリー', 'note のあと', [
@@ -79,9 +84,10 @@
         el('p', { class: 'label', text: `スタンプ →「リンク」→ 文字「${s.sticker || ''}」・写真とロゴの間に置く → ハイライト「説明書」へ` }),
       ]));
     }
+    posts.filter((x) => x[4] === '21:00').forEach(postStep); // 夜の X（動画）は Instagram と同じ 21:00
     if (P.instagram) {
       const p = P.instagram;
-      out.append(step(day, 'instagram', '5. Instagram のリール', '21:00', [
+      out.append(step(day, 'instagram', `${P.xam ? '6' : '5'}. Instagram のリール`, '21:00', [
         el('p', { class: 'label', text: `動画：${p.video || ''}${p.seconds ? `（約 ${p.seconds} 秒）` : ''}　iCloud Drive の「orime SNS」→ 写真に保存してから` }),
         el('div', { class: 'row' }, [btn('説明欄をコピー', () => copy(p.text, '説明欄'), 'main'), link('Instagram を開く', 'https://www.instagram.com/')]),
         preview(p.text, '説明欄を見る'),
@@ -89,7 +95,7 @@
     }
     if (P.tiktok) {
       const p = P.tiktok;
-      out.append(step(day, 'tiktok', '6. TikTok', '21:00', [
+      out.append(step(day, 'tiktok', `${P.xam ? '7' : '6'}. TikTok`, '21:00', [
         el('p', { class: 'label', text: `動画：リールと同じ${P.instagram?.video ? `（${P.instagram.video}）` : ''}・BGM は声 100%・曲 10〜15%` }),
         el('div', { class: 'row' }, [btn('説明文をコピー', () => copy(p.text, '説明文'), 'main'), link('TikTok を開く', 'https://www.tiktok.com/')]),
         preview(p.text, '説明文を見る'),
