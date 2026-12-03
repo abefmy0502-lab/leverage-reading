@@ -2,6 +2,7 @@
 //   選んだ図書館（3 つまで）にこの本があるか・借りられるかを 1 行ずつ。図書館のページ（予約）へのリンクつき。
 //   まだ図書館を選んでいなければ「図書館にあるか調べる」の 1 つだけ。サーバーにカーリルの鍵が無い・ISBN の無い本は出さない。
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { ExternalLink, Library } from 'lucide-react';
 import { SkeletonBlock } from './Skeleton';
 import LibraryPickerSheet from './LibraryPickerSheet';
@@ -78,7 +79,9 @@ export default function LibraryAvailability({ book, user, style }) {
     track('library_pick', { count: list.length });
     setPicking(false);
   };
-  const sheet = picking && <LibraryPickerSheet initial={libs} onSave={onSave} onClose={() => setPicking(false)} />;
+  // シートは画面のいちばん外に出す（本の詳細の中に置くと、詳細の動きの重なりに閉じ込められて下のタブの下に入り、
+  // 「この図書館で調べる」が隠れて押せなかった・2026-12-03 オーナー「選択した後どうすればいい？」）
+  const sheet = picking && createPortal(<LibraryPickerSheet initial={libs} onSave={onSave} onClose={() => setPicking(false)} />, document.body);
 
   if (!libs.length) {
     return (
