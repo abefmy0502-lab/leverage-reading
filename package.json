@@ -27,6 +27,8 @@
     "mkt:ref": "node scripts/marketing/ref-video.mjs",
     "mkt:learn": "node scripts/marketing/ref-account.mjs",
     "mkt:learn-all": "node scripts/marketing/learn-all.mjs",
+    "mkt:media": "node scripts/marketing/sns-media.mjs",
+    "mkt:week-auto": "node scripts/marketing/week-auto.mjs",
     "mkt:sfx": "node scripts/marketing/sfx.mjs",
     "mkt:music": "node scripts/marketing/music.mjs",
     "mkt:bgm": "node scripts/marketing/bgm-synth.mjs",

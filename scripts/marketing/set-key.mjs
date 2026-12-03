@@ -107,6 +107,22 @@ if (process.argv[1] && process.argv[1].endsWith('set-key.mjs') && process.argv.i
   process.exit(0);
 }
 
+// 🔌 orime の接続キー（2026-12-03 SNS の自動運転・Mac が動画を置き場に上げる）: npm run mkt:key -- --mcp
+//   アプリの 設定 →「Claude・ChatGPT とつなぐ」で作った接続キー（orime_mcp_…・管理者のアカウント）を、試して通ったときだけ orime-mcp に保存する。
+export const mcpKeyShapeProblem = (key) => (!key ? '何も貼られていません' : !key.startsWith('orime_mcp_') ? '「orime_mcp_」で始まっていません（アプリの「接続キーを作る」で出た文字を）' : key.length < 20 ? '短すぎます' : null);
+if (process.argv[1] && process.argv[1].endsWith('set-key.mjs') && process.argv.includes('--mcp')) {
+  if (process.platform !== 'darwin') { console.error('Mac で動かしてください（キーチェーンに入れるため）'); process.exit(1); }
+  console.log('orime の接続キー（orime_mcp_…）を、⌘V で 1 回だけ貼って Enter（画面には出ません）。');
+  const key = cleanKey(await readHidden('接続キー: '));
+  const bad = mcpKeyShapeProblem(key);
+  if (bad) { console.error(`✗ 保存しませんでした: ${bad}`); process.exit(1); }
+  const r = spawnSync('node', ['scripts/ops-mcp.mjs', 'ops_post', '{"action":"status"}'], { env: { ...process.env, ORIME_MCP_TOKEN: key }, encoding: 'utf8' });
+  if (r.status !== 0) { console.error(`✗ 保存しませんでした: orime が受け付けません（${(r.stderr || '').trim().split('\n').slice(-1)[0]}）。管理者のアカウントで作った接続キーか確かめる`); process.exit(1); }
+  if (!save('orime-mcp', key)) { console.error('✗ キーチェーンに保存できませんでした'); process.exit(1); }
+  console.log('✓ 保存しました。npm run mkt:media（動画を置き場に上げる）が使います。');
+  process.exit(0);
+}
+
 if (process.argv[1] && process.argv[1].endsWith('set-key.mjs')) {
   if (process.platform !== 'darwin') { console.error('Mac で動かしてください（キーチェーンに入れるため）'); process.exit(1); }
   console.log('OpenAI の鍵を、⌘V で 1 回だけ貼って Enter（画面には出ません）。');

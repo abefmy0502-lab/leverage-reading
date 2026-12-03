@@ -21,7 +21,9 @@ if (rawArgs) {
   try { args = JSON.parse(text); } catch { console.error('引数は JSON で'); process.exit(2); }
 }
 const url = process.env.ORIME_MCP_URL || 'https://orime.vercel.app/api/mcp';
-const token = process.env.ORIME_MCP_TOKEN || 'orime_mcp_proxy-injects-the-real-key';
+// Mac では、npm run mkt:key -- --mcp で入れた接続キー（キーチェーン orime-mcp）を使う（2026-12-03・SNS の自動運転）
+const macKey = () => { if (process.platform !== 'darwin') return null; try { return execFileSync('security', ['find-generic-password', '-s', 'orime-mcp', '-w'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim() || null; } catch { return null; } };
+const token = process.env.ORIME_MCP_TOKEN || macKey() || 'orime_mcp_proxy-injects-the-real-key';
 const body = JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: tool, arguments: args } });
 let out;
 try {

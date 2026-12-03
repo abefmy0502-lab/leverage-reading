@@ -246,11 +246,13 @@ export const TOOLS = [
   },
   {
     name: 'ops_post',
-    description: '（運営者だけ）SNS の投稿の予定を読む・入れる・直す・取り消す・出す。platform=x / threads / instagram。action=list（status）/ add（platform・text・image_url・scheduled_at ISO＝省略は今すぐの予定）/ update（id・text・image_url・scheduled_at）/ cancel（id）/ now（platform・text・image_url＝いますぐ出す）/ flush（時刻の来た予定を出す・自動のセッションが毎時呼ぶ）/ status（鍵がそろっている送り先）。Admin only: schedule and publish social posts.',
+    description: '（運営者だけ）SNS の投稿の予定を読む・入れる・直す・取り消す・出す。platform=x / threads / instagram。action=list（status）/ add（platform・text・image_url・scheduled_at ISO＝省略は今すぐの予定）/ upload_url（name＝SNS の動画・画像を公開の置き場 sns-media に置く URL・約 2 時間有効・同じ名前には 1 回だけ・Mac の mkt:media が使う）/ media_cleanup（days）/ update（id・text・image_url・scheduled_at）/ cancel（id）/ now（platform・text・image_url＝いますぐ出す）/ flush（時刻の来た予定を出す・自動のセッションが毎時呼ぶ）/ status（鍵がそろっている送り先）。Admin only: schedule and publish social posts.',
     inputSchema: {
       type: 'object',
       properties: {
-        action: { type: 'string', enum: ['list', 'add', 'update', 'cancel', 'now', 'flush', 'status'] },
+        action: { type: 'string', enum: ['list', 'add', 'update', 'cancel', 'now', 'flush', 'status', 'upload_url', 'media_cleanup'] },
+        name: { type: 'string', description: 'upload_url: 置き場の中の名前（YYYY-MM-DD/<小文字・数字・ハイフン>.mp4|jpg|png）' },
+        days: { type: 'number', description: 'media_cleanup: これより古い日付のフォルダを消す（既定 14）' },
         id: { type: 'string' },
         platform: { type: 'string', enum: ['x', 'threads', 'instagram'] },
         text: { type: 'string', description: '本文（X 280・Threads 500・Instagram 2,200 字まで）' },
@@ -945,7 +947,35 @@ const handlers = {
       const waitText = waiting.length ? `・鍵の無い送り先の ${waiting.length} 件は待たせています（${[...new Set(waiting.map((r) => r.platform))].join('・')}）` : '';
       return { text: (due.length ? `時刻の来た投稿 ${due.length} 件のうち ${ok} 件を出しました` : '出す時刻の来た投稿はありません') + waitText, structuredContent: { results, waiting: waiting.map((r) => ({ id: r.id, platform: r.platform })) } };
     }
-    throw new ToolError('action は list・add・update・cancel・now・flush・status のどれか');
+    // 🎬 SNS の自動投稿の動画と画像の置き場（2026-12-03・supabase_sns_media.sql）。管理者だけ（opsAct の goal_get で確かめる）
+    if (action === 'upload_url' || action === 'media_cleanup') {
+      await opsAct(ctx, 'goal_get', {});
+      const storage = social?.storage;
+      if (!storage?.from) throw new ToolError('置き場の仕組みがこのサーバーにありません');
+      const box = storage.from('sns-media');
+      if (action === 'upload_url') {
+        const name = String(args.name || '');
+        if (!/^\d{4}-\d{2}-\d{2}\/[a-z0-9][a-z0-9-]{0,60}\.(mp4|jpg|png)$/.test(name)) throw new ToolError('name は YYYY-MM-DD/<小文字・数字・ハイフン>.mp4|jpg|png');
+        // 同じ名前に 2 回は上げられない（upsert しない＝URL が漏れても、置いた動画を差し替えられない・2026-12-03 点検）
+        const r = await box.createSignedUploadUrl(name);
+        if (r.error || !r.data?.signedUrl) { console.error('[ops_post upload_url]', r.error?.message || 'no url'); throw new ToolError('置き場の URL を作れませんでした（sns-media のバケットは supabase_sns_media.sql が作ります・同じ名前には 2 回置けません）'); }
+        const { data } = box.getPublicUrl(name);
+        return { text: `置き場の URL を作りました（${name}）`, structuredContent: { upload_url: r.data.signedUrl, public_url: data.publicUrl, path: name } };
+      }
+      const days = Math.min(90, Math.max(3, Number(args.days) || 14));
+      const cut = new Date(Date.now() - days * 86400000).toISOString().slice(0, 10);
+      const top = await box.list('', { limit: 1000 });
+      if (top.error) { console.error('[ops_post media_cleanup]', top.error.message); throw new ToolError('置き場を読めませんでした'); }
+      const olds = (top.data || []).map((f) => f.name).filter((n) => /^\d{4}-\d{2}-\d{2}$/.test(n) && n < cut);
+      let removed = 0;
+      for (const folder of olds) {
+        const inner = await box.list(folder, { limit: 1000 });
+        const paths = (inner.data || []).map((f) => `${folder}/${f.name}`);
+        if (paths.length) { const rm = await box.remove(paths); if (!rm.error) removed += paths.length; }
+      }
+      return { text: `置き場の ${cut} より前の ${removed} 個を消しました`, structuredContent: { removed, before: cut } };
+    }
+    throw new ToolError('action は list・add・update・cancel・now・flush・status・upload_url・media_cleanup のどれか');
   },
   async ops_goal(args, ctx) {
     const { action } = args || {};

@@ -170,16 +170,17 @@ export function knowhowIndex(rows, today) {
 export const freshCount = (md) => (String(md || '').match(/^#{2,4}\s*🆕/gm) || []).length;
 
 /** Mac の launchd（毎週 金曜 夜 9 時 7 分＝土曜の朝の振り返りの前・眠っていたら起きたときに 1 回）に置く設定。ログインのシェルで動かす（PATH に claude・gallery-dl・yt-dlp が入る） */
-export function launchdPlist({ label = 'com.orime.learn-all', repo, weekday = 5, hour = 21 }) {
+export function launchdPlist({ label = 'com.orime.learn-all', repo, weekday = 5, hour = 21, minute = 7, script = 'mkt:learn-all', log = 'marketing-out/reference/learn/log.txt' }) {
   const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
   const q = (s) => `'${String(s).replace(/'/g, "'\\''")}'`;
-  const cmd = `cd ${q(repo)} && mkdir -p marketing-out/reference/learn && npm run mkt:learn-all >> marketing-out/reference/learn/log.txt 2>&1`;
+  const dir = log.replace(/\/[^/]+$/, '');
+  const cmd = `cd ${q(repo)} && mkdir -p ${dir} && npm run ${script} >> ${log} 2>&1`;
   return `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
   <key>Label</key><string>${esc(label)}</string>
   <key>ProgramArguments</key><array><string>/bin/zsh</string><string>-lc</string><string>${esc(cmd)}</string></array>
-  <key>StartCalendarInterval</key><dict><key>Weekday</key><integer>${weekday}</integer><key>Hour</key><integer>${hour}</integer><key>Minute</key><integer>7</integer></dict>
+  <key>StartCalendarInterval</key><dict><key>Weekday</key><integer>${weekday}</integer><key>Hour</key><integer>${hour}</integer><key>Minute</key><integer>${minute}</integer></dict>
 </dict></plist>
 `;
 }

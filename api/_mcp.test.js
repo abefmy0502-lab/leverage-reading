@@ -318,6 +318,31 @@ describe('運営だけの道具', () => {
     const u2 = db.acts.filter((a) => a[0] === 'post_update');
     expect(u2.find((a) => a[1].id === 'p3')[1].status).toBe('failed');
     expect(u2.find((a) => a[1].id === 'p4')[1].status).toBe('scheduled');
+    // 🎬 SNS の動画と画像の置き場（sns-media・2026-12-03）: 名前の形を確かめ、署名つきの URL と公開の URL を返す
+    const files = { '2026-11-01': ['a.mp4'], '2026-12-02': ['b.mp4'] };
+    const removed = [];
+    const box = {
+      createSignedUploadUrl: async (name) => ({ data: { signedUrl: `https://s.supabase.co/upload/${name}?token=t` } }),
+      getPublicUrl: (name) => ({ data: { publicUrl: `https://s.supabase.co/public/sns-media/${name}` } }),
+      list: async (folder) => ({ data: folder ? (files[folder] || []).map((name) => ({ name })) : Object.keys(files).map((name) => ({ name })) }),
+      remove: async (paths) => { removed.push(...paths); return {}; },
+    };
+    const media = { ...social, storage: { from: (b) => { expect(b).toBe('sns-media'); return box; } } };
+    const up = await call('ops_post', { action: 'upload_url', name: '2026-12-07/ori-tsundoku.mp4' }, { social: media });
+    expect(up.result.structuredContent).toMatchObject({ public_url: 'https://s.supabase.co/public/sns-media/2026-12-07/ori-tsundoku.mp4', path: '2026-12-07/ori-tsundoku.mp4' });
+    expect((await call('ops_post', { action: 'upload_url', name: '../secret.mp4' }, { social: media })).result.isError).toBe(true);
+    expect((await call('ops_post', { action: 'upload_url', name: '2026-12-07/a.exe' }, { social: media })).result.isError).toBe(true);
+    const cl = await call('ops_post', { action: 'media_cleanup', days: 14 }, { social: media });
+    expect(cl.result.isError).toBe(false);
+    expect(removed).toEqual(['2026-11-01/a.mp4']);
+    // 管理者でなければ、置き場に触る前に断る
+    db.admins = [];
+    let touched = false;
+    const spy = { ...social, storage: { from: () => { touched = true; return box; } } };
+    expect((await call('ops_post', { action: 'upload_url', name: '2026-12-07/x.mp4' }, { social: spy })).result.isError).toBe(true);
+    expect((await call('ops_post', { action: 'media_cleanup' }, { social: spy })).result.isError).toBe(true);
+    expect(touched).toBe(false);
+    db.admins = [ME];
     const st = await call('ops_post', { action: 'status' }, { social });
     expect(text(st)).toContain('X あり');
   });
