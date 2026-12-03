@@ -26,6 +26,7 @@
     "mkt:post": "node scripts/marketing/post-kit.mjs",
     "mkt:ref": "node scripts/marketing/ref-video.mjs",
     "mkt:learn": "node scripts/marketing/ref-account.mjs",
+    "mkt:learn-all": "node scripts/marketing/learn-all.mjs",
     "mkt:sfx": "node scripts/marketing/sfx.mjs",
     "mkt:music": "node scripts/marketing/music.mjs",
     "mkt:bgm": "node scripts/marketing/bgm-synth.mjs",

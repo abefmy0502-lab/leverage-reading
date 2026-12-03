@@ -1,0 +1,21 @@
+{
+  "_説明": "SNS の伸ばし方を学ぶ取り先（2026-12-03 オーナー「時間をかけてもいいので、全てのアカウントからノウハウを取りに行きたい。自動的に情報を取りに行く仕組みを」）。Mac の npm run mkt:learn-all が読む。足すときは、この形のまま 1 行足す。handle は @ なし。keywords があるときは、題か本文にその言葉がある投稿・記事だけを読む（伸ばし方と関係ない投稿を外す）。一覧の出どころは company/research/sns-learning-accounts-2026-12.md。",
+  "sources": [
+    { "platform": "instagram", "handle": "freelance__barachan", "label": "ばらちゃん夫婦｜最先端のインスタ攻略" },
+    { "platform": "instagram", "handle": "mosseri", "label": "Adam Mosseri（Instagram の責任者）" },
+    { "platform": "threads", "handle": "freelance__barachan", "label": "ばらちゃん夫婦（Threads）" },
+    { "platform": "threads", "handle": "mosseri", "label": "Adam Mosseri（Threads）" },
+    { "platform": "x", "handle": "09pauai", "label": "ぱうう（元警察官・X 運用）" },
+    { "platform": "note", "handle": "pon_poponpon", "label": "ぽん（インスタ 10 万人）", "keywords": ["インスタ", "Instagram", "リール", "フォロワー", "SNS", "運用"] },
+    { "platform": "note", "handle": "inakaonline", "label": "Shun Takaki（Threads 運用）", "keywords": ["Threads", "スレッズ", "SNS", "フォロワー", "運用", "インスタ", "X"] },
+    { "platform": "note", "handle": "duppyclub", "label": "だぴてぃ｜note 運用発信", "keywords": ["note", "フォロワー", "運用", "PV", "マガジン", "記事"] },
+    { "platform": "note", "handle": "tsusshi_24", "label": "つっしー（ショート動画）", "keywords": ["TikTok", "ショート", "バズ", "リール", "再生", "フォロワー"] },
+    { "platform": "note", "handle": "meijin_yoyo", "label": "KOICHIRO（ショート動画で集客）", "keywords": ["TikTok", "ショート", "リール", "集客", "フォロワー", "インスタ"] },
+    { "platform": "web", "url": "https://raw.githubusercontent.com/twitter/the-algorithm/main/README.md", "label": "X のおすすめの仕組み（公式の公開資料）" },
+    { "platform": "web", "url": "https://support.tiktok.com/ja/using-tiktok/growing-your-audience", "label": "TikTok 公式ヘルプ「視聴者を増やす」" },
+    { "platform": "web", "url": "https://tatap.jp/knowledge/how-to-extend-threads/", "label": "TaTap｜Threads の伸ばし方" },
+    { "platform": "web", "url": "https://tatap.jp/knowledge/instagram-reels/", "label": "TaTap｜Instagram リール攻略" },
+    { "platform": "web", "url": "https://www.navicus.jp/column/tiktokalgorithm_260820/", "label": "Navicus｜TikTok 2026 年の仕組みの変化" },
+    { "platform": "web", "url": "https://buffer.com/resources/instagram-algorithms/", "label": "Buffer｜Instagram の仕組み（英語）" }
+  ]
+}
