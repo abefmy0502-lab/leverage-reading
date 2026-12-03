@@ -156,7 +156,7 @@ export function knowhowIndex(rows, today) {
   const lines = [
     '# SNS の伸ばし方のノウハウ（自動で集めて、まとめたもの）',
     '',
-    `> 更新 ${today}。Mac の \`npm run mkt:learn-all\`（毎週日曜の朝に自動）が、\`company/research/sns-learning-sources.json\` の取り先から新しい投稿を集め、Mac の Claude が自分の言葉でまとめる。元の投稿はリポジトリに入れない。`,
+    `> 更新 ${today}。Mac の \`npm run mkt:learn-all\`（毎週金曜の夜に自動）が、\`company/research/sns-learning-sources.json\` の取り先から新しい投稿を集め、Mac の Claude が自分の言葉でまとめる。元の投稿はリポジトリに入れない。`,
     '> `/mkt-week` はここの 🆕 を読んで、`company/sns-playbooks-2026-11.md` と週の投稿に反映する。',
     '',
     '| 場 | 取り先 | まとめ | 今回 新しく読んだ | 🆕 の数 |',
@@ -169,8 +169,8 @@ export function knowhowIndex(rows, today) {
 /** まとめの中の 🆕 の数 */
 export const freshCount = (md) => (String(md || '').match(/^#{2,4}\s*🆕/gm) || []).length;
 
-/** Mac の launchd（毎週 日曜 朝 4 時 7 分・眠っていたら起きたときに 1 回）に置く設定。ログインのシェルで動かす（PATH に claude・gallery-dl・yt-dlp が入る） */
-export function launchdPlist({ label = 'com.orime.learn-all', repo, weekday = 0, hour = 4 }) {
+/** Mac の launchd（毎週 金曜 夜 9 時 7 分＝土曜の朝の振り返りの前・眠っていたら起きたときに 1 回）に置く設定。ログインのシェルで動かす（PATH に claude・gallery-dl・yt-dlp が入る） */
+export function launchdPlist({ label = 'com.orime.learn-all', repo, weekday = 5, hour = 21 }) {
   const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
   const q = (s) => `'${String(s).replace(/'/g, "'\\''")}'`;
   const cmd = `cd ${q(repo)} && mkdir -p marketing-out/reference/learn && npm run mkt:learn-all >> marketing-out/reference/learn/log.txt 2>&1`;

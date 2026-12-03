@@ -54,7 +54,7 @@ describe('SNS の伸ばし方を自動で集める', () => {
     const md = knowhowIndex([{ platform: 'x', key: 'x-p', label: 'ぱうう', newCount: 4, freshCount: 2 }], '2026-12-07');
     expect(md).toContain('| X | ぱうう | [x-p.md](x-p.md) | 4 | 2 |');
     const pl = launchdPlist({ repo: "/Users/a/Documents/leverage-reading" });
-    expect(pl).toContain('<integer>0</integer>');
+    expect(pl).toContain('<integer>5</integer>');
     expect(pl).toContain('npm run mkt:learn-all');
     expect(pl).not.toMatch(/&&/);
   });

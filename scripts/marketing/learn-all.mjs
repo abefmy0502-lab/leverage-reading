@@ -11,7 +11,7 @@
 //   使い方（Mac）:
 //     brew install gallery-dl yt-dlp       （はじめの 1 回・Instagram・X・TikTok を取る道具）
 //     npm run mkt:learn-all -- --first     （はじめの 1 回・各取り先 80 本まで・ゆっくり＝1〜2 時間かかってよい）
-//     npm run mkt:learn-all -- --install   （毎週 日曜 朝 4 時に自動で動かす。眠っていたら起きたときに 1 回）
+//     npm run mkt:learn-all -- --install   （毎週 金曜 夜 9 時に自動で動かす。眠っていたら起きたときに 1 回）
 //     npm run mkt:learn-all                （手で動かす・各取り先の新しい 25 本まで）
 //     --only instagram（場か取り先の名前で絞る）・--no-push・--no-summary（集めるだけ）・--uninstall
 //   Instagram・X は Chrome でログインしている状態を使う（ログインの情報は Mac の外に出ない）。
@@ -46,7 +46,7 @@ if (has('--install') || has('--uninstall')) {
   writeFileSync(PLIST, launchdPlist({ repo: resolve('.') }));
   const r = spawnSync('launchctl', ['load', PLIST], { encoding: 'utf8' });
   if (r.status !== 0) { console.error(`launchctl が失敗しました: ${r.stderr}`); process.exit(1); }
-  console.log(`✓ 毎週 日曜 朝 4 時 7 分に自動で動きます（${PLIST}）。記録は ${LEARN}/log.txt。外すときは npm run mkt:learn-all -- --uninstall`);
+  console.log(`✓ 毎週 金曜 夜 9 時 7 分に自動で動きます（${PLIST}）。記録は ${LEARN}/log.txt。外すときは npm run mkt:learn-all -- --uninstall`);
   process.exit(0);
 }
 
