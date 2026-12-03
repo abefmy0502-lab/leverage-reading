@@ -557,10 +557,10 @@ export const SPREAD_REELS = [
     caption: [
       '1on1 で、何を話せばいいか分からない。',
       '',
-      '前の日に読み返している一行を 3 つ。',
+      '前の日に、読んだ本に聞いてみると、一行と明日の使い方が返ってきます。3 つだけ。',
       '「1on1」とコメントすると、3 冊の一行と使い方をまとめたシートを DM で送ります。',
       '',
-      '一行は各書からの引用と要旨です。本の著者・出版社とは関係ありません。',
+      '画面は見本です。答えは AI によるものです。一行は各書からの引用と要旨です。本の著者・出版社とは関係ありません。',
     ].join('\n'),
     hashtags: ['#1on1', '#マネジメント', '#ビジネス書', '#リーダー'],
     scenes: [
@@ -573,37 +573,59 @@ export const SPREAD_REELS = [
         ],
       },
       {
+        // 2026-12-03 オーナー「steps-1on1 も同じ会話の形にして」＝STEP ごとに、悩みを聞く → 本棚が一行と使い方で答える
         sec: 3.2,
         items: [
-          { type: 'center', text: '前の日に読み返す一行を、\n3 つだけ。', y: 560, size: 76, at: 0 },
+          { type: 'center', text: '前の日に、\n読んだ本に聞いてみる。', y: 560, size: 76, at: 0 },
           { type: 'note', text: 'あとで見返すなら、保存を。', y: 860, size: 38, at: 0.6 },
         ],
       },
       {
-        sec: 4.6,
+        say: '何から話せばいい？ まず理解に徹し、そして理解される。最初の 10 分は、言い換えて返すだけ。',
+        sec: 7.0,
         items: [
-          { type: 'eyebrow', text: 'STEP 1/3　7つの習慣', y: 330, at: 0 },
-          { type: 'center', text: '「まず理解に徹し、\nそして理解される」', y: 400, size: 66, at: 0 },
-          { type: 'box', text: '最初の 10 分は、言い換えて返すだけ', x: 80, y: 700, size: 48, at: 0.8 },
-          { type: 'ori', pose: 'normal', y: 1040, w: 300, at: 0.2 },
+          { type: 'eyebrow', text: 'STEP 1/3　7つの習慣', y: 300, at: 0 },
+          {
+            type: 'chat', y: 380,
+            msgs: [
+              { who: 'me', text: '何から話せばいい？', at: 0.2 },
+              { who: 'book', text: '「まず理解に徹し、\nそして理解される」。\n最初の 10 分は、\n言い換えて返すだけ。', at: 1.4 },
+            ],
+          },
+          { type: 'ori', pose: 'normal', y: 1060, w: 260, at: 0.2 },
+          { type: 'note', text: '画面は見本です。答えは AI によるものです。', y: 1396, size: 28, at: 0.4 },
         ],
       },
       {
-        sec: 4.6,
+        say: '相手の悩み、どこまで背負う？ 課題の分離。相手が決めることと、手伝えることを分けて。',
+        sec: 7.0,
         items: [
-          { type: 'eyebrow', text: 'STEP 2/3　嫌われる勇気', y: 330, at: 0 },
-          { type: 'center', text: '「課題の分離」', y: 400, size: 76, at: 0 },
-          { type: 'box', text: '相手が決めることと、手伝えることを分ける', x: 80, y: 620, size: 42, at: 0.8 },
-          { type: 'ori', pose: 'reading', y: 1040, w: 300, at: 0.2 },
+          { type: 'eyebrow', text: 'STEP 2/3　嫌われる勇気', y: 300, at: 0 },
+          {
+            type: 'chat', y: 380,
+            msgs: [
+              { who: 'me', text: '相手の悩み、どこまで背負う？', at: 0.2 },
+              { who: 'book', text: '「課題の分離」。\n相手が決めることと、\n手伝えることを分けて。', at: 1.4 },
+            ],
+          },
+          { type: 'ori', pose: 'reading', y: 1060, w: 260, at: 0.2 },
+          { type: 'note', text: '画面は見本です。答えは AI によるものです。', y: 1396, size: 28, at: 0.4 },
         ],
       },
       {
-        sec: 4.6,
+        say: '議題が決まらない。1on1 は部下のための時間。議題は、相手に先に書いてもらう。',
+        sec: 7.0,
         items: [
-          { type: 'eyebrow', text: 'STEP 3/3　HIGH OUTPUT MANAGEMENT', y: 330, at: 0 },
-          { type: 'center', text: '1on1 は、\n部下のための時間（要旨）', y: 400, size: 66, at: 0 },
-          { type: 'box', text: '議題は、相手に先に書いてもらう', x: 80, y: 700, size: 48, at: 0.8 },
-          { type: 'ori', pose: 'idea', y: 1040, w: 300, at: 0.2 },
+          { type: 'eyebrow', text: 'STEP 3/3　HIGH OUTPUT MANAGEMENT', y: 300, at: 0 },
+          {
+            type: 'chat', y: 380,
+            msgs: [
+              { who: 'me', text: '議題が決まらない', at: 0.2 },
+              { who: 'book', text: '1on1 は、部下のための時間\n（要旨）。\n議題は、相手に先に\n書いてもらう。', at: 1.4 },
+            ],
+          },
+          { type: 'ori', pose: 'idea', y: 1060, w: 260, at: 0.2 },
+          { type: 'note', text: '画面は見本です。答えは AI によるものです。', y: 1396, size: 28, at: 0.4 },
         ],
       },
       {
