@@ -248,6 +248,8 @@ npm run mkt:record -- --file my-scenarios.json  # JSON の台本を足す
 - 指示文は `npm run mkt:photos`（まだ無い写真と、ChatGPT に貼る文を `marketing-out/scenes/PROMPTS.md` に）・同じ中身を `company/brand/scene-photo-prompts.md` に。決まりの文（顔を映さない・実在の人に似せない・文字/ロゴ/本の表紙の絵を入れない・上 3 分の 1 は余白）は全部の指示文に付く。
 - 写真を入れた投稿は「AI 情報」のラベル（§1-4）。
 
+**本物のアプリの動き**（無料）：止めた切り抜きの代わりに、お試しモードの操作を数秒の動画で（`explainer/capture-clips.mjs`・`npm run demo` を起こして `node scripts/marketing/explainer/capture-clips.mjs`）。Chrome の画面配信でコマを集めるので高精細のまま（Playwright の録画は高精細で撮れない）。押した所と時刻を残し、動画では指で触れた丸い波紋を出す。撮った動画は `scripts/marketing/explainer/clips/<名前>.mp4`（リポジトリに入れる＝Mac で書き出すときにお試しモードを起こさなくてよい）。台本では `{ type: 'clip', name, y, w, at, rate? }`（iPhone の枠）。いま：`add-action`（「行動に追加」→ 知らせ → 振り返りの「行動」・行動の動画）・`consult-stream`（答えが流れて出る・使う場面はこれから）。
+
 **冒頭の掴みを 2 つで試す**（無料）：`moshimo-15min`（「もしも」の問いから）と `moshimo-15min-b`（1 コマ目から分が数え上がる）。中身は同じ。数日あけて出し、Instagram の分析で「3 秒後も見ていた割合」を比べて、勝った方を次の型にする。
 
 **音**

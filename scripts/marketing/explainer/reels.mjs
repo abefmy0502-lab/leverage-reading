@@ -139,10 +139,12 @@ export const LINE_REELS = [
         ],
       }),
       {
-        sec: 4.4,
+        // 2026-12-03 止めた切り抜き → 本物のアプリの動き（押す → 知らせ → 振り返りの「行動」に入っている・capture-clips.mjs）
+        sec: 4.8,
         items: [
-          { type: 'center', text: 'その一歩は、押すだけで\n明日やることに入る。', y: 440, size: 62, at: 0 },
-          { type: 'shot', name: 'actions-list', x: 64, y: 680, w: 896, at: 0.2, caption: COVER_NOTE },
+          { type: 'center', text: 'その一歩は、押すだけで\n明日やることに入る。', y: 262, size: 54, at: 0 },
+          { type: 'clip', name: 'add-action', y: 432, w: 420, at: 0.1 },
+          { type: 'note', text: '画面は見本です。答えは AI によるものです。', y: 1396, size: 24, at: 0.3 },
         ],
       },
       {

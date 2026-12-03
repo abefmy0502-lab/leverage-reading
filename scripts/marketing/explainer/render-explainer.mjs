@@ -14,9 +14,9 @@
 //   （読めなければ端末の書体）。線の絵は art.mjs、動きは下の STAGE_JS。
 // 出力: marketing-out/videos/<日付>/<名前>/ に final.mp4（H.264・30fps・無音の音声つき）・cover.jpg・post.txt（説明欄の下書き）。
 
-import { mkdirSync, writeFileSync, existsSync } from 'node:fs';
+import { mkdirSync, writeFileSync, existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright-core';
 import { REELS, END_LINE, END_STORE, reelTexts, reelDuration } from './reels.mjs';
@@ -160,6 +160,28 @@ function itemHtml(it, i) {
     case 'net':
       return `<svg class="net" data-at="${at}" data-anim="net" data-count="${it.count}" data-prev="${it.prev || 0}" data-dur="${it.dur || 2}"
         data-zoom="${(it.zoom || [1, 1]).join(',')}" data-label="${esc(it.label || '')}" viewBox="0 0 1080 1000" style="top:${it.y ?? 140}px"></svg>`;
+    // 🎥 本物のアプリの動き（2026-12-03・capture-clips.mjs が撮った clips/<名前>.mp4）を iPhone の枠で。
+    //   書き出しの前に 1 コマずつ画像にしておき（marketing-out/.clipframes/）、動画の時刻に合わせて差し替える（rate で速さ）。
+    case 'clip': {
+      const src = resolve('scripts/marketing/explainer/clips', `${it.name}.mp4`);
+      if (!existsSync(src)) throw new Error(`アプリの動きの動画が見つかりません: ${src}（capture-clips.mjs で撮る）`);
+      const dir = resolve(outRoot, '.clipframes', it.name);
+      const first = join(dir, '0001.jpg');
+      if (!existsSync(first)) {
+        mkdirSync(dir, { recursive: true });
+        const r = spawnSync(ffmpeg, ['-hide_banner', '-loglevel', 'error', '-y', '-i', src, '-vf', 'fps=30', '-q:v', '3', join(dir, '%04d.jpg')], { encoding: 'utf8' });
+        if (r.status !== 0) throw new Error(`アプリの動きを 1 コマずつにできませんでした: ${r.stderr}`);
+      }
+      const n = readdirSync(dir).filter((f) => f.endsWith('.jpg')).length;
+      let taps = [];
+      try { taps = JSON.parse(readFileSync(src.replace(/\.mp4$/, '.json'), 'utf8')).taps || []; } catch { /* 印なし */ }
+      const rate = it.rate || 1;
+      const start = at + (it.delay || 0);
+      // 押した所に、指で触れたような丸い波紋（押した時刻・位置は capture-clips.mjs が残した taps）
+      const ripples = taps.map((p) => `<span class="tap" data-at="${(start + p.t / rate).toFixed(3)}" data-anim="tap" style="left:${(p.x * 100).toFixed(1)}%;top:${(p.y * 100).toFixed(1)}%"></span>`).join('');
+      return `<div class="phone" data-at="${at}" data-anim="fade" style="top:${it.y}px;width:${it.w}px;left:${(1080 - it.w) / 2}px">
+        <img data-at="${start}" data-anim="clip" data-n="${n}" data-rate="${rate}" data-base="${pathToFileURL(dir).href}/" src="${pathToFileURL(first).href}" alt="">${ripples}<span class="phone-pill"></span></div>`;
+    }
     case 'phone': {
       const file = resolve('scripts/marketing/explainer/shots', `${it.name}.png`);
       if (!existsSync(file)) throw new Error(`画面の切り抜きが見つかりません: ${file}（capture-shots.mjs で撮る）`);
@@ -274,6 +296,7 @@ function drawNet(svg, lt, len) {
   svg.innerHTML = html + '</g>';
 }
 window.seek = (t) => {
+  const pending = []; // 差し替えた画像の読み込み（アプリの動き）を待ってから撮る
   // 🎞 フィルムの粒（1 コマごとに位置を変える＝止まった絵に見えない）
   const grain = document.querySelector('.grain');
   if (grain) { const f = Math.round(t * 30); grain.style.backgroundPosition = ((f * 137) % 256) + 'px ' + ((f * 251) % 256) + 'px'; }
@@ -353,6 +376,19 @@ window.seek = (t) => {
         el.style.filter = k > 0.05 ? 'drop-shadow(0 12px 18px rgba(0,0,0,' + (0.10 + 0.2 * k) + '))' : 'none';
         el.style.outline = k > 0.05 ? (3 * k).toFixed(1) + 'px solid var(--accent)' : 'none';
         el.style.outlineOffset = '3px';
+      } else if (anim === 'clip') {
+        const n = +el.dataset.n;
+        const k = Math.max(0, Math.min(n - 1, Math.floor((lt - at) * 30 * (+el.dataset.rate || 1))));
+        if (el.dataset.cur !== String(k)) {
+          el.dataset.cur = String(k);
+          el.src = el.dataset.base + String(k + 1).padStart(4, '0') + '.jpg';
+          pending.push(el.decode().catch(() => {}));
+        }
+      } else if (anim === 'tap') {
+        // 押す 0.15 秒前に指が触れ、0.6 秒で広がって消える
+        const p = clamp((lt - at + 0.15) / 0.6);
+        el.style.opacity = p > 0 && p < 1 ? (p < 0.3 ? p / 0.3 : (1 - p) / 0.7) * 0.9 : 0;
+        el.style.transform = 'translate(-50%, -50%) scale(' + (0.5 + 1.1 * settle(p)) + ')';
       } else if (anim === 'photo') {
         // ゆっくり寄りながら、少し上へ流れる（ケン・バーンズ）。出るときは 0.5 秒でふわっと
         el.style.opacity = settle(clamp((lt - at) / 0.5));
@@ -399,6 +435,7 @@ window.seek = (t) => {
       }
     }
   }
+  return Promise.all(pending);
 };
 `;
 
@@ -483,6 +520,8 @@ function stageHtml(reel, dark) {
   .net { position: absolute; left: 0; width: 1080px; height: 1000px; overflow: visible; }
   .phone { position: absolute; border-radius: 64px; border: 14px solid #141414; background: #141414; overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,0.18); }
   .phone img { display: block; width: 100%; border-radius: 50px; }
+  .tap { position: absolute; width: 96px; height: 96px; border-radius: 50%; opacity: 0; pointer-events: none;
+         background: rgba(138, 75, 42, 0.18); border: 4px solid rgba(138, 75, 42, 0.55); box-sizing: border-box; }
   .phone-pill { position: absolute; top: 18px; left: 50%; width: 30%; height: 34px; margin-left: -15%; border-radius: 20px; background: #141414; }
   .shot { position: absolute; margin: 0; }
   .shot img { display: block; width: 100%; border-radius: 28px; border: 3px solid var(--border); background: var(--bg); box-shadow: 0 18px 48px rgba(0,0,0,0.10); }
