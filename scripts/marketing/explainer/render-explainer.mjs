@@ -98,6 +98,11 @@ function itemHtml(it, i) {
       return `<img class="ori" data-at="${at}" data-anim="ori" data-bob="${i % 2}" src="${pathToFileURL(file).href}" alt=""
         style="left:${it.x ?? (1080 - it.w) / 2}px;top:${it.y}px;width:${it.w}px">`;
     }
+    // 💬 会話（2026-12-03 オーナー「一行が返ってくるじゃなく、ほんとに会話して答えが見つかる」）: 吹き出しが 1 つずつ出る。
+    //   me＝自分（右・栗色）・book＝あなたの本棚（左・ふちどり・出る前に「・・・」を 0.6 秒）。場所は先に取っておく（あとから押し下げない）。
+    case 'chat':
+      return `<div class="chat" style="top:${it.y}px">${it.msgs.map((m) => `<div class="bubble ${m.who}" data-at="${m.at}" data-anim="bubble"${m.who === 'book' ? ' data-typing="1"' : ''}>`
+        + `${m.who === 'book' && m.label !== false ? `<span class="who">${esc(it.label || 'あなたの本棚')}</span>` : ''}<span class="msg">${esc(m.text)}</span><span class="dots">・・・</span></div>`).join('')}</div>`;
     case 'eyebrow':
       return `<div class="eyebrow" data-at="${at}" data-anim="fade" style="top:${it.y}px">${esc(it.text)}</div>`;
     case 'center':
@@ -266,6 +271,13 @@ window.seek = (t) => {
         const idle = lt > at + 0.45 ? Math.sin((lt - at - 0.45) * 2.2 + (+el.dataset.bob) * 1.7) * 6 * clamp((lt - at - 0.45) / 0.5) : 0;
         el.style.opacity = p > 0 ? 1 : 0;
         el.style.transform = 'translateY(' + idle + 'px) scale(' + k + ')';
+      } else if (anim === 'bubble') {
+        // 本棚の吹き出しは、出る 0.6 秒前から「・・・」（考えている）→ 文に替わる
+        const typing = el.dataset.typing === '1' && lt >= at - 0.6 && lt < at;
+        const p = settle(clamp((lt - at) / 0.3));
+        el.classList.toggle('typing', typing);
+        el.style.opacity = typing ? 1 : p;
+        el.style.transform = typing ? 'none' : 'translateY(' + (1 - p) * 18 + 'px)';
       } else if (anim === 'count') {
         const dur = +el.dataset.dur || 1.4;
         const p = clamp((lt - at) / dur);
@@ -336,6 +348,14 @@ function stageHtml(reel, dark) {
   .art .t { fill: var(--text); font-family: "Noto Sans JP", var(--font-ui); font-weight: 900; }
   .eyebrow { position: absolute; left: 70px; right: 130px; text-align: center; font-size: 36px; font-weight: 700; color: var(--text-2); letter-spacing: 0.06em; }
   .center { position: absolute; left: 70px; right: 130px; text-align: center; line-height: 1.32; white-space: pre-line; color: var(--text); ${PHRASE_BREAK_CSS} }
+  .chat { position: absolute; left: 70px; right: 130px; display: flex; flex-direction: column; gap: 28px; }
+  .bubble { max-width: 760px; padding: 26px 34px; border-radius: 40px; font-size: 50px; white-space: pre-line; font-weight: 700; line-height: 1.42; opacity: 0; ${PHRASE_BREAK_CSS} }
+  .bubble.me { align-self: flex-end; background: var(--accent); color: var(--accent-ink); border-bottom-right-radius: 12px; }
+  .bubble.book { align-self: flex-start; background: var(--bg); color: var(--text); border: 3px solid var(--border); border-bottom-left-radius: 12px; }
+  .bubble .who { display: block; font-size: 28px; color: var(--text-2); margin-bottom: 6px; }
+  .bubble .dots { display: none; color: var(--text-3); letter-spacing: 0.1em; }
+  .bubble.typing .msg { visibility: hidden; display: block; height: 0; overflow: hidden; }
+  .bubble.typing .dots { display: inline; }
   .ori { position: absolute; height: auto; transform-origin: 50% 100%; opacity: 0; }
   .stamp { position: absolute; left: 70px; right: 130px; text-align: center; line-height: 1.1; font-weight: 900; color: var(--text); white-space: pre-line; transform-origin: 50% 50%; font-variant-numeric: tabular-nums; }
   .note { position: absolute; left: 70px; right: 130px; text-align: center; font-size: 26px; font-weight: 700; color: var(--text-3);  ${PHRASE_BREAK_CSS} }
@@ -417,7 +437,7 @@ try {
       let t0 = 0;
       for (const [i, sc] of reel.scenes.entries()) {
         await page.evaluate((t) => window.seek(t), t0 + sc.sec - EXIT_SEC - 0.05);
-        const found = await page.evaluate(layoutProblems, { selector: '.box, .line, .sub, .art, .ori, .shot, .eyebrow, .center, .note, .stamp, .phone, .end-logo, .end-line, .end-store', safe: SAFE });
+        const found = await page.evaluate(layoutProblems, { selector: '.box, .line, .sub, .art, .ori, .chat, .shot, .eyebrow, .center, .note, .stamp, .phone, .end-logo, .end-line, .end-store', safe: SAFE });
         for (const f of found) problems.push(`場面 ${i + 1}: ${f}`);
         t0 += sc.sec;
       }

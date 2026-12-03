@@ -1,7 +1,7 @@
 // 🎙 概念の動画（explainer）の、場面ごとの読み上げの文（声・字幕の srt・声の長さで場面を伸ばす のどれにも使う）。
 import { END_LINE } from './reels.mjs';
 import { voiceLength, readIndex } from '../voiceCache.mjs';
-import { needSec, ANIM, EXIT_SEC } from './reading.mjs';
+import { needSec, ANIM, EXIT_SEC, readItems } from './reading.mjs';
 
 // 文をつなぐ（「前は」+「閉じたら終わり」→「前は、閉じたら終わり。」）
 export function joinSpoken(texts) {
@@ -19,7 +19,7 @@ export const explainerLines = (reel) => reel.scenes.map(sceneLine).filter(Boolea
 
 // 字が読み切れるまでの場面の長さ（字ごとに 出きる＋読む時間＋送り・reading.mjs・2026-12-01）
 export function readSec(sc, last = false) {
-  const items = sc.items.filter((it) => ANIM[it.type] && it.text);
+  const items = readItems(sc.items).filter((it) => ANIM[it.type] && it.text);
   if (!items.length) return 0;
   return Math.max(...items.map((it) => (it.at ?? 0) + ANIM[it.type] + needSec(it.text))) + (last ? 0 : EXIT_SEC);
 }
