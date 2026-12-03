@@ -73,8 +73,8 @@ async function cacheFirst(request) {
 async function networkFirst(request) {
   try {
     const response = await fetch(request);
-    // LP（/lp・中身を書き出した lp.html）と説明書（/guide/）はアプリの外枠ではないので、/ として覚えない（2026-11-29）。
-    const isLp = isNavigation(request) && /^\/(lp|guide|note-kit)(\/|$)/.test(new URL(request.url).pathname);
+    // LP（/lp・中身を書き出した lp.html）と説明書（/guide/）・1 枚を作るページ（/card・2026-12-03）はアプリの外枠ではないので、/ として覚えない（2026-11-29）。
+    const isLp = isNavigation(request) && /^\/(lp|guide|note-kit|card)(\/|$)/.test(new URL(request.url).pathname);
     if (response && response.ok && !isLp) {
       const cache = await caches.open(RUNTIME_CACHE);
       // ナビゲーションはクエリが違っても同じアプリの外枠なので、/ の 1 つだけ覚える（?book=… ごとに溜めない）。
