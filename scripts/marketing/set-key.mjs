@@ -59,6 +59,54 @@ async function tryKey(key) {
   return `OpenAI に断られました（${res.status} ${code}）`;
 }
 
+// 🎙 ElevenLabs（2026-12-03 オーナー「音声もレベル高く」）: npm run mkt:key -- --elevenlabs
+//   鍵（サービス名 orime-elevenlabs）と、Voice Library で選んだ声の ID（orime-elevenlabs-voice）を、試して通ったときだけ保存する。
+export function elevenKeyShapeProblem(key) {
+  if (!key) return '何も貼られていません';
+  if (key.length < 20) return `短すぎます（${key.length} 字）。途中で切れていませんか`;
+  if (/[^\w-]/.test(key)) return '鍵に使われない文字が入っています（コピーの範囲を確かめる）';
+  return null;
+}
+export function voiceIdShapeProblem(id) {
+  if (!id) return '何も貼られていません';
+  if (!/^[A-Za-z0-9]{16,40}$/.test(id)) return '声の ID の形ではありません（Voice Library の声の「…」→「Copy voice ID」の文字）';
+  return null;
+}
+async function tryEleven(key, voice) {
+  const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voice)}?output_format=mp3_44100_128`, {
+    method: 'POST',
+    headers: { 'xi-api-key': key, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ text: 'てすと', model_id: 'eleven_multilingual_v2' }),
+  });
+  if (res.ok) return null;
+  if (res.status === 401) return 'ElevenLabs がこの鍵を受け付けません（401）。鍵を作り直して、もう一度';
+  if (res.status === 404) return '声が見つかりません（404）。Voice Library で声を「Add to my voices」してから、その ID を';
+  return `ElevenLabs に断られました（${res.status}）`;
+}
+const save = (service, value) => {
+  const quoted = value.replace(/(["\\])/g, '\\$1');
+  const r = spawnSync('security', ['-i'], { input: `add-generic-password -U -a orime -s ${service} -w "${quoted}"\n`, encoding: 'utf8' });
+  return r.status === 0;
+};
+
+if (process.argv[1] && process.argv[1].endsWith('set-key.mjs') && process.argv.includes('--elevenlabs')) {
+  if (process.platform !== 'darwin') { console.error('Mac で動かしてください（キーチェーンに入れるため）'); process.exit(1); }
+  console.log('ElevenLabs の鍵を、⌘V で 1 回だけ貼って Enter（画面には出ません）。');
+  const key = cleanKey(await readHidden('鍵: '));
+  const s1 = elevenKeyShapeProblem(key);
+  if (s1) { console.error(`✗ 保存しませんでした: ${s1}`); process.exit(1); }
+  console.log('次に、使う声の ID を貼って Enter（Voice Library で選んだ声の「Copy voice ID」）。');
+  const voice = cleanKey(await readHidden('声の ID: '));
+  const s2 = voiceIdShapeProblem(voice);
+  if (s2) { console.error(`✗ 保存しませんでした: ${s2}`); process.exit(1); }
+  console.log('ElevenLabs で試しています…');
+  const bad = await tryEleven(key, voice);
+  if (bad) { console.error(`✗ 保存しませんでした: ${bad}`); process.exit(1); }
+  if (!save('orime-elevenlabs', key) || !save('orime-elevenlabs-voice', voice)) { console.error('✗ キーチェーンに保存できませんでした'); process.exit(1); }
+  console.log('✓ 保存しました。次から npm run mkt:videos の声は ElevenLabs になります（OpenAI に戻すときは --openai）。');
+  process.exit(0);
+}
+
 if (process.argv[1] && process.argv[1].endsWith('set-key.mjs')) {
   if (process.platform !== 'darwin') { console.error('Mac で動かしてください（キーチェーンに入れるため）'); process.exit(1); }
   console.log('OpenAI の鍵を、⌘V で 1 回だけ貼って Enter（画面には出ません）。');

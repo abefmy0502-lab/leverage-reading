@@ -136,7 +136,7 @@ function itemHtml(it, i) {
         const side = m.who === 'me' ? 'me' : 'book';
         return `<div class="mrow ${side}" data-at="${m.at}" data-anim="bubble"${side === 'book' ? ' data-typing="1"' : ''}>${avatar(m)}`
           + `<div class="bubble ${side}${m.who === 'books' ? ' all' : ''}">${who(m) ? `<span class="who">${esc(who(m))}</span>` : ''}`
-          + `<span class="msg">${esc(m.text)}</span><span class="dots">・・・</span></div></div>`;
+          + `<span class="msg">${esc(m.text)}</span><span class="dots"><i></i><i></i><i></i></span></div></div>`;
       };
       return `<div class="chat" style="top:${it.y}px">${head}${it.msgs.map(row).join('')}</div>`;
     }
@@ -162,10 +162,11 @@ function itemHtml(it, i) {
         <img src="${pathToFileURL(file).href}" alt=""><figcaption>${esc(it.caption || SAMPLE_NOTE)}</figcaption></figure>`;
     }
     case 'end':
+      // 🎞 2026-12-03 オーナー「お金かけてる動画と見られるようにリッチに」: ロゴはぼけから浮かび、光が 1 回通る・文は少し遅れて
       return `<div class="end" data-at="0" data-anim="fade">
-        <img class="end-logo" src="${pathToFileURL(resolve('public/logo-lockup.png')).href}" alt="">
-        <div class="end-line">${esc(END_LINE)}</div>
-        <div class="end-store">${esc(END_STORE)}</div>
+        <div class="end-logo-wrap"><img class="end-logo" data-at="0.05" data-anim="logo" src="${pathToFileURL(resolve('public/logo-lockup.png')).href}" alt=""><span class="end-sweep" data-at="0.45" data-anim="sweep"></span></div>
+        <div class="end-line" data-at="0.35" data-anim="rise">${esc(END_LINE)}</div>
+        <div class="end-store" data-at="0.6" data-anim="fade">${esc(END_STORE)}</div>
       </div>`;
     default:
       throw new Error(`知らない種類: ${it.type}`);
@@ -262,6 +263,9 @@ function drawNet(svg, lt, len) {
   svg.innerHTML = html + '</g>';
 }
 window.seek = (t) => {
+  // 🎞 フィルムの粒（1 コマごとに位置を変える＝止まった絵に見えない）
+  const grain = document.querySelector('.grain');
+  if (grain) { const f = Math.round(t * 30); grain.style.backgroundPosition = ((f * 137) % 256) + 'px ' + ((f * 251) % 256) + 'px'; }
   for (const sc of document.querySelectorAll('.scene')) {
     const s = +sc.dataset.start, e = +sc.dataset.end, last = sc.dataset.last === '1', first = s === 0;
     const lt = t - s + (first ? ${PREROLL_SEC} : ${LEAD_SEC});
@@ -271,17 +275,23 @@ window.seek = (t) => {
     const len = e - s;
     // 寄り（場面のあいだに 1.5%）と、変わり目の送り（上へ 48px・上から消える＝空いた上に次の字が入る）
     const lineStyle = document.body.dataset.style === 'line'; // 切り替えは切るだけ・寄りもしない（線が続いて見えるように）
-    const push = lineStyle ? 1 : 1 + 0.015 * clamp(lt / Math.max(1, len));
+    // 線の型（2026-12-03 リッチに）: ゆっくり寄るカメラ（2%）と、場面の入りに 0.3 秒の「ぼけ → ピント」（最初の場面は 1 コマ目から字が見える）
+    // 配置の点検（window.__layoutCheck）は、寄る前・ピントが合った配置で測る（寄りは画面全体の演出で、字の置き場所ではない）
+    const calm = !!window.__layoutCheck;
+    const push = calm ? 1 : 1 + (lineStyle ? 0.02 : 0.015) * clamp(lt / Math.max(1, len));
     const q = last || lineStyle ? 0 : snap(clamp((t - (e - ${EXIT_SEC})) / ${EXIT_SEC}));
+    const enter = lineStyle && !first && !calm ? settle(clamp((t - s) / 0.3)) : 1;
     sc.style.transformOrigin = '50% 38%';
-    sc.style.transform = 'translateY(' + (-48 * q) + 'px) scale(' + push + ')';
+    sc.style.transform = 'translateY(' + (-48 * q) + 'px) scale(' + (push * (1.04 - 0.04 * enter)) + ')';
+    sc.style.filter = enter < 1 ? 'blur(' + ((1 - enter) * 10).toFixed(2) + 'px)' : 'none';
+    sc.style.opacity = 0.3 + 0.7 * enter;
     sc.style.clipPath = q > 0 ? 'inset(' + (q * 100) + '% 0 0 0)' : 'none';
     for (const el of sc.querySelectorAll('[data-anim]')) {
       const at = +el.dataset.at, anim = el.dataset.anim;
       if (anim === 'none') continue;
       if (anim === 'wipe') {
         const p = snap(clamp((lt - at) / 0.5));
-        el.style.clipPath = 'inset(0 ' + (100 - p * 100) + '% 0 0)';
+        el.style.clipPath = p >= 1 ? 'none' : 'inset(0 ' + (100 - p * 100) + '% 0 0)'; // 開き終えたら切らない（影が見える）
         el.style.opacity = p > 0 ? 1 : 0;
       } else if (anim === 'rise') {
         // 枠の中から出る: 下へ d だけずらし、ずらした分を下で切る（透けさせない）
@@ -291,6 +301,7 @@ window.seek = (t) => {
         el.style.opacity = p > 0 ? 1 : 0;
         el.style.transform = 'translateY(' + d + 'px)';
         el.style.clipPath = 'inset(-12% -4% ' + (d + 0) + 'px -4%)';
+        el.style.filter = p < 1 ? 'blur(' + ((1 - p) * 6).toFixed(2) + 'px)' : 'none';
       } else if (anim === 'fade') {
         const p = settle(clamp((lt - at) / 0.6));
         el.style.opacity = p;
@@ -311,10 +322,14 @@ window.seek = (t) => {
       } else if (anim === 'bubble') {
         // 本棚の吹き出しは、出る 0.6 秒前から「・・・」（考えている）→ 文に替わる
         const typing = el.dataset.typing === '1' && lt >= at - 0.6 && lt < at;
-        const p = settle(clamp((lt - at) / 0.3));
+        const r = clamp((lt - at) / 0.42);
+        // ばねのように少し大きくなって収まる（0.42 秒）
+        const k = r >= 1 ? 1 : 0.86 + 0.14 * (1 - Math.pow(1 - r, 3)) + 0.05 * Math.sin(r * Math.PI);
         el.classList.toggle('typing', typing);
-        el.style.opacity = typing ? 1 : p;
-        el.style.transform = typing ? 'none' : 'translateY(' + (1 - p) * 18 + 'px)';
+        el.style.opacity = typing ? 1 : settle(clamp((lt - at) / 0.2));
+        el.style.transformOrigin = el.classList.contains('me') ? '100% 100%' : '0% 100%';
+        el.style.transform = typing ? 'none' : 'translateY(' + (1 - settle(r)) * 14 + 'px) scale(' + k + ')';
+        if (typing) el.querySelectorAll('.dots i').forEach((d, n) => { d.style.transform = 'translateY(' + (-9 * Math.max(0, Math.sin((lt - at) * 9 - n * 0.9))).toFixed(1) + 'px)'; });
       } else if (anim === 'cover') {
         // 話している本（考えている「・・・」の間も）の表紙が、少し持ち上がって前に出る
         let k = 0;
@@ -324,7 +339,19 @@ window.seek = (t) => {
         }
         el.style.transform = 'translateY(' + (-22 * k) + 'px) rotate(' + (+el.dataset.rot || 0) * (1 - k) + 'deg) scale(' + (1 + 0.16 * k) + ')';
         el.style.zIndex = k > 0.05 ? 2 : 1;
-        el.style.filter = k > 0.05 ? 'drop-shadow(0 10px 16px rgba(0,0,0,' + (0.10 + 0.18 * k) + '))' : 'none';
+        el.style.filter = k > 0.05 ? 'drop-shadow(0 12px 18px rgba(0,0,0,' + (0.10 + 0.2 * k) + '))' : 'none';
+        el.style.outline = k > 0.05 ? (3 * k).toFixed(1) + 'px solid var(--accent)' : 'none';
+        el.style.outlineOffset = '3px';
+      } else if (anim === 'logo') {
+        const p = settle(clamp((lt - at) / 0.7));
+        el.style.opacity = p;
+        el.style.transform = 'scale(' + (0.9 + 0.1 * p) + ')';
+        el.style.filter = p < 1 ? 'blur(' + ((1 - p) * 14).toFixed(2) + 'px)' : 'none';
+      } else if (anim === 'sweep') {
+        // ロゴの上を、やわらかい光が 1 回だけ左から右へ通る（0.9 秒）
+        const p = clamp((lt - at) / 0.9);
+        el.style.opacity = p > 0 && p < 1 ? Math.sin(p * Math.PI) : 0;
+        el.style.transform = 'translateX(' + (-120 + 240 * draw(p)) + '%) skewX(-18deg)';
       } else if (anim === 'count') {
         const dur = +el.dataset.dur || 1.4;
         const p = clamp((lt - at) / dur);
@@ -373,6 +400,12 @@ function stageHtml(reel, dark) {
 <style>
   html, body { margin: 0; width: ${W}px; height: ${H}px; overflow: hidden; background: var(--surface); color: var(--text);
                font-family: "Noto Sans JP", var(--font-ui); font-weight: 900; }
+  /* 🎞 2026-12-03 リッチに: 紙のような地（中央が明るく、四隅が少し沈む）・フィルムの粒 */
+  body[data-style="line"] { background: radial-gradient(130% 85% at 50% 32%, var(--surface) 0%, var(--surface) 46%, var(--bg) 100%); }
+  .vignette { position: absolute; inset: 0; pointer-events: none; z-index: 50;
+              background: radial-gradient(120% 90% at 50% 40%, rgba(0,0,0,0) 58%, rgba(60,40,24,0.10) 100%); }
+  .grain { position: absolute; inset: 0; pointer-events: none; z-index: 51; opacity: 0.09; mix-blend-mode: multiply;
+           background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='256' height='256'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.25  0 0 0 0 0.2  0 0 0 0 0.15  0 0 0 0.9 0'/></filter><rect width='256' height='256' filter='url(%23n)'/></svg>"); }
   .scene { position: absolute; inset: 0; display: none; }
   .tabs { position: absolute; left: 40px; top: 250px; display: flex; gap: 10px; align-items: stretch; }
   .tabs-label { background: var(--text); color: var(--surface); font-size: 50px; line-height: 1; padding: 20px 24px; letter-spacing: 0.02em; }
@@ -381,7 +414,7 @@ function stageHtml(reel, dark) {
   .tab.on { background: var(--accent); color: var(--accent-ink); }
   .tab.done { opacity: 0.55; }
   .box { position: absolute; background: var(--text); color: var(--surface); line-height: 1.15; padding: 18px 32px 22px;
-         letter-spacing: 0.02em; white-space: nowrap; transform: rotate(-0.6deg); }
+         letter-spacing: 0.02em; white-space: nowrap; transform: rotate(-0.6deg); box-shadow: 0 16px 34px rgba(40,26,16,0.20); }
   .line { position: absolute; line-height: 1.2; white-space: nowrap; letter-spacing: 0.01em; }
   .sub { position: absolute; left: 64px; right: ${1080 - SAFE.right}px; font-size: 58px; line-height: 1.45; white-space: pre-line; color: var(--accent); font-weight: 700; ${PHRASE_BREAK_CSS} }
   .end-line, .end-store { ${PHRASE_BREAK_CSS} text-align: center; }
@@ -413,15 +446,16 @@ function stageHtml(reel, dark) {
   .bubble { max-width: 780px; padding: 18px 28px; border-radius: 36px; font-size: 42px; white-space: pre-line; font-weight: 700; line-height: 1.42; ${PHRASE_BREAK_CSS} }
   .mrow.book .av + .bubble, .mrow.book .av-stack + .bubble { max-width: 700px; }
   .bubble.all { border-color: var(--accent); }
-  .bubble.me { background: var(--accent); color: var(--accent-ink); border-bottom-right-radius: 12px; }
-  .bubble.book { background: var(--bg); color: var(--text); border: 3px solid var(--border); border-bottom-left-radius: 12px; }
+  .bubble.me { background: var(--accent); color: var(--accent-ink); border-bottom-right-radius: 12px; box-shadow: 0 12px 26px rgba(110,58,30,0.22); }
+  .bubble.book { background: var(--bg); color: var(--text); border: 3px solid var(--border); border-bottom-left-radius: 12px; box-shadow: 0 10px 24px rgba(60,40,24,0.08); }
   .bubble .who { display: block; font-size: 26px; color: var(--text-2); margin-bottom: 4px; }
   .bubble.all .who { color: var(--accent); }
-  .bubble .dots { display: none; color: var(--text-3); letter-spacing: 0.1em; }
+  .bubble .dots { display: none; gap: 10px; padding: 10px 4px; }
+  .bubble .dots i { display: block; width: 16px; height: 16px; border-radius: 50%; background: var(--text-3); }
   .mrow.typing .msg { visibility: hidden; display: block; height: 0; overflow: hidden; }
-  .mrow.typing .dots { display: inline; }
-  .ori { position: absolute; height: auto; transform-origin: 50% 100%; opacity: 0; }
-  .stamp { position: absolute; left: 70px; right: 130px; text-align: center; line-height: 1.1; font-weight: 900; color: var(--text); white-space: pre-line; transform-origin: 50% 50%; font-variant-numeric: tabular-nums; }
+  .mrow.typing .dots { display: flex; }
+  .ori { position: absolute; height: auto; transform-origin: 50% 100%; opacity: 0; filter: drop-shadow(0 22px 16px rgba(60,40,24,0.16)); }
+  .stamp { position: absolute; left: 70px; right: 130px; text-align: center; line-height: 1.1; font-weight: 900; color: var(--text); white-space: pre-line; transform-origin: 50% 50%; font-variant-numeric: tabular-nums; text-shadow: 0 10px 28px rgba(60,40,24,0.10); }
   .note { position: absolute; left: 70px; right: 130px; text-align: center; font-size: 26px; font-weight: 700; color: var(--text-3);  ${PHRASE_BREAK_CSS} }
   .net { position: absolute; left: 0; width: 1080px; height: 1000px; overflow: visible; }
   .phone { position: absolute; border-radius: 64px; border: 14px solid #141414; background: #141414; overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,0.18); }
@@ -432,11 +466,15 @@ function stageHtml(reel, dark) {
   .shot figcaption { margin: 14px -240px 0; font-size: 26px; font-weight: 700; color: var(--text-2); text-align: center; white-space: nowrap; }
   .end { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
          gap: 40px; padding-bottom: 320px; }
-  .end-logo { width: 360px; }
+  .end-logo-wrap { position: relative; overflow: hidden; padding: 8px 24px; }
+  .end-logo { width: 360px; display: block; }
+  .end-sweep { position: absolute; top: 0; bottom: 0; left: 0; width: 45%; opacity: 0;
+               background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.75) 50%, rgba(255,255,255,0) 100%); mix-blend-mode: soft-light; }
   .end-line { font-size: 72px; color: var(--text); }
   .end-store { font-size: 54px; font-weight: 700; color: var(--text); }
 </style></head><body data-style="${reel.style || ''}">
 ${scenes.join('\n')}
+${reel.style === 'line' ? '<div class="vignette"></div><div class="grain"></div>' : ''}
 <script>${STAGE_JS}</script>
 </body></html>`;
 }
@@ -499,12 +537,14 @@ try {
     {
       const problems = [];
       let t0 = 0;
+      await page.evaluate(() => { window.__layoutCheck = true; });
       for (const [i, sc] of reel.scenes.entries()) {
         await page.evaluate((t) => window.seek(t), t0 + sc.sec - EXIT_SEC - 0.05);
         const found = await page.evaluate(layoutProblems, { selector: '.box, .line, .sub, .art, .ori, .chat, .shot, .eyebrow, .center, .note, .stamp, .phone, .end-logo, .end-line, .end-store', safe: SAFE });
         for (const f of found) problems.push(`場面 ${i + 1}: ${f}`);
         t0 += sc.sec;
       }
+      await page.evaluate(() => { window.__layoutCheck = false; });
       if (problems.length) {
         console.error(`  ✗ ${reel.name}: 配置を直してください（安全な範囲 上 ${SAFE.top}・下 ${SAFE.bottom}・左 ${SAFE.left}・右 ${SAFE.right}）\n    ${problems.join('\n    ')}`);
         process.exitCode = 1;

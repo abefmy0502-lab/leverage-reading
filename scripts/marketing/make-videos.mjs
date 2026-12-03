@@ -4,7 +4,7 @@
 //   npm run mkt:videos -- shelf-scan       → 名前で絞る
 //   npm run mkt:videos -- --say            → 鍵なしで Mac の声（Reed・日本語）の試し
 // 中で順に: ① 声を作り置き（mkt:voice --prepare・鍵は環境変数かキーチェーン「orime-openai-tts」）
-//          ② お試しモードを起動して画面の動画を撮る（声の長さで間を取る）③ 概念の動画を書き出す ④ 効果音（Earshot・sfx.mjs）⑤ 声を重ねる（final-voice.mp4）
+//          ② お試しモードを起動して画面の動画を撮る（声の長さで間を取る）③ 概念の動画を書き出す ④ 効果音（Earshot・sfx.mjs）④' 音楽（music.mjs）⑤ 声を重ねる（final-voice.mp4・音楽は声の下で自動で下がる）
 // 鍵が無ければ声なしで撮る（final.mp4 だけ）。
 import { spawn, spawnSync } from 'node:child_process';
 import { join } from 'node:path';
@@ -19,10 +19,18 @@ const env = { ...process.env };
 // Mac で初めてのときは: node node_modules/playwright-core/cli.js install chromium ffmpeg
 const sayVoice = process.argv.includes('--say'); // 鍵なしで Mac の声（Reed・日本語）で作る試し
 if (sayVoice) env.MKT_VOICE_ENGINE = 'say';
-if (!sayVoice && !env.OPENAI_API_KEY && process.platform === 'darwin') {
-  const k = spawnSync('security', ['find-generic-password', '-s', 'orime-openai-tts', '-w'], { encoding: 'utf8' });
-  if (k.status === 0 && k.stdout.trim()) env.OPENAI_API_KEY = k.stdout.trim();
-}
+const keychain = (svc) => {
+  if (process.platform !== 'darwin') return '';
+  const k = spawnSync('security', ['find-generic-password', '-s', svc, '-w'], { encoding: 'utf8' });
+  return k.status === 0 ? k.stdout.trim() : '';
+};
+const fill = (name, svc) => { if (!env[name]) { const v = keychain(svc); if (v) env[name] = v; } }; // 無いときは入れない（undefined を子に渡さない）
+if (!sayVoice) fill('OPENAI_API_KEY', 'orime-openai-tts');
+// 🎙 2026-12-03 オーナー「音声もレベル高く」: ElevenLabs の鍵と声の ID がキーチェーンにあれば、声は ElevenLabs（--openai で OpenAI に戻す）
+fill('ELEVENLABS_API_KEY', 'orime-elevenlabs');
+fill('MKT_ELEVEN_VOICE', 'orime-elevenlabs-voice');
+const eleven = !sayVoice && !process.argv.includes('--openai') && !!env.ELEVENLABS_API_KEY && !!env.MKT_ELEVEN_VOICE;
+if (eleven) env.MKT_VOICE_ENGINE = 'elevenlabs';
 // 作っている間は Mac を眠らせない（2026-11-22 途中で眠って録画が空になった）。このプロセスが終わると自動で解ける。
 if (process.platform === 'darwin') { try { spawn('caffeinate', ['-i', '-w', String(process.pid)], { stdio: 'ignore', detached: true }).unref(); } catch { /* 無くても続ける */ } }
 const run = (args) => { const r = spawnSync('node', args, { stdio: 'inherit', env }); if (r.status !== 0) throw new Error(`${args[0]} が失敗しました`); };
@@ -32,9 +40,9 @@ const tryRun = (args, label) => { const r = spawnSync('node', args, { stdio: 'in
 const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Tokyo' });
 const out = join('marketing-out', 'videos', today);
 
-const withVoice = sayVoice || !!env.OPENAI_API_KEY;
-const engineArgs = ['--engine', sayVoice ? 'say' : 'openai'];
-console.log(sayVoice ? '🎙 Mac の声（試し）で作ります' : withVoice ? '🎙 声あり（OpenAI）で作ります' : '（鍵が無いので声なしで作ります。声を入れるときは README の手順で鍵をキーチェーンへ・試すだけなら --say）');
+const withVoice = sayVoice || eleven || !!env.OPENAI_API_KEY;
+const engineArgs = ['--engine', sayVoice ? 'say' : eleven ? 'elevenlabs' : 'openai'];
+console.log(sayVoice ? '🎙 Mac の声（試し）で作ります' : eleven ? '🎙 声あり（ElevenLabs）で作ります' : withVoice ? '🎙 声あり（OpenAI）で作ります' : '（鍵が無いので声なしで作ります。声を入れるときは README の手順で鍵をキーチェーンへ・試すだけなら --say）');
 if (withVoice) run(['scripts/marketing/voice.mjs', '--prepare', ...engineArgs, ...screen, ...concept]);
 
 if (screen.length) {
@@ -52,6 +60,8 @@ if (screen.length) {
 if (concept.length) tryRun(['scripts/marketing/explainer/render-explainer.mjs', ...concept], '概念の動画');
 // 効果音（Earshot が入っていれば・無ければ何もしない＝npm run mkt:sfx -- --setup で入れる）
 tryRun(['scripts/marketing/sfx.mjs', out], '効果音'); // 説明の動画（箱・絵・画面）と画面の動画（押した所）の両方
+// 音楽（marketing-out/music/ に置いた曲か、ElevenLabs の音楽・どちらも無ければ何もしない）
+tryRun(['scripts/marketing/music.mjs', out], '音楽');
 if (withVoice) run(['scripts/marketing/voice.mjs', out, ...engineArgs]);
 if (failedSteps.length) {
   console.error(`\n✗ 一部が作れませんでした（${failedSteps.join('・')}）。上の「✗ 名前」の動画だけ作り直す: caffeinate -i npm run mkt:videos -- <名前> <名前>`);

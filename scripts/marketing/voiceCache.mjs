@@ -34,15 +34,24 @@ export const DEFAULT_STYLE = [
   '文と文の間は、ひと呼吸あける。',
 ].join('');
 export const voiceStyle = () => process.env.MKT_VOICE_STYLE || DEFAULT_STYLE;
+// ElevenLabs（2026-12-03 オーナー「音声もレベル高く」）: 声は Voice Library で選んだ声の ID・型は multilingual v2（日本語が自然）
+export const ELEVEN_MODEL_DEFAULT = 'eleven_multilingual_v2';
+export const elevenVoice = () => process.env.MKT_ELEVEN_VOICE || '';
+export const elevenModel = () => process.env.MKT_ELEVEN_MODEL || ELEVEN_MODEL_DEFAULT;
 export const voiceId = () => (process.env.MKT_VOICE_ENGINE === 'say'
   ? `say|${sayVoice()}`
-  : `${process.env.MKT_VOICE || 'onyx'}|${process.env.MKT_VOICE_STYLE || 'style-2026-12-01'}`);
+  : process.env.MKT_VOICE_ENGINE === 'elevenlabs'
+    ? `eleven|${elevenVoice()}|${elevenModel()}`
+    : `${process.env.MKT_VOICE || 'onyx'}|${process.env.MKT_VOICE_STYLE || 'style-2026-12-01'}`);
 export const keyOf = (text) => createHash('sha1').update(`${voiceId()}|${spokenText(text)}`).digest('hex').slice(0, 16);
 export const clipPath = (text) => join(CACHE_DIR, `${keyOf(text)}.mp3`);
 // 声の速さ（2026-11-22 オーナー「スピードが遅い・1.25 倍速くらいに」）。元の声は 1 倍で作り置きし、速くした声は別のファイルに
 // （速さを変えても OpenAI に頼み直さない・音の高さは変えない＝ffmpeg の atempo）。MKT_VOICE_SPEED で変えられる（0.5〜2）。
 export const DEFAULT_SPEED = 1.25;
-export const voiceSpeed = () => { const v = Number(process.env.MKT_VOICE_SPEED || DEFAULT_SPEED); return v >= 0.5 && v <= 2 ? v : DEFAULT_SPEED; };
+// ElevenLabs の声はもともと少し速く自然なので 1.1 倍（2026-12-03）
+export const ELEVEN_SPEED = 1.1;
+const baseSpeed = () => (process.env.MKT_VOICE_ENGINE === 'elevenlabs' ? ELEVEN_SPEED : DEFAULT_SPEED);
+export const voiceSpeed = () => { const v = Number(process.env.MKT_VOICE_SPEED || baseSpeed()); return v >= 0.5 && v <= 2 ? v : baseSpeed(); };
 export const speedKey = () => `len_x${voiceSpeed()}`;
 export const spedPath = (text) => (voiceSpeed() === 1 ? clipPath(text) : clipPath(text).replace(/\.mp3$/, `-x${voiceSpeed()}.mp3`));
 

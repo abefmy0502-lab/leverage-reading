@@ -13,3 +13,15 @@ describe('動画の声の鍵を入れる前の確かめ', () => {
     expect(keyShapeProblem('sk-short')).toMatch('短すぎ');
   });
 });
+
+// 2026-12-03 ElevenLabs の鍵と声の ID
+import { elevenKeyShapeProblem, voiceIdShapeProblem } from './set-key.mjs';
+describe('ElevenLabs の鍵と声の ID の形', () => {
+  it('短い・余計な文字は保存しない', () => {
+    expect(elevenKeyShapeProblem('')).toMatch(/何も/);
+    expect(elevenKeyShapeProblem('abc')).toMatch(/短すぎ/);
+    expect(elevenKeyShapeProblem('a'.repeat(40))).toBeNull();
+    expect(voiceIdShapeProblem('21m00Tcm4TlvDq8ikWAM')).toBeNull();
+    expect(voiceIdShapeProblem('https://elevenlabs.io/x')).toMatch(/ID の形/);
+  });
+});

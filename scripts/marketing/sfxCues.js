@@ -24,6 +24,11 @@ export function explainerCues(reel) {
       else if (it.type === 'shot' || it.type === 'phone') cues.push({ t: at((it.at ?? 0) + 0.3), role: 'land.light' });
       else if (it.type === 'net' && it.zoom && it.zoom[0] !== it.zoom[1]) cues.push({ t: at((it.at ?? 0) + 0.2), role: 'whoosh.long' }); // 引いて網が見える所に、やわらかい風の音を 1 回
       else if (it.type === 'end') cues.push({ t: start + 0.15, role: 'hit' });
+      // 2026-12-03 オーナー「お金かけてる動画に・音もレベル高く」: 会話の吹き出し（自分＝やわらかいボタンの音・本＝指先で触れた音）、
+      //   判子のように押す字（stamp）が収まった瞬間、数が数え上がりはじめ（風の音）にも 1 つずつ
+      else if (it.type === 'chat') for (const m of it.msgs || []) cues.push({ t: at(m.at ?? 0), role: m.who === 'me' ? 'click' : 'land.light' });
+      else if (it.type === 'stamp') cues.push({ t: at((it.at ?? 0) + 0.3), role: 'land.light' });
+      else if (it.type === 'count') cues.push({ t: at(it.at ?? 0), role: 'whoosh.long' });
     }
     start += sc.sec;
   });
