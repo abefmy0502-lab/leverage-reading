@@ -447,6 +447,140 @@ export const SPREAD_REELS = [
       { sec: 3.4, items: [{ type: 'end' }] },
     ],
   },
+  // 📈 参考のリール（2026-12-03 オーナー「これ参考にしたい」・company/research/ref-reel-moshimo-2026-12-03.md）から:
+  //   ①「もしも」の問い＋数え上がる数字で 1 秒目に止める ②手順は STEP の番号 ③下に話し手（オリ）④途中で 1 回だけ保存
+  //   ⑤最後はコメントの言葉で DM（Instagram の仕組み＝company/sns-instagram-comment-dm-2026-12.md）。
+  {
+    name: 'moshimo-15min',
+    style: 'line',
+    title: 'もしも、毎日 15 分だけ本を読んだら？',
+    caption: [
+      'もしも、毎日 15 分だけ本を読んだら？',
+      '',
+      '1 年で 91 時間。1 冊 5 時間なら、18 冊ぶん。',
+      '（読む速さは人それぞれ。目安の計算です）',
+      '',
+      'あなたなら、最初の 1 冊は何を読みますか？',
+    ].join('\n'),
+    hashtags: ['#読書習慣', '#ビジネス書', '#もしもシリーズ', '#読書'],
+    scenes: [
+      {
+        sec: 3.2,
+        items: [
+          { type: 'eyebrow', text: 'もしも', y: 380, at: 0 },
+          { type: 'stamp', text: '毎日 15 分だけ\n本を読んだら？', y: 460, size: 110, at: 0 },
+          { type: 'ori', pose: 'think', y: 980, w: 340, at: 0.3 },
+        ],
+      },
+      {
+        sec: 3.4,
+        say: '1 年で、5475 分。',
+        items: [
+          { type: 'eyebrow', text: '1 年で', y: 420, at: 0 },
+          { type: 'count', from: 15, to: 5475, dur: 2.2, suffix: ' 分', y: 520, size: 200, at: 0 },
+        ],
+      },
+      {
+        sec: 3.4,
+        say: '91 時間。',
+        items: [
+          { type: 'eyebrow', text: '時間にすると', y: 420, at: 0 },
+          { type: 'count', from: 0, to: 91, dur: 1.6, suffix: ' 時間', y: 520, size: 220, at: 0 },
+        ],
+      },
+      {
+        sec: 4.0,
+        say: '1 冊 5 時間なら、18 冊ぶん。',
+        items: [
+          { type: 'eyebrow', text: '1 冊 5 時間なら', y: 400, at: 0 },
+          { type: 'count', from: 0, to: 18, dur: 1.6, suffix: ' 冊', y: 500, size: 260, at: 0 },
+          { type: 'note', text: '読む速さは人それぞれ。目安の計算です。', y: 900, size: 36, at: 0.6 },
+        ],
+      },
+      {
+        sec: 4.0,
+        say: '1 冊から一行ずつ残せば、1 年で、じゅうはちぎょうの、自分だけの答え。',
+        items: [
+          { type: 'ori', pose: 'idea', y: 300, w: 320, at: 0 },
+          { type: 'center', text: '1 冊から一行ずつ残せば、\n1 年で 18 行の、\n自分だけの答え。', y: 700, size: 70, at: 0 },
+        ],
+      },
+      {
+        sec: 3.4,
+        items: [
+          { type: 'center', text: 'あなたなら、\n最初の 1 冊は\n何を読む？', y: 620, size: 88, at: 0 },
+        ],
+      },
+      { sec: 3.4, items: [{ type: 'end' }] },
+    ],
+  },
+  {
+    name: 'steps-1on1',
+    style: 'line',
+    title: '1on1 の前に読む一行',
+    caption: [
+      '1on1 で、何を話せばいいか分からない。',
+      '',
+      '前の日に読み返している一行を 3 つ。',
+      '「1on1」とコメントすると、3 冊の一行と使い方をまとめたシートを DM で送ります。',
+      '',
+      '一行は各書からの引用と要旨です。本の著者・出版社とは関係ありません。',
+    ].join('\n'),
+    hashtags: ['#1on1', '#マネジメント', '#ビジネス書', '#リーダー'],
+    scenes: [
+      {
+        sec: 3.0,
+        items: [
+          { type: 'eyebrow', text: '明日、1on1', y: 380, at: 0 },
+          { type: 'stamp', text: '何を話せば\nいいか分からない', y: 460, size: 100, at: 0 },
+          { type: 'ori', pose: 'think', y: 980, w: 340, at: 0.3 },
+        ],
+      },
+      {
+        sec: 3.2,
+        items: [
+          { type: 'center', text: '前の日に読み返す一行を、\n3 つだけ。', y: 560, size: 76, at: 0 },
+          { type: 'note', text: 'あとで見返すなら、保存を。', y: 860, size: 38, at: 0.6 },
+        ],
+      },
+      {
+        sec: 4.6,
+        items: [
+          { type: 'eyebrow', text: 'STEP 1/3　7つの習慣', y: 330, at: 0 },
+          { type: 'center', text: '「まず理解に徹し、\nそして理解される」', y: 400, size: 66, at: 0 },
+          { type: 'box', text: '最初の 10 分は、言い換えて返すだけ', x: 80, y: 700, size: 48, at: 0.8 },
+          { type: 'ori', pose: 'normal', y: 1040, w: 300, at: 0.2 },
+        ],
+      },
+      {
+        sec: 4.6,
+        items: [
+          { type: 'eyebrow', text: 'STEP 2/3　嫌われる勇気', y: 330, at: 0 },
+          { type: 'center', text: '「課題の分離」', y: 400, size: 76, at: 0 },
+          { type: 'box', text: '相手が決めることと、手伝えることを分ける', x: 80, y: 620, size: 42, at: 0.8 },
+          { type: 'ori', pose: 'reading', y: 1040, w: 300, at: 0.2 },
+        ],
+      },
+      {
+        sec: 4.6,
+        items: [
+          { type: 'eyebrow', text: 'STEP 3/3　HIGH OUTPUT MANAGEMENT', y: 330, at: 0 },
+          { type: 'center', text: '1on1 は、\n部下のための時間（要旨）', y: 400, size: 66, at: 0 },
+          { type: 'box', text: '議題は、相手に先に書いてもらう', x: 80, y: 700, size: 48, at: 0.8 },
+          { type: 'ori', pose: 'idea', y: 1040, w: 300, at: 0.2 },
+        ],
+      },
+      {
+        sec: 4.2,
+        items: [
+          { type: 'eyebrow', text: '「1on1」とコメントで', y: 520, at: 0 },
+          { type: 'center', text: '3 冊の一行と使い方を、\nDM で送ります。', y: 580, size: 76, at: 0 },
+          { type: 'note', text: '一行は各書からの引用と要旨です。本の著者・出版社とは関係ありません。', y: 940, size: 32, at: 0.3 },
+        ],
+      },
+      { sec: 3.4, items: [{ type: 'end' }] },
+    ],
+  },
   {
     name: 'quiz-book-1',
     style: 'line',

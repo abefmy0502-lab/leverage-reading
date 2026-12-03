@@ -10,7 +10,7 @@ import { spawn, spawnSync } from 'node:child_process';
 import { join } from 'node:path';
 
 const SCREEN = ['shelf-scan', 'goal-roadmap', 'consult-answer', 'focus-mode', 'recall-cards', 'advisor-pick'];
-const CONCEPT = ['concept-consult', 'concept-goal', 'concept-focus', 'concept-memo', 'concept-line', 'line-action', 'line-recall', 'line-advisor', 'line-goal', 'line-focus', 'ori-tsundoku', 'quiz-book-1'];
+const CONCEPT = ['concept-consult', 'concept-goal', 'concept-focus', 'concept-memo', 'concept-line', 'line-action', 'line-recall', 'line-advisor', 'line-goal', 'line-focus', 'ori-tsundoku', 'quiz-book-1', 'moshimo-15min', 'steps-1on1'];
 const names = process.argv.slice(2).filter((a) => !a.startsWith('--'));
 const screen = names.length ? SCREEN.filter((n) => names.includes(n)) : SCREEN;
 const concept = names.length ? CONCEPT.filter((n) => names.includes(n)) : CONCEPT;
