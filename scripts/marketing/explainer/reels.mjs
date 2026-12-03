@@ -49,11 +49,12 @@ const LINE_END = { sec: 3.4, items: [{ type: 'end' }] };
 //   自分の悩み → 相手（あなたの本棚・AI 選書 など）が聞き返す → 自分が答える → 明日の一歩。下に「画面は見本です。答えは AI …」。
 const BOOK_CHAT_NOTE = '画面は見本です。答えは AI によるもので、著者本人の言葉ではありません。本の著者・出版社とは関係ありません。';
 //   book（表紙の名前）を渡すと、読み終えた本と話す見た目（表紙・『書名』と話す・読了）。
-const lineChat = ({ when, label, book, books, msgs, say, sec }) => ({
+const lineChat = ({ when, label, book, books, photo, msgs, say, sec }) => ({
   sec,
   say,
   items: book || books
     ? [ // 読み終えた本と話す: 時刻は見出しの下に（上の小さな字を 1 つ減らす）
+      ...(photo ? [{ type: 'photo', name: photo, mode: 'back', at: 0 }] : []), // 場面の写真（photos.mjs・無ければ出さない）
       { type: 'chat', y: 254, book, books, sub: when, msgs },
       { type: 'note', text: BOOK_CHAT_NOTE, y: 1366, size: 24, at: 0.4 },
     ]
@@ -101,7 +102,7 @@ export const LINE_REELS = [
       {
         sec: 2.6,
         items: [
-          { type: 'ori', pose: 'hero', y: 290, w: 460, at: 0 },
+          { type: 'photo', name: 'night-bed', mode: 'top', h: 740, at: 0, fallback: { type: 'ori', pose: 'hero', y: 290, w: 460, at: 0 } },
           { type: 'eyebrow', text: '日曜 23:40', y: 760, at: 0 },
           { type: 'center', text: 'いい本を読んだ。\n明日から、変わる。', y: 820, size: 84, at: 0 },
         ],
@@ -125,6 +126,7 @@ export const LINE_REELS = [
       },
       lineChat({
         when: '月曜 22:10',
+        photo: 'desk-night',
         books: ['1兆ドルコーチ', 'HIGH OUTPUT MANAGEMENT', 'エッセンシャル思考'],
         sec: 9.8,
         say: '任せた仕事、結局自分でやってしまう。読み終えた日のメモに、任せたら口を出さない。いちばん不安なのは、どこですか？ 納期に間に合うか。なら、途中で見る日を 1 回だけ先に決めて。',
@@ -209,6 +211,7 @@ export const LINE_REELS = [
       },
       lineChat({
         when: '翌週、会議の前夜',
+        photo: 'conference-eve',
         books: ['レバレッジ・リーディング', '数値化の鬼', '人を動かす'],
         sec: 10.2,
         say: '研修の予算、削られそう。どう話せばいい？ 読み終えた日のメモに、読書は投資。削られて困るのは、誰ですか？ 入ったばかりの新人。なら、新人 1 人に月 1 冊、と数字で話してみては。',
@@ -251,6 +254,7 @@ export const LINE_REELS = [
       {
         sec: 2.4,
         items: [
+          { type: 'photo', name: 'bookstore-table', mode: 'bottom', y: 960, at: 0 },
           { type: 'eyebrow', text: '書店で', y: 640, at: 0 },
           { type: 'center', text: '本の選び方、\n正直こう。', y: 700, size: 92, at: 0 },
         ],
@@ -325,6 +329,7 @@ export const LINE_REELS = [
         sec: 3.4,
         say: '積読、気づけばこの数。どれから読む？',
         items: [
+          { type: 'photo', name: 'book-stack', mode: 'back', at: 0 },
           { type: 'eyebrow', text: '僕の積読', y: 360, at: 0 },
           { type: 'count', from: 3, to: 47, dur: 1.6, suffix: ' 冊', y: 460, size: 260, at: 0 },
           { type: 'center', text: 'どれから読む？', y: 860, size: 84, at: 0.8 },
@@ -522,7 +527,7 @@ export const SPREAD_REELS = [
         items: [
           { type: 'eyebrow', text: 'もしも', y: 380, at: 0 },
           { type: 'stamp', text: '毎日 15 分、\n本を読んだら？', y: 460, size: 110, at: 0 },
-          { type: 'ori', pose: 'think', y: 980, w: 340, at: 0.3 },
+          { type: 'photo', name: 'cafe-morning', mode: 'bottom', y: 820, at: 0, fallback: { type: 'ori', pose: 'think', y: 980, w: 340, at: 0.3 } },
         ],
       },
       {
@@ -546,6 +551,7 @@ export const SPREAD_REELS = [
         sec: 2.6,
         say: 'でも、1 年後。じゅうはっさつの中身、言えますか？',
         items: [
+          { type: 'photo', name: 'shelf-dust', mode: 'back', at: 0 },
           { type: 'eyebrow', text: 'でも、1 年後', y: 480, at: 0 },
           { type: 'center', text: '18 冊の中身、\n言えますか？', y: 540, size: 96, at: 0 },
         ],
@@ -570,6 +576,7 @@ export const SPREAD_REELS = [
         sec: 10.2,
         say: '部下の評価面談、何から話せばいい？ 読み終えた日のメモに、先に聞く。いちばん気になるのは、どんな人ですか？ 結果は出てるのに、元気がない。なら、最近どう？から。最初の 10 分は、聞くだけに。',
         items: [
+          { type: 'photo', name: 'desk-night', mode: 'back', at: 0 },
           {
             type: 'chat', y: 254, books: ['7つの習慣', '嫌われる勇気', 'HIGH OUTPUT MANAGEMENT'], sub: '半年後、夜 23 時',
             msgs: [
@@ -615,7 +622,7 @@ export const SPREAD_REELS = [
         items: [
           { type: 'eyebrow', text: '明日、1on1', y: 380, at: 0 },
           { type: 'stamp', text: '何を話せば\nいいか分からない', y: 460, size: 100, at: 0 },
-          { type: 'ori', pose: 'think', y: 980, w: 340, at: 0.3 },
+          { type: 'photo', name: 'meeting-room', mode: 'bottom', y: 820, at: 0, fallback: { type: 'ori', pose: 'think', y: 980, w: 340, at: 0.3 } },
         ],
       },
       {
@@ -740,6 +747,30 @@ export const SPREAD_REELS = [
     ],
   },
 ];
+
+// 🅰🅱 冒頭の掴みを 2 つ作って、見続けた割合で選ぶ（2026-12-03 オーナー「無料の範囲でできることを」・参考のリールの「1 秒目から数字が動く」）。
+//   a＝moshimo-15min（「もしも」の問いから）・b＝moshimo-15min-b（1 コマ目から分が数え上がる）。中身は同じ。
+//   同じ週に出さない（a を出して数日あけて b）。Instagram の分析の「3 秒後も見ていた割合」で比べ、勝った方を次の型に。
+{
+  const a = SPREAD_REELS.find((r) => r.name === 'moshimo-15min');
+  SPREAD_REELS.push({
+    ...a,
+    name: 'moshimo-15min-b',
+    title: '毎日 15 分の読書、1 年で何分？',
+    scenes: [
+      {
+        sec: 3.0,
+        say: '毎日 15 分の読書。1 年で、5475 分。',
+        items: [
+          { type: 'eyebrow', text: '毎日 15 分の読書、1 年で', y: 380, at: 0 },
+          { type: 'count', from: 15, to: 5475, dur: 1.6, suffix: ' 分', y: 470, size: 200, at: 0 },
+          { type: 'photo', name: 'cafe-morning', mode: 'bottom', y: 820, at: 0, fallback: { type: 'ori', pose: 'think', y: 980, w: 340, at: 0.4 } },
+        ],
+      },
+      ...a.scenes.slice(2),
+    ],
+  });
+}
 
 export const REELS = [
   {

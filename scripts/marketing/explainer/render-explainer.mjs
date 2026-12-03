@@ -22,6 +22,7 @@ import { chromium } from 'playwright-core';
 import { REELS, END_LINE, END_STORE, reelTexts, reelDuration } from './reels.mjs';
 import { ART } from './art.mjs';
 import { SAFE, layoutProblems, glueSpaces, PHRASE_BREAK_CSS } from '../safeZone.mjs';
+import { photoFile } from './photos.mjs';
 import { checkCopy } from '../weekly-drafts.mjs';
 import { sceneLine, paceReel } from './lines.mjs';
 import { findFfmpeg } from '../finish-video.mjs';
@@ -60,6 +61,7 @@ const document_text = (reel) => [...reelTexts(reel), END_LINE, END_STORE, ...Obj
 
 const esc = (s) => glueSpaces(String(s)).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
+const missingPhotos = new Set();
 const coverFile = (name) => {
   for (const ext of ['jpg', 'png', 'webp']) {
     const f = resolve('company/appstore-screenshots/covers', `${name}.${ext}`);
@@ -100,6 +102,15 @@ function itemHtml(it, i) {
     // 🐾 オリ（2026-12-03 オーナー「こんなキャラクターどう？」→「SNS の動画から試して」）: ロゴの 2 本の帯から生まれた相棒。
     //   ぽんと弾んで出て、そのあとゆっくり揺れる。絵は scripts/marketing/explainer/ori/<ポーズ>.png（背景は透明）。
     //   「これからは、…」の場面（答えが出る瞬間）はいつも「ひらめいた」（idea）＝どの動画でも同じ決めの絵。
+    // 🖼 場面の写真（2026-12-03・photos.mjs）: オーナーが作って置いた写真を敷く。無ければ fallback（今までの絵）か何も出さない。
+    //   back＝全面に薄く（紙の色を 7 割重ね、少しぼかす）・bottom＝y から下（上はぼかして紙に溶ける）・top＝上から h まで（下が紙に溶ける）
+    case 'photo': {
+      const file = photoFile(it.name);
+      if (!file) { missingPhotos.add(it.name); return it.fallback ? itemHtml(it.fallback, i) : ''; }
+      const mode = it.mode || 'back';
+      const box = mode === 'bottom' ? `top:${it.y ?? 820}px;bottom:0` : mode === 'top' ? `top:0;height:${it.h ?? 900}px` : 'inset:0';
+      return `<div class="photo ${mode}" data-at="${at}" data-anim="photo" style="${box}"><img src="${pathToFileURL(file).href}" alt=""></div>`;
+    }
     case 'ori': {
       const file = resolve('scripts/marketing/explainer/ori', `${it.pose}.png`);
       if (!existsSync(file)) throw new Error(`オリの絵が見つかりません: ${file}`);
@@ -342,6 +353,12 @@ window.seek = (t) => {
         el.style.filter = k > 0.05 ? 'drop-shadow(0 12px 18px rgba(0,0,0,' + (0.10 + 0.2 * k) + '))' : 'none';
         el.style.outline = k > 0.05 ? (3 * k).toFixed(1) + 'px solid var(--accent)' : 'none';
         el.style.outlineOffset = '3px';
+      } else if (anim === 'photo') {
+        // ゆっくり寄りながら、少し上へ流れる（ケン・バーンズ）。出るときは 0.5 秒でふわっと
+        el.style.opacity = settle(clamp((lt - at) / 0.5));
+        const z = clamp((lt - at) / Math.max(1, len));
+        const img = el.firstElementChild;
+        if (img) img.style.transform = 'scale(' + (1.04 + 0.07 * z) + ') translateY(' + (-1.5 * z) + '%)';
       } else if (anim === 'logo') {
         const p = settle(clamp((lt - at) / 0.7));
         el.style.opacity = p;
@@ -454,6 +471,12 @@ function stageHtml(reel, dark) {
   .bubble .dots i { display: block; width: 16px; height: 16px; border-radius: 50%; background: var(--text-3); }
   .mrow.typing .msg { visibility: hidden; display: block; height: 0; overflow: hidden; }
   .mrow.typing .dots { display: flex; }
+  .photo { position: absolute; left: 0; right: 0; overflow: hidden; opacity: 0; pointer-events: none; }
+  .photo img { width: 100%; height: 100%; object-fit: cover; display: block; transform-origin: 50% 40%; }
+  .photo.back img { filter: blur(3px) saturate(0.9); }
+  .photo.back::after { content: ''; position: absolute; inset: 0; background: var(--surface); opacity: 0.72; }
+  .photo.bottom { -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 22%); mask-image: linear-gradient(to bottom, transparent 0%, #000 22%); }
+  .photo.top { -webkit-mask-image: linear-gradient(to bottom, #000 70%, transparent 100%); mask-image: linear-gradient(to bottom, #000 70%, transparent 100%); }
   .ori { position: absolute; height: auto; transform-origin: 50% 100%; opacity: 0; filter: drop-shadow(0 22px 16px rgba(60,40,24,0.16)); }
   .stamp { position: absolute; left: 70px; right: 130px; text-align: center; line-height: 1.1; font-weight: 900; color: var(--text); white-space: pre-line; transform-origin: 50% 50%; font-variant-numeric: tabular-nums; text-shadow: 0 10px 28px rgba(60,40,24,0.10); }
   .note { position: absolute; left: 70px; right: 130px; text-align: center; font-size: 26px; font-weight: 700; color: var(--text-3);  ${PHRASE_BREAK_CSS} }
@@ -593,3 +616,4 @@ try {
 } finally {
   await browser.close();
 }
+if (missingPhotos.size) console.log(`（写真がまだ無いので、今までの絵で書き出しました: ${[...missingPhotos].join('・')}。指示文は npm run mkt:photos）`);

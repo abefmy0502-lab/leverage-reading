@@ -11,7 +11,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 export const SR = 44100;
-export const BUILTIN_VERSION = 'v1';
+export const BUILTIN_VERSION = 'v2'; // v2（2026-12-03）: 人が弾いたような揺れ（間と強弱）・エレピの左右の広がり・後半の旋律
 const TAU = Math.PI * 2;
 export const midiHz = (m) => 440 * 2 ** ((m - 69) / 12);
 
@@ -164,6 +164,8 @@ export function synthSong(mood) {
   const len = Math.ceil((seconds + TAIL) * SR);
   const L = new Float32Array(len); const R = new Float32Array(len);
   const has = (p) => song.parts.includes(p);
+  // 人が弾いたような揺れ: 鳴らす時刻を ±8 ms・強さを ±15% ずらす（同じ種なので毎回同じ揺れ）
+  const play = (start, dur, gen, gain, pan) => addVoice(L, R, Math.max(0, start + (rand() - 0.5) * 0.016), dur, gen, gain * (0.85 + rand() * 0.3), pan);
   for (let b = 0; b < song.bars; b += 1) {
     const t0 = b * bar;
     let ch = song.chords[b % song.chords.length];
@@ -171,29 +173,37 @@ export function synthSong(mood) {
     const half = b >= song.bars / 2; // 後半は少し厚く
     const [root, ...upper] = ch;
     if (has('ep')) {
-      upper.forEach((m, k) => addVoice(L, R, t0 + 0.012 * k, bar * 0.98, INSTR.ep(midiHz(m), bar * 0.98), 0.085, -0.25 + 0.15 * k));
-      if (half) upper.forEach((m, k) => addVoice(L, R, t0 + beat * 2 + 0.01 * k, bar / 2, INSTR.ep(midiHz(m), bar / 2), 0.045, 0.2 - 0.1 * k));
+      upper.forEach((m, k) => {
+        play(t0 + 0.012 * k, bar * 0.98, INSTR.ep(midiHz(m) * 0.9988, bar * 0.98), 0.06, -0.55);
+        play(t0 + 0.012 * k + 0.006, bar * 0.98, INSTR.ep(midiHz(m) * 1.0012, bar * 0.98), 0.06, 0.55);
+      });
+      if (half) upper.forEach((m, k) => play(t0 + beat * 2 + 0.01 * k, bar / 2, INSTR.ep(midiHz(m), bar / 2), 0.045, 0.2 - 0.1 * k));
     }
     if (has('arp')) {
       const seq = [upper[0] + 12, upper[2] + 12, upper[1] + 12, upper[3] + 12, upper[2] + 12, upper[1] + 12, upper[3] + 12, upper[0] + 24];
-      seq.forEach((m, k) => { if (half || k % 2 === 0) addVoice(L, R, t0 + k * beat / 2, beat * 1.5, INSTR.piano(midiHz(m), beat * 1.5), 0.05, k % 2 ? 0.35 : -0.35); });
+      seq.forEach((m, k) => { if (half || k % 2 === 0) play(t0 + k * beat / 2, beat * 1.5, INSTR.piano(midiHz(m), beat * 1.5), 0.05, k % 2 ? 0.35 : -0.35); });
+    }
+    if (has('ep') && half && b % 2 === 0) {
+      // 後半だけ、和音の音から作る短い旋律（2 小節に 1 回・高めのピアノ）
+      const mel = [upper[3] + 12, upper[2] + 12, upper[3] + 12, upper[1] + 24];
+      mel.forEach((m, k) => play(t0 + beat * (k === 3 ? 3 : k * 0.75), beat * 2, INSTR.piano(midiHz(m), beat * 2), 0.06, 0.1));
     }
     if (has('pluck')) {
       const seq = [0, 2, 1, 3, 2, 1, 3, 2];
       seq.forEach((k, j) => addPluck(L, R, t0 + j * beat / 2, beat * 1.2, midiHz(upper[k] + 12), 0.16, j % 2 ? 0.3 : -0.3, rand));
     }
     if (has('marimba') && half) {
-      [0, 3, 6].forEach((j, k) => addVoice(L, R, t0 + j * beat / 2, beat, INSTR.marimba(midiHz(upper[[3, 2, 1][k]] + 24), beat), 0.09, 0.4));
+      [0, 3, 6].forEach((j, k) => play(t0 + j * beat / 2, beat, INSTR.marimba(midiHz(upper[[3, 2, 1][k]] + 24), beat), 0.09, 0.4));
     }
-    if (has('pad')) upper.forEach((m, k) => addVoice(L, R, t0, bar + 0.6, INSTR.pad(midiHz(m), bar + 0.6), 0.05 + (half ? 0.02 : 0), -0.4 + 0.2 * k));
+    if (has('pad')) upper.forEach((m, k) => play(t0, bar + 0.6, INSTR.pad(midiHz(m), bar + 0.6), 0.05 + (half ? 0.02 : 0), -0.4 + 0.2 * k));
     if (has('piano')) {
       // 短い旋律（4 小節ごとに形を変える）
       const motif = (b % 4 === 3) ? [upper[3] + 12, upper[2] + 12] : [upper[2] + 12, upper[3] + 12, upper[1] + 12];
-      motif.forEach((m, k) => addVoice(L, R, t0 + k * beat * 1.33, beat * 2.5, INSTR.piano(midiHz(m), beat * 2.5), 0.075, 0.15));
+      motif.forEach((m, k) => play(t0 + k * beat * 1.33, beat * 2.5, INSTR.piano(midiHz(m), beat * 2.5), 0.075, 0.15));
     }
     if (has('bass')) {
-      addVoice(L, R, t0, beat * 2, INSTR.bass(midiHz(root - 12), beat * 2), 0.17, 0);
-      addVoice(L, R, t0 + beat * 2.5, beat * 1.4, INSTR.bass(midiHz(root - 12 + (mood === 'playful' ? 7 : 0)), beat * 1.4), 0.13, 0);
+      play(t0, beat * 2, INSTR.bass(midiHz(root - 12), beat * 2), 0.17, 0);
+      play(t0 + beat * 2.5, beat * 1.4, INSTR.bass(midiHz(root - 12 + (mood === 'playful' ? 7 : 0)), beat * 1.4), 0.13, 0);
     }
     if (has('brush')) for (let k = 0; k < 8; k += 1) addNoiseHit(L, R, t0 + k * beat / 2 + (k % 2 ? 0.02 : 0), k % 2 ? 0.05 : 0.028, 0.35, rand, { decay: 34 });
     if (has('clap')) for (const k of [1, 3]) addNoiseHit(L, R, t0 + k * beat, 0.07, -0.1, rand, { decay: 26, hp: 0.6, bursts: [0, 0.011, 0.023] });

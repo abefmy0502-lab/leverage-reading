@@ -100,3 +100,23 @@ describe('orime の BGM（その場で作曲）', () => {
   });
   it('乱数は種で決まる', () => { const r1 = rng(5); const r2 = rng(5); expect(r1()).toBe(r2()); });
 });
+
+import { photoFile, photosInReels, photoPrompt, PHOTOS } from './explainer/photos.mjs';
+import { REELS } from './explainer/reels.mjs';
+describe('場面の写真（オーナーが作って置く）', () => {
+  it('台本で使う写真には、どれも指示文がある', () => {
+    for (const n of photosInReels(REELS)) expect(PHOTOS[n]?.prompt).toBeTruthy();
+  });
+  it('指示文には決まり（顔を映さない・文字と表紙の絵を入れない）が必ず入る', () => {
+    const p = photoPrompt('desk-night');
+    expect(p).toMatch(/顔は映さない/);
+    expect(p).toMatch(/実在の人に似せない/);
+    expect(p).toMatch(/書名や表紙の絵を入れない/);
+  });
+  it('置いていなければ null（今までの絵で書き出す）', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'scenes-'));
+    expect(photoFile('desk-night', [dir])).toBeNull();
+    writeFileSync(join(dir, 'desk-night.jpg'), '');
+    expect(photoFile('desk-night', [dir])).toMatch(/desk-night\.jpg$/);
+  });
+});
