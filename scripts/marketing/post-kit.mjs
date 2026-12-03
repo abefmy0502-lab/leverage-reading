@@ -69,6 +69,10 @@ if (ai > 0 && process.argv[ai + 1]) {
   writeFileSync(process.argv[ai + 1], `<title>orime 毎日の投稿</title>\n<meta name="claude:viewport-fit-sides" content="cover">\n<style>${css}</style>\n${body}`);
   console.log(`✓ ${process.argv[ai + 1]}（アーティファクト用）`);
 }
-writeFileSync(join(OUT, 'index.html'), html);
-console.log(`✓ ${OUT}/index.html（${range}・${kit.days.length} 日）`);
+// index.html（いま開くページ）は、まだ始まっていない週では上書きしない（2026-12-03・来週の分を先に作っても今週のページが消えない）
+const todayJst = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+if (kit.days[0].iso <= todayJst || !existsSync(join(OUT, 'index.html'))) {
+  writeFileSync(join(OUT, 'index.html'), html);
+  console.log(`✓ ${OUT}/index.html（${range}・${kit.days.length} 日）`);
+} else console.log(`✓ ${OUT}/${monday}.html（${range}・${kit.days.length} 日・まだ始まっていない週なので index.html は今のまま）`);
 if (missing.length) { console.log(`⚠ 画像が見つかりません: ${missing.join('・')}`); process.exitCode = 1; }
