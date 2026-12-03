@@ -49,6 +49,10 @@
   function renderDay(day) {
     const out = $('#day'); out.textContent = '';
     out.append(el('p', { class: 'theme', text: `${day.date}（${day.dow}）${day.theme}` }));
+    // 自動で予約される日（2026-12-03 SNS の自動運転）: X・Threads・Instagram（リール）・TikTok は手で出さない＝二重になる
+    out.append(el('p', { class: 'note', text: day.auto
+      ? '🤖 この日は自動で予約されます（前の晩に）。X・Threads・Instagram のリール・TikTok は手で出さないでください。手で出すのは note・ストーリー・カルーセルと、【 】の残る投稿だけ。'
+      : '✋ この日はまだ自動で出ません（承認前）。手で出すか、Claude に「この週を承認」と伝えてください。' }));
     day.notes.forEach((n) => out.append(el('p', { class: 'note', text: n })));
     const P = day.posts;
     // note のハッシュタグ（2026-12-03）: 公開の画面の「ハッシュタグ」に 1 つずつ入れる。押すと 1 つコピー・「全部コピー」は空白区切り

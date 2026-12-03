@@ -19,12 +19,17 @@ export const SLOTS_PER_WEEK = { instagram: 7, tiktok: 14, threads: 14 };
 const file = process.argv[2];
 if (!file || !existsSync(file)) { console.error('使い方: node scripts/marketing/sns-review.mjs company/weekly/sns-data/<日付>.json'); process.exit(1); }
 const data = JSON.parse(readFileSync(file, 'utf8'));
+// 毎日の JSON は 14 日ぶん。振り返りは --days（既定 7）日ぶんだけを見る（前の週の投稿を混ぜない）
+const di = process.argv.indexOf('--days');
+const days = Number(di > 0 ? process.argv[di + 1] : 7) || 7;
+data.from = new Date(Date.parse(`${data.to}T12:00:00+09:00`) - (days - 1) * 86400000).toISOString().slice(0, 10);
 const today = basename(file, '.json');
 const summaries = [];
 for (const platform of ['instagram', 'threads', 'tiktok']) {
   const d = data[platform];
   if (!d?.rows?.length) continue;
-  const posts = rowsToPosts(d.rows, d.cols, platform).sort((a, b) => (b.reach ?? 0) - (a.reach ?? 0));
+  const posts = rowsToPosts(d.rows, d.cols, platform).filter((p) => p.date >= data.from && p.date <= data.to).sort((a, b) => (b.reach ?? 0) - (a.reach ?? 0));
+  if (!posts.length) continue;
   const s = summarizePlatform(platform, posts, d.account || {});
   Object.defineProperty(s, '_posts', { value: posts, enumerable: false });
   summaries.push(s);

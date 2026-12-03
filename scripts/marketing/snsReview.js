@@ -26,7 +26,7 @@ export const TARGETS = {
 
 export const VIDEO_PLATFORMS = new Set(['instagram', 'tiktok']);
 
-const n = (v) => { const x = Number(v); return Number.isFinite(x) ? x : null; };
+const n = (v) => { if (v == null || v === '') return null; const x = Number(v); return Number.isFinite(x) ? x : null; }; // 空の値は 0 ではなく「取れていない」
 const sum = (a) => a.reduce((s, v) => s + (v ?? 0), 0);
 const median = (a) => { const b = a.filter((v) => v != null).sort((x, y) => x - y); if (!b.length) return null; const m = Math.floor(b.length / 2); return b.length % 2 ? b[m] : (b[m - 1] + b[m]) / 2; };
 const r1 = (v) => (v == null ? null : Math.round(v * 10) / 10);
@@ -75,8 +75,10 @@ export function summarizePlatform(platform, posts, account = {}) {
   // （おすすめに載るかは、見続けられた時間で決まる＝Adam Mosseri の説明。出だしで飛ばされると、届く数も増えない）
   const order = VIDEO_PLATFORMS.has(platform) ? ['hook', 'reach', 'keep', 'talk', 'follow'] : ['reach', 'hook', 'keep', 'talk', 'follow'];
   const weakest = order.map((id) => STAGES.find((x) => x.id === id)).find((x) => stages[x.id] != null && stages[x.id] < 0.5) || null;
+  // 数字の確かさ: 届いた人（か表示）が取れた投稿の割合。半分未満なら、段の診断を信じすぎない
+  const coverage = posts.length ? posts.filter((p) => p.reach != null).length / posts.length : 0;
   return {
-    platform, posts: posts.length, reach,
+    platform, posts: posts.length, reach, coverage,
     medianReach: median(posts.map((p) => p.reach)), medianAvgWatch: r1(median(posts.map((p) => p.avgWatch))), medianSkip: r1(median(posts.map((p) => p.skipRate))),
     keepPer1000: reach ? r1(keep / reach * 1000) : null, talkPerPost: posts.length ? r1(talk / posts.length) : null,
     followersGained: account.followersGained ?? null, followers: account.followers ?? null,
@@ -134,6 +136,7 @@ export function reviewMarkdown({ today, from, to, summaries, judged, manual = {}
     '|---|---|---|---|---|---|---|---|---|',
   ];
   for (const s of summaries) L.push(`| ${PLATFORM_NAMES[s.platform] || s.platform} | ${s.posts} | ${fmt(s.reach)}・${fmt(s.medianReach)} | ${fmt(s.medianAvgWatch)} | ${fmt(s.medianSkip, '%')} | ${fmt(s.keepPer1000)} | ${fmt(s.talkPerPost)} | ${fmt(s.followersGained)} | **${stageName(s.weakest)}** |`);
+  for (const s of summaries) if (s.coverage != null && s.coverage < 0.5) L.push('', `⚠ ${PLATFORM_NAMES[s.platform] || s.platform}: 届いた人の数が ${s.posts} 本中 ${Math.round(s.coverage * s.posts)} 本しか取れていません（Metricool の取り込みが遅れている・場の API の制限）。この場の段の診断は参考に。`);
   L.push('', `目安（小さなアカウントの最初の目標）: 1 本で ${TARGETS.reachPerPost} 人に届く・飛ばされる ${TARGETS.skipRate}% 以下・平均 ${TARGETS.avgWatchSec} 秒以上・保存＋送信 1,000 人あたり ${TARGETS.keepPer1000}・コメント 1 本 ${TARGETS.talkPerPost}。`, '');
   L.push('## 2. 投稿ごと（届いた人の多い順）', '', '| 場 | 日 | 1 行目 | 届いた人 | 平均の視聴 | 飛ばされた | 保存＋送信 | コメント |', '|---|---|---|---|---|---|---|---|');
   for (const s of summaries) for (const p of (s._posts || [])) L.push(`| ${PLATFORM_NAMES[p.platform] || p.platform} | ${p.date.slice(5)} | ${p.hook.replace(/\|/g, '／')} | ${fmt(p.reach)} | ${fmt(r1(p.avgWatch), ' 秒')} | ${fmt(r1(p.skipRate), '%')} | ${(p.saves ?? 0) + (p.shares ?? 0)} | ${fmt(p.comments)} |`);

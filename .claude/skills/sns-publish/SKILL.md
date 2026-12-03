@@ -8,7 +8,7 @@ description: 明日の SNS の投稿を、キットと承認と置き場の動�
 全体は `company/sns-autopilot.md`。決めたこと: はじめの 2 週（2026-12-20 まで）は承認した週だけ・動画の置き場は Supabase の公開の箱（sns-media）・X は運営の道具で自動・量は中くらい。
 
 ## 承認・止める（オーナーに言われたとき）
-- 「<月曜> の週を承認」→ `company/weekly/approved.json` の `weeks` に月曜の日付を足して commit・push。
+- 「<月曜> の週を承認」→ `company/weekly/approved.json` の `weeks` に月曜の日付を足し、`node scripts/marketing/post-kit.mjs company/weekly/<その週のキット>.md` を流し直して（毎日の投稿のページの「🤖 自動で予約されます」が変わる）、commit・push。
 - 「止めて」→ `paused: true`。「再開して」→ `paused: false`。どちらも Buffer と ops_post にもう入っている予約は消さない（消すときはオーナーに確かめる）。
 
 ## 毎晩（明日の分）
@@ -20,7 +20,8 @@ description: 明日の SNS の投稿を、キットと承認と置き場の動�
    - `buffer:threads` → text・assets は job.video があれば video、job.image があれば image（altText は本文の 1 行目）・metadata.threads `{ type: 'post', topic: '読書' }`
    - `ops:x` → `/tmp/x.json` に `{"action":"add","platform":"x","text":<job.text>,"image_url":<job.image か省く>,"scheduled_at":<job.at>}` を書き、`node scripts/ops-mcp.mjs ops_post @/tmp/x.json`（先に `ops_post` の list で同じ時刻の予約が無いか見る）。X の鍵が無い（status で「なし」）なら飛ばして報告。
    - 失敗した job は飛ばして次へ（直そうとしない）。Buffer の「予約は 10 本まで」で断られたら、残りを飛ばして報告。
-4. 報告（日本語 3 行）: 予約できた数（送り先ごと）・飛ばしたもの（理由）・オーナーがやること（承認・【 】の実物・鍵）。
+4. 止まったものをオーナーに渡す（運営の道具に届けば）: skipped に「【 】」があれば `node scripts/ops-mcp.mjs ops_tasks '{"action":"add","title":"明日（<日付>）の <枠> の【 】を実物に替える（替えたら次の晩に出ます）","due_date":"<今日>","dept":"マーケ","assignee":"me"}'`。「動画がまだ置き場に無い」が 2 つ以上なら「Mac の mkt:week-auto が動いたか確かめる」を 1 つ。同じ題がもう開いていれば足さない（`ops_tasks` の list で見る）。
+5. 報告（日本語 3 行）: 予約できた数（送り先ごと）・飛ばしたもの（理由）・オーナーがやること（承認・【 】の実物・鍵）。
 
 ## 守ること
 - キットの本文はそのまま使う（書き換えない）。publish-plan が止めたもの（【 】・使わない言葉・承認なし・動画なし）は出さない。

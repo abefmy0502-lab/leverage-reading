@@ -10,10 +10,10 @@
 | ① 学ぶ | 金曜 21:07 | Mac（launchd） | 学べるアカウント全部から新しい投稿を集め、ノウハウにまとめる（🆕） | `npm run mkt:learn-all`・`company/research/sns-knowhow/` |
 | ② 測る | 毎朝 5:11 | クラウド（スケジュールされたタスク「SNS の数字を読む」） | Metricool から投稿ごとの数字を読み、台帳にためる（7 日で確定）・キットの印と結ぶ | `/sns-review` 手順 1〜3・`company/weekly/sns-data/posts.json` |
 | ③ 分析する | 土曜 5:11（②の続き） | クラウド | 段の診断（届く → 見られる → 持ち帰られる → 会話 → フォロー）・前の実験の判定・型ごとの成績・来週の配分・打ち手と実験 | `/sns-review` 手順 4〜8・`company/weekly/review-sns-<日付>.md` |
-| ④ 作る | 土曜 5:47 | クラウド（「土曜の投稿キット」） | 配分と打ち手どおりに、来週 7 日分の文・台本・印を書く | `/mkt-week`・§3 の形 |
+| ④ 作る | 土曜 7:13（③が終わってから） | クラウド（「土曜の投稿キット」） | 配分と打ち手どおりに、来週 7 日分の文・台本・印を書く | `/mkt-week`・§3 の形 |
 | ⑤ 動画にする | 土曜 10:17 | Mac（launchd） | 来週の動画を作り、置き場へ上げる | `npm run mkt:week-auto` |
 | ✋ 承認 | 土曜〜日曜 | オーナー（はじめの 2 週だけ） | 毎日の投稿のページで来週分を見て、Claude に「<月曜> の週を承認」 | `company/weekly/approved.json` |
-| ⑥ 出す | 毎晩 22:23 | クラウド（「SNS の予約」） | 明日の分を予約（Instagram・TikTok・Threads は Buffer、X は ops_post） | `/sns-publish`・`publish-plan.mjs` |
+| ⑥ 出す | 毎晩 22:23 | クラウド（「SNS の予約」） | 明日の分を予約（Instagram・TikTok・Threads は Buffer、X は ops_post＝出すのは「Claude のやること」の 7〜23 時の奇数時 13 分）。【 】で止まった投稿はオーナーのやることに | `/sns-publish`・`publish-plan.mjs` |
 | 🗣 会話 | 毎日 10 分 | オーナー | コメントへの返信・ほかの人の投稿への返信（自動にしない＝信頼とアカウントを守る） | — |
 
 ## 2. 分析の中身（③）

@@ -19,7 +19,7 @@ description: SNS の自分の数字（Metricool の Instagram・Threads・TikTok
 3. `node scripts/marketing/sns-snapshot.mjs company/weekly/sns-data/<今日>.json` → 台帳 `posts.json` に重ね、キットの印と結ぶ。
 
 ## 土曜だけ（振り返りと軌道修正）
-4. `from` を 7 日前にして `node scripts/marketing/sns-review.mjs company/weekly/sns-data/<今日>.json` → `company/weekly/review-sns-<今日>.md`（数字・投稿ごと・前の実験の判定・課題・型ごとの成績・来週の配分）。
+4. `node scripts/marketing/sns-review.mjs company/weekly/sns-data/<今日>.json --days 7`（直近 7 日だけを見る） → `company/weekly/review-sns-<今日>.md`（数字・投稿ごと・前の実験の判定・課題・型ごとの成績・来週の配分）。
 5. 読む: その md・`company/research/sns-knowhow/README.md` と 🆕 の付いた .md（学んだノウハウ）・前の週の review-sns・`company/sns-playbooks-2026-11.md`・`company/sns-spread-strategy-2026-12-03.md`。
 6. md の「## 8. 来週の打ち手と実験」の印の下に書く（3,000 字まで）:
    - 課題を 1〜3（いちばん前の弱い段から・事実は数字で・原因は「仮説」と書く）。

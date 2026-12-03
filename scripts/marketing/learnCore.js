@@ -24,7 +24,7 @@ export function readSources(json) {
   return { sources: out, skipped };
 }
 
-const num = (v) => (Number.isFinite(Number(v)) ? Number(v) : null);
+const num = (v) => (v == null || v === '' ? null : Number.isFinite(Number(v)) ? Number(v) : null); // 空の値は 0 にしない
 const isoDay = (v) => {
   if (v == null || v === '') return '';
   if (typeof v === 'number') return new Date(v * (v < 1e12 ? 1000 : 1)).toISOString().slice(0, 10);

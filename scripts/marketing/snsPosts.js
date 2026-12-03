@@ -53,7 +53,9 @@ export function attachKitTags(db, kits) {
         const head = norm(String(kp.text || '').split('\n').find((l) => l.trim()));
         const hit = posts.find((p) => p.platform === platform && p.date === iso && head && (norm(p.hook).startsWith(head.slice(0, 10)) || head.startsWith(norm(p.hook).slice(0, 10))));
         if (!hit) continue;
-        hit.tags = { ...hit.tags, ...kp.tags, ...(kp.video ? { 動画: kp.video } : {}) };
+        // 動画の長さは Metricool から取れないことがある（null）ので、キットの「約 N 秒」で補う
+        if (hit.duration == null && kp.seconds) hit.duration = kp.seconds;
+        hit.tags = { ...hit.tags, ...kp.tags, ...(kp.video ? { 動画: kp.video } : {}), ...(hit.duration ? { 長さ: lengthTag(hit.duration) } : {}) };
         hit.kit = { monday: kit.monday, slot };
         linked += 1;
       }

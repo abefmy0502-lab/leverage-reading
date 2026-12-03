@@ -15,6 +15,12 @@ const monday = basename(file, '.md');
 const kit = parseKit(readFileSync(file, 'utf8'));
 if (!kit.days.length) { console.error(`✗ ${file}: 「## N. MM/DD（曜）…」の日が見つかりません（形は company/weekly/2026-11-30.md）`); process.exit(1); }
 kit.days.forEach((d) => { d.iso = isoOf(monday, d.date); });
+// 自動で予約される日か（2026-12-03 SNS の自動運転）: 承認済みの週・または承認の要らない日。手で出して二重にならないよう、ページに出す
+{
+  const { isApproved } = await import('./snsPublish.js');
+  const approvals = existsSync('company/weekly/approved.json') ? JSON.parse(readFileSync('company/weekly/approved.json', 'utf8')) : {};
+  kit.days.forEach((d) => { d.auto = isApproved(approvals, monday.slice(0, 10), d.iso); });
+}
 // note に付けるハッシュタグ（2026-12-03 オーナー「ここに入れるべきタグを入れてほしい」）: 下書きのキー → 説明書の番号 → その記事の「ハッシュタグ（案）」
 {
   const byKey = noteNumbersByKey(existsSync('company/note/board.md') ? readFileSync('company/note/board.md', 'utf8') : '');
@@ -60,6 +66,8 @@ const html = `<!doctype html>
 </body></html>
 `;
 writeFileSync(join(OUT, `${monday}.html`), html);
+// 月曜の日付だけの名前でも開ける（承認のお知らせのリンク・2026-12-03）
+if (monday.length > 10) writeFileSync(join(OUT, `${monday.slice(0, 10)}.html`), html);
 // --artifact <ファイル>: claude.ai のアーティファクト用（外枠なし・CSS と JS を中に入れる・画像は img/ を一緒に出す）
 const ai = process.argv.indexOf('--artifact');
 if (ai > 0 && process.argv[ai + 1]) {

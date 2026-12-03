@@ -13,7 +13,8 @@ const SCREEN = ['shelf-scan', 'goal-roadmap', 'consult-answer', 'focus-mode', 'r
 const CONCEPT = ['concept-consult', 'concept-goal', 'concept-focus', 'concept-memo', 'concept-line', 'line-action', 'line-recall', 'line-advisor', 'line-goal', 'line-focus', 'ori-tsundoku', 'quiz-book-1', 'moshimo-15min', 'moshimo-15min-b', 'steps-1on1'];
 const names = process.argv.slice(2).filter((a) => !a.startsWith('--'));
 const screen = names.length ? SCREEN.filter((n) => names.includes(n)) : SCREEN;
-const concept = names.length ? CONCEPT.filter((n) => names.includes(n)) : CONCEPT;
+// 名前を渡したときは、画面の動画のほかは全部「説明の動画」（reels.mjs の台本）として作る（キット作りが足した <名前>-b などを取りこぼさない・2026-12-03）
+const concept = names.length ? names.filter((n) => !SCREEN.includes(n)) : CONCEPT;
 const env = { ...process.env };
 // ブラウザは record-demo が決める（PW_EXE → Playwright の Chromium → Google Chrome）。
 // Mac で初めてのときは: node node_modules/playwright-core/cli.js install chromium ffmpeg

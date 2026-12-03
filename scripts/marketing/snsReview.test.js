@@ -15,6 +15,9 @@ describe('SNS の振り返りと軌道修正', () => {
     expect(summarizePlatform('instagram', weakVideo).weakest).toBe('hook');
     const th = rowsToPosts([['20261201', 'a', '6', null, '1', null, null]], ['date', 'text', 'views', 'likes', 'replies', 'reposts', 'shares'], 'threads');
     expect(summarizePlatform('threads', th).weakest).toBe('reach');
+    expect(summarizePlatform('threads', th).coverage).toBe(1);
+    const thin = rowsToPosts([['20261201', 'a', null, null, '1', null, null], ['20261202', 'b', '3', null, '1', null, null]], ['date', 'text', 'views', 'likes', 'replies', 'reposts', 'shares'], 'threads');
+    expect(summarizePlatform('threads', thin).coverage).toBe(0.5);
     const good = rowsToPosts([['20261201', 'a', 'u', '900', '800', '40', '3', '10', '5', '9', null, null, '30']], IG_COLS, 'instagram');
     expect(summarizePlatform('instagram', good).weakest).toBe(null);
   });
