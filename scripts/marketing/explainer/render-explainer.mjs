@@ -297,9 +297,7 @@ function drawNet(svg, lt, len) {
 }
 window.seek = (t) => {
   const pending = []; // 差し替えた画像の読み込み（アプリの動き）を待ってから撮る
-  // 🎞 フィルムの粒（1 コマごとに位置を変える＝止まった絵に見えない）
-  const grain = document.querySelector('.grain');
-  if (grain) { const f = Math.round(t * 30); grain.style.backgroundPosition = ((f * 137) % 256) + 'px ' + ((f * 251) % 256) + 'px'; }
+  // 🎞 紙の粒は動かさない（2026-12-03: 1 コマごとに動かすと圧縮が効かず 80 MB になり、SNS で画が崩れた＝紙の質感として止めて敷く）
   for (const sc of document.querySelectorAll('.scene')) {
     const s = +sc.dataset.start, e = +sc.dataset.end, last = sc.dataset.last === '1', first = s === 0;
     const lt = t - s + (first ? ${PREROLL_SEC} : ${LEAD_SEC});
@@ -458,7 +456,7 @@ function stageHtml(reel, dark) {
   body[data-style="line"] { background: radial-gradient(130% 85% at 50% 32%, var(--surface) 0%, var(--surface) 46%, var(--bg) 100%); }
   .vignette { position: absolute; inset: 0; pointer-events: none; z-index: 50;
               background: radial-gradient(120% 90% at 50% 40%, rgba(0,0,0,0) 58%, rgba(60,40,24,0.10) 100%); }
-  .grain { position: absolute; inset: 0; pointer-events: none; z-index: 51; opacity: 0.09; mix-blend-mode: multiply;
+  .grain { position: absolute; inset: 0; pointer-events: none; z-index: 51; opacity: 0.07; mix-blend-mode: multiply;
            background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='256' height='256'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.25  0 0 0 0 0.2  0 0 0 0 0.15  0 0 0 0.9 0'/></filter><rect width='256' height='256' filter='url(%23n)'/></svg>"); }
   .scene { position: absolute; inset: 0; display: none; }
   .tabs { position: absolute; left: 40px; top: 250px; display: flex; gap: 10px; align-items: stretch; }
