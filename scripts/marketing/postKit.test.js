@@ -29,3 +29,18 @@ describe('投稿キット → 毎日の投稿のページ', () => {
     expect(composeUrl('x', 'あ b')).toBe('https://x.com/intent/post?text=%E3%81%82%20b');
   });
 });
+
+// 2026-12-03 note のハッシュタグ
+import { noteNumbersByKey, noteTagsOf } from './postKit.js';
+describe('note のハッシュタグ', () => {
+  it('下書きのキーから説明書の番号を引き、その記事のハッシュタグ（案）を取り出す', () => {
+    const board = '- 下書き: 00 n19fe041621a2・05 n7b180198a948・10 nc43fddc0d415（編集は…）';
+    expect(noteNumbersByKey(board)).toEqual({ n19fe041621a2: '00', n7b180198a948: '05', nc43fddc0d415: '10' });
+    expect(noteTagsOf('# 題\n**ハッシュタグ（案）**: #orime #読書 #振り返り #記憶\n本文')).toEqual(['#orime', '#読書', '#振り返り', '#記憶']);
+    expect(noteTagsOf('タグなし')).toEqual([]);
+  });
+  it('今週のキットの 12/3 に、振り返りの記事のタグが付く', () => {
+    const d = kit.days.find((x) => x.date === '12/3');
+    expect(d.posts.x.video).toBe('line-recall');
+  });
+});

@@ -47,7 +47,7 @@ export function parseKit(md) {
       const inner = h[2];
       const file = (inner.match(/`([^`]+\.(?:png|jpg|jpeg|webp))`/) || [])[1];
       if (file) post.image = file;
-      const video = (inner.match(/リール\s*`([^`]+)`/) || [])[1];
+      const video = (inner.match(/(?:リール|動画)\s*`([^`]+)`/) || [])[1];
       if (video) post.video = video;
       const sec = (inner.match(/約\s*(\d+)\s*秒/) || [])[1];
       if (sec) post.seconds = Number(sec);
@@ -86,6 +86,19 @@ export function parseKit(md) {
     }
   }
   return { title, days };
+}
+
+/** note の説明書の番号（NN）→ 下書きのキー（company/note/board.md の「05 n7b180198a948」の並び）を逆にした表: キー → NN */
+export function noteNumbersByKey(boardMd) {
+  const out = {};
+  for (const m of String(boardMd || '').matchAll(/(?:^|[\s・:：])(\d{2})\s+(n[0-9a-z]{8,})/g)) out[m[2]] = m[1];
+  return out;
+}
+
+/** 説明書の下書き（company/note/manual/NN-*.md）の「**ハッシュタグ（案）**: #a #b」→ ['#a', '#b'] */
+export function noteTagsOf(manualMd) {
+  const line = String(manualMd || '').split('\n').find((l) => /ハッシュタグ（案）/.test(l)) || '';
+  return (line.match(/#[^\s#、,]+/g) || []);
 }
 
 /** 本文を入れて開く（X・Threads は書きかけの画面を開ける。画像は開いたあとに足す） */

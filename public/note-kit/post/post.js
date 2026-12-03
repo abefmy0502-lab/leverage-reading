@@ -51,10 +51,17 @@
     out.append(el('p', { class: 'theme', text: `${day.date}（${day.dow}）${day.theme}` }));
     day.notes.forEach((n) => out.append(el('p', { class: 'note', text: n })));
     const P = day.posts;
-    if (day.noteEdit) out.append(step(day, 'note', '1. note を公開', '朝', [el('div', { class: 'row' }, [link('note の下書きを開く', day.noteEdit, 'main'), day.noteUrl ? btn('公開の URL をコピー', () => copy(day.noteUrl, 'URL')) : null])]));
+    // note のハッシュタグ（2026-12-03）: 公開の画面の「ハッシュタグ」に 1 つずつ入れる。押すと 1 つコピー・「全部コピー」は空白区切り
+    const tags = day.noteTags || [];
+    const tagRow = tags.length ? [
+      el('p', { class: 'label', text: '公開するときのハッシュタグ（押すと 1 つずつコピー）' }),
+      el('div', { class: 'row' }, tags.map((t) => btn(t, () => copy(t, t), 'tag')).concat([btn('全部コピー', () => copy(tags.join(' '), 'ハッシュタグ'))])),
+    ] : [];
+    if (day.noteEdit) out.append(step(day, 'note', '1. note を公開', '朝', [el('div', { class: 'row' }, [link('note の下書きを開く', day.noteEdit, 'main'), day.noteUrl ? btn('公開の URL をコピー', () => copy(day.noteUrl, 'URL')) : null]), ...tagRow]));
     for (const [id, name, url] of [['x', 'X', 'x'], ['threads', 'Threads', 'threads']]) {
       const p = P[id]; if (!p) continue;
       out.append(step(day, id, `${id === 'x' ? '2' : '3'}. ${name}`, 'note のあと', [
+        p.video ? el('p', { class: 'label', text: `動画：${p.video}（Instagram と同じファイルを添える・まだ無ければ下の画像）` }) : null,
         p.image ? el('img', { class: 'img', src: `img/${p.image}`, alt: '', loading: 'lazy' }) : null,
         el('div', { class: 'row' }, [
           p.image ? btn('画像を保存', () => saveImage(`img/${p.image}`, p.image)) : null,

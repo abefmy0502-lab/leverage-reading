@@ -23,6 +23,7 @@ h1{font-size:22px;margin:8px 0 4px;font-weight:700}
 .img{display:block;width:100%;border-radius:8px;border:1px solid var(--line);margin:0 0 12px}
 .img.tall{max-width:220px}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px}
+.btn.tag{min-height:40px;padding:6px 12px;font-weight:500}
 .btn{appearance:none;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:var(--radius);font:inherit;font-size:14px;font-weight:600;min-height:44px;padding:10px 14px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
 .btn.main{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .btn.ok{border-color:var(--done);color:var(--done)}

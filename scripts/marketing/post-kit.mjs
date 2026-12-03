@@ -6,7 +6,7 @@
 //   文はボタンでコピー・X と Threads は本文入りで開く・画像は「画像を保存」で写真へ・出したら「済」（端末に覚える）。
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
-import { parseKit, isoOf } from './postKit.js';
+import { parseKit, isoOf, noteNumbersByKey, noteTagsOf } from './postKit.js';
 
 const KIT_DIR = 'company/weekly';
 const arg = process.argv[2];
@@ -15,6 +15,17 @@ const monday = basename(file, '.md');
 const kit = parseKit(readFileSync(file, 'utf8'));
 if (!kit.days.length) { console.error(`✗ ${file}: 「## N. MM/DD（曜）…」の日が見つかりません（形は company/weekly/2026-11-30.md）`); process.exit(1); }
 kit.days.forEach((d) => { d.iso = isoOf(monday, d.date); });
+// note に付けるハッシュタグ（2026-12-03 オーナー「ここに入れるべきタグを入れてほしい」）: 下書きのキー → 説明書の番号 → その記事の「ハッシュタグ（案）」
+{
+  const byKey = noteNumbersByKey(existsSync('company/note/board.md') ? readFileSync('company/note/board.md', 'utf8') : '');
+  const MAN = 'company/note/manual';
+  for (const d of kit.days) {
+    const key = (String(d.noteUrl || '').match(/\/n\/(n[0-9a-z]+)/) || [])[1];
+    const nn = key && byKey[key];
+    const f = nn && existsSync(MAN) ? readdirSync(MAN).find((x) => x.startsWith(`${nn}-`) && x.endsWith('.md')) : null;
+    if (f) d.noteTags = noteTagsOf(readFileSync(join(MAN, f), 'utf8'));
+  }
+}
 
 const OUT = 'public/note-kit/post';
 mkdirSync(join(OUT, 'img'), { recursive: true });
