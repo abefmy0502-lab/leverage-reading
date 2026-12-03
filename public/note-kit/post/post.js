@@ -66,9 +66,9 @@
     const after = day.noteEdit ? 'note のあと' : '朝';
     // Threads も朝（画像）と夜（動画）に分ける日がある（2026-12-03 オーナー「Threads も朝と夜に分けて」）
     const posts = [
-      ...(P.xam ? [['xam', 'X（朝・画像）', 'x', '朝'], ['x', 'X（夜・動画）', 'x', '21:00']] : [['x', 'X', 'x', after]]),
+      ...(P.xam ? [['xam', 'X（朝・画像）', 'x', '朝'], ...(P.xnoon ? [['xnoon', 'X（昼）', 'x', '12:17']] : []), ['x', 'X（夜・動画）', 'x', '21:00']] : [['x', 'X', 'x', after]]),
       ...(P.thram ? [['thram', 'Threads（朝・画像）', 'threads', after], ['threads', 'Threads（夜・動画）', 'threads', '21:00']] : [['threads', 'Threads', 'threads', after]]),
-    ].sort((a, b) => (a[3] === '21:00') - (b[3] === '21:00')); // 朝の分を先に（並びは X → Threads のまま）
+    ].sort((a, b) => (a[3] === '21:00') - (b[3] === '21:00')); // 朝と昼の分を先に（並びは X → Threads のまま）
     const postStep = ([id, name, url, when]) => {
       const p = P[id]; if (!p) return;
       out.append(step(day, id, `${num()}. ${name}`, when, [
@@ -101,6 +101,14 @@
         el('p', { class: 'label', text: `動画：${p.video || ''}${p.seconds ? `（約 ${p.seconds} 秒）` : ''}　iCloud Drive の「orime SNS」→ 写真に保存してから` }),
         el('div', { class: 'row' }, [btn('説明欄をコピー', () => copy(p.text, '説明欄'), 'main'), link('Instagram を開く', 'https://www.instagram.com/')]),
         preview(p.text, '説明欄を見る'),
+      ]));
+    }
+    if (P.tiktok2) {
+      const p = P.tiktok2;
+      out.append(step(day, 'tiktok2', `${num()}. TikTok（昼・出だし違い）`, '12:31', [
+        el('p', { class: 'label', text: `動画：${p.video || ''}` }),
+        el('div', { class: 'row' }, [btn('説明文をコピー', () => copy(p.text, '説明文'), 'main'), link('TikTok を開く', 'https://www.tiktok.com/')]),
+        preview(p.text, '説明文を見る'),
       ]));
     }
     if (P.tiktok) {
