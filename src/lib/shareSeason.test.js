@@ -210,6 +210,7 @@ describe('共有の文に添えるハッシュタグ（画像には入れない�
     expect(shareHashtags('month', d(2026, 11, 29), { finishedCount: 0 })).toEqual([]);
     expect(shareHashtags('month', d(2026, 11, 29))).toEqual([]);
     expect(shareHashtags('year', d(2026, 12, 3))).toEqual(['#2026年の読書']);
+    expect(shareHashtags('year', d(2026, 12, 3), { hasLine: true })).toEqual(['#2026年の読書', '#今年の一行']);
     expect(shareHashtags(null)).toEqual([]);
   });
   it('#orime の前に同じ行で入る', () => {

@@ -232,6 +232,8 @@ const shownTitle = (t) => String(t || '').replace(/[０-９Ａ-Ｚａ-ｚ]/g, (c
 //   同日「これも削除」＝本のページの「読みたいに追加」の下の説明の 1 行（orime が開き…確かめます）は、だれが開いても出さない。
 //   同日「自分のページだったら、はじめるボタンと『読んだ本と、会話できる。…』は不要」＝自分で開いたときは、はじめるボタン・その下の 2 行・本のページの「読みたいに追加」も出さない。
 const SELF_NOTE = '';
+// 見に来た人の入口は「あなたの本棚もつくる」（2026-12-03 オーナー承認・company/sns-spread-strategy-2026-12-03.md §7）。
+//   プロフィールと本のページの両方・LP へ utm_source=shelf（utm_campaign＝profile／book）で数える。自分で開いたときは出さない。
 
 function miniCover(title, cover, width) {
   return `<span class="mc" style="width:${width}px" aria-hidden="true">${cover ? `<img src="${esc(cover)}" alt="" loading="lazy">` : coverPlaceholder(title)}</span>`;
@@ -324,7 +326,7 @@ ${renderAvatar(p.avatar, nickname)}<h1 class="name">${esc(who)}</h1>${bio ? `<p 
 ${line ? `<figure class="quote" style="margin-left:0;margin-right:0"><blockquote${[...line].length > 40 ? ' style="font-size:17px;line-height:1.8"' : ''}>${esc(line)}</blockquote></figure>${fav}` : fav ? `<div style="margin-top:24px">${fav}</div>` : ''}
 ${renderShelf(shelf, { publicId, links: social, filter, self })}
 ${social && !self && shelf?.total ? `<a class="cta" style="margin-top:48px" href="${followUrl}">フォロー</a>` : ''}
-${self ? '' : `<a class="${social ? 'cta2' : 'cta'}" ${social ? `style="margin-top:${shelf?.total ? 32 : 48}px" ` : ''}href="${esc(site)}/lp">orime で読書メモをはじめる</a>
+${self ? '' : `<a class="${social ? 'cta2' : 'cta'}" ${social ? `style="margin-top:${shelf?.total ? 32 : 48}px" ` : ''}href="${esc(site)}/lp?utm_source=shelf&amp;utm_campaign=profile">あなたの本棚もつくる</a>
 <p class="note">読んだ本と、会話できる。<br>今日の一行が、いつかのあなたの答えになる。</p>`}
 ${self ? '' : `<details><summary>このページを通報する</summary>
 <form method="post" action="/api/profile-report"><input type="hidden" name="id" value="${esc(publicId)}">
@@ -382,6 +384,7 @@ export function renderBook(p, book, { publicId, showSummary = false, linkShelf =
 <div><h1 class="title" style="font-size:20px">『${esc(shownTitle(title))}』</h1>${book.author ? `<p class="author">${esc(book.author)}</p>` : ''}${meta ? `<p class="meta">${esc(meta)}${stars ? `　${stars}` : ''}</p>` : ''}</div></div></div>
 ${summary ? `<h2 class="h">${esc(who)}の、この本のまとめ</h2><p class="sum">${esc(summary)}</p>` : `<p class="note" style="text-align:left;margin-top:24px;font-size:15px">${showSummary ? 'まとめはまだありません。' : 'まとめは公開されていません。'}</p>`}
 ${self ? '' : `<a class="cta" href="${esc(wantUrl({ ...book, cover }, site))}">読みたいに追加</a>`}
+${self ? '' : `<a class="cta2" style="margin-top:12px" href="${esc(site)}/lp?utm_source=shelf&amp;utm_campaign=book">あなたの本棚もつくる</a>`}
 <div class="tl" style="margin-top:24px"><a href="${esc(getAmazonLink({ isbn: book.isbn, title, author: book.author }))}" target="_blank" rel="noopener noreferrer sponsored">Amazon<svg width="1.1em" height="1.1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-left:4px"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg></a><a href="${esc(getRakutenLink({ isbn: book.isbn, title, author: book.author }))}" target="_blank" rel="noopener noreferrer">楽天ブックス<svg width="1.1em" height="1.1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-left:4px"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg></a></div>
 <!-- 本のページにはフォローのボタンを置かない（フォローを決めるのはプロフィールのページ・2026-11-22 オーナー「ここにフォロー申し込みのボタンは不要」） -->
 ${self ? '' : `<details style="margin-top:48px"><summary>このページを通報する</summary>

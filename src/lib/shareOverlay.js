@@ -880,10 +880,10 @@ export function stepVariant(variants, current, dir) {
 
 // 共有の文に添えるハッシュタグ（画像には入れない・2026-10-08）。X の月末の「#◯月読了本」と 12 月の「今年の読書」に乗る。
 //   今月 … #10月読了本（その月の数字・その月に読み終えた本があるときだけ＝メモだけの月は付けない・オーナー判断）
-//   今年 … #2026年の読書／本 1 冊 … なし
-export function shareHashtags(kind, now = new Date(), { finishedCount = 0 } = {}) {
+//   今年 … #2026年の読書＋一文を入れた 1 枚なら #今年の一行（2026-12-03 オーナー承認・SNS の参加の企画＝company/sns-spread-strategy-2026-12-03.md §6-1）／本 1 冊 … なし
+export function shareHashtags(kind, now = new Date(), { finishedCount = 0, hasLine = false } = {}) {
   if (kind === 'month') return finishedCount >= 1 ? [`#${now.getMonth() + 1}月読了本`] : [];
-  if (kind === 'year') return [`#${now.getFullYear()}年の読書`];
+  if (kind === 'year') return hasLine ? [`#${now.getFullYear()}年の読書`, '#今年の一行'] : [`#${now.getFullYear()}年の読書`];
   return [];
 }
 

@@ -832,9 +832,10 @@ export default function ShareSheet({
       // 共有の文は、画像に入れたものと同じ。await を挟まずに共有シートを開く。
       // 隠した項目（書名など）は文にも入れない。今月・今年は「#10月読了本」「#2026年の読書」を添える（画像には入れない）。
       // 「#◯月読了本」は、その月に読み終えた本があるときだけ（メモだけの月は #orime だけ・オーナー判断）。
+      // 今年の 1 枚に一文が入っていれば「#今年の一行」も（2026-12-03・SNS の参加の企画）。
       // 📊 リンクは、App Store の URL があればキャンペーン名（ct=share_<今月・今年>_<重ね方>）付きの App Store
       //   （どの共有から入手されたかを数える・lib/storeCampaign.js）。無い間は今までどおり紹介ページ。画像には URL を入れない。
-      const tags = since != null ? [] : shareHashtags(period, now, { finishedCount: (record.finishedBooks || []).length });
+      const tags = since != null ? [] : shareHashtags(period, now, { finishedCount: (record.finishedBooks || []).length, hasLine: !!String(card.line || '').trim() });
       const link = storeLinkFor(shareCampaign({ variant, period })) || SITE_URL;
       // 雑誌は一文と同じ（書名と一文）。
       const text = variant !== 'quote' && variant !== 'magazine'
