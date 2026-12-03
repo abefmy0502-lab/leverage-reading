@@ -89,6 +89,15 @@ function itemHtml(it, i) {
       return `<div class="stamp" data-at="${at}" data-anim="stamp" style="top:${it.y}px;font-size:${it.size || 140}px${it.accent ? ';color:var(--accent)' : ''}">${esc(it.text)}</div>`;
     case 'count':
       return `<div class="stamp" data-at="${at}" data-anim="count" data-from="${it.from}" data-to="${it.to}" data-dur="${it.dur || 1.4}" data-suffix="${esc(it.suffix || '')}" style="top:${it.y}px;font-size:${it.size || 220}px">${it.from}${esc(it.suffix || '')}</div>`;
+    // 🐾 オリ（2026-12-03 オーナー「こんなキャラクターどう？」→「SNS の動画から試して」）: ロゴの 2 本の帯から生まれた相棒。
+    //   ぽんと弾んで出て、そのあとゆっくり揺れる。絵は scripts/marketing/explainer/ori/<ポーズ>.png（背景は透明）。
+    //   「これからは、…」の場面（答えが出る瞬間）はいつも「ひらめいた」（idea）＝どの動画でも同じ決めの絵。
+    case 'ori': {
+      const file = resolve('scripts/marketing/explainer/ori', `${it.pose}.png`);
+      if (!existsSync(file)) throw new Error(`オリの絵が見つかりません: ${file}`);
+      return `<img class="ori" data-at="${at}" data-anim="ori" data-bob="${i % 2}" src="${pathToFileURL(file).href}" alt=""
+        style="left:${it.x ?? (1080 - it.w) / 2}px;top:${it.y}px;width:${it.w}px">`;
+    }
     case 'eyebrow':
       return `<div class="eyebrow" data-at="${at}" data-anim="fade" style="top:${it.y}px">${esc(it.text)}</div>`;
     case 'center':
@@ -250,6 +259,13 @@ window.seek = (t) => {
         const k = p >= 1 ? 1 : 1.35 - 0.35 * (1 - Math.pow(1 - p, 3)) - 0.06 * Math.sin(p * Math.PI);
         el.style.opacity = p > 0 ? 1 : 0;
         el.style.transform = 'scale(' + k + ') rotate(-2deg)';
+      } else if (anim === 'ori') {
+        // 小さく沈んでから、ぽんと弾んで止まる（0.45 秒）→ そのあと、ゆっくり上下に揺れる
+        const p = clamp((lt - at) / 0.45);
+        const k = p >= 1 ? 1 : 0.55 + 0.45 * (1 - Math.pow(1 - p, 3)) + 0.12 * Math.sin(p * Math.PI);
+        const idle = lt > at + 0.45 ? Math.sin((lt - at - 0.45) * 2.2 + (+el.dataset.bob) * 1.7) * 6 * clamp((lt - at - 0.45) / 0.5) : 0;
+        el.style.opacity = p > 0 ? 1 : 0;
+        el.style.transform = 'translateY(' + idle + 'px) scale(' + k + ')';
       } else if (anim === 'count') {
         const dur = +el.dataset.dur || 1.4;
         const p = clamp((lt - at) / dur);
@@ -320,6 +336,7 @@ function stageHtml(reel, dark) {
   .art .t { fill: var(--text); font-family: "Noto Sans JP", var(--font-ui); font-weight: 900; }
   .eyebrow { position: absolute; left: 70px; right: 130px; text-align: center; font-size: 36px; font-weight: 700; color: var(--text-2); letter-spacing: 0.06em; }
   .center { position: absolute; left: 70px; right: 130px; text-align: center; line-height: 1.32; white-space: pre-line; color: var(--text); ${PHRASE_BREAK_CSS} }
+  .ori { position: absolute; height: auto; transform-origin: 50% 100%; opacity: 0; }
   .stamp { position: absolute; left: 70px; right: 130px; text-align: center; line-height: 1.1; font-weight: 900; color: var(--text); white-space: pre-line; transform-origin: 50% 50%; font-variant-numeric: tabular-nums; }
   .note { position: absolute; left: 70px; right: 130px; text-align: center; font-size: 26px; font-weight: 700; color: var(--text-3);  ${PHRASE_BREAK_CSS} }
   .net { position: absolute; left: 0; width: 1080px; height: 1000px; overflow: visible; }
@@ -400,7 +417,7 @@ try {
       let t0 = 0;
       for (const [i, sc] of reel.scenes.entries()) {
         await page.evaluate((t) => window.seek(t), t0 + sc.sec - EXIT_SEC - 0.05);
-        const found = await page.evaluate(layoutProblems, { selector: '.box, .line, .sub, .art, .shot, .eyebrow, .center, .note, .stamp, .phone, .end-logo, .end-line, .end-store', safe: SAFE });
+        const found = await page.evaluate(layoutProblems, { selector: '.box, .line, .sub, .art, .ori, .shot, .eyebrow, .center, .note, .stamp, .phone, .end-logo, .end-line, .end-store', safe: SAFE });
         for (const f of found) problems.push(`場面 ${i + 1}: ${f}`);
         t0 += sc.sec;
       }

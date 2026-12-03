@@ -43,7 +43,7 @@ const ANSWER_SHOT_SCENE = {
 // 本の表紙が映る画面の注記（オーナーの決まり: 表紙が映るときは必ず）
 const COVER_NOTE = '画面は見本です。本の著者・出版社とは関係ありません。';
 // 線の型の終わり 2 場面（どの動画も同じ）
-const LINE_FREE = { sec: 3.2, items: [{ type: 'center', text: '無料プランで、\n今日から試せます。', y: 860, size: 80, at: 0.1 }] };
+const LINE_FREE = { sec: 3.2, items: [{ type: 'ori', pose: 'normal', y: 500, w: 400, at: 0 }, { type: 'center', text: '無料プランで、\n今日から試せます。', y: 860, size: 80, at: 0.1 }] };
 const LINE_END = { sec: 3.4, items: [{ type: 'end' }] };
 // 冒頭の困っていること: 線の絵（大きく）＋小さな時刻＋真ん中の 1 文。1 コマ目から字が出ている（at 0）。
 const lineHook = (art, when, text) => ({
@@ -83,7 +83,7 @@ export const LINE_REELS = [
       {
         sec: 2.6,
         items: [
-          { type: 'art', name: 'personBook', x: 425, y: 300, w: 230, at: 0, dur: 0.6 },
+          { type: 'ori', pose: 'hero', y: 290, w: 460, at: 0 },
           { type: 'eyebrow', text: '日曜 23:40', y: 760, at: 0 },
           { type: 'center', text: 'いい本を読んだ。\n明日から、変わる。', y: 820, size: 84, at: 0 },
         ],
@@ -122,6 +122,7 @@ export const LINE_REELS = [
       {
         sec: 3.6,
         items: [
+          { type: 'ori', pose: 'idea', y: 250, w: 310, at: 0.2 },
           { type: 'eyebrow', text: '金曜', y: 560, at: 0 },
           { type: 'center', text: 'これからは、\n金曜に、\nちゃんと変わってる。', y: 620, size: 76, at: 0 },
         ],
@@ -161,6 +162,7 @@ export const LINE_REELS = [
         items: [
           { type: 'eyebrow', text: '3 秒で思い出して', y: 380, at: 0 },
           { type: 'count', from: 3, to: 1, dur: 2.6, y: 520, size: 300, at: 0 },
+          { type: 'ori', pose: 'think', y: 960, w: 340, at: 0.3 },
         ],
       },
       {
@@ -184,13 +186,14 @@ export const LINE_REELS = [
       {
         sec: 3.6,
         items: [
-          { type: 'art', name: 'personThink', x: 430, y: 330, w: 220, at: 0, dur: 0.7 },
+          { type: 'ori', pose: 'normal', y: 330, w: 380, at: 0 },
           { type: 'center', text: '先に思い出してから、\n答え合わせ。', y: 820, size: 76, at: 0 },
         ],
       },
       {
         sec: 3.6,
         items: [
+          { type: 'ori', pose: 'idea', y: 300, w: 340, at: 0.2 },
           { type: 'center', text: 'これからは、\n3 秒で思い出せる。', y: 700, size: 84, at: 0 },
         ],
       },
@@ -230,6 +233,7 @@ export const LINE_REELS = [
           { type: 'text', text: '帯がすごい → 買う', x: 100, y: 540, size: 66, at: 1.0 },
           { type: 'text', text: '平台にある → 買う', x: 100, y: 700, size: 66, at: 2.0 },
           { type: 'stamp', text: 'そして、\n読まない。', y: 880, size: 110, at: 3.1 },
+          { type: 'ori', pose: 'sleep', y: 1165, w: 305, at: 3.5 },
         ],
       },
       {
@@ -257,6 +261,7 @@ export const LINE_REELS = [
       {
         sec: 3.6,
         items: [
+          { type: 'ori', pose: 'idea', y: 300, w: 340, at: 0.2 },
           { type: 'center', text: 'これからは、\n帯じゃなく、\n悩みで選ぶ。', y: 700, size: 80, at: 0 },
         ],
       },
@@ -288,6 +293,7 @@ export const LINE_REELS = [
           { type: 'eyebrow', text: '僕の積読', y: 360, at: 0 },
           { type: 'count', from: 3, to: 47, dur: 1.6, suffix: ' 冊', y: 460, size: 260, at: 0 },
           { type: 'center', text: 'どれから読む？', y: 860, size: 84, at: 0.8 },
+          { type: 'ori', pose: 'think', y: 1000, w: 320, at: 1.0 },
         ],
       },
       {
@@ -297,6 +303,7 @@ export const LINE_REELS = [
           { type: 'center', text: '1 年後の目標を、\n一行書くと', y: 360, size: 80, at: 0 },
           { type: 'sub', text: '「チームを任される\nリーダーになる」', y: 640, at: 0.4 },
           { type: 'note', text: `${DEFINITION}。`, y: 1000, size: 38, at: 0.4 },
+          { type: 'ori', pose: 'goal', y: 1125, w: 420, at: 0.6 },
         ],
       },
       {
@@ -311,6 +318,7 @@ export const LINE_REELS = [
         items: [
           { type: 'count', from: 47, to: 1, dur: 1.6, suffix: ' 冊', y: 380, size: 260, at: 0 },
           { type: 'center', text: 'これからは、\n今月読む 1 冊が\n決まっている。', y: 760, size: 72, at: 0.6 },
+          { type: 'ori', pose: 'idea', y: 1080, w: 300, at: 0.8 },
         ],
       },
       LINE_FREE,
@@ -337,6 +345,7 @@ export const LINE_REELS = [
         sec: 2.2,
         say: '21 時、本を開く。',
         items: [
+          { type: 'ori', pose: 'hero', y: 260, w: 460, at: 0 },
           { type: 'eyebrow', text: '日曜', y: 640, at: 0 },
           { type: 'center', text: '21:00　本を開く。', y: 700, size: 88, at: 0 },
         ],
@@ -379,6 +388,7 @@ export const LINE_REELS = [
         sec: 3.6,
         say: 'これからは、21 時 15 分に、もう読み終えている。',
         items: [
+          { type: 'ori', pose: 'idea', y: 250, w: 340, at: 0.2 },
           { type: 'eyebrow', text: '日曜', y: 600, at: 0 },
           { type: 'center', text: 'これからは、\n21:15 に、\nもう読み終えている。', y: 660, size: 72, at: 0 },
         ],

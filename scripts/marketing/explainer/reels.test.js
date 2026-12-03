@@ -33,6 +33,30 @@ describe('動くイラストの動画の台本', () => {
   });
 });
 
+// 🐾 オリ（2026-12-03）: 絵はある物だけ・全身が安全な範囲に・「これからは」の場面はいつも「ひらめいた」
+import { readFileSync, existsSync } from 'node:fs';
+const pngSize = (file) => { const b = readFileSync(file); return { w: b.readUInt32BE(16), h: b.readUInt32BE(20) }; };
+describe('オリ', () => {
+  it('絵はある物だけ・全身が Instagram の画面の字に重ならない所に', () => {
+    for (const r of REELS) for (const s of r.scenes) for (const it of s.items) {
+      if (it.type !== 'ori') continue;
+      const file = `scripts/marketing/explainer/ori/${it.pose}.png`;
+      expect(existsSync(file)).toBe(true);
+      const { w, h } = pngSize(file);
+      const x = it.x ?? (1080 - it.w) / 2;
+      expect(x).toBeGreaterThanOrEqual(SAFE.left);
+      expect(x + it.w).toBeLessThanOrEqual(SAFE.right + 120);
+      expect(it.y + (it.w * h) / w).toBeLessThanOrEqual(SAFE.bottom);
+    }
+  });
+  it('線の型の「これからは」の場面には、ひらめいたオリ', () => {
+    for (const r of REELS.filter((x) => x.name.startsWith('line-') && x.scenes.some((s) => s.items.some((it) => it.type === 'ori')))) {
+      const payoff = r.scenes.find((s) => s.items.some((it) => String(it.text || '').startsWith('これからは')));
+      expect(payoff.items.some((it) => it.type === 'ori' && it.pose === 'idea')).toBe(true);
+    }
+  });
+});
+
 describe('冒頭の困っていることと改行', () => {
   it('概念の動画は 1 つめの場面に困っていることの大きな絵', () => {
     for (const r of REELS.filter((x) => x.name.startsWith('concept-') && x.style !== 'line')) { // 線の型は、最初の一行の点が冒頭の絵の代わり
