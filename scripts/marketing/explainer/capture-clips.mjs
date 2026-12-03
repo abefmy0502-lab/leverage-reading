@@ -49,7 +49,8 @@ async function clip(name, run) {
     if (b) taps.push({ t: Date.now() / 1000, x: (b.x + b.width / 2) / W, y: (b.y + b.height / 2) / H });
     await locator.click();
   };
-  await run(page, (k) => { marks[k] = Date.now() / 1000; }, tap);
+  let crop = null; // 画面の一部だけを大きく見せるとき（CSS の px）
+  await run(page, (k) => { marks[k] = Date.now() / 1000; }, tap, (b) => { crop = b; });
   await page.waitForTimeout(200);
   await cdp.send('Page.stopScreencast');
   await ctx.close();
@@ -71,15 +72,21 @@ async function clip(name, run) {
   writeFileSync(join(dir, 'list.txt'), list.join('\n'));
   const out = join(OUT, `${name}.mp4`);
   const r = spawnSync(ffmpeg, ['-hide_banner', '-loglevel', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', join(dir, 'list.txt'),
-    '-vf', `fps=30,scale=${W * SCALE}:${H * SCALE}:flags=lanczos,format=yuv420p`, '-c:v', 'libx264', '-crf', '20', '-preset', 'slow', '-an', '-movflags', '+faststart', out], { encoding: 'utf8' });
+    '-vf', `fps=30,scale=${W * SCALE}:${H * SCALE}:flags=lanczos${crop ? `,crop=${even(crop.width * SCALE)}:${even(crop.height * SCALE)}:${Math.round(crop.x * SCALE)}:${Math.round(crop.y * SCALE)}` : ''},format=yuv420p`, '-c:v', 'libx264', '-crf', '20', '-preset', 'slow', '-an', '-movflags', '+faststart', out], { encoding: 'utf8' });
   rmSync(dir, { recursive: true, force: true });
   if (r.status !== 0) throw new Error(`ffmpeg: ${r.stderr}`);
   const dur = marks.end - marks.start;
-  const tapsRel = taps.filter((x) => x.t >= marks.start && x.t <= marks.end).map((x) => ({ t: Math.round((x.t - marks.start) * 100) / 100, x: Math.round(x.x * 1000) / 1000, y: Math.round(x.y * 1000) / 1000 }));
-  writeFileSync(join(OUT, `${name}.json`), JSON.stringify({ duration: Math.round(dur * 100) / 100, width: W * SCALE, height: H * SCALE, taps: tapsRel }, null, 1));
+  // 押した所は、切り抜いた枠の中の割合に直す（枠の外を押したものは出さない）
+  const box = crop || { x: 0, y: 0, width: W, height: H };
+  const tapsRel = taps.filter((x) => x.t >= marks.start && x.t <= marks.end)
+    .map((x) => ({ t: Math.round((x.t - marks.start) * 100) / 100, x: (x.x * W - box.x) / box.width, y: (x.y * H - box.y) / box.height }))
+    .filter((x) => x.x >= 0 && x.x <= 1 && x.y >= 0 && x.y <= 1)
+    .map((x) => ({ ...x, x: Math.round(x.x * 1000) / 1000, y: Math.round(x.y * 1000) / 1000 }));
+  writeFileSync(join(OUT, `${name}.json`), JSON.stringify({ duration: Math.round(dur * 100) / 100, width: even(box.width * SCALE), height: even(box.height * SCALE), taps: tapsRel }, null, 1));
   console.log(`✓ ${out}（${dur.toFixed(1)} 秒・コマ ${inRange.length}）`);
 }
 
+const even = (n) => Math.round(n / 2) * 2;
 const ASK = 'textarea[aria-label="相談したいこと"]';
 async function toAnswer(page, question) {
   await page.goto(`${BASE}/?seen=all`);
@@ -119,6 +126,100 @@ const CLIPS = {
     await page.waitForTimeout(1300);
     await tap(page.locator('nav button[aria-label="振り返り"]'));
     await page.waitForTimeout(1900);
+    mark('end');
+  },
+  // 思い出しカード: 「メモを見る」でめくる → 自分のメモと本が出る（カードのまわりだけを大きく）
+  'recall-flip': async (page, mark, tap, setCrop) => {
+    await page.goto(`${BASE}/?seen=all`);
+    await page.locator('nav button[aria-label="振り返り"]').click();
+    await page.locator('button[role=tab]:has-text("メモ")').click();
+    const cue = page.locator('[data-recall-cue]').first();
+    await cue.waitFor({ timeout: 20000 });
+    await cue.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+    await page.waitForTimeout(700);
+    const top = await cue.boundingBox();
+    mark('start');
+    await page.waitForTimeout(700);
+    await tap(page.locator('button:has-text("メモを見る")').first());
+    await page.waitForTimeout(1600);
+    const d = await page.locator('button:has-text("覚えた")').first().boundingBox();
+    setCrop({ x: 4, y: Math.max(0, top.y - 16), width: W - 8, height: Math.min(H - Math.max(0, top.y - 16), d.y + d.height + 16 - Math.max(0, top.y - 16)) });
+    await page.waitForTimeout(400);
+    mark('end');
+  },
+  // AI 選書: 「合っている」→ 実在を確かめる間 → 本のカードが出る
+  'advisor-rec': async (page, mark, tap) => {
+    await page.goto(`${BASE}/?seen=all`);
+    await page.locator('nav button[aria-label="相談"]').click();
+    await page.locator('button[role=tab]:has-text("AI 選書")').click();
+    await page.locator('textarea[aria-label="AI 選書への相談内容"]').fill('仕事が回らず、いつも時間が足りません');
+    await page.locator('button[aria-label="本を探す"]').click();
+    await page.locator('[aria-label^="答えの候補"] button:has-text("大事なことほど後回しになる")').click({ timeout: 30000 });
+    await page.locator('button[aria-label="答える"]').click();
+    await page.locator('[aria-label^="答えの候補"] button:has-text("夕方に自分の仕事を進めたい")').click({ timeout: 30000 });
+    await page.locator('button[aria-label="答える"]').click();
+    const ok = page.locator('button:has-text("合っている")');
+    await ok.waitFor({ timeout: 30000 });
+    await ok.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(600);
+    mark('start');
+    await page.waitForTimeout(300);
+    await tap(ok);
+    const add = page.locator('button:has-text("読みたいに追加")').first();
+    await add.waitFor({ timeout: 40000 });
+    await page.waitForTimeout(700);
+    await page.locator('text=なぜあなたに').first().evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'smooth' }));
+    await page.waitForTimeout(1600);
+    mark('end');
+  },
+  // 目標: 道のりと読む本をゆっくり下へ
+  'goal-road': async (page, mark) => {
+    await page.goto(`${BASE}/?seen=all&goals=on`);
+    await page.locator('nav button[aria-label="振り返り"]').click();
+    await page.locator('button[role=tab]:has-text("行動")').click();
+    await page.locator('button.goal-entry').click();
+    const road = page.locator('#rm-road');
+    await road.waitFor({ timeout: 30000 });
+    await road.evaluate((el) => el.scrollIntoView({ block: 'start' }));
+    await page.evaluate(() => { const sc = [...document.querySelectorAll('*')].find((e) => e.scrollTop > 0 && e.scrollHeight > e.clientHeight + 10); if (sc) sc.scrollTop -= 16; });
+    await page.waitForTimeout(700);
+    mark('start');
+    await page.waitForTimeout(600);
+    await page.mouse.move(W / 2, H / 2);
+    for (let i = 0; i < 26; i += 1) { await page.mouse.wheel(0, 18); await page.waitForTimeout(60); }
+    await page.waitForTimeout(900);
+    mark('end');
+  },
+  // 読む: 15 分を選んで「はじめる」→ 本と残り時間だけの画面
+  'focus-start': async (page, mark, tap) => {
+    await page.goto(`${BASE}/?seen=all&focus=start`);
+    const start = page.locator('button:has-text("はじめる")').last();
+    await start.waitFor({ timeout: 20000 });
+    await page.waitForTimeout(800);
+    mark('start');
+    await page.waitForTimeout(300);
+    await tap(page.locator('button:has-text("15 分")').last());
+    await page.waitForTimeout(500);
+    await tap(start);
+    await page.waitForTimeout(2600);
+    mark('end');
+  },
+  // 読み終える: 「おわる」を長押し → 今日読んだ時間と「メモを書く」
+  'focus-done': async (page, mark, tap) => {
+    await page.goto(`${BASE}/?seen=all&focus=start`);
+    const start = page.locator('button:has-text("はじめる")').last();
+    await start.waitFor({ timeout: 20000 });
+    await start.click();
+    const end = page.locator('button[aria-label^="おわる"]').last();
+    await end.waitFor({ timeout: 20000 });
+    await page.waitForTimeout(1500);
+    mark('start');
+    await page.waitForTimeout(300);
+    const b = await end.boundingBox();
+    await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+    // 長押し（約 1 秒）。波紋は押しはじめに
+    await tap({ boundingBox: async () => b, click: async () => { await page.mouse.down(); await page.waitForTimeout(1300); await page.mouse.up(); } });
+    await page.waitForTimeout(2200);
     mark('end');
   },
 };
