@@ -136,7 +136,7 @@ if (process.argv[1] && process.argv[1].endsWith('music.mjs')) {
   if (!target) { console.error('使い方: npm run mkt:music -- <動画のフォルダ か 日付のフォルダ>'); process.exit(1); }
   const ffmpeg = await findFfmpeg();
   if (!ffmpeg) { console.error('ffmpeg が見つかりません（mac は brew install ffmpeg）'); process.exit(1); }
-  const dirs = existsSync(join(target, 'sfx.json')) ? [target] : readdirSync(target).map((n) => join(target, n)).filter((p) => statSync(p).isDirectory());
+  const dirs = existsSync(join(target, 'sfx.json')) ? [target] : readdirSync(target).filter((n) => !n.startsWith('.')).map((n) => join(target, n)).filter((p) => statSync(p).isDirectory());
   let made = 0;
   for (const d of dirs) {
     try {

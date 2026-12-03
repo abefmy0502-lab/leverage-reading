@@ -166,7 +166,7 @@ function itemHtml(it, i) {
     case 'clip': {
       const src = resolve('scripts/marketing/explainer/clips', `${it.name}.mp4`);
       if (!existsSync(src)) throw new Error(`アプリの動きの動画が見つかりません: ${src}（capture-clips.mjs で撮る）`);
-      const dir = resolve(outRoot, '.clipframes', it.name);
+      const dir = resolve('marketing-out', '.clipframes', it.name); // 動画のフォルダの外に（声・効果音・音楽が動画と間違えない）
       const first = join(dir, '0001.jpg');
       if (!existsSync(first)) {
         mkdirSync(dir, { recursive: true });

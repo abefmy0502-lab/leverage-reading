@@ -111,7 +111,7 @@ if (process.argv[1] && process.argv[1].endsWith('sfx.mjs')) {
   const ffmpeg = await findFfmpeg();
   if (!ffmpeg) { console.error('ffmpeg が見つかりません（mac は brew install ffmpeg）'); process.exit(1); }
   const lockPath = ensureKit(bin);
-  const dirs = existsSync(join(target, 'sfx.json')) ? [target] : readdirSync(target).map((n) => join(target, n)).filter((p) => statSync(p).isDirectory());
+  const dirs = existsSync(join(target, 'sfx.json')) ? [target] : readdirSync(target).filter((n) => !n.startsWith('.')).map((n) => join(target, n)).filter((p) => statSync(p).isDirectory());
   console.log('効果音: Earshot（calm）');
   for (const d of dirs) {
     try {

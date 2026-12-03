@@ -411,7 +411,7 @@ if (process.argv[1] && process.argv[1].endsWith('voice.mjs')) {
   if (engine === 'openai' && !process.env.OPENAI_API_KEY) { console.error('OPENAI_API_KEY がありません（シェルで渡す）。試すだけなら --engine say（Mac）。'); process.exit(1); }
   const bin = await findFfmpeg();
   if (!bin) { console.error('ffmpeg が見つかりません（mac は brew install ffmpeg）'); process.exit(1); }
-  const dirs = existsSync(join(target, 'final.mp4')) ? [target] : readdirSync(target).map((n) => join(target, n)).filter((p) => statSync(p).isDirectory());
+  const dirs = existsSync(join(target, 'final.mp4')) ? [target] : readdirSync(target).filter((n) => !n.startsWith('.')).map((n) => join(target, n)).filter((p) => statSync(p).isDirectory());
   console.log(`声: ${engine === 'elevenlabs' ? `ElevenLabs（${elevenModel()}・${voiceSpeed()} 倍速）` : engine === 'openai' ? `OpenAI（${process.env.MKT_VOICE || 'onyx'}・${voiceSpeed()} 倍速）` : engine === 'tone' ? '確かめ用の音' : `Mac の say（${sayVoice()}）`}`);
   for (const d of dirs) {
     try { await voiceOne(d, engine, bin); } catch (e) { console.log(`  ✗ ${basename(d)}: ${e.message}`); }
