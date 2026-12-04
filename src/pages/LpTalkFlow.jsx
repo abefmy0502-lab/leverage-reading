@@ -23,7 +23,7 @@ export const TALKS = [
     books: ['kirawareru', 'issue'],
     lines: [
       { me: ['上司の目が気になって、', '会議で意見が言えません。'] },
-      { book: 'kirawareru', say: ['どう評価するかは、相手の課題。', 'あなたが決めるのは、', '何を言うかだけです。'] },
+      { book: 'kirawareru', say: ['どう評価するかは、相手の課題。', 'あなたが決めるのは、', '何を言うかだけです。'], src: '3 か月前のあなたのメモから' },
       { book: 'issue', say: ['その会議で、答えを出すべき', '問いは何でしょう？'] },
       { me: ['まず、決めたいことを', '1 つ書いてから出てみます。'] },
     ],
@@ -34,7 +34,7 @@ export const TALKS = [
     books: ['issue', 'essential'],
     lines: [
       { me: ['面接で、話がいつも', '長くなってしまいます。'] },
-      { book: 'issue', say: ['その質問で、面接官が', '本当に知りたいことは何でしょう？'] },
+      { book: 'issue', say: ['その質問で、面接官が', '本当に知りたいことは何でしょう？'], src: '先月のあなたのメモから' },
       { book: 'essential', say: ['伝えることを、', 'いちばん大事な 1 つに絞りましょう。'] },
       { me: ['結論を 1 文で言ってから、', '理由を 1 つだけ話してみます。'] },
     ],
@@ -70,6 +70,8 @@ function Scene({ talk, hidden }) {
             <div className="lp-talk-body">
               <p className="lp-talk-who">{BOOKS[m.book].title}</p>
               <p className="lp-talk-say lp-wbr"><Lines lines={m.say} /></p>
+              {/* 読み手テスト 5 回目「答えが一般論に見える・自分のメモが出てきた驚きが埋もれる」: 答えの下に、もとになったメモの印 */}
+              {m.src && <p className="lp-talk-src">{m.src}</p>}
             </div>
           </li>
         )))}
@@ -81,6 +83,14 @@ function Scene({ talk, hidden }) {
 export default function LpTalkFlow() {
   const [cur, setCur] = useState(0);
   const railRef = useRef(null);
+  // 学生向けの投稿のリンク（?talk=job）は就活の見本から開く（描いたあとで送るので、書き出した LP と食い違わない）
+  useEffect(() => {
+    try {
+      if (new URLSearchParams(window.location.search).get('talk') !== 'job') return;
+      const el = railRef.current; setCur(1);
+      if (el) el.scrollTo({ left: el.clientWidth, behavior: 'auto' });
+    } catch { /* 無視 */ }
+  }, []);
   // 指で送ったときも、上のボタンの選択を合わせる
   useEffect(() => {
     const el = railRef.current;

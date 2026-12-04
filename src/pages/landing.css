@@ -1811,3 +1811,5 @@ body.lp-active {
   .lp-hero-art-card { right: calc(-1 * var(--space-6)); bottom: calc(-1 * var(--space-8)); max-width: 72%; padding: var(--space-4) var(--space-6); }
   .lp-root .lp-hero-art-line { font-size: var(--text-read); }
 }
+.lp-root .lp-talk-src { display: inline-flex; align-items: center; gap: var(--space-1); margin: var(--space-2) 0 0; padding: 0 var(--space-2); border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: var(--text-caption); font-weight: 600; line-height: 1.9; }
+.lp-root .lp-talk-src::before { content: ''; width: var(--space-1); height: var(--space-1); border-radius: 50%; background: currentColor; }

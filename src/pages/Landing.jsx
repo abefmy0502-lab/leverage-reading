@@ -773,7 +773,7 @@ export default function Landing() {
               {/* 補足はボタンのすぐ下・QR はその下（ボタンの補足が QR に隔てられていた・2026-12-04 ui-critic） */}
               <p className="lp-cta-note lp-wbr">
                 {/* ヒーローと同じ言い方に（2026-12-04 読み手テスト「最初と最後で無料の言い方が食い違う」） */}
-                <span><Phrases>{COPY.heroNote}</Phrases></span>
+                <span><Phrases>{COPY.finalNote}</Phrases></span>
               </p>
               {!PRELAUNCH && <div className="lp-final-qr"><StoreQr /></div>}
             </div>
