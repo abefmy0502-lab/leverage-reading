@@ -1775,7 +1775,6 @@ body.lp-active {
 .lp-talk-body { min-width: 0; }
 .lp-root .lp-talk-who { display: inline-block; margin: 0 0 var(--space-1); padding: 0 var(--space-2); border-radius: 999px; background: color-mix(in srgb, var(--surface) 85%, transparent); color: var(--text-2); font-size: var(--text-caption); line-height: 1.8; }
 .lp-root .lp-talk-say { margin: 0; padding: var(--space-3) var(--space-4); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow-raised); color: var(--text); font-family: var(--font-read); font-weight: 600; font-size: var(--text-body); line-height: 1.7; }
-.lp-root .lp-talk-note { margin: var(--space-2) 0 0; color: var(--text-3); font-size: var(--text-caption); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .lp-talk-photo { filter: brightness(0.9); } }
 :root[data-theme="dark"] .lp-talk-photo { filter: brightness(0.9); }
 @media (min-width: 768px) {

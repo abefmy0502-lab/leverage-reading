@@ -3,7 +3,7 @@
 //   窓の光の机の写真の上に本 2 冊を置き、自分 → 『嫌われる勇気』 → 『イシューからはじめよ』 → 自分 と続く会話。
 //   吹き出しはアプリの相談と同じ形（自分＝右・面の色／本＝左・表紙の丸と書名・本の言葉は明朝）。
 //   写真の上なので、暗い画面の設定でも明るい島で描く（.light-scope）。話し手は本（「著者が答える」とは書かない）。
-//   本物の表紙は company/appstore-screenshots/covers/ の 2 冊だけ・小さく（全面にしない）・下に「本の著者・出版社とは関係ありません。」。
+//   本物の表紙は company/appstore-screenshots/covers/ の 2 冊だけ・小さく（全面にしない）。注記は置かない（2026-12-04 オーナー「注記は外して」＝App Store の 1 枚目と同じ）。
 //   書き出しは scripts/lp-photos.mjs（photo-talk-desk・cover-*）。前の『考え方』の会話は git の履歴。
 import Phrases from './LpPhrases';
 
@@ -55,7 +55,6 @@ export default function LpTalkFlow() {
           )))}
         </ol>
       </figure>
-      <p className="lp-talk-note">本の著者・出版社とは関係ありません。</p>
     </div>
   );
 }
