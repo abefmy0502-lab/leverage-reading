@@ -762,7 +762,7 @@ body.lp-active {
 .lp-footer-legal .lp-footer-links { margin-top: 0; }
 .lp-footer-copy { margin: 0 !important; }
 @media (min-width: 768px) {
-  .lp-footer-grid { grid-template-columns: minmax(0, 1fr) auto; align-items: start; column-gap: var(--space-12); }
+  .lp-footer-grid { grid-template-columns: minmax(0, 1fr); }
   .lp-footer-legal, .lp-footer-build { grid-column: 1 / -1; }
   .lp-footer-legal { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--space-6); }
 }
@@ -1660,7 +1660,7 @@ body.lp-active {
 .lp-offer.is-in-card { margin-top: var(--space-4); padding: var(--space-4) 0 0; border: 0; border-top: 1px solid var(--separator); border-radius: 0; background: none; }
 .lp-offer.is-in-card .lp-offer-title { font-size: var(--text-body); }
 .lp-plan .lp-pricing-cta { margin-top: var(--space-6); }
-.lp-root .lp-plan-foot { margin-top: auto !important; padding-top: var(--space-6); color: var(--text-2); font-size: var(--text-sub); line-height: 1.6; }
+.lp-root .lp-plan-foot { margin-top: var(--space-6) !important; color: var(--text-2); font-size: var(--text-sub); line-height: 1.6; }
 .lp-plan .lp-pricing-cta .lp-cta-row { flex-wrap: nowrap; align-items: center; }
 .lp-plan .lp-pricing-cta .lp-btn { min-width: 0; flex: 1 1 auto; }
 
@@ -1687,3 +1687,9 @@ body.lp-active {
   .lp-basis-sec .lp-wrap { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
   .lp-basis-sec .lp-world-basis { max-width: none; }
 }
+
+/* 暗い設定では、ページの地（--bg）と --focus-bg がほぼ同じになり「大胆さの 1 か所」が消える＝一段明るい --focus-bg-done を地に（2026-12-04 ui-critic） */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .lp-basis-sec { background: var(--focus-bg-done); --surface: color-mix(in srgb, var(--focus-ink) 8%, var(--focus-bg-done)); }
+}
+:root[data-theme="dark"] .lp-basis-sec { background: var(--focus-bg-done); --surface: color-mix(in srgb, var(--focus-ink) 8%, var(--focus-bg-done)); }

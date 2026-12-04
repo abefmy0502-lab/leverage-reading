@@ -721,7 +721,7 @@ export default function Landing() {
 
         {/* ============ 薦めたい本は、リンク 1 つで。（2026-11-23 オーナー「本棚のシェアやフォローは拡散の重要な要素・LP に必ず入れる」）
              画面は公開のページそのもの（api/_profilePage.js を見本の人の本で描いた・scripts/lp-social-shots.mjs） ============ */}
-        <section className="lp-sec lp-band lp-social-sec" aria-labelledby="lp-social" data-lp-sec="social">
+        <section className="lp-sec lp-social-sec" aria-labelledby="lp-social" data-lp-sec="social">
           <div className="lp-wrap">
             <div className="lp-narrow lp-sec-head">
               {SOCIAL.soon && <p className="lp-soon">{SOCIAL.soon}</p>}
@@ -746,7 +746,7 @@ export default function Landing() {
         </section>
 
         {/* ============ ほかにできること（2026-11-12 オーナー「わかりにくすぎる・実際の画面を使わずに抽象化」: 6 つを線の絵＋題＋1 行の同じ形で） ============ */}
-        <section className="lp-sec lp-more-sec" id="lp-pillars" aria-labelledby="lp-more" data-lp-sec="more">
+        <section className="lp-sec lp-band lp-more-sec" id="lp-pillars" aria-labelledby="lp-more" data-lp-sec="more">
           <div className="lp-wrap">
             <div className="lp-narrow lp-sec-head">
               <h2 className="lp-h2" id="lp-more">ほかにできること</h2>
@@ -799,19 +799,19 @@ export default function Landing() {
                   <li><Check size="1.1em" strokeWidth={2.4} aria-hidden="true" /><span>写真から書き起こす：<span className="lp-nb">毎月 {FREE_OCR_PER_MONTH} 回</span></span></li>
                 </ul>
                 {/* 始め方はカードの下に（2026-12-04・2 枚の高さをそろえたので、無料プランの下の空きに置く） */}
-                {!PRELAUNCH && <p className="lp-plan-foot">{HERO_TALK.ctaNote}</p>}
+                {!PRELAUNCH && <p className="lp-plan-foot lp-wbr"><Phrases>{HERO_TALK.ctaNote}</Phrases></p>}
               </div>
               {/* 2026-12-04 オーナー「お金をかけている HP に」・ui-critic: 料金を「1 つの舞台」に。年額の値段を頭に大きく → 月額 → 含まれるもの →
                   本 1 冊との比べ（1 行）→ 創業メンバー価格の条件 → ボタン。前はカード・1 日あたりの帯・創業メンバー価格の表・ボタンが縦に 4 段（スマホで約 2.5 画面ボタンが無かった） */}
               <div className="lp-plan is-paid">
                 <p className="lp-plan-name"><span>月額・年額プラン</span>{TRIAL_NOTE && !OFFER.active && <span className="lp-plan-badge">{TRIAL_NOTE}</span>}</p>
                 <div className="lp-plan-lead">
-                  <p className="lp-plan-label">年額プラン<span className="lp-plan-tag">{OFFER.active ? FOUNDING_NAME : 'おすすめ'}</span></p>
+                  <p className="lp-plan-label">年額プラン{!OFFER.active && <span className="lp-plan-tag">おすすめ</span>}</p>
                   {OFFER.active ? (
                     <>
                       <p className="lp-plan-price is-lead">{OFFER.priceLabel}<span>（税込）</span></p>
                       {/* 「¥12,800 が 1 年目はこの価格に」は値引きに読める（二重価格）→ 更新のときの値段を言う形（2026-11-23） */}
-                      <p className="lp-plan-sub"><span className="lp-nb">1 日 約 {FOUNDING_PER_DAY_TEXT}。</span><span className="lp-nb">1 年分を前払い。</span><span className="lp-nb">2 年目から年額 {ANNUAL_TEXT}（税込）</span><span className="lp-nb">で自動更新。</span></p>
+                      <p className="lp-plan-sub"><span className="lp-nb">{FOUNDING_NAME}。</span><span className="lp-nb">1 日 約 {FOUNDING_PER_DAY_TEXT}。</span><span className="lp-nb">1 年分を前払い。</span><span className="lp-nb">2 年目から年額 {ANNUAL_TEXT}（税込）で</span><span className="lp-nb">自動更新。</span></p>
                     </>
                   ) : (
                     <>
@@ -921,9 +921,6 @@ export default function Landing() {
       <footer className="lp-footer" data-build={BUILD_LABEL}>
         {/* 2026-12-04 フッターを「ブランド・使い方・お問い合わせ・規約」のまとまりに（並べただけのリンクだと、探す所が分からない） */}
         <div className="lp-wrap lp-footer-grid">
-          <div className="lp-footer-id">
-            <p className="lp-footer-brand"><BrandLogo kind="lockup" height={24} /></p>
-          </div>
           <nav className="lp-footer-cols" aria-label="フッター">
             <div className="lp-footer-col">
               <p className="lp-footer-head">使い方</p>
