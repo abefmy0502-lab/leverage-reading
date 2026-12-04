@@ -45,12 +45,14 @@ const AB_OFF = String(import.meta.env.VITE_LP_HERO_AB || '').trim().toLowerCase(
 const HERO_KEY = 'orime-lp-hero-v2';
 let variant = null;
 // 'talk'（2026-11-11）＝ヒーローを会話そのものにする形。?hero=talk のとき、または VITE_LP_HERO=talk で全員。
-const TALK_DEFAULT = String(import.meta.env.VITE_LP_HERO || '').trim().toLowerCase() === 'talk';
+const HERO_ENV = String(import.meta.env.VITE_LP_HERO || '').trim().toLowerCase();
+const TALK_DEFAULT = HERO_ENV === 'talk' || HERO_ENV === 'desk';
 export function lpVariant() {
   if (variant) return variant;
   const q = safe(() => new URLSearchParams(window.location.search).get('hero'));
-  if (q === '3d' || q === 'photo' || q === 'talk') { variant = q; return variant; }
-  if (TALK_DEFAULT) { variant = 'talk'; return variant; }
+  // 'desk'（2026-12-04）＝会話の形のまま、ヒーローの絵を机の写真＋本物の画面にした形（?hero=desk か VITE_LP_HERO=desk）
+  if (q === '3d' || q === 'photo' || q === 'talk' || q === 'desk') { variant = q; return variant; }
+  if (TALK_DEFAULT) { variant = HERO_ENV; return variant; }
   if (q === 'illust' && (ILLUST_ON || DEV)) { variant = q; return variant; }
   if (!ILLUST_ON) { variant = 'photo'; return variant; }
   if (AB_OFF) { variant = 'illust'; return variant; }
@@ -83,10 +85,13 @@ function ctx() {
 const blocked = () => safe(() => navigator.doNotTrack === '1' || window.doNotTrack === '1', false);
 
 let viewSent = false;
+// 記録に使う variant: 'desk' は会話の形（talk）と同じ並びで絵だけ違うので、DB の一覧（lp_events_variant_check）を変えずに
+// 'talk' として送り、絵は props.hero に入れる（2026-12-04・SQL を流し直さなくても記録が落ちない）
+const recordVariant = () => (lpVariant() === 'desk' ? 'talk' : lpVariant());
 export function lpTrack(event, props = {}) {
   if (typeof window === 'undefined') return;
   if (event === 'lp_view') { if (viewSent) return; viewSent = true; } // 1 回の表示で 1 件だけ
-  const payload = { event, props, session_id: session(), variant: lpVariant(), ...ctx() };
+  const payload = { event, props: lpVariant() === 'desk' ? { hero: 'desk', ...props } : props, session_id: session(), variant: recordVariant(), ...ctx() };
   if (DEV) {
     // eslint-disable-next-line no-console
     console.debug('[lp]', event, props);
@@ -116,7 +121,7 @@ export async function submitWaitlist({ email, website = '' }) {
   const body = {
     email: String(email || '').slice(0, 300),
     website: String(website || '').slice(0, 200),
-    variant: lpVariant(),
+    variant: recordVariant(),
     utm_source: c.utm_source,
     utm_medium: c.utm_medium,
     utm_campaign: c.utm_campaign,

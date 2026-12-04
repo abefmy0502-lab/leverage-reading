@@ -45,6 +45,7 @@ import { normalizeTrialLabel } from '../lib/trialLabel';
 import { readFoundingOffer, noBreak, FOUNDING_NAME, FOUNDING_PRICE_YEN } from '../lib/foundingOffer';
 import Shot from './LpShot';
 import LpWorld from './LpWorld';
+import { LpHeroDesk, LpScenes } from './LpPhotos';
 import LpFlow from './LpFlow';
 import LpTalkFlow, { Me as ChatMe, Book as ChatBook } from './LpTalkFlow';
 import { FeatureTiles, StartList } from './LpDiagram';
@@ -338,6 +339,8 @@ export default function Landing() {
   // ヒーローの表示方式（2026-10-11〜）: 'illust'＝いろいろな本と会話するイラスト ↔ 'photo'＝1 冊に相談した答えの実際の画面
   // （'3d' は ?hero=3d のときだけ・lib/lpTrack.js の lpVariant）。イラストのときは注記を画面のある「読んで、終わりにしない。」の節に任せる。
   const [heroVariant] = useState(() => lpVariant());
+  // 会話の形（talk）と、その絵を机の写真にした形（desk・2026-12-04）は、ヒーローの絵のほかは同じ
+  const heroTalk = heroVariant === 'talk' || heroVariant === 'desk';
   // 写真で共有の柱がイラストに替わったら、「共有の画像は見本の写真で…」の注記は出さない。
   const shareArt = hasArt('illust-share');
   // ビフォーアフターの絵があれば、カードの簡単な図は出さない（絵と同じことを 2 回言わない）。
@@ -452,7 +455,7 @@ export default function Landing() {
       if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         const RISE = ['.lp-flow-sec .lp-gallery-shot', '.lp-world-basis', '.lp-world-final', '.lp-social-shots > li', '.lp-final .lp-cta-block'];
         // 料金と「ほかにできること」は動かさない（読んで比べる所・2026-12-04 ui-critic）
-        const LIST = ['.lp-basis-card ul', '.lp-chat'];
+        const LIST = ['.lp-basis-card ul', '.lp-chat', '.lp-scenes'];
         const fold = window.innerHeight * 0.92;
         const animIo = new IntersectionObserver((entries) => {
           entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.remove('is-wait'); animIo.unobserve(e.target); } });
@@ -470,7 +473,7 @@ export default function Landing() {
         LIST.forEach((q) => document.querySelectorAll(q).forEach((el) => arm(el, 'list')));
         cleanups.push(() => animIo.disconnect());
         // 広い画面のマウスだけ: ヒーローの端末がポインタの方へ少し傾く（最大 4 度・ゆっくり追う）
-        const stage = document.querySelector('.lp-hero-stage:not(.is-3d-slot) .lp-shot, .lp-hero-art .lp-illust');
+        const stage = document.querySelector('.lp-hero-stage:not(.is-3d-slot) .lp-shot, .lp-hero-art .lp-illust, .lp-hero-desk-shot');
         const hero = document.querySelector('.lp-hero');
         if (stage && hero && window.matchMedia('(hover: hover) and (pointer: fine) and (min-width: 1100px)').matches) {
           let raf = 0;
@@ -610,7 +613,7 @@ export default function Landing() {
       <main id="lp-main">
         {/* ============ ① ヒーロー ============ */}
         <section className="lp-hero">
-          <div className={`lp-wrap lp-hero-grid${heroVariant === 'talk' ? ' is-talk' : ''}`}>
+          <div className={`lp-wrap lp-hero-grid${heroTalk ? ' is-talk' : ''}`}>
             <div className="lp-hero-text">
               {/* 会話そのもののヒーロー（?hero=talk・2026-11-11）は見出しを約束の形に。ほかは 2026-10-17 指示書の見出しのまま */}
               <h1 className="lp-h1">
@@ -624,7 +627,7 @@ export default function Landing() {
               <div className="lp-cta-block" ref={heroCtaRef}>
                 {/* QR は最後の案内だけ（ヒーローの主ボタンの横の黒い四角がいちばん重く見えた・2026-10-16 ui-critic） */}
                 <Entry loc="hero" wl={wl} badge launch label={MAIN_CTA} />
-                {heroVariant === 'talk' && !PRELAUNCH && <p className="lp-cta-note">{HERO_TALK.ctaNote}</p>}
+                {heroTalk && !PRELAUNCH && <p className="lp-cta-note">{HERO_TALK.ctaNote}</p>}
                 <div className="lp-hero-links">
                   <a className="lp-textlink" href="#lp-grow" onClick={() => lpTrack('hero_secondary', {})}>
                     <span>相談の見本を見る</span><ChevronDown size="1.1em" aria-hidden="true" />
@@ -633,7 +636,10 @@ export default function Landing() {
                 {/* 2026-11-12 読み手テスト「対応端末と初日の価値が見えない」「創業メンバー価格が分からない」: リンクをやめ、事実を 1 行に */}
               </div>
             </div>
-            {heroVariant === 'talk' ? (
+            {heroVariant === 'desk' ? (
+              /* 2026-12-04 オーナーの写真（窓ぎわの机・AI で作成）の右の空いた机に、本物の相談の画面を立てる。写真と注記は LpHeroDesk */
+              <LpHeroDesk />
+            ) : heroVariant === 'talk' ? (
               /* 2026-11-11 オーナー「最初はイラストや図などでわかりやすくインパクトを」「（会話の実物は）不要かな」: オーナーのイラストだけ。
                  スマホでは見出しのすぐ下・広い画面では右の列。注記（画面は実際のものです。…）は会話の流れの下へ */
               <div className="lp-hero-art"><LpIllust force /></div>
@@ -672,14 +678,24 @@ export default function Landing() {
         </section>
 
         {/* ============ ② 使い方は 3 つ（2026-11-11 オーナー「初めての読み手でもすぐに理解できる構成に」: 読む順＝何ができる（ヒーロー）→ どう使う（ここ）→ 誰に聞ける → なぜ残る → ほかに → 値段） ============ */}
-        <section className={`lp-sec lp-flow-sec${heroVariant === 'talk' ? ' is-talk' : ''}`} aria-labelledby="lp-grow" data-lp-sec="flow">
+        <section className={`lp-sec lp-flow-sec${heroTalk ? ' is-talk' : ''}`} aria-labelledby="lp-grow" data-lp-sec="flow">
           <div className="lp-wrap">
             <div className="lp-narrow lp-sec-head">
               {/* 2026-11-23 LP の仕上げ: ヒーローのすぐ下に会話の見本を 1 本だけ（前は「たとえば、こんな相談。」と 2 本続いていた・4 段の図は会話と同じ流れなのでやめた） */}
-              <h2 className="lp-h2" id="lp-grow">{heroVariant === 'talk' ? 'たとえば、こんな相談。' : <><span>使い方は、</span><span>3 つだけ。</span></>}</h2>
+              <h2 className="lp-h2" id="lp-grow">{heroTalk ? 'たとえば、こんな相談。' : <><span>使い方は、</span><span>3 つだけ。</span></>}</h2>
             </div>
             {/* 2026-11-11 オーナー「スマホ画面を再現しなくてもいい」: 画面写真 3 枚（LpFlow）の代わりに、実際の相談を会話として組む */}
-            {heroVariant === 'talk' ? <LpTalkFlow /> : <LpFlow onEvent={lpTrack} note={false} />}
+            {heroTalk ? <LpTalkFlow /> : <LpFlow onEvent={lpTrack} note={false} />}
+          </div>
+        </section>
+
+        {/* ============ 使う場面（2026-12-04 オーナーの写真 3 枚・会話の見本の地（面）と答えのもと（暗い地）の間＝帯の交互を崩さない） ============ */}
+        <section className="lp-sec lp-scenes-sec" aria-labelledby="lp-scenes" data-lp-sec="scenes">
+          <div className="lp-wrap">
+            <div className="lp-narrow lp-sec-head">
+              <h2 className="lp-h2" id="lp-scenes"><span>読んだ本を、</span><span>毎日の仕事に。</span></h2>
+            </div>
+            <LpScenes />
           </div>
         </section>
 
