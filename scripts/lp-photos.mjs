@@ -18,6 +18,7 @@ export const LP_PHOTOS = [
   // 相談の見本の舞台（2026-12-04 オーナー「もっと相談しているふうに・App Store の 1 枚目の方が良かった」＝v2/1b.html と同じ机と表紙）
   { name: 'talk-desk', from: 'company/appstore-screenshots/photos/P1.webp', widths: [512, 1024] },
   { name: 'cover-kirawareru', from: 'company/appstore-screenshots/covers/嫌われる勇気.jpg', widths: [200, 375], quality: 86 },
+  { name: 'cover-essential', from: 'company/appstore-screenshots/covers/エッセンシャル思考.jpg', widths: [200, 374], quality: 86 },
   { name: 'cover-issue', from: 'company/appstore-screenshots/covers/イシューからはじめよ.jpg', widths: [200, 300], quality: 86 },
 ];
 

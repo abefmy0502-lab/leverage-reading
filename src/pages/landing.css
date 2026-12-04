@@ -1765,8 +1765,8 @@ body.lp-active {
 .lp-talk-photo { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; object-position: center top; }
 .lp-talk-books { display: flex; align-items: flex-start; margin: 0 0 var(--space-8) var(--space-2); }
 .lp-talk-book { display: block; width: clamp(72px, 22vw, 104px); height: auto; border-radius: var(--space-1); box-shadow: var(--shadow-overlay); }
-.lp-talk-book.is-kirawareru { transform: rotate(-8deg); }
-.lp-talk-book.is-issue { width: clamp(66px, 20vw, 96px); margin: var(--space-3) 0 0 calc(-1 * var(--space-2)); transform: rotate(5deg); }
+.lp-talk-book.is-a { transform: rotate(-8deg); }
+.lp-talk-book.is-b { width: clamp(66px, 20vw, 96px); margin: var(--space-3) 0 0 calc(-1 * var(--space-2)); transform: rotate(5deg); }
 .lp-talk-thread { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-4); }
 .lp-talk-me { justify-self: end; max-width: 84%; padding: var(--space-3) var(--space-4); border-radius: var(--radius); background: var(--fill); box-shadow: var(--shadow-raised); }
 .lp-root .lp-talk-me p { margin: 0; font-size: var(--text-sub); line-height: 1.6; color: var(--text); }
@@ -1793,4 +1793,21 @@ body.lp-active {
   .lp-root .lp-talk-say { font-size: var(--text-read); }
   .lp-root .lp-talk-me p { font-size: var(--text-body); }
   .lp-talk-av { width: 48px; height: 48px; }
+}
+
+/* ⑪ 2026-12-04 相談の見本 2 枚（仕事｜就活）・ヒーローのイラストに本物のメモのカード */
+.lp-talk-tabs { display: inline-flex; gap: var(--space-1); padding: var(--space-1); margin: 0 0 var(--space-3); border-radius: var(--radius); background: var(--fill); }
+.lp-root .lp-talk-tab { min-height: 36px; min-width: 72px; padding: 0 var(--space-4); border: 0; border-radius: var(--radius); background: transparent; color: var(--text-2); font: inherit; font-size: var(--text-sub); font-weight: 600; cursor: pointer; }
+.lp-root .lp-talk-tab[aria-pressed="true"] { background: var(--surface); color: var(--text); box-shadow: var(--shadow-raised); }
+.lp-root .lp-talk-tab:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.lp-talk-rail { display: grid; grid-auto-flow: column; grid-auto-columns: 100%; gap: 0; max-width: 520px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; border-radius: var(--radius); }
+.lp-talk-rail::-webkit-scrollbar { display: none; }
+.lp-talk-rail > .lp-talk-scene { scroll-snap-align: start; max-width: none; }
+.lp-hero-art { position: relative; }
+.lp-hero-art-card { position: absolute; right: calc(-1 * var(--space-2)); bottom: calc(-1 * var(--space-6)); max-width: 78%; padding: var(--space-3) var(--space-4); border-radius: var(--radius); background: var(--surface); border: 1px solid var(--separator); box-shadow: var(--shadow-overlay); }
+.lp-root .lp-hero-art-meta { margin: 0 0 var(--space-1); color: var(--text-2); font-size: var(--text-caption); }
+.lp-root .lp-hero-art-line { margin: 0; color: var(--text); font-family: var(--font-read); font-weight: 600; font-size: var(--text-body); line-height: 1.6; }
+@media (min-width: 1024px) {
+  .lp-hero-art-card { right: calc(-1 * var(--space-6)); bottom: calc(-1 * var(--space-8)); max-width: 72%; padding: var(--space-4) var(--space-6); }
+  .lp-root .lp-hero-art-line { font-size: var(--text-read); }
 }

@@ -43,15 +43,15 @@ import { normalizeTrialLabel } from '../lib/trialLabel';
 import { readFoundingOffer } from '../lib/foundingOffer';
 import Shot from './LpShot';
 import LpWorld from './LpWorld';
-import { LpHeroDesk, LpScenes } from './LpPhotos';
+import { LpHeroDesk } from './LpPhotos';
 import LpFlow from './LpFlow';
 import LpTalkFlow from './LpTalkFlow';
-import { FeatureTiles, StartList } from './LpDiagram';
+import { StartList } from './LpDiagram';
 import LpWaitlist from './LpWaitlist';
 import LpIllust from './LpIllust';
 import LpArt, { hasArt } from './LpArt';
 import Phrases from './LpPhrases';
-import { buildLpCopy, storeHrefOf, HERO_TALK, BASIS, BASIS_CARD, ZERO, PLAN, CONSULT_ANSWERS_NOTE, MONTHLY, ANNUAL, DEFAULT_LAUNCH_LABEL, LP_TITLE, LP_DESCRIPTION, LP_OG_DESCRIPTION, VOICE_NOTE, SAMPLE_NOTE, FEATURES, BRAND_LINE } from './lpCopy';
+import { buildLpCopy, storeHrefOf, HERO_TALK, BASIS, BASIS_CARD, ZERO, PLAN, CONSULT_ANSWERS_NOTE, MONTHLY, ANNUAL, DEFAULT_LAUNCH_LABEL, LP_TITLE, LP_DESCRIPTION, LP_OG_DESCRIPTION, VOICE_NOTE, SAMPLE_NOTE, BRAND_LINE } from './lpCopy';
 import qrcode from 'qrcode-generator';
 import { lpTrack, lpVariant, storeUrlFor, isWidePointer } from '../lib/lpTrack';
 import './landing.css';
@@ -161,7 +161,6 @@ function HeroMini() {
 //   スマホは 3 本線のボタン（ハンバーガーメニュー）で開く。行き先はページの中の見出し。
 const NAV_ITEMS = [
   { href: '#lp-grow', label: '相談の見本' },
-  { href: '#lp-pillars', label: 'できること' },
   { href: '#lp-faq', label: 'よくある質問' },
 ];
 
@@ -629,7 +628,15 @@ export default function Landing() {
             ) : heroVariant === 'talk' ? (
               /* 2026-11-11 オーナー「最初はイラストや図などでわかりやすくインパクトを」「（会話の実物は）不要かな」: オーナーのイラストだけ。
                  スマホでは見出しのすぐ下・広い画面では右の列。注記（画面は実際のものです。…）は会話の流れの下へ */
-              <div className="lp-hero-art"><LpIllust force /></div>
+              /* 2026-12-04 読み手テスト 4 回「最初の画面で何をするアプリか・ChatGPT との違いが見えない」（オーナー承認）:
+                 イラストはそのまま、右下に本物の「答えのもとになったメモ」のカードを 1 枚だけ重ねる */
+              <div className="lp-hero-art">
+                <LpIllust force />
+                <div className="lp-hero-art-card" aria-hidden="true">
+                  <p className="lp-hero-art-meta">3 か月前、『嫌われる勇気』に残したメモ</p>
+                  <p className="lp-hero-art-line lp-wbr"><Phrases phrase>人が自分をどう評価するかは、相手の課題。</Phrases></p>
+                </div>
+              </div>
             ) : heroVariant === 'illust' ? (
               <figure className="lp-hero-shot lp-hero-illust">
                 <LpIllust />
@@ -707,29 +714,8 @@ export default function Landing() {
           </div>
         </section>
 
-        {/* ============ どんな世界か（2026-12-04 オーナー「どんな世界に連れていけるのかを伝えたい」: 使う場面の写真 3 枚と題だけ。2026-12-04 読み手テスト「最初の 2 画面で何をするアプリか見えない」で、相談の見本・答えのもと・始め方の後ろへ） ============ */}
-        <section className="lp-sec lp-scenes-sec" aria-labelledby="lp-scenes" data-lp-sec="scenes">
-          <div className="lp-wrap">
-            <div className="lp-narrow lp-sec-head">
-              <h2 className="lp-h2" id="lp-scenes"><span>読んだ本が、</span><span>毎日そばにいる。</span></h2>
-            </div>
-            <LpScenes />
-          </div>
-        </section>
-
-        {/* 薦めたい本は、リンク 1 つで。の節は 2026-12-04 に「ほかにできること」の 1 行へ畳んだ（読み手テスト「自分に関係ない共有の話で閉じる」） */}
-
-        {/* ============ ほかにできること（2026-11-12 オーナー「わかりにくすぎる・実際の画面を使わずに抽象化」: 6 つを線の絵＋題＋1 行の同じ形で） ============ */}
-        <section className="lp-sec lp-band lp-more-sec" id="lp-pillars" aria-labelledby="lp-more" data-lp-sec="more">
-          <div className="lp-wrap">
-            <div className="lp-narrow lp-sec-head">
-              <h2 className="lp-h2" id="lp-more">ほかにできること</h2>
-            </div>
-            <FeatureTiles items={FEATURES} />
-            {/* 印「有料プラン」と料金のカードの名前をつなぐ（SPEC 2026-11-12・ui-critic 2026-11-23） */}
-          </div>
-        </section>
-
+        {/* 使う場面の写真の帯・ほかにできること・薦めたい本の節は 2026-12-04 にやめた（初見の読み手テスト 4 回「雰囲気だけで、ここで閉じる」・オーナー承認）。
+             薦めたい本はよくある質問「読んだ本を、人に薦められますか？」に。写真の部品は LpPhotos.jsx に残す */}
         {/* 2026-11-15 オーナー「今日から、こう始めます。は必要かな？」: 節をやめた（始め方は流れの図と会話の見本で伝わる）。文は lpCopy.js の DAY1 に残す */}
 
         {/* ============ 利用者の声（実在の声があるときだけ） ============ */}
