@@ -753,7 +753,6 @@ body.lp-active {
 @media (hover: hover) { .lp-footer-links a:hover { color: var(--text) !important; text-decoration-color: currentColor; } } /* 指の端末で押したあとに色が残らない（2026-12-04） */
 /* 2026-12-04: まとまり（ブランド／使い方／お問い合わせ）＋いちばん下の 1 行（© と規約）。広い画面はブランドを左、まとまりを右に */
 .lp-footer-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-8); }
-.lp-root .lp-footer-tag { margin-top: var(--space-2) !important; font-family: var(--font-read); color: var(--text-2); letter-spacing: 0.04em; }
 .lp-footer-cols { display: grid; grid-template-columns: repeat(2, minmax(0, max-content)); column-gap: var(--space-12); row-gap: var(--space-6); }
 .lp-footer-col { display: flex; flex-direction: column; align-items: flex-start; }
 .lp-root .lp-footer-head { margin-bottom: var(--space-1) !important; color: var(--text); font-weight: 600; }
@@ -1355,7 +1354,7 @@ body.lp-active {
 .lp-cost-side.is-orime .lp-cost-icon { color: var(--text); }
 .lp-root .lp-cost-name { margin: 0; font-size: var(--text-body); font-weight: 600; color: var(--text); line-height: 1.4; word-break: keep-all; }
 .lp-root .lp-cost-what { margin: 0; font-size: var(--text-sub); color: var(--text-2); line-height: 1.5; word-break: keep-all; }
-.lp-root .lp-cost-eq { margin: 0; font-family: var(--font-read); font-size: var(--text-heading); color: var(--text-3); }
+.lp-root .lp-cost-eq { margin: 0; font-size: calc(var(--text-body) * 1.5); color: var(--text-2); }
 .lp-root .lp-cost-note { margin: var(--space-3) 0 0; font-size: var(--text-sub); line-height: 1.5; color: var(--text-2); }
 
 /* 🔁 読書が回り続ける図（2026-11-15）: 栗色の輪と 4 つの矢印・上下左右に段・真ん中に一言。押せる形にしない */
@@ -1633,7 +1632,7 @@ body.lp-active {
   }
   .lp-root [data-anim="list"] > * { transition-delay: calc(var(--lp-i, 0) * 110ms); }
   .lp-root .lp-chat[data-anim="list"] > * { transition-delay: calc(var(--lp-i, 0) * 280ms); } /* 会話は 1 つずつ届くように */
-  .lp-root [data-anim="rise"].is-wait { opacity: 0; transform: translateY(var(--space-8)) scale(0.98); }
+  .lp-root [data-anim="rise"].is-wait { opacity: 0; transform: translateY(var(--space-6)); }
   .lp-root [data-anim="list"].is-wait > * { opacity: 0; transform: translateY(var(--space-4)); }
 
   @media (hover: hover) and (pointer: fine) and (min-width: 1100px) {
@@ -1644,3 +1643,10 @@ body.lp-active {
     }
   }
 }
+
+/* ④ 2026-12-04 ui-critic（16/20）の直し */
+/* 料金の中の 1 日あたりの帯: スマホはプランのカードと同じ内側 16（隣り合う面の余白をそろえる）。題は本文の大きさの 600＝値段の数字をいちばん強く */
+@media (max-width: 767px) { .lp-pricing-cost.lp-why-cost { padding: var(--space-4); } }
+.lp-root .lp-pricing-cost .lp-why-cost-title { font-size: var(--text-body); }
+/* フッターのまとまりのリンクも、規約と同じ押せる印（スマホに hover は無い） */
+.lp-footer-col a { text-decoration: underline; text-underline-offset: 0.2em; text-decoration-color: var(--separator); }

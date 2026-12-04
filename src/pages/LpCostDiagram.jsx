@@ -11,7 +11,10 @@ export default function LpCostDiagram({ talks }) {
         <p className="lp-cost-name">本 1 冊</p>
         <p className="lp-cost-what">読めるのは、<br />その 1 冊</p>
       </div>
-      <p className="lp-cost-eq" aria-hidden="true">≒</p>
+      {/* 2026-12-04 ui-critic: 「≒」の字はゴシックで大きくすると点と線がばらけて見えた＝2 本の線の絵に（下の「ほぼ同じ値段」が言葉で言う） */}
+      <svg className="lp-cost-eq" viewBox="0 0 24 16" width="1em" height="0.66em" aria-hidden="true" focusable="false">
+        <path d="M2 5.5 C 7 2.5, 12 8.5, 22 5.5 M2 11.5 H22" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+      </svg>
       <div className="lp-cost-side is-orime">
         <LibraryBig className="lp-cost-icon" size="1em" strokeWidth={1.5} aria-hidden="true" />
         <p className="lp-cost-name">orime の 1 か月</p>

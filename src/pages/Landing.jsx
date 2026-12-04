@@ -452,7 +452,8 @@ export default function Landing() {
       //   見えている物が消えて出直すことはない。動きを減らす設定では何もしない。
       if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         const RISE = ['.lp-flow-sec .lp-gallery-shot', '.lp-world-basis', '.lp-world-final', '.lp-social-shots > li', '.lp-final .lp-cta-block'];
-        const LIST = ['.lp-basis-card ul', '.lp-plan-cards', '.lp-feat', '.lp-chat'];
+        // 料金と「ほかにできること」は動かさない（読んで比べる所・2026-12-04 ui-critic）
+        const LIST = ['.lp-basis-card ul', '.lp-chat'];
         const fold = window.innerHeight * 0.92;
         const animIo = new IntersectionObserver((entries) => {
           entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.remove('is-wait'); animIo.unobserve(e.target); } });
@@ -933,7 +934,6 @@ export default function Landing() {
         <div className="lp-wrap lp-footer-grid">
           <div className="lp-footer-id">
             <p className="lp-footer-brand"><BrandLogo kind="lockup" height={24} /></p>
-            <p className="lp-footer-tag">読んだ本と、会話できる。</p>
           </div>
           <nav className="lp-footer-cols" aria-label="フッター">
             <div className="lp-footer-col">
