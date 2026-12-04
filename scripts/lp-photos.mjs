@@ -11,7 +11,7 @@ const SRC = path.resolve('company/lp-images');
 const OUT = path.resolve('public/lp');
 export const LP_PHOTOS = [
   { name: 'hero-desk', widths: [512, 1024] },          // 縦 2:3・ヒーローの舞台（右の空いた机に本物の画面を立てる）
-  { name: 'scene-commute', widths: [480, 960, 1400] }, // 使う場面: 朝の電車
+  { name: 'scene-commute', widths: [480, 960, 1400] }, // 使う場面: 朝の電車（2026-12-04 本だけを持つ写真に作り直し）
   { name: 'scene-1on1', widths: [480, 960, 1400] },    // 使う場面: 1on1 の前
   { name: 'scene-night', widths: [480, 960, 1440] },   // 使う場面: 夜に読む
   { name: 'paper', widths: [768, 1536], quality: 70 },      // 料金と最後の入口の紙の地
