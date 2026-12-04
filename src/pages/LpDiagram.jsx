@@ -6,6 +6,8 @@
 //   DialogueDiagram … これまで（本 → 自分の線が途中で消える）／orime（本と自分を 1 つの輪でつなぐ）
 //   StartTiles      … メモがまだなくても始められる 4 つの道（一言・取り込む・撮る・積読）
 
+import Phrases from './LpPhrases';
+
 const S = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.75, strokeLinecap: 'round', strokeLinejoin: 'round', vectorEffect: 'non-scaling-stroke' };
 
 // 開いた本（左端 x・下端 y・幅 w）。幾何の線でそろえる（手描き風にしない＝細部まで整える）。
@@ -168,6 +170,7 @@ const FEATURE_ICONS = {
   // 目標から逆算（2026-11-23）: 旗と、そこへ続く道
   goal: (<g {...S}><path d="M40 10 V 30" stroke="currentColor" /><path d="M40 10 H 54 L 50 15 L 54 20 H 40" /><path d="M10 54 C 20 44, 26 50, 32 40 S 38 32, 40 30" strokeDasharray="3 4" /><circle cx="10" cy="54" r="3" /></g>),
   // 記録の基本: 本棚
+  link: (<g {...S}><rect x="12" y="10" width="26" height="44" rx="3" /><path d="M20 22 H 30" /><path d="M28 40 L 52 16" stroke="currentColor" /><path d="M40 15 H 53 V 28" stroke="currentColor" /></g>),
   library: (<g {...S}><path d="M8 56 H 56" /><rect x="12" y="24" width="10" height="32" rx="1.5" /><rect x="26" y="16" width="12" height="40" rx="1.5" /><rect x="42" y="28" width="10" height="28" rx="1.5" stroke="currentColor" /></g>),
 };
 // 有料プランの 2 つのイメージの絵（2026-11-12 オーナー「イメージイラストみたいのをつけたい」）。240×140・同じ線・強調は太さで（2026-11-21 から栗色は使わない）
@@ -229,8 +232,9 @@ const FEATURE_ART = {
   ),
 };
 export function FeatureTiles({ items }) {
-  const big = items.filter((it) => FEATURE_ART[it.key]);
-  const small = items.filter((it) => !FEATURE_ART[it.key]);
+  // 大きな絵のカードは it.art のときだけ（2026-12-04 に既定は全部同じ形の一覧）
+  const big = items.filter((it) => it.art && FEATURE_ART[it.key]);
+  const small = items.filter((it) => !(it.art && FEATURE_ART[it.key]));
   return (
     <>
       <ul className="lp-feat-big">
@@ -238,7 +242,7 @@ export function FeatureTiles({ items }) {
           <li key={it.key} className="lp-feat-big-item">
             <svg className="lp-feat-art" viewBox="0 0 240 140" aria-hidden="true">{FEATURE_ART[it.key]}</svg>
             {/* 2026-12-04 オーナー「文字が多すぎて敬遠されそう」: 説明の 1 行をやめて題だけ（題で何ができるか分かる言い方にしてある） */}
-            <h3 className="lp-feat-title">{it.title}{it.plan && <span className="lp-more-plan">有料プラン</span>}</h3>
+            <h3 className="lp-feat-title lp-wbr"><Phrases>{it.title}</Phrases>{it.plan && <span className="lp-more-plan">有料プラン</span>}</h3>
           </li>
         ))}
       </ul>
@@ -253,7 +257,7 @@ function FeatureList({ items }) {
         <li key={it.key} className="lp-feat-item">
           <svg className="lp-feat-svg" viewBox="0 0 64 64" aria-hidden="true">{FEATURE_ICONS[it.key]}</svg>
           <div className="lp-feat-text">
-            <h3 className="lp-feat-title">{it.title}{it.plan && <span className="lp-more-plan">有料プラン</span>}</h3>
+            <h3 className="lp-feat-title lp-wbr"><Phrases>{it.title}</Phrases>{it.plan && <span className="lp-more-plan">有料プラン</span>}</h3>
           </div>
         </li>
       ))}
@@ -325,7 +329,7 @@ export function StartList({ items }) {
         <li key={it.icon} className="lp-feat-item">
           <svg className="lp-feat-svg" viewBox="0 0 64 60" aria-hidden="true">{START_ICONS[it.icon]}</svg>
           <div className="lp-feat-text">
-            <h3 className="lp-feat-title">{it.title}</h3>
+            <h3 className="lp-feat-title lp-wbr"><Phrases>{it.title}</Phrases></h3>
           </div>
         </li>
       ))}

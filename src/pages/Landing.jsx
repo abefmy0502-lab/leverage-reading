@@ -48,11 +48,10 @@ import LpFlow from './LpFlow';
 import LpTalkFlow from './LpTalkFlow';
 import { FeatureTiles, StartList } from './LpDiagram';
 import LpWaitlist from './LpWaitlist';
-import LpPartnerDiagram from './LpPartnerDiagram';
 import LpIllust from './LpIllust';
 import LpArt, { hasArt } from './LpArt';
 import Phrases from './LpPhrases';
-import { buildLpCopy, storeHrefOf, HERO_TALK, BASIS, BASIS_CARD, SOCIAL, ZERO, PLAN, CONSULT_ANSWERS_NOTE, MONTHLY, ANNUAL, DEFAULT_LAUNCH_LABEL, LP_TITLE, LP_DESCRIPTION, LP_OG_DESCRIPTION, VOICE_NOTE, SAMPLE_NOTE, FEATURES, BRAND_LINE } from './lpCopy';
+import { buildLpCopy, storeHrefOf, HERO_TALK, BASIS, BASIS_CARD, ZERO, PLAN, CONSULT_ANSWERS_NOTE, MONTHLY, ANNUAL, DEFAULT_LAUNCH_LABEL, LP_TITLE, LP_DESCRIPTION, LP_OG_DESCRIPTION, VOICE_NOTE, SAMPLE_NOTE, FEATURES, BRAND_LINE } from './lpCopy';
 import qrcode from 'qrcode-generator';
 import { lpTrack, lpVariant, storeUrlFor, isWidePointer } from '../lib/lpTrack';
 import './landing.css';
@@ -618,7 +617,8 @@ export default function Landing() {
               <div className="lp-cta-block" ref={heroCtaRef}>
                 {/* QR は最後の案内だけ（ヒーローの主ボタンの横の黒い四角がいちばん重く見えた・2026-10-16 ui-critic） */}
                 <Entry loc="hero" wl={wl} badge launch label={MAIN_CTA} />
-                {heroTalk && !PRELAUNCH && <p className="lp-cta-note">{HERO_TALK.ctaNote}</p>}
+                {/* 2026-12-04 読み手テスト「押すと何が起きるか・無料で何ができるかが最後まで分からない」: iPhone のアプリと無料プランの量をボタンのすぐ下に */}
+                {heroTalk && !PRELAUNCH && <p className="lp-cta-note lp-wbr"><Phrases>{`iPhone のアプリ。${COPY.priceLine[0]}`}</Phrases></p>}
                 {/* 「相談の見本を見る」のリンクは 2026-12-04 にやめた（会話の見本は 3 つに減って 2 節下にすぐ出る・スマホの最初の画面を軽く） */}
                 {/* 2026-11-12 読み手テスト「対応端末と初日の価値が見えない」「創業メンバー価格が分からない」: リンクをやめ、事実を 1 行に */}
               </div>
@@ -664,16 +664,6 @@ export default function Landing() {
           </div>
         </section>
 
-        {/* ============ どんな世界か（2026-12-04 オーナー「どんな世界に連れていけるのかを伝えたい」: ヒーローのすぐ下に、使う場面の写真 3 枚と題だけ） ============ */}
-        <section className="lp-sec lp-scenes-sec" aria-labelledby="lp-scenes" data-lp-sec="scenes">
-          <div className="lp-wrap">
-            <div className="lp-narrow lp-sec-head">
-              <h2 className="lp-h2" id="lp-scenes"><span>読んだ本が、</span><span>毎日そばにいる。</span></h2>
-            </div>
-            <LpScenes />
-          </div>
-        </section>
-
         {/* ============ ② 使い方は 3 つ（2026-11-11 オーナー「初めての読み手でもすぐに理解できる構成に」: 読む順＝何ができる（ヒーロー）→ どう使う（ここ）→ 誰に聞ける → なぜ残る → ほかに → 値段） ============ */}
         <section className={`lp-sec lp-flow-sec${heroTalk ? ' is-talk' : ''}`} aria-labelledby="lp-grow" data-lp-sec="flow">
           <div className="lp-wrap">
@@ -704,10 +694,6 @@ export default function Landing() {
                 </ul>
               </figcaption>
             </LpWorld>
-            <div className="lp-narrow lp-partner">
-              <h3 className="lp-partner-h">{BASIS.modesTitle}</h3>
-              <LpPartnerDiagram />
-            </div>
           </div>
         </section>
 
@@ -721,31 +707,17 @@ export default function Landing() {
           </div>
         </section>
 
-        {/* ============ 薦めたい本は、リンク 1 つで。（2026-11-23 オーナー「本棚のシェアやフォローは拡散の重要な要素・LP に必ず入れる」）
-             画面は公開のページそのもの（api/_profilePage.js を見本の人の本で描いた・scripts/lp-social-shots.mjs） ============ */}
-        <section className="lp-sec lp-social-sec" aria-labelledby="lp-social" data-lp-sec="social">
+        {/* ============ どんな世界か（2026-12-04 オーナー「どんな世界に連れていけるのかを伝えたい」: 使う場面の写真 3 枚と題だけ。2026-12-04 読み手テスト「最初の 2 画面で何をするアプリか見えない」で、相談の見本・答えのもと・始め方の後ろへ） ============ */}
+        <section className="lp-sec lp-scenes-sec" aria-labelledby="lp-scenes" data-lp-sec="scenes">
           <div className="lp-wrap">
             <div className="lp-narrow lp-sec-head">
-              {SOCIAL.soon && <p className="lp-soon">{SOCIAL.soon}</p>}
-              <h2 className="lp-h2" id="lp-social">{SOCIAL.h2.map((t) => <span key={t}>{t}</span>)}</h2>
-              <p className="lp-lead lp-sec-lead lp-lines lp-wbr">{SOCIAL.lead.map((t) => <span key={t}><Phrases phrase>{t}</Phrases></span>)}</p>
+              <h2 className="lp-h2" id="lp-scenes"><span>読んだ本が、</span><span>毎日そばにいる。</span></h2>
             </div>
-            <div className="lp-social-body">
-              <ul className="lp-social-shots">
-                {SOCIAL.shots.map((s) => (
-                  <li key={s.name}>
-                    {/* スマホの横送りだけ札の上に題（768 以上は右の一覧と同じなので CSS で隠す） */}
-                    <p className="lp-social-cap">{s.caption}</p>
-                    <Shot name={s.name} alt={s.alt} ratio={[320, s.h]} className="lp-web-shot" sizes="(min-width: 768px) 320px, 80vw" hiDpi />
-                  </li>
-                ))}
-              </ul>
-              <div className="lp-social-text">
-                <StartList items={SOCIAL.items} />
-              </div>
-            </div>
+            <LpScenes />
           </div>
         </section>
+
+        {/* 薦めたい本は、リンク 1 つで。の節は 2026-12-04 に「ほかにできること」の 1 行へ畳んだ（読み手テスト「自分に関係ない共有の話で閉じる」） */}
 
         {/* ============ ほかにできること（2026-11-12 オーナー「わかりにくすぎる・実際の画面を使わずに抽象化」: 6 つを線の絵＋題＋1 行の同じ形で） ============ */}
         <section className="lp-sec lp-band lp-more-sec" id="lp-pillars" aria-labelledby="lp-more" data-lp-sec="more">
