@@ -54,7 +54,7 @@ const tmp = mkdtempSync(path.join(tmpdir(), 'lp-social-'));
 const browser = await chromium.launch();
 try {
   for (const scheme of ['light', 'dark']) {
-    const ctx = await browser.newContext({ viewport: { width: W, height: H0 }, deviceScaleFactor: 2, colorScheme: scheme });
+    const ctx = await browser.newContext({ viewport: { width: W, height: H0 }, deviceScaleFactor: 3, colorScheme: scheme });
     const p = await ctx.newPage();
     await p.route(`${COVER_HOST}**`, (route) => {
       const file = decodeURIComponent(route.request().url().slice(COVER_HOST.length));
@@ -84,8 +84,9 @@ try {
       console.log(name, scheme, 'height', H);
       const png = path.join(tmp, `${name}-${scheme}.png`);
       await p.screenshot({ path: png, clip: { x: 0, y: clipY, width: W, height: H }, fullPage: true });
-      for (const [w, src] of [[390, 320], [780, 640]]) {
-        execFileSync('convert', [png, '-resize', `${src}x`, '-quality', '82', '-define', 'webp:method=6', path.join(OUT, `social-${name}-${scheme}-${w}.webp`)]);
+      // 2026-12-04 ui-critic「文字がにじみ、表紙の輪郭がぼやける」: 3 倍で撮り、1170（960 幅＝3 倍の画面）も書き出す・文字が多いので質は 90
+      for (const [w, src] of [[390, 320], [780, 640], [1170, 960]]) {
+        execFileSync('convert', [png, '-resize', `${src}x`, '-quality', '90', '-define', 'webp:method=6', path.join(OUT, `social-${name}-${scheme}-${w}.webp`)]);
       }
     }
     await ctx.close();

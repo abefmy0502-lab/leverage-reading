@@ -876,7 +876,7 @@ body.lp-active {
 
 /* 料金のカードを横に並べる（PC・2026-10-05） */
 @media (min-width: 900px) {
-  .lp-plan-cards { grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); align-items: start; gap: var(--space-4); }
+  .lp-plan-cards { grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); align-items: stretch; gap: var(--space-4); } /* 2 枚の下端をそろえる（2026-12-04） */
   .lp-plan { padding: var(--space-6); }
 }
 
@@ -1650,3 +1650,40 @@ body.lp-active {
 .lp-root .lp-pricing-cost .lp-why-cost-title { font-size: var(--text-body); }
 /* フッターのまとまりのリンクも、規約と同じ押せる印（スマホに hover は無い） */
 .lp-footer-col a { text-decoration: underline; text-underline-offset: 0.2em; text-decoration-color: var(--separator); }
+
+/* ⑤ 料金を「1 つの舞台」に（2026-12-04 オーナー「おすすめの形でどんどん変えて」・ui-critic R1）。
+   有料のカードの頭に年額の値段（いちばん強い）→ 月額 → 含まれるもの → 本 1 冊との比べ 1 行 → 創業メンバー価格（カードの中・線で区切る）→ ボタン 1 つ */
+.lp-plan-lead { margin-top: var(--space-4); }
+.lp-root .lp-plan-price.is-lead { font-size: var(--text-display-2); line-height: 1.2; letter-spacing: 0; }
+.lp-plan-row.is-monthly { margin-top: var(--space-4); }
+.lp-root .lp-plan-value { margin-top: var(--space-4) !important; padding-top: var(--space-4); border-top: 1px solid var(--separator); font-family: var(--font-read); font-size: var(--text-body); line-height: 1.6; letter-spacing: 0.02em; color: var(--text); }
+.lp-offer.is-in-card { margin-top: var(--space-4); padding: var(--space-4) 0 0; border: 0; border-top: 1px solid var(--separator); border-radius: 0; background: none; }
+.lp-offer.is-in-card .lp-offer-title { font-size: var(--text-body); }
+.lp-plan .lp-pricing-cta { margin-top: var(--space-6); }
+.lp-root .lp-plan-foot { margin-top: auto !important; padding-top: var(--space-6); color: var(--text-2); font-size: var(--text-sub); line-height: 1.6; }
+.lp-plan .lp-pricing-cta .lp-cta-row { flex-wrap: nowrap; align-items: center; }
+.lp-plan .lp-pricing-cta .lp-btn { min-width: 0; flex: 1 1 auto; }
+
+/* ⑥ 大胆さを 1 か所（2026-12-04 オーナー「お金をかけている HP に」・ui-critic R4）: ページの中ほどの「答えのもとは、あなたのメモ。」だけ、
+   集中モードと同じ暗く温かい地に。明るい写真と「参照したメモ」のカードが浮き、平らな紙の続きに 1 回だけ大きな明暗の切り替えが入る。
+   色はこの節の中だけで読み替える（--focus-* のトークン・直書きなし）。明暗どちらの設定でも同じ地 */
+.lp-basis-sec {
+  --text: var(--focus-ink);
+  --text-2: color-mix(in srgb, var(--focus-ink) 76%, var(--focus-bg));
+  --text-3: color-mix(in srgb, var(--focus-ink) 64%, var(--focus-bg));
+  --separator: var(--focus-line);
+  --surface: var(--focus-bg-done);
+  --fill: var(--focus-bg-done);
+  background: var(--focus-bg);
+  color: var(--text);
+}
+.lp-basis-sec .lp-basis-card { border-color: var(--focus-line-strong); box-shadow: none; }
+.lp-root .lp-basis-sec .lp-world img { filter: none; } /* 暗い地の上では写真を落とさない（明るいままがいちばん映える） */
+
+/* ⑦ PC の 2 列の線を 1 本に（2026-12-04 ui-critic「右の列の始まりが節ごとに違い、スクロールで中の線が揺れる」）。
+   2 列の節（ヒーロー・会話の見本・答えのもと・よくある質問）は、どれも 5 : 7・間 64 で右の列を同じ線から始める */
+@media (min-width: 1024px) {
+  .lp-hero-grid.is-talk { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: var(--space-16); }
+  .lp-basis-sec .lp-wrap { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+  .lp-basis-sec .lp-world-basis { max-width: none; }
+}

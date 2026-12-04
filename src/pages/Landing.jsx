@@ -47,14 +47,13 @@ import Shot from './LpShot';
 import LpWorld from './LpWorld';
 import LpFlow from './LpFlow';
 import LpTalkFlow, { Me as ChatMe, Book as ChatBook } from './LpTalkFlow';
-import LpCostDiagram from './LpCostDiagram';
 import { FeatureTiles, StartList } from './LpDiagram';
 import LpWaitlist from './LpWaitlist';
 import LpPartnerDiagram from './LpPartnerDiagram';
 import LpIllust from './LpIllust';
 import LpArt, { hasArt } from './LpArt';
 import Phrases, { Sentences } from './LpPhrases';
-import { buildLpCopy, storeHrefOf, HERO_TALK, BASIS, BASIS_CARD, SOCIAL, ZERO, WHY, PLAN, CONSULT_ANSWERS_NOTE, MONTHLY, ANNUAL, DEFAULT_LAUNCH_LABEL, LP_TITLE, LP_DESCRIPTION, LP_OG_DESCRIPTION, VOICE_NOTE, SAMPLE_NOTE, FEATURES, BRAND_LINE } from './lpCopy';
+import { buildLpCopy, storeHrefOf, HERO_TALK, BASIS, BASIS_CARD, SOCIAL, ZERO, PLAN, CONSULT_ANSWERS_NOTE, MONTHLY, ANNUAL, DEFAULT_LAUNCH_LABEL, LP_TITLE, LP_DESCRIPTION, LP_OG_DESCRIPTION, VOICE_NOTE, SAMPLE_NOTE, FEATURES, BRAND_LINE } from './lpCopy';
 import qrcode from 'qrcode-generator';
 import { lpTrack, lpVariant, storeUrlFor, isWidePointer } from '../lib/lpTrack';
 import './landing.css';
@@ -735,7 +734,7 @@ export default function Landing() {
                   <li key={s.name}>
                     {/* スマホの横送りだけ札の上に題（768 以上は右の一覧と同じなので CSS で隠す） */}
                     <p className="lp-social-cap">{s.caption}</p>
-                    <Shot name={s.name} alt={s.alt} ratio={[320, s.h]} className="lp-web-shot" sizes="(min-width: 768px) 320px, 80vw" />
+                    <Shot name={s.name} alt={s.alt} ratio={[320, s.h]} className="lp-web-shot" sizes="(min-width: 768px) 320px, 80vw" hiDpi />
                   </li>
                 ))}
               </ul>
@@ -799,9 +798,33 @@ export default function Landing() {
                   <li><Check size="1.1em" strokeWidth={2.4} aria-hidden="true" /><span className="lp-wbr"><Phrases>使い切った月も、関係するメモを並べて表示（AI なし）</Phrases></span></li>
                   <li><Check size="1.1em" strokeWidth={2.4} aria-hidden="true" /><span>写真から書き起こす：<span className="lp-nb">毎月 {FREE_OCR_PER_MONTH} 回</span></span></li>
                 </ul>
+                {/* 始め方はカードの下に（2026-12-04・2 枚の高さをそろえたので、無料プランの下の空きに置く） */}
+                {!PRELAUNCH && <p className="lp-plan-foot">{HERO_TALK.ctaNote}</p>}
               </div>
+              {/* 2026-12-04 オーナー「お金をかけている HP に」・ui-critic: 料金を「1 つの舞台」に。年額の値段を頭に大きく → 月額 → 含まれるもの →
+                  本 1 冊との比べ（1 行）→ 創業メンバー価格の条件 → ボタン。前はカード・1 日あたりの帯・創業メンバー価格の表・ボタンが縦に 4 段（スマホで約 2.5 画面ボタンが無かった） */}
               <div className="lp-plan is-paid">
                 <p className="lp-plan-name"><span>月額・年額プラン</span>{TRIAL_NOTE && !OFFER.active && <span className="lp-plan-badge">{TRIAL_NOTE}</span>}</p>
+                <div className="lp-plan-lead">
+                  <p className="lp-plan-label">年額プラン<span className="lp-plan-tag">{OFFER.active ? FOUNDING_NAME : 'おすすめ'}</span></p>
+                  {OFFER.active ? (
+                    <>
+                      <p className="lp-plan-price is-lead">{OFFER.priceLabel}<span>（税込）</span></p>
+                      {/* 「¥12,800 が 1 年目はこの価格に」は値引きに読める（二重価格）→ 更新のときの値段を言う形（2026-11-23） */}
+                      <p className="lp-plan-sub"><span className="lp-nb">1 日 約 {FOUNDING_PER_DAY_TEXT}。</span><span className="lp-nb">1 年分を前払い。</span><span className="lp-nb">2 年目から年額 {ANNUAL_TEXT}（税込）</span><span className="lp-nb">で自動更新。</span></p>
+                    </>
+                  ) : (
+                    <>
+                      <p className="lp-plan-price is-lead">{ANNUAL_TEXT}<span>/ 年（税込）</span></p>
+                      <p className="lp-plan-sub"><span className="lp-nb">1 日 約 {ANNUAL_PER_DAY_TEXT}。</span><span className="lp-nb">1 年分を前払い。</span><span className="lp-nb">月あたり約 {PER_MONTH_TEXT}</span>{SAVE && <> · <span className="lp-nb">{SAVE.replace('月額プランより', '月額より')}</span></>}</p>
+                    </>
+                  )}
+                </div>
+                <div className="lp-plan-row is-monthly">
+                  <p className="lp-plan-label">月額プラン</p>
+                  <p className="lp-plan-price">{MONTHLY_TEXT}<span>/ 月（税込）</span></p>
+                  <p className="lp-plan-sub"><span className="lp-nb">1 日 約 {PER_DAY_TEXT}。</span><span className="lp-nb">毎月自動更新。</span>{OFFER.active && TRIAL_FIRST && <span className="lp-nb">{TRIAL_FIRST}。</span>}</p>
+                </div>
                 <ul className="lp-included" aria-label="プランに含まれるもの">
                   <li><Check size="1.1em" strokeWidth={2.4} aria-hidden="true" /><span>AI の相談：<span className="lp-nb">毎月 {PAID_TALKS}</span></span></li>
                   <li><Check size="1.1em" strokeWidth={2.4} aria-hidden="true" /><span className="lp-wbr"><Phrases>読む前に、AI が読み方を書いてくれる</Phrases></span></li>
@@ -810,68 +833,34 @@ export default function Landing() {
                     <li><Check size="1.1em" strokeWidth={2.4} aria-hidden="true" /><span>最初の 7 日間は無料（そのあいだも <span className="lp-nb">AI の相談 {TRIAL_TALKS}</span>）</span></li>
                   )}
                 </ul>
-                <div className={`lp-plan-rows${OFFER.active ? ' is-founding' : ''}`}>
-                  <div className="lp-plan-row">
-                    <p className="lp-plan-label">年額プラン<span className="lp-plan-tag">{OFFER.active ? FOUNDING_NAME : 'おすすめ'}</span></p>
-                    {OFFER.active ? (
-                      <>
-                        <p className="lp-plan-price">{OFFER.priceLabel}<span>（税込）</span></p>
-                        {/* 2026-11-23 LP の仕上げ: 「¥12,800 が 1 年目はこの価格に」は値引きに読める（二重価格）→ 更新のときの値段を言う形に */}
-                        <p className="lp-plan-sub"><span className="lp-nb">1 年分を前払い。</span><span className="lp-nb">2 年目から年額 {ANNUAL_TEXT}（税込）</span><span className="lp-nb">で自動更新。</span></p>
-                        {/* 期限と 7 日間無料が無いことは、すぐ下の創業メンバー価格の表に 1 回（2026-11-23 ui-critic round 9） */}
-                      </>
-                    ) : (
-                      <>
-                        <p className="lp-plan-price">{ANNUAL_TEXT}<span>/ 年（税込）</span></p>
-                        <p className="lp-plan-sub"><span className="lp-nb">1 年分を前払い。</span><span className="lp-nb">月あたり約 {PER_MONTH_TEXT}</span>{SAVE && <> · <span className="lp-nb">{SAVE.replace('月額プランより', '月額より')}</span></>}</p>
-                      </>
-                    )}
+                {/* 本 1 冊との比べ（2026-11-15 オーナー「安く感じるように」）は、前の帯の図をやめて 1 行に */}
+                <p className="lp-plan-value lp-wbr"><Phrases>{`本 1 冊とほぼ同じ値段で、読んだ本ぜんぶに毎月 ${PAID_TALKS}の相談。`}</Phrases></p>
+                {/* 創業メンバー価格（期間中だけ）。「先着」「通常価格」と書かない・差額を書かない */}
+                {OFFER.active && (
+                  <div className="lp-offer is-in-card" id="lp-offer" data-lp-sec="offer">
+                    <p className="lp-offer-title">{FOUNDING_NAME}<span>{COPY.END}（日本時間）まで</span></p>
+                    <dl className="lp-offer-list">
+                      <div><dt>対象</dt><dd className="lp-wbr"><Phrases>期間中に年額プランを始めた方</Phrases></dd></div>
+                      <div><dt>特典</dt><dd className="lp-wbr"><Phrases>開発者に直接届く窓口と、次に作る機能への投票</Phrases></dd></div>
+                      {TRIAL_NOTE
+                        ? <div><dt>ご注意</dt><dd className="lp-wbr"><Phrases>年額の 1 年目 ¥9,800 を使うなら、最初から年額でお申し込みください。先に月額の 7 日間無料を使うと対象外になります（App Store の決まり）</Phrases></dd></div>
+                        : <div><dt>ご注意</dt><dd className="lp-wbr"><Phrases>期間中は 7 日間無料なし</Phrases></dd></div>}
+                    </dl>
                   </div>
-                  <div className="lp-plan-row">
-                    <p className="lp-plan-label">月額プラン{TRIAL_NOTE && OFFER.active && <span className="lp-plan-badge">7 日間無料</span>}</p>
-                    <p className="lp-plan-price">{MONTHLY_TEXT}<span>/ 月（税込）</span></p>
-                    <p className="lp-plan-sub"><span className="lp-nb">毎月自動更新。</span>{OFFER.active && TRIAL_FIRST && <span className="lp-nb">{TRIAL_FIRST}。</span>}</p>
-                  </div>
-                </div>
-                {/* 2026-11-23 国語の点検: 「プランは、アプリの中で選べます。」「解約後も、メモは残ります。」は断り書き＝出さない（解約はよくある質問） */}
+                )}
+                {/* 2026-11-23 国語の点検: 断り書きは出さない（解約はよくある質問） */}
                 {COPY.pricingNote.length > 0 && <p className="lp-renew lp-wbr">{COPY.pricingNote.map((t) => <span key={t}><Sentences>{t}</Sentences></span>)}</p>}
+                {/* ボタンは判断に要る情報を読み終えたカードの下に 1 つ（名前は主ボタンと同じ）。PC は右に QR */}
+                {!PRELAUNCH && (
+                  <div className="lp-cta-block lp-pricing-cta">
+                    <div className="lp-cta-row">
+                      <StoreCta className="lp-btn lp-btn-large" loc="pricing">{MAIN_CTA}</StoreCta>
+                      <StoreQr />
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
-            {/* 1 日あたりの物差し（カードのあと・条件はすぐ下の 1 行で） */}
-            <div className="lp-why-cost lp-pricing-cost">
-              <p className="lp-why-cost-title lp-wbr"><Phrases>{`1 日 約 ${OFFER.active ? FOUNDING_PER_DAY_TEXT : ANNUAL_PER_DAY_TEXT} から、${WHY.costTitleRest}`}</Phrases></p>
-              <LpCostDiagram talks={PAID_TALKS} />
-              <p className="lp-cost-note lp-lead-lines lp-wbr">
-                <span><Phrases>{OFFER.active ? `1 日 約 ${FOUNDING_PER_DAY_TEXT} は、創業メンバー価格の年額プラン（1 年目 ${OFFER.price}）のとき。` : `1 日 約 ${ANNUAL_PER_DAY_TEXT} は、年額プラン（${ANNUAL_TEXT} を 1 年⁠分⁠前払い）のとき。`}</Phrases></span>
-                <span><Phrases>{`月額 ${MONTHLY_TEXT} なら 1 日 約 ${PER_DAY_TEXT}。`}</Phrases></span>
-              </p>
-            </div>
-
-            {/* 創業メンバー価格（期間中だけ）。「先着」「通常価格」と書かない・差額を書かない */}
-            {OFFER.active && (
-              <div className="lp-offer" id="lp-offer" data-lp-sec="offer">
-                <p className="lp-offer-title">{FOUNDING_NAME}<span>{COPY.END}（日本時間）まで</span></p>
-                <dl className="lp-offer-list">
-                  <div><dt>対象</dt><dd className="lp-wbr"><Phrases>期間中に年額プランを始めた方</Phrases></dd></div>
-                  <div><dt>特典</dt><dd className="lp-wbr"><Phrases>開発者に直接届く窓口と、次に作る機能への投票</Phrases></dd></div>
-                  {TRIAL_NOTE
-                    ? <div><dt>ご注意</dt><dd className="lp-wbr"><Phrases>年額の 1 年目 ¥9,800 を使うなら、最初から年額でお申し込みください。先に月額の 7 日間無料を使うと対象外になります（App Store の決まり）</Phrases></dd></div>
-                    : <div><dt>ご注意</dt><dd className="lp-wbr"><Phrases>期間中は 7 日間無料なし</Phrases></dd></div>}
-                </dl>
-              </div>
-            )}
-
-            {/* ボタンは判断に要る情報（カード・1 日あたり・創業メンバー価格）を読み終えた所に 1 つ（2026-11-23 ui-critic）。名前は主ボタンと同じ */}
-            {!PRELAUNCH && (
-              <div className="lp-cta-block lp-pricing-cta">
-                {/* PC で決める瞬間にも手段を（2026-11-23 ui-critic）: ボタンの右に QR（タッチの端末では出さない） */}
-                <div className="lp-cta-row">
-                  <StoreCta className="lp-btn lp-btn-large" loc="pricing">{MAIN_CTA}</StoreCta>
-                  <StoreQr />
-                </div>
-                <p className="lp-cta-note">{HERO_TALK.ctaNote}</p>
-              </div>
-            )}
             {PRELAUNCH && (
               <div className="lp-cta-block">
                 <Entry loc="pricing" wl={wl} />
