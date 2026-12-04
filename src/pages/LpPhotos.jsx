@@ -1,6 +1,7 @@
 // 🖼 LP の写真（2026-12-04 オーナーが用意した 5 枚・指示文は company/lp-image-brief-2026-12-04.md）。
 //   書き出しは scripts/lp-photos.mjs（public/lp/photo-<名前>-<幅>.webp）。写真は飾りなので読み上げない。
 //   同日オーナー「「写真はイメージです（AI で作成）」のような蛇足は不要・なくてもいい表現は削除」＝注記・説明の 1 行は置かない。
+import { useEffect, useState } from 'react';
 import Phrases from './LpPhrases';
 
 const photo = (name, widths) => ({
@@ -37,8 +38,16 @@ export const SCENES = [
 ];
 
 export function LpScenes() {
+  // 横に送れるのはスマホの幅だけ。そのときだけキーボードで止まれるように（広い画面で空振りしない・2026-12-04 ui-critic）
+  const [scrolls, setScrolls] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 767px)');
+    const on = () => setScrolls(mq.matches);
+    on(); mq.addEventListener('change', on);
+    return () => mq.removeEventListener('change', on);
+  }, []);
   return (
-    <ul className="lp-scenes" aria-label="使う場面" tabIndex={0}>{/* スマホの横送りをキーボードでも送れる */}
+    <ul className="lp-scenes" aria-label="使う場面" tabIndex={scrolls ? 0 : undefined}>
         {SCENES.map((s) => {
           const p = photo(s.name, s.widths);
           return (

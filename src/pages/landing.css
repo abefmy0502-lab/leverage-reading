@@ -1266,7 +1266,7 @@ body.lp-active {
 
 /* ============ 🧩 ほかにできること＝線の絵＋題＋1 行（FeatureTiles・2026-11-12） ============ */
 .lp-feat { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-6); }
-.lp-feat-item { display: grid; grid-template-columns: 48px minmax(0, 1fr); column-gap: var(--space-4); align-items: start; }
+.lp-feat-item { display: grid; grid-template-columns: 48px minmax(0, 1fr); column-gap: var(--space-4); align-items: center; } /* 2026-12-04 題だけになったのでアイコンの中心にそろえる */
 .lp-feat-svg { width: 48px; height: 48px; color: var(--text); }
 .lp-root .lp-feat-title { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: 0; font-size: var(--text-body); font-weight: 600; color: var(--text); line-height: 1.4; }
 .lp-root .lp-feat-body { margin: var(--space-1) 0 0; color: var(--text-2); font-size: var(--text-sub); line-height: 1.5; max-width: 30em; text-wrap: pretty; }
@@ -1735,5 +1735,7 @@ body.lp-active {
 /* ヒーローの 2 枚は写真の右の縁から少しはみ出して手前の層に（写真に貼った札に見せない・2026-12-04 ui-critic） */
 @media (min-width: 1024px) {
   .lp-hero-desk-memo { right: calc(-1 * var(--space-8)); width: 66%; }
-  .lp-root .lp-hero-desk-ask { right: calc(-1 * var(--space-4)); }
+  .lp-root .lp-hero-desk-ask { right: calc(-1 * var(--space-8)); } /* 2 枚とも同じ線（-32）ではみ出す */
 }
+/* スマホの最初の画面で 2 枚のカードまで見えるよう、写真は正方形に（2026-12-04 ui-critic） */
+@media (max-width: 767px) { .lp-hero-desk-photo { aspect-ratio: 1 / 1; object-position: center 58%; } }

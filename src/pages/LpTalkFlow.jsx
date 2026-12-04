@@ -41,7 +41,6 @@ export default function LpTalkFlow() {
   const answerFirst = `${String(answer.answer).split('。')[0]}。`;
   return (
     <div className="lp-chat-wrap">
-      <p className="lp-chat-partner"><BookOpen size="1.1em" aria-hidden="true" /><span>相談する本</span><b>稲盛和夫『考え方』</b></p>
       <ol className="lp-chat" aria-label="相談の流れの見本">
         <Me>{ask.ask}</Me>
         <Book from={answer.from}>
@@ -55,6 +54,8 @@ export default function LpTalkFlow() {
             )}
           </div>
         </Book>
+        {/* 答え → 一歩 の間で「なぜ商談？」が飛ばないよう、返事の最初の 1 文だけ戻す（言い換えない・2026-12-04 ui-critic） */}
+        <Me>{`${String(T.reply).split('。')[0]}。`}</Me>
         <li className="lp-chat-row is-result">
           <div className="lp-chat-result">
             <p className="lp-chat-result-lead"><Target size="1.1em" aria-hidden="true" /> 明日からできる一歩</p>

@@ -628,11 +628,7 @@ export default function Landing() {
                 {/* QR は最後の案内だけ（ヒーローの主ボタンの横の黒い四角がいちばん重く見えた・2026-10-16 ui-critic） */}
                 <Entry loc="hero" wl={wl} badge launch label={MAIN_CTA} />
                 {heroTalk && !PRELAUNCH && <p className="lp-cta-note">{HERO_TALK.ctaNote}</p>}
-                <div className="lp-hero-links">
-                  <a className="lp-textlink" href="#lp-grow" onClick={() => lpTrack('hero_secondary', {})}>
-                    <span>相談の見本を見る</span><ChevronDown size="1.1em" aria-hidden="true" />
-                  </a>
-                </div>
+                {/* 「相談の見本を見る」のリンクは 2026-12-04 にやめた（会話の見本は 3 つに減って 2 節下にすぐ出る・スマホの最初の画面を軽く） */}
                 {/* 2026-11-12 読み手テスト「対応端末と初日の価値が見えない」「創業メンバー価格が分からない」: リンクをやめ、事実を 1 行に */}
               </div>
             </div>
@@ -768,7 +764,6 @@ export default function Landing() {
             </div>
             <FeatureTiles items={FEATURES} />
             {/* 印「有料プラン」と料金のカードの名前をつなぐ（SPEC 2026-11-12・ui-critic 2026-11-23） */}
-            <p className="lp-more-plan-note lp-wbr"><Phrases phrase>「有料プラン」の印がある機能は、月額⁠・⁠年額⁠プランで使えます。</Phrases></p>
           </div>
         </section>
 
