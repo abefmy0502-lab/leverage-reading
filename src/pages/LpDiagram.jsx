@@ -6,7 +6,6 @@
 //   DialogueDiagram … これまで（本 → 自分の線が途中で消える）／orime（本と自分を 1 つの輪でつなぐ）
 //   StartTiles      … メモがまだなくても始められる 4 つの道（一言・取り込む・撮る・積読）
 
-import Phrases from './LpPhrases';
 const S = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.75, strokeLinecap: 'round', strokeLinejoin: 'round', vectorEffect: 'non-scaling-stroke' };
 
 // 開いた本（左端 x・下端 y・幅 w）。幾何の線でそろえる（手描き風にしない＝細部まで整える）。
@@ -238,9 +237,8 @@ export function FeatureTiles({ items }) {
         {big.map((it) => (
           <li key={it.key} className="lp-feat-big-item">
             <svg className="lp-feat-art" viewBox="0 0 240 140" aria-hidden="true">{FEATURE_ART[it.key]}</svg>
+            {/* 2026-12-04 オーナー「文字が多すぎて敬遠されそう」: 説明の 1 行をやめて題だけ（題で何ができるか分かる言い方にしてある） */}
             <h3 className="lp-feat-title">{it.title}{it.plan && <span className="lp-more-plan">有料プラン</span>}</h3>
-            <p className="lp-feat-body lp-wbr"><Phrases phrase>{it.body}</Phrases></p>
-            {it.note && <p className="lp-feat-note lp-wbr"><Phrases phrase>{it.note}</Phrases></p>}
           </li>
         ))}
       </ul>
@@ -256,7 +254,6 @@ function FeatureList({ items }) {
           <svg className="lp-feat-svg" viewBox="0 0 64 64" aria-hidden="true">{FEATURE_ICONS[it.key]}</svg>
           <div className="lp-feat-text">
             <h3 className="lp-feat-title">{it.title}{it.plan && <span className="lp-more-plan">有料プラン</span>}</h3>
-            <p className="lp-feat-body lp-wbr"><Phrases phrase>{it.body}</Phrases></p>
           </div>
         </li>
       ))}
@@ -329,7 +326,6 @@ export function StartList({ items }) {
           <svg className="lp-feat-svg" viewBox="0 0 64 60" aria-hidden="true">{START_ICONS[it.icon]}</svg>
           <div className="lp-feat-text">
             <h3 className="lp-feat-title">{it.title}</h3>
-            <p className="lp-feat-body lp-wbr"><Phrases phrase>{it.body}</Phrases></p>
           </div>
         </li>
       ))}

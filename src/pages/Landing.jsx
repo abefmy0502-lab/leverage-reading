@@ -453,9 +453,9 @@ export default function Landing() {
       //   画面に入ったときに 1 回だけ下から立ち上がる（並ぶものは順に）。ビルドで書き出した LP でも、最初は画面の外にある物だけを隠すので、
       //   見えている物が消えて出直すことはない。動きを減らす設定では何もしない。
       if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        const RISE = ['.lp-flow-sec .lp-gallery-shot', '.lp-world-basis', '.lp-world-final', '.lp-social-shots > li', '.lp-final .lp-cta-block'];
+        const RISE = ['.lp-flow-sec .lp-gallery-shot', '.lp-world-basis', '.lp-social-shots > li', '.lp-scene-photo']; // 文字は動かさない（写真だけ・2026-12-04 ui-critic）
         // 料金と「ほかにできること」は動かさない（読んで比べる所・2026-12-04 ui-critic）
-        const LIST = ['.lp-basis-card ul', '.lp-chat', '.lp-scenes'];
+        const LIST = ['.lp-basis-card ul', '.lp-chat'];
         const fold = window.innerHeight * 0.92;
         const animIo = new IntersectionObserver((entries) => {
           entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.remove('is-wait'); animIo.unobserve(e.target); } });
@@ -473,7 +473,7 @@ export default function Landing() {
         LIST.forEach((q) => document.querySelectorAll(q).forEach((el) => arm(el, 'list')));
         cleanups.push(() => animIo.disconnect());
         // 広い画面のマウスだけ: ヒーローの端末がポインタの方へ少し傾く（最大 4 度・ゆっくり追う）
-        const stage = document.querySelector('.lp-hero-stage:not(.is-3d-slot) .lp-shot, .lp-hero-art .lp-illust, .lp-hero-desk-shot');
+        const stage = document.querySelector('.lp-hero-stage:not(.is-3d-slot) .lp-shot, .lp-hero-art .lp-illust, .lp-hero-desk-memo');
         const hero = document.querySelector('.lp-hero');
         if (stage && hero && window.matchMedia('(hover: hover) and (pointer: fine) and (min-width: 1100px)').matches) {
           let raf = 0;
@@ -677,6 +677,16 @@ export default function Landing() {
           </div>
         </section>
 
+        {/* ============ どんな世界か（2026-12-04 オーナー「どんな世界に連れていけるのかを伝えたい」: ヒーローのすぐ下に、使う場面の写真 3 枚と題だけ） ============ */}
+        <section className="lp-sec lp-scenes-sec" aria-labelledby="lp-scenes" data-lp-sec="scenes">
+          <div className="lp-wrap">
+            <div className="lp-narrow lp-sec-head">
+              <h2 className="lp-h2" id="lp-scenes"><span>読んだ本が、</span><span>毎日そばにいる。</span></h2>
+            </div>
+            <LpScenes />
+          </div>
+        </section>
+
         {/* ============ ② 使い方は 3 つ（2026-11-11 オーナー「初めての読み手でもすぐに理解できる構成に」: 読む順＝何ができる（ヒーロー）→ どう使う（ここ）→ 誰に聞ける → なぜ残る → ほかに → 値段） ============ */}
         <section className={`lp-sec lp-flow-sec${heroTalk ? ' is-talk' : ''}`} aria-labelledby="lp-grow" data-lp-sec="flow">
           <div className="lp-wrap">
@@ -686,16 +696,6 @@ export default function Landing() {
             </div>
             {/* 2026-11-11 オーナー「スマホ画面を再現しなくてもいい」: 画面写真 3 枚（LpFlow）の代わりに、実際の相談を会話として組む */}
             {heroTalk ? <LpTalkFlow /> : <LpFlow onEvent={lpTrack} note={false} />}
-          </div>
-        </section>
-
-        {/* ============ 使う場面（2026-12-04 オーナーの写真 3 枚・会話の見本の地（面）と答えのもと（暗い地）の間＝帯の交互を崩さない） ============ */}
-        <section className="lp-sec lp-scenes-sec" aria-labelledby="lp-scenes" data-lp-sec="scenes">
-          <div className="lp-wrap">
-            <div className="lp-narrow lp-sec-head">
-              <h2 className="lp-h2" id="lp-scenes"><span>読んだ本を、</span><span>毎日の仕事に。</span></h2>
-            </div>
-            <LpScenes />
           </div>
         </section>
 
@@ -721,7 +721,6 @@ export default function Landing() {
               <h3 className="lp-partner-h">{BASIS.modesTitle}</h3>
               <LpPartnerDiagram />
             </div>
-            <p className="lp-narrow lp-basis-recall lp-wbr"><Phrases phrase>{BASIS.recall}</Phrases></p>
           </div>
         </section>
 
@@ -910,8 +909,7 @@ export default function Landing() {
         {/* ============ ⑦ 最後の入口 ============ */}
         <section className="lp-final" aria-labelledby="lp-final" data-lp-sec="final">
           <div className={`lp-wrap lp-narrow lp-final-inner${PRELAUNCH ? '' : ' is-live'}`}>
-            {/* 2026-11-29 プレビューの 7 枚目と同じ写真（窓ぎわの席の本とカップ） */}
-            <LpWorld name="final" ratio={[1024, 576]} className="lp-world-final" />
+            {/* 締めの写真は 2026-12-04 にやめた（ヒーローの机の写真とほぼ同じ構図・ui-critic）。紙の地と署名で締める */}
             <h2 className="lp-h2" id="lp-final">
               {/* 2026-10-22 オーナー: メモは本に書いてある一文を写すもの＝ヒーローの「心に残った一行」と同じ言い方に */}
               {/* 2026-11-15 オーナー「インパクトのある締めの言葉を」: 一番の価値（読んで、忘れかけていたことが答えになる）を 1 文に。前の「まずは、読んだ本の一行から。」は下の 1 行へ */}

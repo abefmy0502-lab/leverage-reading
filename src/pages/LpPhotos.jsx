@@ -1,7 +1,6 @@
 // 🖼 LP の写真（2026-12-04 オーナーが用意した 5 枚・指示文は company/lp-image-brief-2026-12-04.md）。
 //   書き出しは scripts/lp-photos.mjs（public/lp/photo-<名前>-<幅>.webp）。写真は飾りなので読み上げない。
 //   同日オーナー「「写真はイメージです（AI で作成）」のような蛇足は不要・なくてもいい表現は削除」＝注記・説明の 1 行は置かない。
-import Shot from './LpShot';
 import Phrases from './LpPhrases';
 
 const photo = (name, widths) => ({
@@ -9,21 +8,21 @@ const photo = (name, widths) => ({
   srcSet: widths.map((w) => `/lp/photo-${name}-${w}.webp ${w}w`).join(', '),
 });
 
-/** ヒーロー（?hero=desk）: 窓ぎわの机の写真の、右の空いた机の上に本物の相談の画面を立てる */
+/** ヒーロー（?hero=desk）: 窓ぎわの机の写真の上に、2 枚だけ大きく重ねる＝いまの悩み と 前に残した一行。
+ *  2026-12-04 オーナー「実際の画面を見せるのはいいが、文字が多すぎて敬遠されそう。どんな世界に連れていけるのかを伝えたい」:
+ *  細かい文字の画面写真をやめ、「悩んだ日に、前に読んだ本の一行が戻ってくる」を一目で（文は見本の相談のまま・言い換えない） */
 export function LpHeroDesk() {
   const p = photo('hero-desk', [512, 1024]);
   return (
-    <figure className="lp-hero-desk">
+    <figure className="lp-hero-desk" aria-label="「仕事に自信が持てなくなってきた。」という相談に、3 週間前に残したメモ「人生と仕事の結果は「考え方×熱意×能力」で決まる。」が戻ってくる">
       <div className="lp-hero-desk-stage">
         <img className="lp-hero-desk-photo" src={p.src} srcSet={p.srcSet} sizes="(min-width: 1024px) 560px, (min-width: 768px) 50vw, 100vw"
           width={1024} height={1536} alt="" aria-hidden="true" fetchpriority="high" decoding="async" />
-        <Shot
-          name="hero"
-          eager
-          className="lp-shot lp-hero-desk-shot"
-          sizes="(min-width: 1024px) 240px, 46vw"
-          alt="相談の画面。「まだ読んでいない本から、今の悩みに合う本は？」と送ると、あなたの本棚から答えと、根拠になった 3 週間前のメモ、「あなたに聞きたいこと」の問いが返っている"
-        />
+        <p className="lp-hero-desk-ask" aria-hidden="true">仕事に自信が持てなくなってきた。</p>
+        <div className="lp-hero-desk-memo" aria-hidden="true">
+          <p className="lp-hero-desk-meta">3 週間前の、あなたのメモ</p>
+          <p className="lp-hero-desk-line">人生と仕事の結果は「考え方×熱意×能力」で決まる。</p>
+        </div>
       </div>
     </figure>
   );
@@ -39,7 +38,7 @@ export const SCENES = [
 
 export function LpScenes() {
   return (
-    <ul className="lp-scenes" aria-label="使う場面">
+    <ul className="lp-scenes" aria-label="使う場面" tabIndex={0}>{/* スマホの横送りをキーボードでも送れる */}
         {SCENES.map((s) => {
           const p = photo(s.name, s.widths);
           return (

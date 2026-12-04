@@ -1637,7 +1637,7 @@ body.lp-active {
   .lp-root [data-anim="list"].is-wait > * { opacity: 0; transform: translateY(var(--space-4)); }
 
   @media (hover: hover) and (pointer: fine) and (min-width: 1100px) {
-    .lp-hero-stage:not(.is-3d-slot) .lp-shot, .lp-hero-art .lp-illust, .lp-root .lp-hero-desk-shot {
+    .lp-hero-stage:not(.is-3d-slot) .lp-shot, .lp-hero-art .lp-illust, .lp-root .lp-hero-desk-memo {
       transform: perspective(1400px) rotateX(var(--lp-rx, 0deg)) rotateY(var(--lp-ry, 0deg));
       transition: transform 900ms var(--ease-out-expo), opacity var(--duration-slow) var(--ease-out);
       will-change: transform;
@@ -1700,14 +1700,18 @@ body.lp-active {
 .lp-hero-desk { margin: 0; }
 .lp-hero-desk-stage { position: relative; }
 .lp-hero-desk-photo { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; object-position: center 62%; border-radius: var(--radius); background: var(--fill); }
-.lp-root .lp-hero-desk-shot { position: absolute; right: 7%; bottom: 6%; width: 44%; --lp-device-w: 100%; margin: 0; }
-@media (min-width: 1024px) { .lp-hero-desk-photo { aspect-ratio: 5 / 6; } .lp-root .lp-hero-desk-shot { width: 42%; bottom: 7%; } }
+/* 写真の右の空いた机の上に 2 枚（いまの悩み＝相談の吹き出し／前に残した一行＝メモのカード）。文字は大きく・少なく（2026-12-04 オーナー「文字が多すぎ」） */
+.lp-root .lp-hero-desk-ask { position: absolute; right: 6%; top: 18%; max-width: 62%; margin: 0; padding: var(--space-3) var(--space-4); border-radius: var(--radius); background: var(--accent-soft); color: var(--text); font-size: var(--text-body); font-weight: 600; line-height: 1.5; box-shadow: var(--shadow-overlay); word-break: keep-all; overflow-wrap: anywhere; }
+.lp-hero-desk-memo { position: absolute; right: calc(-1 * var(--space-2)); bottom: 8%; width: 68%; padding: var(--space-4); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow-overlay); }
+.lp-root .lp-hero-desk-meta { margin: 0; color: var(--text-2); font-size: var(--text-sub); line-height: 1.4; }
+.lp-root .lp-hero-desk-line { margin: var(--space-2) 0 0; font-family: var(--font-read); font-size: var(--text-heading); font-weight: 600; line-height: 1.5; letter-spacing: 0.02em; color: var(--text); word-break: keep-all; overflow-wrap: anywhere; }
+@media (min-width: 1024px) { .lp-hero-desk-photo { aspect-ratio: 5 / 6; } }
 /* 使う場面の帯: 3 枚（スマホは横に送る・次の 1 枚が少しのぞく）・写真の下に題だけ */
-.lp-scenes { list-style: none; margin: var(--space-8) calc(-1 * var(--lp-gutter)) 0; padding: 0 var(--lp-gutter); display: grid; grid-auto-flow: column; grid-auto-columns: 78%; gap: var(--space-4); overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--lp-gutter); scrollbar-width: none; }
+.lp-scenes { list-style: none; margin: var(--space-8) calc(-1 * var(--lp-gutter)) 0; padding: 0 var(--lp-gutter); display: grid; grid-auto-flow: column; grid-auto-columns: 72%; gap: var(--space-4); overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--lp-gutter); scrollbar-width: none; }
 .lp-scenes::-webkit-scrollbar { display: none; }
 .lp-scene { scroll-snap-align: start; min-width: 0; }
 .lp-scene-photo { display: block; width: 100%; height: auto; aspect-ratio: 5 / 4; object-fit: cover; border-radius: var(--radius); background: var(--fill); }
-.lp-root .lp-scene-title { margin: var(--space-3) 0 0; font-family: var(--font-read); font-size: var(--text-body); font-weight: 600; line-height: 1.5; letter-spacing: 0.02em; color: var(--text); }
+.lp-root .lp-scene-title { text-wrap: balance; margin: var(--space-3) 0 0; font-family: var(--font-read); font-size: var(--text-body); font-weight: 600; line-height: 1.5; letter-spacing: 0.02em; color: var(--text); }
 @media (min-width: 768px) {
   .lp-scenes { margin-inline: 0; padding: 0; grid-auto-flow: row; grid-auto-columns: auto; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-6); overflow: visible; }
   .lp-root .lp-scene-title { font-size: var(--text-heading); }
@@ -1715,9 +1719,21 @@ body.lp-active {
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) :is(.lp-scene-photo, .lp-hero-desk-photo) { filter: brightness(0.82); } }
 :root[data-theme="dark"] :is(.lp-scene-photo, .lp-hero-desk-photo) { filter: brightness(0.82); }
 /* 紙の地（料金・最後の入口・明るい設定だけ）。地の色の上にごく薄く重ねる */
-.lp-pricing, .lp-final { background-image: linear-gradient(color-mix(in srgb, var(--bg) 55%, transparent), color-mix(in srgb, var(--bg) 55%, transparent)), url('/lp/photo-paper-1536.webp'); background-size: auto, cover; background-repeat: no-repeat; background-position: center; } /* 継ぎ目の無い紙ではないので繰り返さず、節いっぱいに 1 枚 */
+.lp-pricing, .lp-final {
+  /* 紙は横幅に合わせて上から 1 枚（縦に伸ばさない＝繊維がにじまない）・下は地の色へ溶かす（2026-12-04 ui-critic） */
+  background-image:
+    linear-gradient(to bottom, color-mix(in srgb, var(--bg) 55%, transparent) 0%, color-mix(in srgb, var(--bg) 55%, transparent) 50%, var(--bg) 100%),
+    url('/lp/photo-paper-768.webp');
+  background-size: 100% 100%, 100% auto; background-repeat: no-repeat; background-position: center top;
+}
+@media (min-width: 768px) { .lp-pricing, .lp-final { background-image: linear-gradient(to bottom, color-mix(in srgb, var(--bg) 55%, transparent) 0%, color-mix(in srgb, var(--bg) 55%, transparent) 50%, var(--bg) 100%), url('/lp/photo-paper-1536.webp'); } }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) :is(.lp-pricing, .lp-final) { background-image: none; } }
 :root[data-theme="dark"] :is(.lp-pricing, .lp-final) { background-image: none; }
 /* 机の写真のヒーローも、スマホは見出し・補足・ボタンのあと（会話の形と同じ並び）・広い画面は右の列 */
 .lp-hero-grid.is-talk > .lp-hero-desk { order: 4; }
 @media (min-width: 768px) { .lp-hero-grid.is-talk > .lp-hero-desk { grid-column: 2; } }
+/* ヒーローの 2 枚は写真の右の縁から少しはみ出して手前の層に（写真に貼った札に見せない・2026-12-04 ui-critic） */
+@media (min-width: 1024px) {
+  .lp-hero-desk-memo { right: calc(-1 * var(--space-8)); width: 66%; }
+  .lp-root .lp-hero-desk-ask { right: calc(-1 * var(--space-4)); }
+}

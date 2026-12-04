@@ -14,7 +14,7 @@ export const LP_PHOTOS = [
   { name: 'scene-commute', widths: [480, 960, 1400] }, // 使う場面: 朝の電車
   { name: 'scene-1on1', widths: [480, 960, 1400] },    // 使う場面: 1on1 の前
   { name: 'scene-night', widths: [480, 960, 1440] },   // 使う場面: 夜に読む
-  { name: 'paper', widths: [1536], quality: 70 },      // 料金と最後の入口の紙の地
+  { name: 'paper', widths: [768, 1536], quality: 70 },      // 料金と最後の入口の紙の地
 ];
 
 mkdirSync(OUT, { recursive: true });
