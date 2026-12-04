@@ -618,7 +618,7 @@ export default function Landing() {
                 {/* QR は最後の案内だけ（ヒーローの主ボタンの横の黒い四角がいちばん重く見えた・2026-10-16 ui-critic） */}
                 <Entry loc="hero" wl={wl} badge launch label={MAIN_CTA} />
                 {/* 2026-12-04 読み手テスト「押すと何が起きるか・無料で何ができるかが最後まで分からない」: iPhone のアプリと無料プランの量をボタンのすぐ下に */}
-                {heroTalk && !PRELAUNCH && <p className="lp-cta-note lp-wbr"><Phrases>{`iPhone のアプリ。${COPY.priceLine[0]}`}</Phrases></p>}
+                {heroTalk && !PRELAUNCH && <p className="lp-cta-note lp-wbr"><Phrases>{COPY.heroNote}</Phrases></p>}
                 {/* 「相談の見本を見る」のリンクは 2026-12-04 にやめた（会話の見本は 3 つに減って 2 節下にすぐ出る・スマホの最初の画面を軽く） */}
                 {/* 2026-11-12 読み手テスト「対応端末と初日の価値が見えない」「創業メンバー価格が分からない」: リンクをやめ、事実を 1 行に */}
               </div>
@@ -756,7 +756,7 @@ export default function Landing() {
             <h2 className="lp-h2" id="lp-faq">よくある質問</h2>
             <div className="lp-faq-list">
               {COPY.faq.map((f, i) => (
-                <details className="lp-faq-item" key={f.q} onToggle={(e) => { if (e.currentTarget.open) lpTrack('faq_open', { i, q: f.q.slice(0, 40) }); }}>
+                <details className="lp-faq-item" key={f.q} open={f.open || undefined} onToggle={(e) => { if (e.currentTarget.open) lpTrack('faq_open', { i, q: f.q.slice(0, 40) }); }}>
                   <summary>
                     <span className="lp-wbr"><Phrases>{f.q}</Phrases></span>
                     <ChevronDown size="1.25em" aria-hidden="true" className="lp-faq-mark" />
