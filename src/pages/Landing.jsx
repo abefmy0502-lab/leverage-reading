@@ -887,17 +887,32 @@ export default function Landing() {
       </main>
 
       <footer className="lp-footer" data-build={BUILD_LABEL}>
-        <div className="lp-wrap">
-          <p className="lp-footer-brand"><BrandLogo kind="lockup" height={24} /></p>
-          <nav className="lp-footer-links" aria-label="フッター">
-            <a href="/legal/terms" onClick={footerLink('terms')}>利用規約</a>
-            <a href="/legal/privacy" onClick={footerLink('privacy')}>プライバシーポリシー</a>
-            <a href="/legal/sct" onClick={footerLink('sct')}>特定商取引法に基づく表記</a>
-            <a href="/guide/" onClick={footerLink('guide')}>使い方の説明書</a>
-            {NOTE_HOME && <a href={NOTE_HOME} target="_blank" rel="noopener noreferrer" onClick={footerLink('note')}>使い方（note）</a>}
-            <a href={`mailto:${SUPPORT_EMAIL}`} onClick={footerLink('mail')}>お問い合わせ</a>
+        {/* 2026-12-04 フッターを「ブランド・使い方・お問い合わせ・規約」のまとまりに（並べただけのリンクだと、探す所が分からない） */}
+        <div className="lp-wrap lp-footer-grid">
+          <div className="lp-footer-id">
+            <p className="lp-footer-brand"><BrandLogo kind="lockup" height={24} /></p>
+            <p className="lp-footer-tag">読んだ本と、会話できる。</p>
+          </div>
+          <nav className="lp-footer-cols" aria-label="フッター">
+            <div className="lp-footer-col">
+              <p className="lp-footer-head">使い方</p>
+              <a href="/guide/" onClick={footerLink('guide')}>使い方の説明書</a>
+              {NOTE_HOME && <a href={NOTE_HOME} target="_blank" rel="noopener noreferrer" onClick={footerLink('note')}>使い方（note）</a>}
+              <a href="#lp-faq">よくある質問</a>
+            </div>
+            <div className="lp-footer-col">
+              <p className="lp-footer-head">お問い合わせ</p>
+              <a href={`mailto:${SUPPORT_EMAIL}`} onClick={footerLink('mail')}>メールで送る</a>
+            </div>
           </nav>
-          <p className="lp-footer-copy">© 2026 orime</p>
+          <div className="lp-footer-legal">
+            <p className="lp-footer-copy">© 2026 orime</p>
+            <div className="lp-footer-links">
+              <a href="/legal/terms" onClick={footerLink('terms')}>利用規約</a>
+              <a href="/legal/privacy" onClick={footerLink('privacy')}>プライバシーポリシー</a>
+              <a href="/legal/sct" onClick={footerLink('sct')}>特定商取引法に基づく表記</a>
+            </div>
+          </div>
           {/* 🏷️ ビルド識別子。訪問者には見せない（URL に ?rev を付けたときだけ・フッターの data-build でも確認できる） */}
           {SHOW_BUILD && <p className="lp-footer-build">{BUILD_LABEL}</p>}
         </div>
