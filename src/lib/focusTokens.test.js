@@ -26,6 +26,12 @@ describe('集中モードの色', () => {
     expect(scope).toEqual(dark);
   });
 
+  it('写真の上の明るい島 .light-scope は、明るい画面の値と同じ', () => {
+    const scope = declsOf(/\.light-scope\s*\{([^}]*)\}/.exec(css)[1]);
+    expect(Object.keys(scope).length).toBeGreaterThan(8);
+    for (const [k, v] of Object.entries(scope)) expect(v, k).toBe(root[k]);
+  });
+
   it('押せる物の枠 --focus-line-strong は、地と終わったときの地の両方で 3:1 以上', () => {
     const m = /rgba\((\d+),\s*(\d+),\s*(\d+),\s*([\d.]+)\)/.exec(root['--focus-line-strong']);
     const [fr, fg, fb, a] = m.slice(1).map(Number);

@@ -1,74 +1,61 @@
-// 💬 使い方＝実際の 1 つの相談を、チャットの形で（2026-11-11 オーナー「もっとわかりやすく。LINE のチャットみたいな感じで」）。
-//   右＝自分の吹き出し（--accent-soft）、左＝本の丸いアイコン＋吹き出し（--surface）。上から順に 1 本の会話。
-//   本の吹き出しの中に、根拠のメモ（小さく・左に栗色の線）。最後の「明日からできる一歩」も本からの吹き出し＋塗りの「行動に追加」の形。
-//   文はオーナーの実際の相談そのまま（lpCopy.js の TALK）。色・余白・角丸はトークンだけ。
-//   2026-11-22 オーナー「LP の UI が悪い・特にこのチャットの場面」: 本の吹き出しをアイコンの列から外して全幅に（狭くて語の途中で割れていた）、
-//   アイコンと名前は吹き出しの上の 1 行に。「相談する本」は会話の上の 1 行へ。答え・根拠・問いを区切り、文は文節でだけ折り返す（Phrases＋.lp-wbr・数と単位も割らない＝語の途中で割れるのがオーナーの不満の本体だった）。
-import { BookOpen, Target, Circle } from 'lucide-react';
-import { TALK as T } from './lpCopy';
+// 💬 相談の見本（2026-12-04 オーナー「この部分もっと相談しているふうに・App Store の 1 枚目の方が良かった」）。
+//   App Store のプレビュー 1 枚目（company/appstore-screenshots/v2/1b.html）と同じ形を HTML で:
+//   窓の光の机の写真の上に本 2 冊を置き、自分 → 『嫌われる勇気』 → 『イシューからはじめよ』 → 自分 と続く会話。
+//   吹き出しはアプリの相談と同じ形（自分＝右・面の色／本＝左・表紙の丸と書名・本の言葉は明朝）。
+//   写真の上なので、暗い画面の設定でも明るい島で描く（.light-scope）。話し手は本（「著者が答える」とは書かない）。
+//   本物の表紙は company/appstore-screenshots/covers/ の 2 冊だけ・小さく（全面にしない）・下に「本の著者・出版社とは関係ありません。」。
+//   書き出しは scripts/lp-photos.mjs（photo-talk-desk・cover-*）。前の『考え方』の会話は git の履歴。
 import Phrases from './LpPhrases';
 
-export function Me({ children }) {
-  return (
-    <li className="lp-chat-row is-me">
-      <div className="lp-chat-bubble">
-        <p className="lp-chat-text lp-wbr"><Phrases phrase>{children}</Phrases></p>
-      </div>
-    </li>
-  );
-}
+const BOOKS = {
+  kirawareru: { title: '『嫌われる勇気』', cover: 'cover-kirawareru', widths: [200, 375], ratio: [375, 533] },
+  issue: { title: '『イシューからはじめよ』', cover: 'cover-issue', widths: [200, 300], ratio: [300, 466] },
+};
 
-export function Book({ from, children }) {
-  return (
-    <li className="lp-chat-row is-book">
-      {/* 同じ本の 2 回目からは名前の行を出さない（左寄せのカードで本だと分かる・読み上げには書名） */}
-      {from ? (
-        <p className="lp-chat-from">
-          <span className="lp-chat-avatar" aria-hidden="true"><BookOpen size="1em" /></span>
-          {from}
-        </p>
-      ) : <span className="lp-sr">稲盛和夫『考え方』</span>}
-      <div className="lp-chat-bubble">{children}</div>
-    </li>
-  );
-}
+export const TALK_SCENE = [
+  // 行は App Store の 1 枚目と同じ切れ目（狭いときは行の中を文節で折り返す）
+  { me: ['上司の目が気になって、', '会議で意見が言えません。'] },
+  { book: 'kirawareru', say: ['どう評価するかは、相手の課題。', 'あなたが決めるのは、', '何を言うかだけです。'] },
+  { book: 'issue', say: ['その会議で、答えを出すべき', '問いは何でしょう？'] },
+  { me: ['まず、決めたいことを', '1 つ書いてから出てみます。'] },
+];
+
+const Lines = ({ lines }) => lines.map((t) => <span key={t} className="lp-talk-line"><Phrases phrase>{t}</Phrases></span>);
+
+const cover = (b) => ({
+  src: `/lp/${b.cover}-${b.widths[b.widths.length - 1]}.webp`,
+  srcSet: b.widths.map((w) => `/lp/${b.cover}-${w}.webp ${w}w`).join(', '),
+});
 
 export default function LpTalkFlow() {
-  const [ask, answer] = T.steps;
-  // 2026-12-04 オーナー「文字が多すぎて敬遠されそう。どんな世界に連れていけるのかを伝えたい」:
-  //   会話は 3 つだけ＝悩み → 答えの最初の 1 文と、もとになった自分のメモ → 明日の一歩（行動リストに入る）。
-  //   聞き返し・返事・一歩の説明の段落はやめた（答えの文は実際の画面のまま・最初の 1 文だけ）
-  const answerFirst = `${String(answer.answer).split('。')[0]}。`;
+  const desk = { src: '/lp/photo-talk-desk-1024.webp', srcSet: '/lp/photo-talk-desk-512.webp 512w, /lp/photo-talk-desk-1024.webp 1024w' };
   return (
     <div className="lp-chat-wrap">
-      <ol className="lp-chat" aria-label="相談の流れの見本">
-        <Me>{ask.ask}</Me>
-        <Book from={answer.from}>
-          <div className="lp-chat-answer">
-            <p className="lp-chat-text is-read lp-wbr"><Phrases phrase>{answerFirst}</Phrases></p>
-            {answer.memo && (
-              <figure className="lp-chat-memo">
-                <blockquote className="lp-wbr"><Phrases phrase>{answer.memo}</Phrases></blockquote>
-                <figcaption>{answer.memoMeta}</figcaption>
-              </figure>
-            )}
-          </div>
-        </Book>
-        {/* 答え → 一歩 の間で「なぜ商談？」が飛ばないよう、返事の最初の 1 文だけ戻す（言い換えない・2026-12-04 ui-critic） */}
-        <Me>{`${String(T.reply).split('。')[0]}。`}</Me>
-        <li className="lp-chat-row is-result">
-          <div className="lp-chat-result">
-            <p className="lp-chat-result-lead"><Target size="1.1em" aria-hidden="true" /> 明日からできる一歩</p>
-            <div className="lp-chat-todo" aria-label="行動リストに入った例">
-              <Circle size="1.25em" strokeWidth={1.5} aria-hidden="true" />
-              <div>
-                <p className="lp-chat-todo-text lp-wbr">{T.todo.map((t) => <span key={t}><Phrases phrase>{t}</Phrases></span>)}</p>
-                <p className="lp-chat-todo-meta">{T.todoMeta}</p>
+      <figure className="lp-talk-scene light-scope">
+        <img className="lp-talk-photo" src={desk.src} srcSet={desk.srcSet} sizes="(min-width: 1024px) 520px, 100vw"
+          width={1024} height={1536} alt="" aria-hidden="true" loading="lazy" decoding="async" />
+        <div className="lp-talk-books" aria-hidden="true">
+          {Object.entries(BOOKS).map(([k, b]) => {
+            const c = cover(b);
+            return <img key={k} className={`lp-talk-book is-${k}`} src={c.src} srcSet={c.srcSet} sizes="120px"
+              width={b.ratio[0]} height={b.ratio[1]} alt="" loading="lazy" decoding="async" />;
+          })}
+        </div>
+        <ol className="lp-talk-thread" aria-label="相談の見本">
+          {TALK_SCENE.map((m) => (m.me ? (
+            <li key={m.me[0]} className="lp-talk-me"><p className="lp-wbr"><Lines lines={m.me} /></p></li>
+          ) : (
+            <li key={m.say[0]} className="lp-talk-bk">
+              <img className="lp-talk-av" src={cover(BOOKS[m.book]).src} alt="" aria-hidden="true" width={40} height={40} loading="lazy" decoding="async" />
+              <div className="lp-talk-body">
+                <p className="lp-talk-who">{BOOKS[m.book].title}</p>
+                <p className="lp-talk-say lp-wbr"><Lines lines={m.say} /></p>
               </div>
-            </div>
-          </div>
-        </li>
-      </ol>
+            </li>
+          )))}
+        </ol>
+      </figure>
+      <p className="lp-talk-note">本の著者・出版社とは関係ありません。</p>
     </div>
   );
 }

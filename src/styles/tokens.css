@@ -526,3 +526,21 @@
     --photo-backdrop: rgba(0, 0, 0, 0.9);
 }
 
+/* 📷 写真の上に置く明るい島（LP の相談の見本＝机の写真の上の吹き出し・2026-12-04）。暗い画面の設定でも明るい値で描く。
+   値は :root（明るい画面）と同じ（focusTokens.test.js が一致を確かめる）。 */
+.light-scope {
+    color-scheme: light;
+    --bg: #f7f5f1;
+    --surface: #fffefb;
+    --fill: #efece6;
+    --text: #2b2825;
+    --text-2: #5f5a53;
+    --text-3: #6e6860;
+    --separator: #dcd7ce;
+    --border: #868076;
+    --accent: #8a4b2a;
+    --accent-ink: #fffefb;
+    --accent-soft: #f3e7df;
+    --shadow-raised: 0 2px 8px rgba(43, 40, 37, 0.14), 0 1px 2px rgba(43, 40, 37, 0.08);
+    --shadow-overlay: 0 12px 32px rgba(43, 40, 37, 0.18), 0 2px 8px rgba(43, 40, 37, 0.08);
+}

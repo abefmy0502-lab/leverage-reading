@@ -45,7 +45,7 @@ import Shot from './LpShot';
 import LpWorld from './LpWorld';
 import { LpHeroDesk, LpScenes } from './LpPhotos';
 import LpFlow from './LpFlow';
-import LpTalkFlow, { Me as ChatMe, Book as ChatBook } from './LpTalkFlow';
+import LpTalkFlow from './LpTalkFlow';
 import { FeatureTiles, StartList } from './LpDiagram';
 import LpWaitlist from './LpWaitlist';
 import LpPartnerDiagram from './LpPartnerDiagram';
@@ -449,7 +449,7 @@ export default function Landing() {
       if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         const RISE = ['.lp-flow-sec .lp-gallery-shot', '.lp-world-basis', '.lp-social-shots > li', '.lp-scene-photo']; // 文字は動かさない（写真だけ・2026-12-04 ui-critic）
         // 料金と「ほかにできること」は動かさない（読んで比べる所・2026-12-04 ui-critic）
-        const LIST = ['.lp-basis-card ul', '.lp-chat'];
+        const LIST = ['.lp-basis-card ul', '.lp-talk-thread'];
         const fold = window.innerHeight * 0.92;
         const animIo = new IntersectionObserver((entries) => {
           entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.remove('is-wait'); animIo.unobserve(e.target); } });
