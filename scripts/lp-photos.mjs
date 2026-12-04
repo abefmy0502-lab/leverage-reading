@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // 🖼 LP の写真（2026-12-04 オーナーが用意した 5 枚・指示文は company/lp-image-brief-2026-12-04.md）を、LP で使う大きさの webp に書き出す。
-//   元: company/lp-images/<名前>.jpg（AI で作った写真＝LP には「写真はイメージです（AI で作成）」の注記を必ず添える）
+//   元: company/lp-images/<名前>.jpg（LP に注記・説明の 1 行は置かない＝2026-12-04 オーナー「蛇足は不要」）
 //   node scripts/lp-photos.mjs → public/lp/photo-<名前>-<幅>.webp
 //   元の幅を超えて引き伸ばさない（DESIGN.md の LP の写真）。
 import { existsSync, mkdirSync } from 'node:fs';

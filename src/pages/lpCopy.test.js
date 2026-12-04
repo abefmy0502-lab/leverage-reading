@@ -234,13 +234,12 @@ describe('「その本の考え方で答える」にそろえる', () => {
   });
 });
 
-describe('料金のカード（2026-11-15）', () => {
-  it('月額は「毎月自動更新」、創業メンバーの年額は「2 年目から年額 … で自動更新」をカードに出す（値引きに読める書き方をしない・2026-11-23）', async () => {
+describe('料金の節（2026-12-04 にやめた）', () => {
+  it('LP に料金の節と値段を出さない（オーナー「料金も載せなくて良い・世界観を伝えたい」）・値引きに読める書き方もしない', async () => {
     const { readFileSync } = await import('node:fs');
     const src = readFileSync(new URL('./Landing.jsx', import.meta.url), 'utf8');
-    expect(src).toContain('毎月自動更新。');
-    expect(src).toContain('2 年目から年額 {ANNUAL_TEXT}（税込）');
-    expect(src).not.toMatch(/lp-plan-sub[^\n]*1 年目はこの価格に/);
-    expect(src).not.toMatch(/lp-plan-sub[^\n]*通常/);
+    expect(src).not.toContain('data-lp-sec="pricing"');
+    expect(src).not.toContain("href: '#lp-pricing'");
+    expect(src).not.toMatch(/通常価格|1 年目はこの価格に/);
   });
 });

@@ -726,7 +726,6 @@ const SCREENS = [
   // ログインが通信エラーになったとき（&authfail=1・ErrorMessage の面で出る）
   { name: 'auth-error', url: '/?demo=auth&auth=signin&authfail=1', steps: [{ fill: ['input[aria-label="メールアドレス"]', 'demo@example.com'] }, { fill: ['input[aria-label="パスワード"]', 'password1'] }, { css: 'button[type=submit]' }, { wait: 800 }] },
   { name: 'landing-bottom', url: '/?demo=auth', steps: [{ scrollBottom: true }, { wait: 800 }] },
-  { name: 'landing-pricing', url: '/?demo=auth', steps: [{ scrollTo: '#lp-pricing' }, { wait: 800 }] },
   { name: 'landing-more', url: '/?demo=auth', steps: [{ scrollTo: '#lp-pillars' }, { wait: 800 }] },
   { name: 'landing-more-list', url: '/?demo=auth', steps: [{ scrollTo: '.lp-feat' }, { wait: 800 }] },
   { name: 'landing-desktop-more', url: '/?demo=auth', viewport: { width: 1280, height: 900 }, steps: [{ scrollTo: '.lp-feat' }, { wait: 800 }] },
@@ -752,13 +751,8 @@ const SCREENS = [
   { name: 'landing-desktop', url: '/?demo=auth&founding=on', viewport: { width: 1280, height: 800 }, steps: [{ wait: 800 }] },
   { name: 'landing-desktop-scrolled', url: '/?demo=auth&founding=on', viewport: { width: 1280, height: 800 }, steps: [{ scrollTo: '#lp-flow' }, { wait: 800 }] },
   // 料金のボタンが見えている間は、ヘッダーのボタンをまた隠す（主ボタンを 2 つ並べない）
-  { name: 'landing-desktop-pricing', url: '/?demo=auth&founding=on', viewport: { width: 1280, height: 800 }, steps: [{ scrollTo: '#lp-pricing' }, { wait: 800 }] },
-  { name: 'landing-xxl-pricing', url: '/?demo=auth&founding=on', steps: [{ eval: () => { document.documentElement.style.fontSize = '40px'; } }, { wait: 500 }, { scrollTo: '#lp-pricing' }, { wait: 800 }] },
   // App Store の URL を入れたとき（VITE_APP_STORE_URL を入れたお試しモードのサーバーで撮る＝ボタンが「無料プランで始める」の押せる形）
   { name: 'landing-store', url: '/?demo=auth&founding=on' },
-  { name: 'landing-store-pricing', url: '/?demo=auth&founding=on', steps: [{ scrollTo: '#lp-pricing' }, { wait: 800 }] },
-  { name: 'landing-offer', url: '/?demo=auth&founding=on', steps: [{ scrollTo: '#lp-offer' }, { wait: 800 }] },
-  { name: 'landing-pricing-founding', url: '/?demo=auth&founding=on', steps: [{ scrollTo: '#lp-pricing' }, { wait: 800 }] },
   { name: 'paywall-price-loading', url: '/?demo=paywall&native=1&price=loading', steps: [{ eval: "window.dispatchEvent(new CustomEvent('orime:paywall', { detail: { reason: null } }))" }, { wait: 800 }] },
   // 有料プランの画面の部品を読み込んでいる間（× と題の骨組み・スピナーだけにしない・2026-12-01）
   { name: 'paywall-chunk-loading', url: '/?demo=paywall&native=1&paywall=fallback', steps: [{ eval: "window.dispatchEvent(new CustomEvent('orime:paywall', { detail: { reason: null } }))" }, { wait: 300 }] },

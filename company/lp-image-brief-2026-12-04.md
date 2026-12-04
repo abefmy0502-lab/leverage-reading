@@ -71,3 +71,5 @@ Seamless tileable texture of high-quality off-white Japanese washi / cotton pape
 
 ## 7. 届いた（2026-12-04）
 5 枚とも届いた（元は `company/lp-images/*.jpg`・`node scripts/lp-photos.mjs` で `public/lp/photo-*.webp`）。ヒーロー＝`hero-desk`（`VITE_LP_HERO=desk`・前の絵は `?hero=talk`）・使う場面の帯「読んだ本を、毎日の仕事に。」＝3 枚（会話の見本と答えのもとの間）・紙＝料金と最後の入口の地（明るい設定だけ）。注記と説明の 1 行は置かない。
+
+同日オーナー「冒頭の画像は以前のイメージイラストが良い」で、ヒーローはイラスト（`talk`）に戻した。`hero-desk` は `?hero=desk` で見られる形として残す。料金の節もやめたので、紙の地は最後の入口だけ。

@@ -20,8 +20,7 @@
 //   公開前の形（メールでお知らせ・公開予定の行・公開前の FAQ）は VITE_LP_PRELAUNCH=on のときだけ（LpWaitlist.jsx）。
 //
 // 創業メンバー価格（lib/foundingOffer.js）: VITE_FOUNDING_OFFER=on かつ VITE_FOUNDING_OFFER_END（日本時間）の前だけ、
-//   ヒーローの小さな印・料金の中の帯・年額の行・FAQ を出す。終わる日を過ぎると自動で消える。「先着」「通常価格」を
-//   書かない・¥9,800 と ¥12,800 の差を書かない（二重価格にしない）。期間中、7 日間無料は月額だけ。
+//   FAQ の 7 日間無料の問いを変える（料金の節は 2026-12-04 にやめた＝LP に値段を出さない）。終わる日を過ぎると自動で消える。
 //
 // 条件で変わる文（料金の注記・FAQ）は lpCopy.js（テストあり）。見た目はアプリと同じトークン（landing.css）。
 // 端末名（iPhone）は打ち出さない（Android も出す予定）。架空の数字・声・効果の言い切りは書かない。チーム・会社向けは書かない。
@@ -35,14 +34,13 @@
 
 import BrandLogo from '../components/BrandLogo';
 import { Fragment, lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
-import { Check, ChevronDown, Menu, X } from 'lucide-react';
+import { ChevronDown, Menu, X } from 'lucide-react';
 import { BUILD_LABEL } from '../lib/buildInfo';
 import { SUPPORT_EMAIL } from '../lib/contact';
 import { isAppStoreLive } from '../lib/appStore';
 import { AI_JEV_ON } from '../lib/aiProcessors';
-import { TRIAL_TOKENS, FREE_OCR_PER_MONTH } from '../lib/tokenAmounts';
 import { normalizeTrialLabel } from '../lib/trialLabel';
-import { readFoundingOffer, noBreak, FOUNDING_NAME, FOUNDING_PRICE_YEN } from '../lib/foundingOffer';
+import { readFoundingOffer } from '../lib/foundingOffer';
 import Shot from './LpShot';
 import LpWorld from './LpWorld';
 import { LpHeroDesk, LpScenes } from './LpPhotos';
@@ -53,7 +51,7 @@ import LpWaitlist from './LpWaitlist';
 import LpPartnerDiagram from './LpPartnerDiagram';
 import LpIllust from './LpIllust';
 import LpArt, { hasArt } from './LpArt';
-import Phrases, { Sentences } from './LpPhrases';
+import Phrases from './LpPhrases';
 import { buildLpCopy, storeHrefOf, HERO_TALK, BASIS, BASIS_CARD, SOCIAL, ZERO, PLAN, CONSULT_ANSWERS_NOTE, MONTHLY, ANNUAL, DEFAULT_LAUNCH_LABEL, LP_TITLE, LP_DESCRIPTION, LP_OG_DESCRIPTION, VOICE_NOTE, SAMPLE_NOTE, FEATURES, BRAND_LINE } from './lpCopy';
 import qrcode from 'qrcode-generator';
 import { lpTrack, lpVariant, storeUrlFor, isWidePointer } from '../lib/lpTrack';
@@ -85,8 +83,6 @@ function canUse3D() {
 
 // 🌱 創業メンバー価格（期間中だけ・日本時間の終わる日の翌 0 時で自動で消える）。
 const OFFER = readFoundingOffer();
-// 創業メンバー価格の 1 日あたり（¥9,800 ÷ 365 ≒ ¥27・2026-11-15）
-const FOUNDING_PER_DAY_TEXT = `¥${Math.round(FOUNDING_PRICE_YEN / 365)}`;
 // 🎁 プランの無料期間の表記（既定は正典どおり「7 日間無料」・VITE_TRIAL_NOTE で変える・'off' で出さない）。
 const TRIAL_RAW = (import.meta.env.VITE_TRIAL_NOTE ?? '7 日間無料').trim();
 // 2026-11-12 オーナー承認: 創業メンバーのあいだは 7 日間無料をやめる（試すのは無料プラン＝はじめの 2 か月は相談 約 5 件）。
@@ -105,7 +101,6 @@ const BADGE_SRC = (import.meta.env.VITE_APP_STORE_BADGE || '').trim();
 // フッターの年（ビルドしたときの年・年が変わったら次の公開で直る＝直書きで古びない・2026-12-04 点検 13）
 const COPY_YEAR = Math.max(2026, new Date().getFullYear());
 const COPY = buildLpCopy({ offer: OFFER, trialNote: TRIAL_NOTE, prelaunch: PRELAUNCH, jev: AI_JEV_ON, launchLabel: LAUNCH_LABEL });
-const { FREE_TALKS, FIRST_TALKS, PAID_TALKS, TRIAL_TALKS, MONTHLY_TEXT, ANNUAL_TEXT, PER_MONTH_TEXT, PER_DAY_TEXT, ANNUAL_PER_DAY_TEXT, SAVE, TRIAL_FIRST, TRIAL_CONSULTS, FREE_CONSULTS, FIRST_CONSULTS, PAID_CONSULTS, END } = COPY;
 const LAUNCH_LINE = `${LAUNCH_LABEL}に、App Store で公開予定です。`;
 // ボタンの文言（2026-10-02 オーナー承認）: アプリは無料プラン（ずっと無料）で使える（押すと App Store）。
 // 狭い幅・最大の文字で割れても「無料プランで／始める」になるよう、2 つの塊に包む（.lp-btn は keep-all）。
@@ -168,7 +163,6 @@ function HeroMini() {
 const NAV_ITEMS = [
   { href: '#lp-grow', label: '相談の見本' },
   { href: '#lp-pillars', label: 'できること' },
-  { href: '#lp-pricing', label: '料金' },
   { href: '#lp-faq', label: 'よくある質問' },
 ];
 
@@ -521,11 +515,8 @@ export default function Landing() {
       const vh = window.innerHeight;
       // 広い画面ではヘッダーが上に付いたままなので、その下から見えている範囲で数える。
       const top = Math.max(0, document.querySelector('.lp-header')?.getBoundingClientRect().bottom || 0);
-      // 本文の中の同じボタン（初日から・料金・最後）が見えている間は、固定ボタン・ヘッダーのボタンを出さない。
-      // 料金の節を読んでいる間も出さない（値段を比べている最中に下へ付いてくるボタンが邪魔・2026-11-21 LP の見直し）。
-      const pricing = document.querySelector('[data-lp-sec="pricing"]')?.getBoundingClientRect();
-      const inPricing = !!pricing && pricing.bottom > top && pricing.top < vh;
-      const inlineCtaVisible = inPricing || Array.from(document.querySelectorAll('.lp-btn')).some((b) => {
+      // 本文の中の同じボタン（最後の入口）が見えている間は、固定ボタン・ヘッダーのボタンを出さない。
+      const inlineCtaVisible = Array.from(document.querySelectorAll('.lp-btn')).some((b) => {
         if (b.closest('.lp-sticky, .lp-header') || el?.contains(b)) return false;
         const r = b.getBoundingClientRect();
         return r.bottom > top && r.top < vh;
@@ -784,100 +775,8 @@ export default function Landing() {
           </section>
         )}
 
-        {/* ============ ⑤ 料金（無料プランを前に・2026-11-23 LP の仕上げ: カードを先に、1 日あたりの額はあとに・ボタンは 1 つ） ============ */}
-        <section className="lp-sec lp-pricing" aria-labelledby="lp-pricing" data-lp-sec="pricing">
-          <div className="lp-wrap">
-            <div className="lp-narrow lp-sec-head">
-              {/* 見出しに金額を置かない（月あたりの額を請求額より大きく見せない）。比べる値段（通常・定価・他社）は書かない */}
-              <h2 className="lp-h2" id="lp-pricing">料金</h2>
-              <p className="lp-lead lp-lead-lines lp-pricing-lead">
-                <span>本とメモの記録は、ずっと無料。</span>
-                <span>AI にたくさん相談するなら、<span className="lp-nb">月額・年額プランへ。</span></span>
-              </p>
-            </div>
-
-            {/* 2 枚（無料プラン（ずっと無料）と、プラン）。広い画面では横に並べる */}
-            <div className="lp-plan-cards">
-              <div className="lp-plan">
-                <p className="lp-plan-name">無料プラン</p>
-                <p className="lp-plan-price">¥0<span>ずっと無料</span></p>
-                <ul className="lp-included" aria-label="無料プランに含まれるもの">
-                  {/* li は flex（印と文を横に並べる）なので、文は 1 つの span に包む */}
-                  <li><Check size="1.1em" strokeWidth={2.4} aria-hidden="true" /><span className="lp-wbr"><Phrases>本とメモは何件でも残せて、AI を使わない機能はすべて無料</Phrases></span></li>
-                  <li><Check size="1.1em" strokeWidth={2.4} aria-hidden="true" /><span>AI の相談：<span className="lp-nb">はじめの 2 か月は毎月 {FIRST_TALKS}、</span><wbr /><span className="lp-nb">そのあとは毎月 {FREE_TALKS}</span></span></li>
-                  <li><Check size="1.1em" strokeWidth={2.4} aria-hidden="true" /><span className="lp-wbr"><Phrases>使い切った月も、関係するメモを並べて表示（AI なし）</Phrases></span></li>
-                  <li><Check size="1.1em" strokeWidth={2.4} aria-hidden="true" /><span>写真から書き起こす：<span className="lp-nb">毎月 {FREE_OCR_PER_MONTH} 回</span></span></li>
-                </ul>
-                {/* 始め方はカードの下に（2026-12-04・2 枚の高さをそろえたので、無料プランの下の空きに置く） */}
-                {!PRELAUNCH && <p className="lp-plan-foot lp-wbr"><Phrases>{HERO_TALK.ctaNote}</Phrases></p>}
-              </div>
-              {/* 2026-12-04 オーナー「お金をかけている HP に」・ui-critic: 料金を「1 つの舞台」に。年額の値段を頭に大きく → 月額 → 含まれるもの →
-                  本 1 冊との比べ（1 行）→ 創業メンバー価格の条件 → ボタン。前はカード・1 日あたりの帯・創業メンバー価格の表・ボタンが縦に 4 段（スマホで約 2.5 画面ボタンが無かった） */}
-              <div className="lp-plan is-paid">
-                <p className="lp-plan-name"><span>月額・年額プラン</span>{TRIAL_NOTE && !OFFER.active && <span className="lp-plan-badge">{TRIAL_NOTE}</span>}</p>
-                <div className="lp-plan-lead">
-                  <p className="lp-plan-label">年額プラン{!OFFER.active && <span className="lp-plan-tag">おすすめ</span>}</p>
-                  {OFFER.active ? (
-                    <>
-                      <p className="lp-plan-price is-lead">{OFFER.priceLabel}<span>（税込）</span></p>
-                      {/* 「¥12,800 が 1 年目はこの価格に」は値引きに読める（二重価格）→ 更新のときの値段を言う形（2026-11-23） */}
-                      <p className="lp-plan-sub"><span className="lp-nb">{FOUNDING_NAME}。</span><span className="lp-nb">1 日 約 {FOUNDING_PER_DAY_TEXT}。</span><span className="lp-nb">1 年分を前払い。</span><span className="lp-nb">2 年目から年額 {ANNUAL_TEXT}（税込）で</span><span className="lp-nb">自動更新。</span></p>
-                    </>
-                  ) : (
-                    <>
-                      <p className="lp-plan-price is-lead">{ANNUAL_TEXT}<span>/ 年（税込）</span></p>
-                      <p className="lp-plan-sub"><span className="lp-nb">1 日 約 {ANNUAL_PER_DAY_TEXT}。</span><span className="lp-nb">1 年分を前払い。</span><span className="lp-nb">月あたり約 {PER_MONTH_TEXT}</span>{SAVE && <> · <span className="lp-nb">{SAVE.replace('月額プランより', '月額より')}</span></>}</p>
-                    </>
-                  )}
-                </div>
-                <div className="lp-plan-row is-monthly">
-                  <p className="lp-plan-label">月額プラン</p>
-                  <p className="lp-plan-price">{MONTHLY_TEXT}<span>/ 月（税込）</span></p>
-                  <p className="lp-plan-sub"><span className="lp-nb">1 日 約 {PER_DAY_TEXT}。</span><span className="lp-nb">毎月自動更新。</span>{OFFER.active && TRIAL_FIRST && <span className="lp-nb">{TRIAL_FIRST}。</span>}</p>
-                </div>
-                <ul className="lp-included" aria-label="プランに含まれるもの">
-                  <li><Check size="1.1em" strokeWidth={2.4} aria-hidden="true" /><span>AI の相談：<span className="lp-nb">毎月 {PAID_TALKS}</span></span></li>
-                  <li><Check size="1.1em" strokeWidth={2.4} aria-hidden="true" /><span className="lp-wbr"><Phrases>読む前に、AI が読み方を書いてくれる</Phrases></span></li>
-                  <li><Check size="1.1em" strokeWidth={2.4} aria-hidden="true" /><span className="lp-wbr"><Phrases>次に読む本を、相談して選べる</Phrases></span></li>
-                  {TRIAL_NOTE && (
-                    <li><Check size="1.1em" strokeWidth={2.4} aria-hidden="true" /><span>最初の 7 日間は無料（そのあいだも <span className="lp-nb">AI の相談 {TRIAL_TALKS}</span>）</span></li>
-                  )}
-                </ul>
-                {/* 本 1 冊との比べ（2026-11-15 オーナー「安く感じるように」）は、前の帯の図をやめて 1 行に */}
-                <p className="lp-plan-value lp-wbr"><Phrases>{`本 1 冊とほぼ同じ値段で、読んだ本ぜんぶに毎月 ${PAID_TALKS}の相談。`}</Phrases></p>
-                {/* 創業メンバー価格（期間中だけ）。「先着」「通常価格」と書かない・差額を書かない */}
-                {OFFER.active && (
-                  <div className="lp-offer is-in-card" id="lp-offer" data-lp-sec="offer">
-                    <p className="lp-offer-title">{FOUNDING_NAME}<span>{COPY.END}（日本時間）まで</span></p>
-                    <dl className="lp-offer-list">
-                      <div><dt>対象</dt><dd className="lp-wbr"><Phrases>期間中に年額プランを始めた方</Phrases></dd></div>
-                      <div><dt>特典</dt><dd className="lp-wbr"><Phrases>開発者に直接届く窓口と、次に作る機能への投票</Phrases></dd></div>
-                      {TRIAL_NOTE
-                        ? <div><dt>ご注意</dt><dd className="lp-wbr"><Phrases>年額の 1 年目 ¥9,800 を使うなら、最初から年額でお申し込みください。先に月額の 7 日間無料を使うと対象外になります（App Store の決まり）</Phrases></dd></div>
-                        : <div><dt>ご注意</dt><dd className="lp-wbr"><Phrases>期間中は 7 日間無料なし</Phrases></dd></div>}
-                    </dl>
-                  </div>
-                )}
-                {/* 2026-11-23 国語の点検: 断り書きは出さない（解約はよくある質問） */}
-                {COPY.pricingNote.length > 0 && <p className="lp-renew lp-wbr">{COPY.pricingNote.map((t) => <span key={t}><Sentences>{t}</Sentences></span>)}</p>}
-                {/* ボタンは判断に要る情報を読み終えたカードの下に 1 つ（名前は主ボタンと同じ）。PC は右に QR */}
-                {!PRELAUNCH && (
-                  <div className="lp-cta-block lp-pricing-cta">
-                    <div className="lp-cta-row">
-                      <StoreCta className="lp-btn lp-btn-large" loc="pricing">{MAIN_CTA}</StoreCta>
-                      <StoreQr />
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
-            {PRELAUNCH && (
-              <div className="lp-cta-block">
-                <Entry loc="pricing" wl={wl} />
-              </div>
-            )}
-          </div>
-        </section>
+        {/* ⑤ 料金の節は 2026-12-04 にやめた（オーナー「料金も載せなくて良い・とにかくこの LP は世界観を伝えたい」）。
+             無料プランの範囲と解約はよくある質問、値段は App Store とアプリの中で */}
 
         {/* ============ ⑥ よくある質問（上に安心の 4 つ） ============ */}
         <section className="lp-sec lp-faq" aria-labelledby="lp-faq" data-lp-sec="faq">
@@ -912,11 +811,12 @@ export default function Landing() {
             </h2>
             <p className="lp-final-sub">まずは、読んだ本の一行から。</p>
             <div className="lp-cta-block">
-              <Entry loc="final" wl={wl} qr badge launch center label={MAIN_CTA} />
-              {/* 2 句目（プランの無料期間）は料金の区画へ戻る文字のリンク（2026-10-12） */}
+              <Entry loc="final" wl={wl} badge launch center label={MAIN_CTA} />
+              {/* 補足はボタンのすぐ下・QR はその下（ボタンの補足が QR に隔てられていた・2026-12-04 ui-critic） */}
               <p className="lp-cta-note lp-wbr">
                 <span><Phrases>{COPY.priceLine[0]}</Phrases></span>
               </p>
+              {!PRELAUNCH && <div className="lp-final-qr"><StoreQr /></div>}
             </div>
             {/* 2026-11-24 オーナー「LP の下の方にロゴと 1 行」: ブランドの芯（company/brand-concept-2026-11-24.md）を署名のように最後に静かに置く */}
             <figure className="lp-brand-sign">

@@ -1739,3 +1739,23 @@ body.lp-active {
 }
 /* スマホの最初の画面で 2 枚のカードまで見えるよう、写真は正方形に（2026-12-04 ui-critic） */
 @media (max-width: 767px) { .lp-hero-desk-photo { aspect-ratio: 1 / 1; object-position: center 58%; } }
+
+/* ⑨ 2026-12-04 ui-critic（18/20）の直し */
+/* スマホとタブレットのヒーロー: 写真と 2 枚を同じ枠に重ね、上に吹き出し・下にメモ（真ん中の行が伸び縮み）。
+   文字を大きくして 2 枚が伸びても重ならず、写真のほうが縦に伸びる。2 枚とも写真の右の縁から 8 はみ出す（同じ線） */
+@media (max-width: 1023px) {
+  .lp-hero-desk-stage { display: grid; grid-template-rows: auto minmax(var(--space-6), 1fr) auto; padding-block: var(--space-12) var(--space-6); }
+  .lp-hero-desk-photo { grid-row: 1 / -1; grid-column: 1; margin-block: calc(-1 * var(--space-12)) calc(-1 * var(--space-6)); height: calc(100% + var(--space-12) + var(--space-6)); min-height: 100%; aspect-ratio: auto; }
+  .lp-root .lp-hero-desk-ask, .lp-hero-desk-memo { position: relative; top: auto; bottom: auto; right: auto; grid-column: 1; justify-self: end; margin-right: calc(-1 * var(--space-2)); }
+  .lp-root .lp-hero-desk-ask { grid-row: 1; max-width: 72%; }
+  .lp-hero-desk-memo { grid-row: 3; width: 80%; }
+  /* 形は舞台で決める（文字を大きくしたら、そのぶん下へ伸びる＝カードが重ならない） */
+  .lp-hero-desk-stage { aspect-ratio: 4 / 5; }
+}
+@media (max-width: 767px) {
+  .lp-hero-desk-stage { aspect-ratio: 1 / 1; }
+}
+/* 最後の入口: QR は補足の下に（中央） */
+.lp-final-qr { display: flex; justify-content: center; margin-top: var(--space-4); }
+/* 場面の題の英数字（1on1）はゴシックに（ほかの節の 1on1 と字形をそろえる）。日本語の字は明朝のまま */
+.lp-root .lp-scene-title { font-family: "SF Pro Text", "Helvetica Neue", Arial, var(--font-read); }
