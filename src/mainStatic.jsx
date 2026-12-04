@@ -51,6 +51,8 @@ export function mount(rootEl, route) {
   //   LP の部品を読み終えてから同じ LP を描き直す（先に描くと、待つ間の丸で中身が一瞬消える・2026-11-29）。
   if (rootEl?.dataset?.prerendered && rootEl.dataset.prerendered === route && route === 'lp') {
     window.__orimeLpPrerendered = true;
+    // 書き出した LP はもう登場の動き（landing.css の lp-intro）を始めている。描き直した中身で動きを繰り返さない（2026-12-04）
+    document.documentElement.classList.add('lp-no-intro');
     import('./pages/Landing').then((m) => render(m.default)).catch(() => render());
     return;
   }

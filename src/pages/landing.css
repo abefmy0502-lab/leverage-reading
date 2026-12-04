@@ -30,15 +30,18 @@
 html.lp-active {
   overflow: auto !important;
   height: auto !important;
-  overflow-x: hidden !important;
-  max-width: 100vw;
+  overflow-x: clip !important; /* hidden だと横の箱になる・clip は横だけ止める（2026-12-04 点検 28） */
+  max-width: 100%;
+  /* キーボードで進んだ先が、上の固定のヘッダー・下の固定の帯の裏に入らない（点検 32・WCAG 2.4.11） */
+  scroll-padding-top: calc(var(--btn-h) + var(--space-4));
+  scroll-padding-bottom: calc(var(--btn-h) + var(--space-8) + env(safe-area-inset-bottom));
 }
 /* body はスクロールの箱にしない（visible）。html の overflow が画面に伝わって画面がスクロールし、横は html と .lp-root で止める。
    body も hidden にすると body がスクロールしない箱になり、広い画面のヘッダーの sticky が効かなかった（2026-10-03） */
 body.lp-active {
   overflow: visible !important;
   height: auto !important;
-  max-width: 100vw;
+  max-width: 100%;
 }
 #root.lp-active {
   overflow: visible !important;
@@ -135,12 +138,12 @@ body.lp-active {
   overflow-wrap: anywhere;
   text-align: center;
   cursor: pointer;
-  transition: background-color var(--duration-fast) ease;
+  transition: background-color var(--duration-fast) var(--ease-out);
 }
-.lp-btn:hover { background: var(--accent-hover); }
+@media (hover: hover) { .lp-btn:hover { background: var(--accent-hover); } } /* 指の端末で押したあとに色が残らない（2026-12-04） */
 /* 2026-12-04 押した手応え（一流のアプリの細かい動き）: 押している間だけ少し沈む。離すとすぐ戻る。動きを減らす設定では沈まない */
 @media (prefers-reduced-motion: no-preference) {
-  .lp-btn { transition: background-color var(--duration-fast) ease, transform var(--duration-fast) var(--ease-out-expo, ease-out); }
+  .lp-btn { transition: background-color var(--duration-fast) var(--ease-out), transform var(--duration-fast) var(--ease-out-expo); }
   .lp-btn:active { transform: scale(0.98); }
 }
 /* キーボードで動かしたときの「いまどこ」（LP はアプリの index.css を読まないので、ここで同じ枠を） */
@@ -190,7 +193,7 @@ body.lp-active {
   text-decoration: none;
   vertical-align: baseline;
 }
-.lp-inline-link:hover { text-decoration: underline; }
+@media (hover: hover) { .lp-inline-link:hover { text-decoration: underline; } } /* 指の端末で押したあとに色が残らない（2026-12-04） */
 /* 小さな注記（商標・回数の目安など） */
 .lp-fine { margin-top: var(--space-4) !important; max-width: 36em; color: var(--text-2); font-size: var(--text-sub); line-height: 1.5; }
 
@@ -255,7 +258,7 @@ body.lp-active {
 .lp-root [id] { scroll-margin-top: calc(var(--btn-h) + var(--space-2) + var(--space-6)); }
 .lp-header-links { display: none; list-style: none; margin: 0; padding: 0; gap: var(--space-6); }
 .lp-header-links a { display: inline-flex; align-items: center; min-height: var(--tap-min); color: var(--text-2); font-size: var(--text-sub); text-decoration: none; }
-.lp-header-links a:hover { color: var(--text); }
+@media (hover: hover) { .lp-header-links a:hover { color: var(--text); } } /* 指の端末で押したあとに色が残らない（2026-12-04） */
 /* スマホ: 3 本線のボタン（ハンバーガーメニュー）。押すとヘッダーの下に案内が開く */
 .lp-menu-btn { display: inline-flex; align-items: center; justify-content: center; width: var(--tap-min); height: var(--tap-min); margin-right: calc(-1 * var(--space-3)); padding: 0; border: none; background: none; color: var(--text); cursor: pointer; border-radius: var(--radius); }
 .lp-menu-panel { position: absolute; left: 0; right: 0; top: 100%; z-index: 1; padding: 0 var(--lp-gutter) var(--space-2); background: var(--bg); border-bottom: 1px solid var(--separator); }
@@ -351,9 +354,9 @@ body.lp-active {
   transform: translateX(-50%);
   pointer-events: none;
   opacity: 0;
-  transition: opacity var(--duration-slow) ease;
+  transition: opacity var(--duration-slow) var(--ease-out);
 }
-.lp-hero-stage .lp-shot { transition: opacity var(--duration-slow) ease; }
+.lp-hero-stage .lp-shot { transition: opacity var(--duration-slow) var(--ease-out); }
 .lp-hero-stage.is-3d .lp-hero-canvas { opacity: 1; }
 .lp-hero-stage.is-3d .lp-shot { opacity: 0; }
 .lp-hero-shot figcaption,
@@ -428,7 +431,7 @@ body.lp-active {
 /* 注記は絵のすぐ下の左（端末と重ならない幅） */
 .lp-root .lp-hero-illust .lp-hero-note { width: auto; max-width: calc(100% - var(--lp-mini-w) - var(--space-4)); margin: var(--space-3) 0 0; text-align: left; }
 .lp-hero-illust .lp-hero-mini { --lp-device-w: var(--lp-mini-w); position: absolute; right: var(--space-2); bottom: 0; width: var(--lp-device-w); display: grid; }
-.lp-hero-mini-frame { grid-area: 1 / 1; opacity: 0; transition: opacity var(--duration-slow) ease; }
+.lp-hero-mini-frame { grid-area: 1 / 1; opacity: 0; transition: opacity var(--duration-slow) var(--ease-out); }
 .lp-hero-mini-frame.is-on { opacity: 1; }
 .lp-hero-mini .lp-shot { --lp-device-w: inherit; width: 100%; margin: 0; }
 @media (min-width: 768px) {
@@ -577,7 +580,7 @@ body.lp-active {
 .lp-flow-caption-title { color: var(--text); font-size: var(--text-body); font-weight: 600; line-height: 1.5; }
 .lp-flow-caption-body { color: var(--text-2); font-size: var(--text-sub); line-height: 1.5; }
 .lp-flow-stage { display: grid; margin-top: var(--space-4); }
-.lp-flow-frame { grid-area: 1 / 1; opacity: 0; transition: opacity var(--duration-base) ease; }
+.lp-flow-frame { grid-area: 1 / 1; opacity: 0; transition: opacity var(--duration-base) var(--ease-out); }
 .lp-flow-frame.is-on { opacity: 1; }
 /* 進み具合の行: 手順（4 つの線と番号）＋右端に「止める」などの文字ボタン（いつも同じ場所・高さ 44 を取っておく） */
 .lp-flow-progress { display: flex; align-items: flex-start; gap: var(--space-2); }
@@ -646,7 +649,7 @@ body.lp-active {
 .lp-plan > .lp-plan-cta { margin-top: var(--space-6); }
 .lp-plan > ul + .lp-plan-cta { margin-top: var(--space-6); padding-top: 0; }
 .lp-btn-ghost { background: transparent; color: var(--text) !important; box-shadow: inset 0 0 0 1px var(--border); }
-.lp-btn-ghost:hover { background: var(--fill); }
+@media (hover: hover) { .lp-btn-ghost:hover { background: var(--fill); } } /* 指の端末で押したあとに色が残らない（2026-12-04） */
 .lp-plan-name { display: flex; align-items: center; gap: var(--space-2); font-weight: 600; }
 /* 「おすすめ」は押せない表示なので面を付けない（DESIGN §5「表示用ラベル」・アプリの有料プランの画面と同じ） */
 .lp-plan-tag { color: var(--text-2); font-size: var(--text-sub); font-weight: 600; }
@@ -691,12 +694,12 @@ body.lp-active {
   line-height: 1.5;
 }
 .lp-faq-item summary::-webkit-details-marker { display: none; }
-.lp-faq-mark { flex-shrink: 0; color: var(--text-2); transition: transform var(--duration-fast) ease; }
+.lp-faq-mark { flex-shrink: 0; color: var(--text-2); transition: transform var(--duration-fast) var(--ease-out); }
 .lp-faq-item[open] .lp-faq-mark { transform: rotate(180deg); }
 .lp-faq-item p { padding: 0 0 var(--space-6); color: var(--text-2); }
 /* 開いた答えは、上から少しだけ降りてくる（1 回・短く・2026-12-04）。動きを減らす設定では出たまま */
 @media (prefers-reduced-motion: no-preference) {
-  .lp-faq-item[open] > :not(summary) { animation: lp-faq-in var(--duration-base) var(--ease-out-expo, ease-out); }
+  .lp-faq-item[open] > :not(summary) { animation: lp-faq-in var(--duration-base) var(--ease-out-expo); }
 }
 @keyframes lp-faq-in { from { opacity: 0; transform: translateY(calc(-1 * var(--space-1))); } to { opacity: 1; transform: none; } }
 
@@ -747,7 +750,7 @@ body.lp-active {
   font-weight: 400;
   text-decoration: underline; text-underline-offset: 0.2em; text-decoration-color: var(--separator); /* 押せる印（スマホにホバーは無い・ui-critic 2026-11-11） */
 }
-.lp-footer-links a:hover { color: var(--text) !important; text-decoration-color: currentColor; }
+@media (hover: hover) { .lp-footer-links a:hover { color: var(--text) !important; text-decoration-color: currentColor; } } /* 指の端末で押したあとに色が残らない（2026-12-04） */
 /* 2026-12-04: まとまり（ブランド／使い方／お問い合わせ）＋いちばん下の 1 行（© と規約）。広い画面はブランドを左、まとまりを右に */
 .lp-footer-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-8); }
 .lp-root .lp-footer-tag { margin-top: var(--space-2) !important; font-family: var(--font-read); color: var(--text-2); letter-spacing: 0.04em; }
@@ -755,7 +758,7 @@ body.lp-active {
 .lp-footer-col { display: flex; flex-direction: column; align-items: flex-start; }
 .lp-root .lp-footer-head { margin-bottom: var(--space-1) !important; color: var(--text); font-weight: 600; }
 .lp-footer-col a { display: inline-flex; align-items: center; min-height: var(--tap-min); color: var(--text-2) !important; font-weight: 400; text-decoration: none; }
-.lp-footer-col a:hover { color: var(--text) !important; text-decoration: underline; text-underline-offset: 0.2em; }
+@media (hover: hover) { .lp-footer-col a:hover { color: var(--text) !important; text-decoration: underline; text-underline-offset: 0.2em; } } /* 指の端末で押したあとに色が残らない（2026-12-04） */
 .lp-footer-legal { border-top: 1px solid var(--separator); padding-top: var(--space-4); display: flex; flex-direction: column-reverse; align-items: flex-start; gap: var(--space-2); } /* スマホは規約を先に・© をいちばん下に */
 .lp-footer-legal .lp-footer-links { margin-top: 0; }
 .lp-footer-copy { margin: 0 !important; }
@@ -780,12 +783,12 @@ body.lp-active {
   border-top: 1px solid var(--separator);
   transform: translateY(110%);
   visibility: hidden;
-  transition: transform var(--duration-base) ease, visibility 0s linear var(--duration-base);
+  transition: transform var(--duration-base) var(--ease-out), visibility 0s linear var(--duration-base);
 }
 .lp-sticky.is-visible {
   transform: none;
   visibility: visible;
-  transition: transform var(--duration-base) ease;
+  transition: transform var(--duration-base) var(--ease-out);
 }
 .lp-sticky .lp-btn { flex: 1; font-size: min(var(--text-body), var(--text-bar-max)); } /* 帯は最大の文字でも 1 行 */
 
@@ -801,7 +804,7 @@ body.lp-active {
   /* 広い画面にはスマホの下の固定ボタンが無いので、ヘッダーを上に付けたままにする（ヒーローを過ぎたらヘッダーのボタンが出る）。
      .lp-root は overflow-x: clip（hidden だとスクロールの箱になり sticky が効かない） */
   /* リンクで飛んだ先の見出しがヘッダーの下に隠れないように */
-  .lp-header-cta { display: inline-flex; transition: opacity var(--duration-fast) ease, visibility 0s linear 0s; }
+  .lp-header-cta { display: inline-flex; transition: opacity var(--duration-fast) var(--ease-out), visibility 0s linear 0s; }
   /* 広い画面のヘッダーのボタンはいつも出す（枠のボタン＝塗りはヒーローの 1 つだけ）。隠すと場所だけ残り、リンクの右端が
      ページの端より手前で止まって見えた（2026-10-16 第 4 回）。 */
   .lp-header-cta.is-hidden { opacity: 1; visibility: visible; pointer-events: auto; }
@@ -1066,8 +1069,6 @@ body.lp-active {
   .lp-hero-quote { position: absolute; right: calc(100% - var(--space-4)); top: var(--space-12); width: 17em; margin: 0; } /* 画面は列の左端に置かれる。高さは文の列と同じ 48（2026-11-11 に 16% から・列を上でそろえたので、見出しの横に並べて補足の行にかからないように） */
 }
 /* 動き: 一節は画面より少し遅れて、下からふわっと（動きを減らす設定では出たまま） */
-.lp-motion .lp-hero-quote { opacity: 0; transform: translateY(var(--space-3)); transition: opacity var(--duration-slow) ease 0.25s, transform var(--duration-slow) var(--ease-out-expo) 0.25s; }
-.lp-motion .lp-hero-quote.is-in { opacity: 1; transform: none; }
 
 /* 本と会話すると、変わること: カードにせず、細い線で区切った 4 つ（題は明朝・番号は 2026-10-31 にやめた＝順番のない並びに番号を振らない） */
 .lp-change { list-style: none; margin: var(--space-8) 0 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); }
@@ -1542,7 +1543,7 @@ body.lp-active {
   font-family: var(--font-read);
   font-size: var(--text-sub);
   color: var(--text-2);
-  letter-spacing: 0.08em;
+  letter-spacing: 0.04em; /* ほかの明朝と同じ（2026-12-04 点検 18） */
   word-break: keep-all;
 }
 
@@ -1602,3 +1603,44 @@ body.lp-active {
 :root[data-theme="dark"] .lp-basis-sec .lp-world img { filter: brightness(0.68); }
 /* 答えのもと（タブレット）: 写真を説明と同じ幅の軸に（420 だと右が空いた・元の 1024 を超えないので引き伸ばさない） */
 @media (min-width: 768px) and (max-width: 1023px) { .lp-world-basis { max-width: var(--lp-world-final); } }
+
+/* ============ 2026-12-04 オーナー「リッチでわかりやすく、お金をかけている HP に見えるように」 ============ */
+/* ② 料金: 決める材料（何が入るか）は本文の大きさで読ませる（点検 20）・値段の数字は広い画面で一段大きく */
+.lp-included { font-size: var(--text-body); max-width: 30em; }
+@media (min-width: 768px) { .lp-plan { padding: var(--space-6); } .lp-plan-price { font-size: var(--text-display-2); } }
+
+/* ③ 動き（2026-12-04 オーナー「動きなどつけていいよ」）。DESIGN の「動きは 1 回の演出」の中で、
+   - ヒーロー: 最初の描画から 1 回（見出し → 補足 → ボタン → 端末 → 一節のカード）。JS を待たない（ビルドで書き出した LP でも最初から動く）
+   - 下の区画: 文字は動かさず、画面写真・写真・カードだけが画面に入ったときに 1 回だけ立ち上がる（並ぶ物は順に・JS の data-anim）
+   - 広い画面のマウス: ヒーローの端末がポインタの方へ少し傾く
+   動きを減らす設定では全部止める（何も隠さない） */
+@keyframes lp-rise { from { opacity: 0; transform: translateY(var(--space-4)); } to { opacity: 1; transform: none; } }
+@keyframes lp-device { from { opacity: 0; transform: translateY(var(--space-8)) scale(0.96); } to { opacity: 1; transform: none; } }
+@keyframes lp-card { from { opacity: 0; transform: translateY(var(--space-3)) rotate(-1.5deg); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.lp-no-intro) .lp-hero .lp-h1 > span,
+  html:not(.lp-no-intro) .lp-hero .lp-lead,
+  html:not(.lp-no-intro) .lp-hero .lp-cta-block { animation: lp-rise 900ms var(--ease-out-expo) both; }
+  html:not(.lp-no-intro) .lp-hero .lp-h1 > span:nth-child(2) { animation-delay: 90ms; }
+  html:not(.lp-no-intro) .lp-hero .lp-lead { animation-delay: 200ms; }
+  html:not(.lp-no-intro) .lp-hero .lp-cta-block { animation-delay: 300ms; }
+  html:not(.lp-no-intro) .lp-hero-stage,
+  html:not(.lp-no-intro) .lp-hero-art { animation: lp-device 1200ms var(--ease-out-expo) 120ms both; }
+  html:not(.lp-no-intro) .lp-hero-quote { animation: lp-card 900ms var(--ease-out-expo) 520ms both; }
+
+  .lp-root [data-anim="rise"], .lp-root [data-anim="list"] > * {
+    transition: opacity 900ms var(--ease-out-expo), transform 1100ms var(--ease-out-expo);
+  }
+  .lp-root [data-anim="list"] > * { transition-delay: calc(var(--lp-i, 0) * 110ms); }
+  .lp-root .lp-chat[data-anim="list"] > * { transition-delay: calc(var(--lp-i, 0) * 280ms); } /* 会話は 1 つずつ届くように */
+  .lp-root [data-anim="rise"].is-wait { opacity: 0; transform: translateY(var(--space-8)) scale(0.98); }
+  .lp-root [data-anim="list"].is-wait > * { opacity: 0; transform: translateY(var(--space-4)); }
+
+  @media (hover: hover) and (pointer: fine) and (min-width: 1100px) {
+    .lp-hero-stage:not(.is-3d-slot) .lp-shot, .lp-hero-art .lp-illust {
+      transform: perspective(1400px) rotateX(var(--lp-rx, 0deg)) rotateY(var(--lp-ry, 0deg));
+      transition: transform 900ms var(--ease-out-expo), opacity var(--duration-slow) var(--ease-out);
+      will-change: transform;
+    }
+  }
+}

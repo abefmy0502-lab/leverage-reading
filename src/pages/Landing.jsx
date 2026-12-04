@@ -102,6 +102,8 @@ const LAUNCH_LABEL = (import.meta.env.VITE_LAUNCH_LABEL || DEFAULT_LAUNCH_LABEL)
 // そのまま（色・形を変えずに）public/lp/ に置き、その場所を VITE_APP_STORE_BADGE に入れたときだけ、公開後の
 // ヒーローと最後のボタンの横に出す（高さ 40 以上・周りに高さの 1/4 の余白・Apple のガイドライン）。
 const BADGE_SRC = (import.meta.env.VITE_APP_STORE_BADGE || '').trim();
+// フッターの年（ビルドしたときの年・年が変わったら次の公開で直る＝直書きで古びない・2026-12-04 点検 13）
+const COPY_YEAR = Math.max(2026, new Date().getFullYear());
 const COPY = buildLpCopy({ offer: OFFER, trialNote: TRIAL_NOTE, prelaunch: PRELAUNCH, jev: AI_JEV_ON, launchLabel: LAUNCH_LABEL });
 const { FREE_TALKS, FIRST_TALKS, PAID_TALKS, TRIAL_TALKS, MONTHLY_TEXT, ANNUAL_TEXT, PER_MONTH_TEXT, PER_DAY_TEXT, ANNUAL_PER_DAY_TEXT, SAVE, TRIAL_FIRST, TRIAL_CONSULTS, FREE_CONSULTS, FIRST_CONSULTS, PAID_CONSULTS, END } = COPY;
 const LAUNCH_LINE = `${LAUNCH_LABEL}に、App Store で公開予定です。`;
@@ -435,6 +437,7 @@ export default function Landing() {
     // 節が画面に入ったら 1 回だけ記録する（どの節まで読まれたか・data-lp-sec）。
     let revealIo = null;
     let secIo = null;
+    const cleanups = [];
     if (typeof IntersectionObserver !== 'undefined') {
       // ビルドのときに書き出した LP（lp.html）では、引用はもう見えているので、隠してから出し直す動きはしない（2026-11-29）。
       if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches && !window.__orimeLpPrerendered) {
@@ -442,9 +445,47 @@ export default function Landing() {
         revealIo = new IntersectionObserver((entries) => {
           entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-in'); revealIo.unobserve(e.target); } });
         }, { threshold: 0.2 });
-        // 動きはヒーローの 1 回だけ（引用が画面より少し遅れて出る）。区画ごとの「ふわっと出る」は 2026-10-31 にやめた
-        //（frontend-design の原則: 区画ごとの登場の動きは生成された画面の癖・1 回の演出のほうが効く）。
         document.querySelectorAll('.lp-reveal').forEach((el) => revealIo.observe(el));
+      }
+      // 2026-12-04 オーナー「リッチに・動きなどつけていいよ」: 見出しの文字は動かさず、画面写真・写真・カードだけが
+      //   画面に入ったときに 1 回だけ下から立ち上がる（並ぶものは順に）。ビルドで書き出した LP でも、最初は画面の外にある物だけを隠すので、
+      //   見えている物が消えて出直すことはない。動きを減らす設定では何もしない。
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const RISE = ['.lp-flow-sec .lp-gallery-shot', '.lp-world-basis', '.lp-world-final', '.lp-social-shots > li', '.lp-final .lp-cta-block'];
+        const LIST = ['.lp-basis-card ul', '.lp-plan-cards', '.lp-feat', '.lp-chat'];
+        const fold = window.innerHeight * 0.92;
+        const animIo = new IntersectionObserver((entries) => {
+          entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.remove('is-wait'); animIo.unobserve(e.target); } });
+        }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+        const arm = (el, kind) => {
+          const rect = el.getBoundingClientRect();
+          if (rect.top < fold) return; // いま見えている物は動かさない
+          if (rect.left >= window.innerWidth) return; // 横送りの列の画面の外の 1 枚は、指で送ったときに空白に見えないよう動かさない
+          el.dataset.anim = kind;
+          if (kind === 'list') [...el.children].forEach((c, i) => c.style.setProperty('--lp-i', String(Math.min(i, 6))));
+          el.classList.add('is-wait');
+          animIo.observe(el);
+        };
+        RISE.forEach((q) => document.querySelectorAll(q).forEach((el) => arm(el, 'rise')));
+        LIST.forEach((q) => document.querySelectorAll(q).forEach((el) => arm(el, 'list')));
+        cleanups.push(() => animIo.disconnect());
+        // 広い画面のマウスだけ: ヒーローの端末がポインタの方へ少し傾く（最大 4 度・ゆっくり追う）
+        const stage = document.querySelector('.lp-hero-stage:not(.is-3d-slot) .lp-shot, .lp-hero-art .lp-illust');
+        const hero = document.querySelector('.lp-hero');
+        if (stage && hero && window.matchMedia('(hover: hover) and (pointer: fine) and (min-width: 1100px)').matches) {
+          let raf = 0;
+          const onMove = (ev) => {
+            const r = hero.getBoundingClientRect();
+            const x = (ev.clientX - r.left) / r.width - 0.5;
+            const y = (ev.clientY - r.top) / r.height - 0.5;
+            cancelAnimationFrame(raf);
+            raf = requestAnimationFrame(() => { stage.style.setProperty('--lp-ry', `${(x * 8).toFixed(2)}deg`); stage.style.setProperty('--lp-rx', `${(-y * 6).toFixed(2)}deg`); });
+          };
+          const onLeave = () => { stage.style.setProperty('--lp-ry', '0deg'); stage.style.setProperty('--lp-rx', '0deg'); };
+          hero.addEventListener('pointermove', onMove, { passive: true });
+          hero.addEventListener('pointerleave', onLeave);
+          cleanups.push(() => { cancelAnimationFrame(raf); hero.removeEventListener('pointermove', onMove); hero.removeEventListener('pointerleave', onLeave); });
+        }
       }
       secIo = new IntersectionObserver((entries) => {
         entries.forEach((e) => {
@@ -510,6 +551,7 @@ export default function Landing() {
       window.removeEventListener('scroll', onScroll);
       revealIo?.disconnect();
       secIo?.disconnect();
+      cleanups.forEach((f) => f());
       document.documentElement.classList.remove('lp-active');
       document.body.classList.remove('lp-active');
       if (root) root.classList.remove('lp-active');
@@ -606,7 +648,7 @@ export default function Landing() {
             <figure className="lp-hero-shot">
               {/* 画面の答えのもとになったメモ（実際の画面の「根拠を見る」と同じ一節・『嫌われる勇気』p.40）。
                   「残した一行 → 本の答え」を 1 枚で見せる（2026-10-17 指示書「本・引用・会話を中心に」） */}
-              <div className="lp-hero-quote lp-reveal">
+              <div className="lp-hero-quote">
                 <p className="lp-hero-quote-meta"><span>『考え方』に残したメモ</span><span>3 週間前</span></p>
                 <p className="lp-hero-quote-text">人生と仕事の結果は「考え方×熱意×能力」で決まる。</p>
               </div>
@@ -906,7 +948,7 @@ export default function Landing() {
             </div>
           </nav>
           <div className="lp-footer-legal">
-            <p className="lp-footer-copy">© 2026 orime</p>
+            <p className="lp-footer-copy">© {COPY_YEAR} orime</p>
             <div className="lp-footer-links">
               <a href="/legal/terms" onClick={footerLink('terms')}>利用規約</a>
               <a href="/legal/privacy" onClick={footerLink('privacy')}>プライバシーポリシー</a>
