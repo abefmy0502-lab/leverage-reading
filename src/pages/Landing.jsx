@@ -46,7 +46,6 @@ import LpWorld from './LpWorld';
 import { LpHeroDesk } from './LpPhotos';
 import LpFlow from './LpFlow';
 import LpTalkFlow from './LpTalkFlow';
-import { StartList } from './LpDiagram';
 import LpWaitlist from './LpWaitlist';
 import LpIllust from './LpIllust';
 import LpArt, { hasArt } from './LpArt';
@@ -710,7 +709,16 @@ export default function Landing() {
             <div className="lp-narrow lp-sec-head">
               <h2 className="lp-h2" id="lp-zero">{ZERO.h2.map((t) => <span key={t}>{t}</span>)}</h2>
             </div>
-            <StartList items={ZERO.items} />
+            {/* 2026-12-04 読み手テスト 6 回「実際のアプリの画面が 1 枚も無い」「メモ 0 の自分に今日何が起きるか見えない」（オーナー承認）:
+                アイコンの一覧を、本物の画面 3 枚（取り込む → ページを撮る → その日に相談）に。お試しモードで撮った画面の上の部分だけ（文字の少ない所） */}
+            <ol className="lp-real-steps" aria-label="始め方">
+              {ZERO.items.map((it) => (
+                <li key={it.icon} className="lp-real-step">
+                  <h3 className="lp-real-title lp-wbr"><Phrases>{it.title}</Phrases></h3>
+                  <Shot name={it.shot} alt={it.alt} ratio={[390, it.h]} className="lp-real-shot" sizes="(min-width: 1024px) 300px, 78vw" />
+                </li>
+              ))}
+            </ol>
           </div>
         </section>
 

@@ -1813,3 +1813,13 @@ body.lp-active {
 }
 .lp-root .lp-talk-src { display: inline-flex; align-items: center; gap: var(--space-1); margin: var(--space-2) 0 0; padding: 0 var(--space-2); border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: var(--text-caption); font-weight: 600; line-height: 1.9; }
 .lp-root .lp-talk-src::before { content: ''; width: var(--space-1); height: var(--space-1); border-radius: 50%; background: currentColor; }
+
+/* ⑫ 2026-12-04 始め方を本物の画面 3 枚で（取り込む → ページを撮る → その日に相談）。スマホは横に送る・768 以上は 3 列 */
+.lp-real-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-auto-flow: column; grid-auto-columns: 78%; gap: var(--space-4); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin-inline: calc(-1 * var(--lp-gutter)); padding-inline: var(--lp-gutter); scroll-padding-inline: var(--lp-gutter); }
+.lp-real-steps::-webkit-scrollbar { display: none; }
+.lp-real-step { scroll-snap-align: start; display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
+.lp-root .lp-real-title { margin: 0; color: var(--text); font-size: var(--text-body); font-weight: 600; line-height: 1.5; min-height: 3em; }
+.lp-real-shot { display: block; width: 100%; height: auto; border-radius: var(--radius); border: 1px solid var(--separator); background: var(--surface); }
+@media (min-width: 768px) {
+  .lp-real-steps { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); overflow: visible; margin-inline: 0; padding-inline: 0; align-items: start; }
+}
