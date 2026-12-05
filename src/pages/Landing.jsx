@@ -715,7 +715,7 @@ export default function Landing() {
               {ZERO.items.map((it) => (
                 <li key={it.icon} className="lp-real-step">
                   <h3 className="lp-real-title lp-wbr"><Phrases>{it.title}</Phrases></h3>
-                  <Shot name={it.shot} alt={it.alt} ratio={[390, it.h]} className="lp-real-shot" sizes="(min-width: 1024px) 300px, 78vw" />
+                  <div className="lp-real-frame"><Shot name={it.shot} alt={it.alt} ratio={[390, it.h]} className="lp-real-shot" sizes="(min-width: 1024px) 300px, 78vw" /></div>
                 </li>
               ))}
             </ol>
