@@ -1811,15 +1811,17 @@ body.lp-active {
   .lp-hero-art-card { right: calc(-1 * var(--space-6)); bottom: calc(-1 * var(--space-8)); max-width: 72%; padding: var(--space-4) var(--space-6); }
   .lp-root .lp-hero-art-line { font-size: var(--text-read); }
 }
-.lp-root .lp-talk-src { display: inline-flex; align-items: center; gap: var(--space-1); margin: var(--space-2) 0 0; padding: 0 var(--space-2); border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: var(--text-caption); font-weight: 600; line-height: 1.9; }
-.lp-root .lp-talk-src::before { content: ''; width: var(--space-1); height: var(--space-1); border-radius: 50%; background: currentColor; }
+.lp-talk-src { margin: var(--space-2) 0 0; padding: var(--space-2) var(--space-3); border-left: 3px solid var(--accent); border-radius: 0 var(--radius) var(--radius) 0; background: var(--accent-soft); }
+.lp-root .lp-talk-src figcaption { margin: 0; color: var(--accent); font-size: var(--text-caption); font-weight: 600; }
+.lp-root .lp-talk-src blockquote { margin: var(--space-1) 0 0; color: var(--text); font-family: var(--font-read); font-size: var(--text-sub); line-height: 1.6; }
 
 /* ⑫ 2026-12-04 始め方を本物の画面 3 枚で（取り込む → ページを撮る → その日に相談）。スマホは横に送る・768 以上は 3 列 */
-.lp-real-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-auto-flow: column; grid-auto-columns: 78%; gap: var(--space-4); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin-inline: calc(-1 * var(--lp-gutter)); padding-inline: var(--lp-gutter); scroll-padding-inline: var(--lp-gutter); }
+.lp-real-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-8); } /* 読み手テスト 8 回目「横に送る所は送らずに飛ばした」: スマホも縦に */
 .lp-real-steps::-webkit-scrollbar { display: none; }
 .lp-real-step { scroll-snap-align: start; display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
-.lp-root .lp-real-title { margin: 0; color: var(--text); font-size: var(--text-body); font-weight: 600; line-height: 1.5; min-height: 4.5em; }
-.lp-real-frame { aspect-ratio: 390 / 400; overflow: hidden; border-radius: var(--radius); border: 1px solid var(--separator); background: var(--surface); } /* 3 枚の高さをそろえる（短い画面の下に空きの帯が出ないように） */
+.lp-root .lp-real-title { margin: 0; color: var(--text); font-size: var(--text-body); font-weight: 600; line-height: 1.5; }
+@media (min-width: 768px) { .lp-root .lp-real-title { min-height: 4.5em; } .lp-real-frame { aspect-ratio: 390 / 360; max-width: none; } }
+.lp-real-frame { max-width: 360px; overflow: hidden; border-radius: var(--radius); border: 1px solid var(--separator); background: var(--surface); } /* 3 枚の高さをそろえる（短い画面の下に空きの帯が出ないように） */
 .lp-real-shot { display: block; width: 100%; height: auto; }
 @media (min-width: 768px) {
   .lp-real-steps { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); overflow: visible; margin-inline: 0; padding-inline: 0; align-items: start; }

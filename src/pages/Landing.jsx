@@ -632,8 +632,8 @@ export default function Landing() {
               <div className="lp-hero-art">
                 <LpIllust force />
                 <div className="lp-hero-art-card" aria-hidden="true">
-                  <p className="lp-hero-art-meta">3 か月前、『嫌われる勇気』に残したメモ</p>
-                  <p className="lp-hero-art-line lp-wbr"><Phrases phrase>人が自分をどう評価するかは、相手の課題。</Phrases></p>
+                  <p className="lp-hero-art-meta">3 週間前、『考え方』に残したメモ</p>
+                  <p className="lp-hero-art-line lp-wbr"><Phrases phrase>人生と仕事の結果は「考え方×熱意×能力」で決まる。</Phrases></p>
                 </div>
               </div>
             ) : heroVariant === 'illust' ? (

@@ -4,7 +4,8 @@
 //   吹き出しはアプリの相談と同じ形（自分＝右・面の色／本＝左・表紙の丸と書名・本の言葉は明朝）。
 //   写真の上なので、暗い画面の設定でも明るい島で描く（.light-scope）。話し手は本（「著者が答える」とは書かない）。
 //   本物の表紙は company/appstore-screenshots/covers/ の本だけ・小さく（全面にしない）。注記は置かない（2026-12-04 オーナー「注記は外して」）。
-//   同日（オーナー承認「就活の見本を足す」・読み手テスト「例が社会人向けばかり」）: 仕事｜就活 の 2 枚を横に送れる（上の 2 つのボタンでも切り替え）。
+//   同日（オーナー承認「就活の見本を足す」・読み手テスト「例が社会人向けばかり」「営業の場面が無い」）: 会議｜営業｜就活 の 3 枚を横に送れる（上のボタンでも切り替え）。
+//   本の答えの下に、もとになった自分のメモ（いつ残したか＋一行）を引く＝ChatGPT との違いを見本の中で見せる。
 //   書き出しは scripts/lp-photos.mjs（photo-talk-desk・cover-*）。
 import { useEffect, useRef, useState } from 'react';
 import Phrases from './LpPhrases';
@@ -13,19 +14,33 @@ const BOOKS = {
   kirawareru: { title: '『嫌われる勇気』', cover: 'cover-kirawareru', widths: [200, 375], ratio: [375, 533] },
   issue: { title: '『イシューからはじめよ』', cover: 'cover-issue', widths: [200, 300], ratio: [300, 466] },
   essential: { title: '『エッセンシャル思考』', cover: 'cover-essential', widths: [200, 374], ratio: [374, 534] },
+  influence: { title: '『影響力の武器』', cover: 'cover-influence', widths: [200, 375], ratio: [369, 542] },
+  hitowougokasu: { title: '『人を動かす』', cover: 'cover-hitowougokasu', widths: [200, 375], ratio: [368, 543] },
 };
 
 // 行は App Store の 1 枚目と同じ切れ目（狭いときは行の中を文節で折り返す）
 export const TALKS = [
   {
     key: 'work',
-    label: '仕事',
+    label: '会議',
     books: ['kirawareru', 'issue'],
     lines: [
       { me: ['上司の目が気になって、', '会議で意見が言えません。'] },
-      { book: 'kirawareru', say: ['どう評価するかは、相手の課題。', 'あなたが決めるのは、', '何を言うかだけです。'], src: '3 か月前のあなたのメモから' },
+      { book: 'kirawareru', say: ['どう評価するかは、相手の課題。', 'あなたが決めるのは、', '何を言うかだけです。'], src: { when: '3 か月前のあなたのメモ', quote: '評価は相手の課題。自分は、言うべきことを言う。' } },
       { book: 'issue', say: ['その会議で、答えを出すべき', '問いは何でしょう？'] },
       { me: ['まず、決めたいことを', '1 つ書いてから出てみます。'] },
+    ],
+  },
+  // 2026-12-04 読み手テスト 8 回目「営業の場面が無い（ビジネス書の読者に一番刺さる所）」
+  {
+    key: 'sales',
+    label: '営業',
+    books: ['hitowougokasu', 'influence'],
+    lines: [
+      { me: ['商談で値引きを迫られると、', 'つい引いてしまいます。'] },
+      { book: 'hitowougokasu', say: ['値段の話の前に、', '相手が本当に困っていることを', '聞いてみませんか？'], src: { when: '2 か月前のあなたのメモ', quote: '人は、自分の話を聞いてくれる人の話を聞く。' } },
+      { book: 'influence', say: ['先に小さく譲れるものを', '用意しておくと、', '大きく引かずに済みます。'] },
+      { me: ['次の商談では、', '先に相手の困りごとを 1 つ聞きます。'] },
     ],
   },
   {
@@ -34,7 +49,7 @@ export const TALKS = [
     books: ['issue', 'essential'],
     lines: [
       { me: ['面接で、話がいつも', '長くなってしまいます。'] },
-      { book: 'issue', say: ['その質問で、面接官が', '本当に知りたいことは何でしょう？'], src: '先月のあなたのメモから' },
+      { book: 'issue', say: ['その質問で、面接官が', '本当に知りたいことは何でしょう？'], src: { when: '先月のあなたのメモ', quote: '答えを出す前に、問いを 1 つに絞る。' } },
       { book: 'essential', say: ['伝えることを、', 'いちばん大事な 1 つに絞りましょう。'] },
       { me: ['結論を 1 文で言ってから、', '理由を 1 つだけ話してみます。'] },
     ],
@@ -71,7 +86,12 @@ function Scene({ talk, hidden }) {
               <p className="lp-talk-who">{BOOKS[m.book].title}</p>
               <p className="lp-talk-say lp-wbr"><Lines lines={m.say} /></p>
               {/* 読み手テスト 5 回目「答えが一般論に見える・自分のメモが出てきた驚きが埋もれる」: 答えの下に、もとになったメモの印 */}
-              {m.src && <p className="lp-talk-src">{m.src}</p>}
+              {m.src && (
+                <figure className="lp-talk-src">
+                  <figcaption>{m.src.when}</figcaption>
+                  <blockquote className="lp-wbr"><Phrases phrase>{m.src.quote}</Phrases></blockquote>
+                </figure>
+              )}
             </div>
           </li>
         )))}
@@ -87,8 +107,9 @@ export default function LpTalkFlow() {
   useEffect(() => {
     try {
       if (new URLSearchParams(window.location.search).get('talk') !== 'job') return;
-      const el = railRef.current; setCur(1);
-      if (el) el.scrollTo({ left: el.clientWidth, behavior: 'auto' });
+      const i = TALKS.findIndex((t) => t.key === 'job');
+      const el = railRef.current; setCur(i);
+      if (el) el.scrollTo({ left: i * el.clientWidth, behavior: 'auto' });
     } catch { /* 無視 */ }
   }, []);
   // 指で送ったときも、上のボタンの選択を合わせる
