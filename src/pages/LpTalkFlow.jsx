@@ -103,11 +103,13 @@ function Scene({ talk, hidden }) {
 export default function LpTalkFlow() {
   const [cur, setCur] = useState(0);
   const railRef = useRef(null);
-  // 学生向けの投稿のリンク（?talk=job）は就活の見本から開く（描いたあとで送るので、書き出した LP と食い違わない）
+  // 投稿のリンクの ?talk= で最初の見本を選ぶ（描いたあとで送るので、書き出した LP と食い違わない）
   useEffect(() => {
     try {
-      if (new URLSearchParams(window.location.search).get('talk') !== 'job') return;
-      const i = TALKS.findIndex((t) => t.key === 'job');
+      // ?talk=job（就活）・?talk=sales（営業）・?talk=work（会議）＝投稿や広告の相手に合わせて最初の 1 枚を選ぶ
+      const key = new URLSearchParams(window.location.search).get('talk');
+      const i = TALKS.findIndex((t) => t.key === key);
+      if (i <= 0) return;
       const el = railRef.current; setCur(i);
       if (el) el.scrollTo({ left: i * el.clientWidth, behavior: 'auto' });
     } catch { /* 無視 */ }

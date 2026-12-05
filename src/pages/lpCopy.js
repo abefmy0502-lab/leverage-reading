@@ -350,7 +350,7 @@ export function buildLpCopy({
   // 同日 5 回目「メモの無い自分には今日の得が無い」: メモ 0 の人の始め方をボタンのすぐ下に
   const heroNote = 'App Store の iPhone アプリ。無料プランは、ずっと無料。Kindle やブクログの記録から、今日始められます。';
   // 量と値段は最後のボタンの下だけ（同日 5 回目「価値が分かる前に回数の少なさが目に入る」）
-  const finalNote = `無料プランでも、AI に${noBreak(`毎月 ${FREE_TALKS}`)}相談できます（はじめの 2 か月は${noBreak(FIRST_TALKS)}）。たくさん使うなら${noBreak(`月額 ${MONTHLY_TEXT}`)}・${noBreak(`年額 ${ANNUAL_TEXT}`)}（税込）。`;
+  const finalNote = `無料プランでも、はじめの 2 か月は${noBreak(`毎月 ${FIRST_TALKS}`)}、そのあとも${noBreak(`毎月 ${FREE_TALKS}`)}、AI に相談できます。たくさん使うなら${noBreak(`月額 ${MONTHLY_TEXT}`)}・${noBreak(`年額 ${ANNUAL_TEXT}`)}（税込）。`;
   const priceLine = [
     `無料プランでも、はじめの 2 か月は AI に${noBreak(`毎月 ${FIRST_TALKS}`)}相談できます。`, // 2026-11-22 読み手テスト「月 1 件では試せないと感じて離れる」
     TRIAL ? `${TRIAL_WHO}は${TRIAL_SENT}で、いつでも解約できます。` : 'プランは、いつでも解約できます。',
