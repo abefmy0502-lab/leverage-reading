@@ -23,6 +23,7 @@ import { requestOpenMemo } from '../lib/openMemo';
 import { isLargeText } from '../lib/largeText';
 import PhotoLightbox from './PhotoLightbox';
 import { pushEscape } from '../lib/escapeStack';
+import { selectAllSoon } from '../lib/selectAllSoon';
 
 // Use 100dvh so iOS Safari URL bar resizes don't break full-screen editor.
 // Older browsers without dvh support gracefully ignore the property.
@@ -669,6 +670,8 @@ export default function BookMemoEditor({
             max={99999}
             value={pageNumber}
             onChange={(e) => setPageNumber(e.target.value)}
+            // 押したら全体を選ぶ（打てばそのまま置き換わる・メモを書くシートと同じ・2026-12-16）
+            onFocus={selectAllSoon}
             onKeyDown={blockEnter}
             placeholder="78"
             // 5 桁と左右の内側が収まる幅（文字の大きさに合わせて広がる・直書きの 140 をやめた）。

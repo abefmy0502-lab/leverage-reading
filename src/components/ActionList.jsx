@@ -640,6 +640,20 @@ export default function ActionList({ books, onOpenGoals = null, onToggleAction, 
     return !!ok;
   };
 
+  // ふりかえりを書かずに × で閉じたとき: 行は畳んで消えるので、取り消しの手段を下の知らせに戻す
+  //   （欄の中の「完了を取り消す」も一緒に消え、戻すには完了した行動を開いて探すしかなかった・2026-12-16 使用感の点検）。
+  const closeReflect = (c) => {
+    setPhase(c.key, 'collapse');
+    if (lastToastRef.current) toast.dismiss?.(lastToastRef.current, { skipExpire: true });
+    lastToastRef.current = toast.undo({
+      message: completedActionMessage(c.a),
+      duration: TOAST_MS,
+      destructive: false,
+      success: true,
+      onUndo: () => undoComplete(c.a),
+    });
+  };
+
   const [menu, setMenu] = useState(null); // { x, y, action }
   // 🔁 完了した行動の「この結果を相談する」: 書きかけのふりかえりは残してから、相談に下書きを入れて開く。
   const consultResult = async (c) => {
@@ -767,7 +781,7 @@ export default function ActionList({ books, onOpenGoals = null, onToggleAction, 
             onChange={setReflection}
             saving={reflecting}
             onSave={() => saveReflection(c)}
-            onClose={() => setPhase(key, 'collapse')}
+            onClose={() => closeReflect(c)}
             onConsult={onConsultResult ? () => consultResult(c) : null}
             onUndo={() => undoComplete(c.a)}
           />

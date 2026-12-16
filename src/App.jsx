@@ -1564,9 +1564,6 @@ function AuthedApp() {
   // 読了にした直後だけ、その本の下に「読了を写真で共有」を 1 つ出す（押した指の下に現れないよう少し待つ・本を離れたら消す）。
   const [justDoneId, setJustDoneId] = useState(null);
   const justDoneTimerRef = useRef(null);
-  // 下の「読了を写真で共有」: 出たとき（評価済み）と、評価を付けたときに画面の中まで送る（2026-11-23）。
-  //   評価が 0 の間は送らない（送り先は見出しの「この本の評価は？」）。
-  const justDoneShareRef = useRef(null);
   // 積読に積んだ直後: 下の「積読に積みました。元に戻す」が「読書計画シートを作る」の行に重なっていたので、
   //   その行を知らせの上まで送る（読了の「読了を写真で共有」と同じ考え・下の余白も同じだけ取る・2026-11-28 点検）。
   const [justBeforeId, setJustBeforeId] = useState(null);
@@ -1583,18 +1580,8 @@ function AuthedApp() {
     return () => cancelAnimationFrame(raf);
   }, [justBeforeId, current]);
   useEffect(() => () => clearTimeout(justBeforeTimerRef.current), []);
-  const justDoneRating = current && justDoneId === current.id ? (current.rating || 0) : 0;
-  useEffect(() => {
-    if (!justDoneId || justDoneRating <= 0) return undefined;
-    const raf = requestAnimationFrame(() => {
-      const el = justDoneShareRef.current;
-      if (!el) return;
-      let reduce = false;
-      try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { /* noop */ }
-      try { el.scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' }); } catch { /* ignore */ }
-    });
-    return () => cancelAnimationFrame(raf);
-  }, [justDoneId, justDoneRating]);
+  // （2026-12-16 使用感の点検でやめた）★を押すと「読了を写真で共有」まで送っていたが、付けた★が画面の外へ消え、
+  //   すぐ下の「読み終えて、ひとこと」（メモ＝相談の材料）も通り過ぎた。読了の直後は送らない（共有は上の行のカメラからも）。
   // 📷 写真で共有の入口（2026-10-11 オーナー裁定で「押すとすぐカメラ」をやめた）: 押すと「写真で共有」の選ぶシート
   // （ShareSourceSheet）＝カメラで撮る／写真から選ぶ／写真なし（本の表紙）。毎回聞く（覚えない）。
   // iPhone のアプリに Camera のプラグインがあれば、それでカメラ／フォトライブラリを直接開く（input だと iOS が
@@ -6410,11 +6397,8 @@ function AuthedApp() {
               <button
                 type="button"
                 className="list-item-enter"
-                // 出たら画面の中まで送る（上に「一番の収穫」のカードが入って押し下げられても、下の「読了にしました。」の
-                // 知らせと右下の「メモを書く」に重ならないように・下の余白は JUST_DONE_CLEARANCE）。
-                //   評価が 0 のときは送らない（送り先は見出しの「この本の評価は？」・2026-10-11 ui-critic）。
-                //   評価を付けたときも送る（★を押してもボタンが画面の外のままだった・justDoneShareRef の useEffect・2026-11-23）。
-                ref={justDoneShareRef}
+                // 下の余白は JUST_DONE_CLEARANCE（送ったときに「読了にしました。」の知らせと「メモを書く」に重ならないように）。
+                //   読了の直後に自動でここまで送るのは 2026-12-16 にやめた（★と「読み終えて、ひとこと」を飛ばしていた）。
                 onClick={() => { setJustDoneId(null); openShareChooser({ book: current, from: 'done' }); }}
                 style={{ ...btnGhost, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 'var(--space-2)', scrollMarginBottom: JUST_DONE_CLEARANCE }}
               >

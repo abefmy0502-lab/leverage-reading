@@ -1139,7 +1139,10 @@ export default function Review({ books = [], onOpenBook, onAddAction, onAddNote,
             onLongPress={setMemoMenu}
             // 検索の結果にも、ほかのメモのカードと同じ「…」（長押しと同じメニュー・2026-09-30）。
             onOpenMenu={setMemoMenu}
+            // 押すと月ごとのメモと同じく編集を開く（2026-12-16 使用感の点検: 同じカードなのに検索の結果だけ本の詳細で光るだけで、
+            //   探して直すのに 1 手多かった）。カード式でないメモ（この本のまとめなど）は今までどおり本の詳細のその場所へ。
             openOnTap
+            tapToEdit
           />
         ))}
       </div>

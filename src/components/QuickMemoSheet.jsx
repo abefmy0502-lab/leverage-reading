@@ -25,6 +25,7 @@ import { closeDelayMs } from '../lib/motion';
 import { pushEscape } from '../lib/escapeStack';
 import { isLargeText } from '../lib/largeText';
 import { holdOverlay } from '../lib/overlayFlag';
+import { selectAllSoon } from '../lib/selectAllSoon';
 
 // 文字の大きさの設定が大きいとき（ルートの文字 22px 以上・ShareSheet と同じ目安）。欄の中の例を 1 行に収まる短い文にする。
 //   答えは lib/largeText が覚えている（開くたびに計算し直させない・2026-12-16）。
@@ -670,6 +671,9 @@ export default function QuickMemoSheet({
                     max={99999}
                     value={pageNumber}
                     onChange={(e) => { pageTouchedRef.current = true; setPageUsed(true); setPageNumber(e.target.value); }}
+                    // 入っている既定値（直前＋1）を押したら全体を選ぶ＝打てばそのまま置き換わる（2026-12-16 使用感の点検:
+                    //   「96」の途中にカーソルが入り「40」と打つと「9406」になった）。iOS は押した直後に選びを外すので次の番で。
+                    onFocus={selectAllSoon}
                     onKeyDown={(e) => {
                       if (e.key === 'Enter' && !e.nativeEvent.isComposing) {
                         e.preventDefault();
