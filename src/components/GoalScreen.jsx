@@ -285,7 +285,16 @@ export default function GoalScreen({ start = null, books = [], onClose, onOpenBo
           nextLabel={nextEmptyAfter(goals, editing.key)?.label || null}
           initial={editing.text}
           hasRoadmap={!!roadmaps[ALL_GOALS_KEY]?.roadmap}
-          onClose={() => setEditing(null)}
+          // 前の目標を保存して続けて開いたシートは、閉じる文字を「あとで」に（「キャンセル」だと前の目標まで取り消すように
+          //   読めた・2026-12-16 使用感の点検）。閉じたら「ロードマップをつくる」まで送る（1 年後だけでつくれる）。
+          later={!!editing.chained}
+          onClose={() => {
+            const chained = !!editing.chained;
+            setEditing(null);
+            if (chained && canBuildRoadmap(goals) && !roadmaps[ALL_GOALS_KEY]?.roadmap) {
+              setTimeout(() => { const el = scrollRef.current; if (el) el.scrollTo?.({ top: el.scrollHeight, behavior: 'smooth' }); }, 350);
+            }
+          }}
           onSave={async (text) => {
             const key = editing.key;
             // 書いてあった目標を消すときは確かめる（1 年後を消すとロードマップも見られなくなる・2026-11-25 点検）。
@@ -304,7 +313,7 @@ export default function GoalScreen({ start = null, books = [], onClose, onOpenBo
             if (!r) { toast.error?.('目標を保存できませんでした。つながりを確かめて、もう一度押してください。'); return false; }
             // まだ書いていない次の目標があれば、そのままその欄へ（はじめての人が 3 回開き直さなくていい・2026-11-16）。
             const next = cleanGoalText(text) ? nextEmptyAfter(r.goals, key) : null;
-            setEditing(next ? { key: next.key, text: '' } : null);
+            setEditing(next ? { key: next.key, text: '', chained: true } : null);
             // つながっていなくて、この端末にだけ残ったとき（開き直すと前の目標に戻ることがある・2026-11-25 点検）。
             if (r.synced === false) toast.info?.('この端末には保存しました。つながったら、もう一度保存してください。');
             // 次の目標の欄へ進むときも、保存できたことは言う（キャンセルしたときに分からなかった・2026-11-25 点検）。
@@ -458,7 +467,7 @@ function useGuardedClose(dirty, onClose, { message = '破棄すると、元に�
   }, [dirty, confirm, message]);
 }
 
-function GoalEditSheet({ horizonKey, initial, hasRoadmap, nextLabel, onClose, onSave }) {
+function GoalEditSheet({ horizonKey, initial, hasRoadmap, nextLabel, later = false, onClose, onSave }) {
   const h = horizonOf(horizonKey);
   const [text, setText] = useState(initial || '');
   const [saving, setSaving] = useState(false);
@@ -476,7 +485,7 @@ function GoalEditSheet({ horizonKey, initial, hasRoadmap, nextLabel, onClose, on
       title={`${h.label}の目標`}
       onClose={onClose}
       beforeClose={guardedClose}
-      dismissLabel="キャンセル"
+      dismissLabel={later ? 'あとで' : 'キャンセル'}
       footer={(
         <button type="button" style={dirty && !saving ? btnPrimary : btnPrimaryOff} disabled={!dirty || saving} onClick={save}>
           {saving ? '保存中…' : nextLabel && !initial ? `保存して ${nextLabel}へ` : '保存'}

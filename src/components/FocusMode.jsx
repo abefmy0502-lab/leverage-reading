@@ -157,7 +157,7 @@ const footText = {
 
 // ---------------------------------------------------------------- 本体
 
-export default function FocusMode({ book, initial, initialPhase = null, allTags = [], onClose, onOpenFullEditor, onShare = null }) {
+export default function FocusMode({ book, initial, initialPhase = null, allTags = [], onClose, onOpenFullEditor, onShare = null, onRecordProgress = null }) {
   const haptic = useHaptic();
   const toast = useToast();
   const sessions = useReadingSessions();
@@ -276,12 +276,13 @@ export default function FocusMode({ book, initial, initialPhase = null, allTags 
     const others = savedId ? rows.filter((x) => x.id !== savedId) : rows;
     const todaySec = todaySeconds(others, book.id, t) + (row?.seconds || 0);
     // 押し間違い（30 秒未満）は記録せずに閉じる（おわったときの画面は出さず、知らせだけ・2026-10-10）。
-    if (!row) { toast.info('30 秒より短いので、記録しませんでした。'); onClose(); return; }
+    // 書いたメモは残っているので、そう添える（メモまで消えたように読めた・2026-12-16 使用感の点検）。
+    if (!row) { toast.info(memoCount > 0 ? '30 秒より短いので、読書の時間は記録しませんでした。メモは残っています。' : '30 秒より短いので、記録しませんでした。'); onClose(); return; }
     track(EVENTS.FOCUS_DONE, { mode: row.mode === 'count' ? 'count' : 'timer', minutes: minutesBucket(row.seconds) });
     setSummary({ todaySec, totalSec: totalSeconds(rows, book.id) });
     setPhase('summary');
     setBusy(false);
-  }, [s, sessions, book.id, onClose, toast]);
+  }, [s, sessions, book.id, onClose, toast, memoCount]);
 
   // ---- おわる（長押し）
   const startHold = (e) => {
@@ -339,6 +340,11 @@ export default function FocusMode({ book, initial, initialPhase = null, allTags 
   const todayMin = summary && summary.todaySec > 0 ? lengthMinutes(summary.todaySec) : 0;
   const spoken = `${caption} ${hours ? `${hours} 時間 ` : ''}${minutes} 分${untilLabel ? `・${untilLabel}` : ''}`;
 
+  // おわったときの「読んだところ」（読書中の本だけ・2026-12-16 使用感の点検: 読み終えた直後がいちばん記録しやすいのに、
+  //   本の詳細を開き直して探す必要があった）。集中モードを閉じて、本の詳細と同じ「読んだところ」のシートを開く。
+  const progressBtn = onRecordProgress && book?.status === 'reading'
+    ? <button key="summary-progress" type="button" onClick={() => onRecordProgress(book)} style={footText}>読んだところ</button>
+    : null;
   // メモを書くシートも暗いまま（明るい画面の設定でも・tokens.css の .focus-dark-scope）。
   const memoSheet = memoOpen && (
     <HomeQuickMemo
@@ -486,7 +492,9 @@ export default function FocusMode({ book, initial, initialPhase = null, allTags 
               {holding ? 'そのまま押し続けると、おわります' : hint}
             </p>
             <div style={{ display: 'flex', justifyContent: 'space-between', gap: 'var(--space-4)' }}>
-              <RoundButton label="メモ" ariaLabel="メモを書く" icon={<PencilLine size={22} strokeWidth={1.5} aria-hidden="true" />} onClick={() => setMemoOpen('running')} disabled={busy} />
+              {/* 読んでいる間に保存したメモは、知らせを出さずにボタンの名前で静かに伝える（「メモ 1 件」・2026-12-16 使用感の点検:
+                  振動だけで、保存できたか分からなかった）。 */}
+              <RoundButton label={memoCount > 0 ? `メモ ${memoCount} 件` : 'メモ'} ariaLabel={memoCount > 0 ? `メモを書く（保存したメモ ${memoCount} 件）` : 'メモを書く'} icon={<PencilLine size={22} strokeWidth={1.5} aria-hidden="true" />} onClick={() => setMemoOpen('running')} disabled={busy} />
               <RoundButton
                 label={paused ? 'おわる' : 'おわる（長押し）'}
                 icon={<Square size={18} strokeWidth={1.5} aria-hidden="true" />}
@@ -538,6 +546,7 @@ export default function FocusMode({ book, initial, initialPhase = null, allTags 
             <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', columnGap: 'var(--space-4)' }}>
               {onShare && <button type="button" onClick={() => onShare(book)} style={footText}>写真で共有</button>}
               <button type="button" onClick={() => setMemoOpen('summary')} style={footText}>メモを書く</button>
+              {progressBtn}
             </div>
           </div>
         ) : (
@@ -548,8 +557,13 @@ export default function FocusMode({ book, initial, initialPhase = null, allTags 
             {onShare
               ? <button key="summary-share" type="button" onClick={() => onShare(book)} style={{ ...footBtn(false), transform: 'none' }}>写真で共有</button>
               : <button key="summary-close" type="button" onClick={onClose} style={footBtn(false)}>閉じる</button>}
-            {/* 閉じる手段は残す（文字のボタン・「写真で共有」との間は 12＝親の gap）。 */}
-            {onShare && <button key="summary-close-text" type="button" onClick={onClose} style={footText}>閉じる</button>}
+            {/* 閉じる手段は残す（文字のボタン・「写真で共有」との間は 12＝親の gap）。読書中の本は同じ行に「読んだところ」。 */}
+            {onShare && (
+              <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', columnGap: 'var(--space-4)' }}>
+                {progressBtn}
+                <button key="summary-close-text" type="button" onClick={onClose} style={footText}>閉じる</button>
+              </div>
+            )}
           </div>
         ))}
       </footer>

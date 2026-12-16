@@ -5274,8 +5274,10 @@ function AuthedApp() {
               const before = { currentPage: b0.currentPage ?? null, totalPages: b0.totalPages ?? null, progressUnit: b0.progressUnit || 'page' };
               setCurrent((c) => (c && c.id === id ? { ...c, currentPage: p.current, totalPages: p.unit === 'page' ? p.total : c.totalPages, progressUnit: p.unit } : c));
               // 保存できなかったら画面を戻して言う（成功と見せて、開き直すと消えていた・2026-11-26 点検）
+              // 本の詳細の外（集中モードをおえたあと）から保存したときは、見える所が変わらないので一言（2026-12-16）。
+              const outside = current?.id !== id;
               saveProgress(id, p).then((r) => {
-                if (r?.ok !== false) return;
+                if (r?.ok !== false) { if (outside) toast.success('読んだところを記録しました。'); return; }
                 setCurrent((c) => (c && c.id === id ? { ...c, ...before } : c));
                 toast.error(toSaveMessage(r.error, '読んだところを保存できませんでした。'));
               });
@@ -5318,6 +5320,8 @@ function AuthedApp() {
             onClose={() => { saveFocusState(null); setFocusRun(null); }}
             // おわったときの「写真で共有」: 集中モードを閉じて、ほかの入口と同じ選ぶシートをこの本で開く（2026-10-11）。
             onShare={(b) => { saveFocusState(null); setFocusRun(null); openShareChooser({ book: b, from: 'focus' }); }}
+            // おわったときの「読んだところ」: 集中モードを閉じて、本の詳細と同じシートを開く（2026-12-16）。
+            onRecordProgress={(b) => { saveFocusState(null); setFocusRun(null); setProgressBook(b); }}
             onOpenFullEditor={(prefill) => {
               const b = focusRun.book;
               setFocusRun(null);
@@ -5565,6 +5569,13 @@ function AuthedApp() {
             <p style={sheetSubtitle}>
               『{liveBook.title}』
             </p>
+            {/* いくつでも入れられ、押し直すと外れることを 1 行で（「移す」つもりで元のフォルダに残っていた・2026-12-16 使用感の点検）。
+                フォルダが 2 つ以上あるときだけ（1 つなら迷わない）。 */}
+            {folderNames.length > 1 && (
+              <p style={{ margin: 'calc(-1 * var(--space-2)) 0 var(--space-3)', fontSize: 'var(--text-meta)', color: 'var(--text-2)', lineHeight: 1.5 }}>
+                {withPhraseBreaks('いくつでも入れられます。もう一度押すと外れます。')}
+              </p>
+            )}
             <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
               {folderNames.map((name) => {
                 const inFolder = cols.includes(name);

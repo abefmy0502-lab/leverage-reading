@@ -4,10 +4,12 @@
 // 本の詳細（読書中）の「読んだところ」から開く。単位は「ページ｜％」（電子書籍は％・どちらを選んだかは本ごとに覚える）。
 // 総ページは本の情報（openBD・Google Books）から入れておき、本人が直せる（版や電子書籍で違うので）。
 // 数を並べるだけ（進み具合の棒・「あと N ページ」・達成の表示は作らない）。
+// 欄は開いたとき・押したときに中身を全部選ぶ（2026-12-16 使用感の点検: 120 の末尾にカーソルがあり、150 と打つと「12015」になった）。
 import { useState } from 'react';
 import BottomSheet from './BottomSheet';
 import { btnPrimary, btnPrimaryOff, btnLinkQuiet, input as inputStyle, segTrack, segOption } from '../styles/ui';
 import { cleanProgress } from '../lib/readingProgress';
+import { selectAllSoon } from '../lib/selectAllSoon';
 
 const label = { display: 'block', fontSize: 'var(--text-meta)', color: 'var(--text-2)', marginBottom: 'var(--space-1)' };
 const numInput = { ...inputStyle, fontVariantNumeric: 'tabular-nums' };
@@ -59,15 +61,15 @@ export default function ProgressSheet({ book, infoPages = 0, onSave, onClear, on
             <label style={{ flex: 1, minWidth: 0 }}>
               <span style={label}>{unit === 'page' ? 'いまのページ' : '読んだところ（％）'}</span>
               {unit === 'page' ? (
-                <input key="page" type="text" inputMode="numeric" autoFocus value={current} onChange={(e) => setCurrent(digits(e.target.value))} onKeyDown={onKey} maxLength={5} placeholder="例：120" style={numInput} />
+                <input key="page" type="text" inputMode="numeric" autoFocus onFocus={selectAllSoon} value={current} onChange={(e) => setCurrent(digits(e.target.value))} onKeyDown={onKey} maxLength={5} placeholder="例：120" style={numInput} />
               ) : (
-                <input key="percent" type="text" inputMode="numeric" autoFocus value={current} onChange={(e) => setCurrent(digits(e.target.value).slice(0, 3))} onKeyDown={onKey} maxLength={3} placeholder="例：45" style={numInput} />
+                <input key="percent" type="text" inputMode="numeric" autoFocus onFocus={selectAllSoon} value={current} onChange={(e) => setCurrent(digits(e.target.value).slice(0, 3))} onKeyDown={onKey} maxLength={3} placeholder="例：45" style={numInput} />
               )}
             </label>
             {unit === 'page' && (
               <label style={{ flex: 1, minWidth: 0 }}>
                 <span style={label}>総ページ</span>
-                <input type="text" inputMode="numeric" value={total} onChange={(e) => setTotal(digits(e.target.value))} onKeyDown={onKey} maxLength={5} placeholder="例：320" style={numInput} />
+                <input type="text" inputMode="numeric" onFocus={selectAllSoon} value={total} onChange={(e) => setTotal(digits(e.target.value))} onKeyDown={onKey} maxLength={5} placeholder="例：320" style={numInput} />
               </label>
             )}
           </div>
