@@ -160,6 +160,7 @@ export const EVENTS = {
   SHARE_SOURCE: 'share_source', // 「写真で共有」の選ぶシートで選んだ背景（props: source（camera / album / none）だけ・2026-10-11）
   GUEST_STARTED: 'guest_started', // 「登録せずに始める」で始めた（props なし・2026-11-19）
   GUEST_LINKED: 'guest_linked', // 登録せずに始めた人がアカウントを作った（props: via（apple / email_sent）だけ・2026-11-19）
+  APP_READY: 'app_ready', // 起動して最初の画面（ホームの本）が描けた（props: ms（区分）/ cached（端末の控えで描いた yes/no）/ platform（ios / web）だけ・起動ごとに 1 回・2026-12-16）
   SHARE_NUDGE: 'share_nudge', // ホームの「◯月の読書を、1 枚の画像に」の 1 行（props: kind（month / year）/ action（open / dismiss）だけ・2026-10-08）
 };
 
@@ -174,6 +175,19 @@ export function memoCountBucket(n) {
   if (v < 10) return '3-9';
   if (v < 30) return '10-29';
   return '30+';
+}
+// 起動して最初の画面ができるまでの時間（ミリ秒）の区分（app_ready の ms・iPhone で実際の起動の速さを確かめる・2026-12-16）。
+export function readyMsBucket(ms) {
+  const v = Number(ms);
+  if (!Number.isFinite(v) || v < 0) return 'unknown';
+  if (v < 250) return '<250';
+  if (v < 500) return '250-499';
+  if (v < 750) return '500-749';
+  if (v < 1000) return '750-999';
+  if (v < 1500) return '1000-1499';
+  if (v < 2000) return '1500-1999';
+  if (v < 3000) return '2000-2999';
+  return '3000+';
 }
 // 読んだ時間（秒）の区分（focus_done の minutes）。
 export function minutesBucket(seconds) {

@@ -159,7 +159,7 @@ const TermsPage = lazy(() => import('./legal/TermsPage'));
 const PrivacyPage = lazy(() => import('./legal/PrivacyPage'));
 const SctPage = lazy(() => import('./legal/SctPage'));
 import { supabase as supabaseClient, isDemo, demoScenario } from './lib/supabase';
-import { track, trackAppOpen, EVENTS } from './lib/analytics';
+import { track, trackAppOpen, EVENTS, readyMsBucket } from './lib/analytics';
 import ShareSourceSheet from './components/ShareSourceSheet';
 const AccountSettings = lazy(() => import('./components/AccountSettings'));
 const FollowSheet = lazy(() => import('./components/FollowSheet'));
@@ -2033,7 +2033,16 @@ function AuthedApp() {
   // re-install only see it again if they explicitly reset via the help button.
   // 本を読み込んだら、Web の飾りのスプラッシュをすぐ消す（決まった 1 秒を待たせない・2026-09-30）。
   //   端末に控えた本の一覧で先に描けたときも消す（2026-11-20）。
-  useEffect(() => { if (!booksLoading || rawBooks.length > 0) markAppReady(); }, [booksLoading, rawBooks.length]);
+  useEffect(() => {
+    if (!(!booksLoading || rawBooks.length > 0)) return;
+    const first = !isAppReady();
+    markAppReady();
+    // ⏱ 起動して最初の画面ができるまでの時間（区分）を起動ごとに 1 回（iPhone で実際の速さを確かめる・2026-12-16）。
+    //   本・メモの中身は送らない。端末の控えで描いたか（cached）と、どの端末か（platform）だけ。
+    if (first && typeof performance !== 'undefined') {
+      track(EVENTS.APP_READY, { ms: readyMsBucket(performance.now()), cached: booksLoading ? 'yes' : 'no', platform: isNative ? 'ios' : 'web' });
+    }
+  }, [booksLoading, rawBooks.length]);
   // 初回ガイドをまだ見ていない人だけ、本を読み込んでいる間に画面を読んでおく（出すときに待たせない・2026-11-29）。
   useEffect(() => {
     if (!isOnboardingCompleted()) import('./components/Onboarding').catch(() => {});

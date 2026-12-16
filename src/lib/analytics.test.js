@@ -56,3 +56,16 @@ describe('withPushKind（通知から開いた印）', () => {
     expect(withPushKind('/', {})).toBe('/');
   });
 });
+
+
+describe('readyMsBucket', () => {
+  it('起動の時間を区分にする', async () => {
+    const { readyMsBucket } = await import('./analytics');
+    expect(readyMsBucket(120)).toBe('<250');
+    expect(readyMsBucket(480)).toBe('250-499');
+    expect(readyMsBucket(999)).toBe('750-999');
+    expect(readyMsBucket(1600)).toBe('1500-1999');
+    expect(readyMsBucket(5000)).toBe('3000+');
+    expect(readyMsBucket('x')).toBe('unknown');
+  });
+});

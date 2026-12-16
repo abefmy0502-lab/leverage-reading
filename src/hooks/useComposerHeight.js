@@ -42,7 +42,7 @@ function makeMirror() {
   mirrorHost().appendChild(m);
   return m;
 }
-export function measureWithMirror(el, { shared = false } = {}) {
+export function measureWithMirror(el, { shared = false, width = null } = {}) {
   if (typeof document === 'undefined') return null;
   let m = shared ? sharedMirror : el.__orimeMirror;
   if (!m || !m.isConnected) {
@@ -60,7 +60,8 @@ export function measureWithMirror(el, { shared = false } = {}) {
   m.style.minHeight = '0';
   m.style.maxHeight = 'none';
   m.style.height = 'auto';
-  m.style.width = `${el.getBoundingClientRect().width}px`;
+  // 幅は大きさの知らせ（ResizeObserver）が持っていればそれを使う（読み直すと画面全体の組み立てを強いる・2026-12-16）。
+  m.style.width = `${Number.isFinite(width) && width > 0 ? width : el.getBoundingClientRect().width}px`;
   m.rows = el.rows || 2;
   m.placeholder = el.placeholder || '';
   m.value = el.value;
@@ -84,10 +85,12 @@ const atBottom = (box) => !!box && box.scrollHeight - box.scrollTop - box.client
 // opts.scrollRef: 入力欄の上の会話の欄。いちばん下にいたら、入力欄の高さが変わってもいちばん下のままにする。
 export function useComposerHeight(ref, value, active = true, placeholder = '', opts = {}) {
   const scrollRef = opts.scrollRef || null;
-  const fit = useCallback(() => {
+  // 最後に知らされた入力欄の幅（ResizeObserver）。幅が変わらない合わせ直しではこれを使い、読み直さない。
+  const widthRef = useRef(null);
+  const fit = useCallback((width = null) => {
     const el = ref.current;
     if (!el) return;
-    const r = measureWithMirror(el);
+    const r = measureWithMirror(el, { width: width ?? widthRef.current });
     if (!r) return;
     const next = composerHeight({
       scrollHeight: r.scrollHeight + 2,
@@ -103,13 +106,22 @@ export function useComposerHeight(ref, value, active = true, placeholder = '', o
 
   // はじめの 1 回は下の ResizeObserver の最初の知らせ（描いたあと・画面に出る前）で合わせる
   //   （開いた瞬間に写しで測ると、画面全体の組み立てを強いていた・2026-12-16）。打った・案内が変わったときはすぐ。
+  //   打ったとき（value）はその場で。案内・表示の切り替えだけのときは描いた後のコマで（描く途中に組み立てを強いない）。
   const firstRef = useRef(true);
+  const valueRef = useRef(value);
   useLayoutEffect(() => {
     if (firstRef.current) {
       firstRef.current = false;
-      if (typeof ResizeObserver !== 'undefined' && ref.current?.parentNode) return;
+      valueRef.current = value;
+      if (typeof ResizeObserver !== 'undefined' && ref.current?.parentNode) return undefined;
     }
-    fit();
+    if (valueRef.current !== value || typeof requestAnimationFrame !== 'function') {
+      valueRef.current = value;
+      fit();
+      return undefined;
+    }
+    const raf = requestAnimationFrame(() => fit());
+    return () => cancelAnimationFrame(raf);
   }, [value, fit, active, placeholder]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
@@ -121,12 +133,21 @@ export function useComposerHeight(ref, value, active = true, placeholder = '', o
     // 入力欄と同じ文字の大きさ（components.css の .ai-input-area textarea）。rem なので「文字サイズ」に合わせて変わる。
     probe.style.cssText = 'position:absolute;visibility:hidden;pointer-events:none;white-space:nowrap;left:0;top:0;font-size:max(16px, var(--text-body));line-height:1.5;';
     el.parentNode.appendChild(probe);
+    // 大きさは知らせが持っている値で見る（offsetWidth などを読むと、描いた直後に組み立てを強いていた・2026-12-16）。
     let last = '';
-    const ro = new ResizeObserver(() => {
-      const key = `${probe.offsetWidth}x${probe.offsetHeight}x${el.clientWidth}`;
+    const sizes = { probe: '', el: null };
+    const ro = new ResizeObserver((entries) => {
+      for (const e of entries) {
+        const box = e.borderBoxSize?.[0];
+        const w = box ? box.inlineSize : e.contentRect.width;
+        const h = box ? box.blockSize : e.contentRect.height;
+        if (e.target === probe) sizes.probe = `${Math.round(w * 10)}x${Math.round(h * 10)}`;
+        else if (e.target === el) { sizes.el = w; widthRef.current = w > 0 ? w : null; }
+      }
+      const key = `${sizes.probe}x${sizes.el == null ? '' : Math.round(sizes.el)}`;
       if (key === last) return;
       last = key;
-      fit();
+      fit(sizes.el);
     });
     ro.observe(probe);
     ro.observe(el);

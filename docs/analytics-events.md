@@ -198,6 +198,7 @@ where event = 'first_answer_trial' and props->>'group' = 'show' group by 1 order
 | イベント | いつ | props | 送るところ |
 |---|---|---|---|
 | `app_open` | 起動のたび（`trigger:'launch'`）＋前面に戻ったとき（`trigger:'foreground'`・その端末の日付で app_open をまだ送っていない日だけ＝1 日に多くても 1 回・iOS のアプリを裏から戻したときも visibilitychange で拾う） | `trigger`: `launch` / `foreground` | `App.jsx`（`lib/analytics.js` の `trackAppOpen`・端末の印 `orime.analytics.appOpenDay`） |
+| `app_ready` | 起動して最初の画面（ホームの本）が描けたとき（起動ごとに 1 回・ログインしている人だけ）。iPhone で実際の起動の速さを確かめるため（2026-12-16） | `ms`: `<250` / `250-499` / `500-749` / `750-999` / `1000-1499` / `1500-1999` / `2000-2999` / `3000+`（ページを読み込み始めてからの時間＝端末がアプリを立ち上げる時間は入らない）・`cached`: `yes`（端末の控えで描いた）/ `no`・`platform`: `ios` / `web` | `App.jsx`（`lib/analytics.js` の `readyMsBucket`） |
 | `push_opened` | 通知を押してアプリを開いた（Web の通知・iPhone の通知どちらも） | `kind`: `recall`（思い出しの通知）/ `action_deadline`（行動の期限の通知） | `App.jsx`（通知の URL の `push=` を読んで消す。前の版の通知は `lib/nativePush.js` の `withPushKind` が種類を足す） |
 | `action_added` | 行動を足した | `source`: `consult`（相談の答えから）/ `memo`（メモ・思い出しカードから）/ `manual`（振り返り › 行動の「追加」・本の詳細の「＋ 行動を追加」） | `App.jsx`（`addActionFromMemo` / `createActionForBook`） |
 | `focus_done` | 読む（集中モード）をおえた（30 秒未満の押し間違いは数えない） | `mode`: `timer` / `count`、`minutes`: `<5` / `5-14` / `15-29` / `30-59` / `60+` | `FocusMode.jsx` |
