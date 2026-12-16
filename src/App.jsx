@@ -7721,6 +7721,7 @@ function AuthedApp() {
                   <BookCoverCard
                     book={b}
                     shelf
+                    showRating={sortBy === 'rating'}
                     isJustDone={recentlyDoneId === b.id}
                     onOpen={openDetail}
                     onLongPress={handleBookLongPress}

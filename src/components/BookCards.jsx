@@ -102,9 +102,16 @@ export const BookCoverCard = memo(function BookCoverCard({ book, isJustDone, onO
       {/* 本棚の形（BookShelfCase）では表紙の下に書名だけ（2 行まで・同じ段は同じ高さ＝棚板がそろう）。
           著者・状態は読み上げの名前に（2026-11-23 オーナー「表紙で直感的にわかるのもいいが、書名は欲しいかも」）。 */}
       {shelf && (
-        <p aria-hidden="true" className="book-cover-title" style={{ marginTop: 'var(--space-1)', marginBottom: 'var(--space-2)', fontSize: 'var(--text-caption)', fontWeight: 400, color: 'var(--text-2)', height: 'calc(2 * 1.4em)', textAlign: 'left', width: '100%' }}>
+        <p aria-hidden="true" className="book-cover-title" style={{ marginTop: 'var(--space-1)', marginBottom: showRating ? 0 : 'var(--space-2)', fontSize: 'var(--text-caption)', fontWeight: 400, color: 'var(--text-2)', height: 'calc(2 * 1.4em)', textAlign: 'left', width: '100%' }}>
           {withPhraseBreaks(displayTitle(book.title), { scriptBreaks: true })}
         </p>
+      )}
+      {/* 評価順のときは書名の下に★（本棚の形にしたとき抜けていた＝並びが正しいか確かめられなかった・2026-12-16 使用感の点検）。
+          評価の無い本も同じ高さを空けて、棚の段の高さをそろえる。 */}
+      {shelf && showRating && (
+        <span aria-hidden="true" style={{ display: 'flex', alignItems: 'center', height: '1.6em', marginBottom: 'var(--space-2)', fontSize: 'var(--text-caption)', width: '100%' }}>
+          {book.rating > 0 ? <Stars r={book.rating} size="calc(12rem / 17)" gap={0} /> : '\u00a0'}
+        </span>
       )}
       {!shelf && <>
       {/* 文節の切れ目でだけ折り返す（「チーズはどこへ消／えた？」と語の途中で割れていた・2026-10-04）。 */}
@@ -254,7 +261,8 @@ export function bookCardLabel(book) {
   const title = String(book?.title || '').trim() || '無題';
   const author = String(book?.author || '').trim();
   const status = book?.status ? getSt(book.status).label : '';
-  const extra = [author, status].filter(Boolean).join('・');
+  const rating = Number(book?.rating) > 0 ? `評価 ${book.rating}` : '';
+  const extra = [author, status, rating].filter(Boolean).join('・');
   return extra ? `${title}（${extra}）を開く` : `${title} を開く`;
 }
 
