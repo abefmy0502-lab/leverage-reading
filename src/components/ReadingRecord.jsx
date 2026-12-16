@@ -565,7 +565,7 @@ function TriedCard({ books, onOpenBook, onShowActions, onConsult = null }) {
         })}
       </ul>
       {list.length > TRIED_SHOWN && onShowActions && (
-        <button type="button" onClick={onShowActions} style={{ display: 'inline-flex', alignItems: 'center', minHeight: 'var(--tap-min)', padding: '0 var(--space-1)', margin: 'var(--space-1) 0 0 calc(-1 * var(--space-1))', background: 'none', border: 'none', color: 'var(--accent)', fontSize: 'var(--text-sub)', fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer' }}>
+        <button type="button" onClick={onShowActions} style={{ ...btnLink, margin: 'var(--space-1) 0 0 calc(-1 * var(--space-1))' }}>
           完了した行動をすべて見る（{list.length}）
         </button>
       )}

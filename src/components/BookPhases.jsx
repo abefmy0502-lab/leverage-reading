@@ -225,9 +225,9 @@ export function WantPhase({ form, setForm, onSave, saving = false, onSearchOpen,
                   // 本を追加の画面で赤い「削除」だと本そのものを消すように読めた。フォームから表紙を外すだけ
                   // （保存するまで本は変わらない）なので、ふつうの文字ボタン（DESIGN §5・--accent）で「外す」（2026-10-04）。
                   // 「外す」だけでは何を外すか分からなかった（2026-12-16 使用感の点検）→「表紙を外す」（表紙の幅 60 に 2 行で）。
-                  style={{ ...btnText, minHeight: 44, width: COVER_W, padding: '0', fontSize: 'var(--text-meta)', lineHeight: 1.4, textAlign: 'center', wordBreak: 'keep-all', color: 'var(--accent)' }}
+                  style={{ ...btnLink, width: COVER_W, padding: 0, lineHeight: 1.4, textAlign: 'center', justifyContent: 'center', wordBreak: 'keep-all' }}
                 >
-                  表紙を<wbr />外す
+                  表紙<wbr />を<wbr />外す
                 </button>
               )}
             </>
@@ -283,7 +283,9 @@ export function WantPhase({ form, setForm, onSave, saving = false, onSearchOpen,
       <Field label="この本の状態">
         {/* DESIGN §5「選ぶためのチップ」: 見た目も 44・15px。負の余白は使わない（見出し→チップ 8・チップ→保存 24）。
             390pt 幅でも 4 つが 1 行に収まるよう、横一列の等分チップは左右の余白を 8 にする。 */}
-        <div role="radiogroup" aria-label="この本の状態" style={{ display: 'flex', columnGap: 'var(--space-2)' }}>
+        {/* 文字を大きくしたときは 4 つが 1 行に入らず文字がはみ出していたので、入らなければ折り返す（2 列に・2026-12-16 使用感の点検）。
+            1 つの幅の下限は「読みたい」の 4 字＋左右の余白（ふだんの文字の大きさでは 390 幅で 4 つが 1 行のまま）。 */}
+        <div role="radiogroup" aria-label="この本の状態" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(calc(4 * var(--text-sub) + var(--space-4)), 1fr))', columnGap: 'var(--space-2)', rowGap: 'var(--space-2)' }}>
           {ADD_STATUSES.map((s) => {
             const active = (form.status || 'want') === s.v;
             return (
