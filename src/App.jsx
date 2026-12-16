@@ -5572,7 +5572,7 @@ function AuthedApp() {
             {/* いくつでも入れられ、押し直すと外れることを 1 行で（「移す」つもりで元のフォルダに残っていた・2026-12-16 使用感の点検）。
                 フォルダが 2 つ以上あるときだけ（1 つなら迷わない）。 */}
             {folderNames.length > 1 && (
-              <p style={{ margin: 'calc(-1 * var(--space-2)) 0 var(--space-3)', fontSize: 'var(--text-meta)', color: 'var(--text-2)', lineHeight: 1.5 }}>
+              <p style={{ margin: 'calc(-1 * var(--space-1)) 0 var(--space-3)', fontSize: 'var(--text-meta)', color: 'var(--text-2)', lineHeight: 1.5 }}>
                 {withPhraseBreaks('いくつでも入れられます。もう一度押すと外れます。')}
               </p>
             )}

@@ -343,7 +343,7 @@ export default function FocusMode({ book, initial, initialPhase = null, allTags 
   // おわったときの「読んだところ」（読書中の本だけ・2026-12-16 使用感の点検: 読み終えた直後がいちばん記録しやすいのに、
   //   本の詳細を開き直して探す必要があった）。集中モードを閉じて、本の詳細と同じ「読んだところ」のシートを開く。
   const progressBtn = onRecordProgress && book?.status === 'reading'
-    ? <button key="summary-progress" type="button" onClick={() => onRecordProgress(book)} style={footText}>読んだところ</button>
+    ? <button key="summary-progress" type="button" onClick={() => onRecordProgress(book)} style={footText}>読んだところを記録</button>
     : null;
   // メモを書くシートも暗いまま（明るい画面の設定でも・tokens.css の .focus-dark-scope）。
   const memoSheet = memoOpen && (
