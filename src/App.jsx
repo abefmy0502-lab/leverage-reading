@@ -5052,7 +5052,7 @@ function AuthedApp() {
 
   // 🔎 検索の言葉で見つかった本（書名・著者・タグ＋メモ・この本のまとめ・読書準備の言葉）。
   // 並びは見つかった順（書名・著者 → メモ）。メモは検索を始めたときに読む（lib/librarySearch.js・2026-09-30）。
-  const librarySearch = useLibrarySearch({ userId: user?.id, books, query: search, active: tab === 'books' && shelfMode === 'library' });
+  const librarySearch = useLibrarySearch({ userId: user?.id, books, query: search, active: tab === 'books' && shelfMode === 'library', warm: librarySearchOpen });
   const libraryHits = librarySearch.hits;
   const libraryQuery = librarySearch.query;
   // 絞り込みと並びは lib/libraryFilter.js（分野・フォルダで絞ったまま評価順に並べられる・2026-10-11）。

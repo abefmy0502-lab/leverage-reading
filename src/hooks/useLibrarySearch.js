@@ -12,7 +12,17 @@ import { useAllMemoRows } from './useAllMemoRows';
 
 export const LIBRARY_SEARCH_DEBOUNCE_MS = 150;
 
-export function useLibrarySearch({ userId, books, query, active = true }) {
+// 同じ本棚・同じメモの一覧から作った索引は覚えておく（検索欄を開いたときに手が空いたら先に作る・2026-12-16）。
+let lastIndex = null; // { books, rows, index }
+function libraryIndexFor(books, rows) {
+  if (lastIndex && lastIndex.books === books && lastIndex.rows === rows) return lastIndex.index;
+  const index = buildLibraryIndex(books || [], rows || []);
+  lastIndex = { books, rows, index };
+  return index;
+}
+
+// warm: 検索欄を開いている（打つ前に、メモを読み・索引を作っておく＝最初の 1 文字で止まらない・2026-12-16）。
+export function useLibrarySearch({ userId, books, query, active = true, warm = false }) {
   const typed = active ? String(query || '').trim() : '';
   const [debounced, setDebounced] = useState(typed);
   useEffect(() => {
@@ -23,10 +33,18 @@ export function useLibrarySearch({ userId, books, query, active = true }) {
   }, [typed]);
 
   const searching = !!debounced;
-  const { rows, status, retry } = useAllMemoRows({ userId, books, active: searching && !!userId });
+  const warming = active && warm && !searching;
+  const { rows, status, retry } = useAllMemoRows({ userId, books, active: (searching || warming) && !!userId });
 
   // 本に結びつかないメモ（学び）は buildLibraryIndex が外す。
-  const index = useMemo(() => (searching ? buildLibraryIndex(books || [], rows || []) : null), [searching, books, rows]);
+  const index = useMemo(() => (searching ? libraryIndexFor(books, rows) : null), [searching, books, rows]);
+  // 検索欄を開いてメモを読み終えたら、打つ前に手が空いたときに索引を作っておく。
+  useEffect(() => {
+    if (!warming || status !== 'ready' || !rows || typeof window === 'undefined') return undefined;
+    const ric = window.requestIdleCallback;
+    const id = ric ? ric(() => libraryIndexFor(books, rows), { timeout: 1500 }) : window.setTimeout(() => libraryIndexFor(books, rows), 100);
+    return () => { if (ric) window.cancelIdleCallback?.(id); else window.clearTimeout(id); };
+  }, [warming, status, rows, books]);
 
   const result = useMemo(() => (index ? searchLibrary(index, debounced) : null), [index, debounced]);
   // bookId → 結果（並び順つき）。一覧の絞り込みと状態のチップの件数に使う。
