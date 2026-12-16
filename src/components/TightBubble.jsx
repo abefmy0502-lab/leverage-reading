@@ -291,41 +291,73 @@ function textExtent(el) {
   return { width: right - left, lines: tops.size };
 }
 
+// ⚡ 吹き出しを詰める計算は、同じ描画の吹き出しをまとめて「書く → 読む → 書く → 読む」の 4 回で行う
+//   （前は吹き出しごとに消す・測る・書く・測るを繰り返し、吹き出しの数×3 回レイアウトを強いていた＝相談を開くと
+//   相談例の吹き出しで固まっていた・2026-12-16 オーナー「挙動から立ち上げまで遅い」）。
+//   描画の直後（layout effect）に積み、同じ描画のあいだに（microtask）まとめて片づける＝画面に出る前に終わる。
+const fitQueue = new Set();
+let fitScheduled = false;
+function scheduleFit(job) {
+  fitQueue.add(job);
+  if (fitScheduled) return;
+  fitScheduled = true;
+  const run = () => { fitScheduled = false; flushFits(); };
+  if (typeof queueMicrotask === 'function') queueMicrotask(run); else Promise.resolve().then(run);
+}
+function flushFits() {
+  const jobs = [...fitQueue];
+  fitQueue.clear();
+  // 読む: 使える幅（親の幅）が変わった吹き出しだけ
+  const work = [];
+  for (const j of jobs) {
+    const el = j.el;
+    if (!el || !el.isConnected) continue;
+    const avail = el.parentElement ? el.parentElement.clientWidth : 0;
+    if (avail === j.lastAvail) continue;
+    j.lastAvail = avail;
+    work.push(j);
+  }
+  if (!work.length) return;
+  // 書く: いったん幅を外す
+  for (const j of work) j.el.style.width = '';
+  // 読む: 文字の幅と余白
+  for (const j of work) {
+    j.before = textExtent(j.el);
+    j.target = null;
+    if (!j.before) continue;
+    const cs = window.getComputedStyle(j.el);
+    const pad = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0)
+      + (parseFloat(cs.borderLeftWidth) || 0) + (parseFloat(cs.borderRightWidth) || 0);
+    const target = Math.ceil(j.before.width + pad);
+    if (target < j.el.getBoundingClientRect().width - 1) j.target = target; // 詰める余地がある
+  }
+  // 書く: 詰める
+  const fitted = work.filter((j) => j.target != null);
+  for (const j of fitted) j.el.style.width = `${j.target}px`;
+  // 読む: 行の数が変わったら戻す（戻すのは最後にまとめて）
+  const revert = fitted.filter((j) => { const after = textExtent(j.el); return !after || after.lines !== j.before.lines; });
+  for (const j of revert) j.el.style.width = '';
+}
+
 export default function TightBubble({ text, className, style, children, ...rest }) {
   const ref = useRef(null);
 
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el || typeof window === 'undefined') return undefined;
-    let lastAvail = -1;
-    const fit = () => {
-      const parent = el.parentElement;
-      const avail = parent ? parent.clientWidth : 0;
-      if (avail === lastAvail) return;
-      lastAvail = avail;
-      el.style.width = '';
-      const before = textExtent(el);
-      if (!before) return;
-      const cs = window.getComputedStyle(el);
-      const pad = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0)
-        + (parseFloat(cs.borderLeftWidth) || 0) + (parseFloat(cs.borderRightWidth) || 0);
-      const target = Math.ceil(before.width + pad);
-      if (target >= el.getBoundingClientRect().width - 1) return; // 詰める余地がない
-      el.style.width = `${target}px`;
-      const after = textExtent(el);
-      if (!after || after.lines !== before.lines) el.style.width = '';
-    };
+    const job = { el, lastAvail: -1 };
+    const fit = () => scheduleFit(job);
     fit();
     // Web フォントが後から効くと文字の幅が変わるので、読み込み後にもう一度。
     let alive = true;
-    if (document.fonts?.ready) document.fonts.ready.then(() => { if (alive) { lastAvail = -1; fit(); } }, () => {});
+    if (document.fonts?.ready) document.fonts.ready.then(() => { if (alive) { job.lastAvail = -1; fit(); } }, () => {});
     // 使える幅（親の幅）が変わったときだけ測り直す（吹き出し自身の幅の変化では測らない）。
     let ro = null;
     if (typeof ResizeObserver === 'function' && el.parentElement) {
       ro = new ResizeObserver(() => fit());
       ro.observe(el.parentElement);
     }
-    return () => { alive = false; if (ro) ro.disconnect(); };
+    return () => { alive = false; fitQueue.delete(job); if (ro) ro.disconnect(); };
   }, [text]);
 
   return (

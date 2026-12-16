@@ -644,11 +644,21 @@ const LIBRARY_LIST_CSS = `
 //   待っている間に自分で動かしたら、合わせるのをやめる。片付けの関数を返す（useEffect の戻り値に）。
 // 3 行で切った文が続くときだけ、最後の行を薄める（本の詳細の「この本から得たいこと」）。
 // 決まった関数なので、React は付けたときと外したときだけ呼ぶ（前は描き直すたびに高さを測って、詳細を開く・シートの開け閉めで毎回レイアウトを強いていた・2026-12-16）。
-function fadeLastLineIfClamped(el) {
-  if (!el) return;
+// 高さは ResizeObserver の知らせ（レイアウトのあと・画面に出る前）で読む＝開いた瞬間にレイアウトを強いない。
+function applyClampFade(el) {
   const more = el.scrollHeight > el.clientHeight + 1;
   const mask = more ? 'linear-gradient(to bottom, #000 calc(100% - 1.6em), transparent)' : '';
-  el.style.maskImage = mask; el.style.webkitMaskImage = mask;
+  if (el.style.maskImage !== mask) { el.style.maskImage = mask; el.style.webkitMaskImage = mask; }
+}
+let clampFadeRO = null;
+let clampFadeEl = null;
+function fadeLastLineIfClamped(el) {
+  if (clampFadeEl && clampFadeEl !== el && clampFadeRO) clampFadeRO.unobserve(clampFadeEl);
+  clampFadeEl = el || null;
+  if (!el) return;
+  if (typeof ResizeObserver !== 'function') { applyClampFade(el); return; }
+  if (!clampFadeRO) clampFadeRO = new ResizeObserver((entries) => entries.forEach((e) => applyClampFade(e.target)));
+  clampFadeRO.observe(el);
 }
 
 function restoreScrollWhenReady(getEl, target) {

@@ -24,6 +24,7 @@ export function thumbBox(on, variant = 'face') {
 export default function SegThumb({ activeKey, activeSelector = '.sub-tab.active', variant = 'face' }) {
   const ref = useRef(null);
   const [ready, setReady] = useState(false);
+  const placedRef = useRef(false); // 一度でも置いたか（初めの 1 回は動かさずに置く）
 
   useLayoutEffect(() => {
     const el = ref.current;
@@ -41,12 +42,16 @@ export default function SegThumb({ activeKey, activeSelector = '.sub-tab.active'
       el.style.width = `${bx.width}px`;
       el.style.height = `${bx.height}px`;
     };
-    place();
-    // 置いたあとの次のフレームから動かす（初回は瞬時に置く）。
-    const raf = requestAnimationFrame(() => setReady(true));
+    // ⚡ 初めて置くときは ResizeObserver の最初の知らせ（レイアウトのあと・画面に出る前）で置く＝描画の途中でレイアウトを
+    //   強いない（タブを開くたびに 1 回ぶん余計にレイアウトしていた・2026-12-16）。切り替えたとき（2 回目から）は
+    //   すぐ置く（滑る動きはここから始まる）。ResizeObserver が無い所は今までどおりすぐ置く。
+    const hasRO = typeof ResizeObserver !== 'undefined';
+    let raf = 0;
+    const markReady = () => { if (!placedRef.current) { placedRef.current = true; raf = requestAnimationFrame(() => setReady(true)); } };
+    if (placedRef.current || !hasRO) { place(); markReady(); }
     let ro = null;
-    if (typeof ResizeObserver !== 'undefined') {
-      ro = new ResizeObserver(place);
+    if (hasRO) {
+      ro = new ResizeObserver(() => { place(); markReady(); });
       ro.observe(seg);
       seg.querySelectorAll(':scope > *').forEach((c) => { if (c !== el) ro.observe(c); });
     }
