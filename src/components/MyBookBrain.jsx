@@ -74,7 +74,7 @@ import { QUOTE_PREFIX, decodeQuoteRefs, stripQuotes, stripPageRefs } from '../li
 import NotifyOptInCard from './NotifyOptInCard';
 import MemoAnswer from './MemoAnswer';
 import { runMemoAnswer } from '../lib/memoAnswerRun';
-import { loadAllMemoRows, withCachedMemos } from '../hooks/useAllMemoRows';
+import { loadAllMemoRows, peekAllMemoRows, withCachedMemos } from '../hooks/useAllMemoRows';
 import { useAppDataCache } from '../state/AppDataCache';
 
 // ホーム・本の詳細・すべての本の検索から渡される「最初の一手」（preset）は、App 側では
@@ -984,7 +984,14 @@ export default function MyBookBrain({ onOpenBook, books = [], onAddAction, onBoo
   }, [historyLoaded, messages]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // 📚 メモのある本（相談例に「メモの無い本」を出さないため。新しいメモから最大 1000 件で十分）。
-  const [memoBookIds, setMemoBookIds] = useState(null); // Set<bookId> | null（読み込み前）
+  //   ⚡ 全メモの控えがあれば、そこから先に決めて描く（読み直しは裏で・2026-12-16）。
+  const [memoBookIds, setMemoBookIds] = useState(() => {
+    const rows = user?.id ? peekAllMemoRows(user.id) : null;
+    return rows ? new Set(rows.filter((r) => r.book_id).map((r) => r.book_id)) : null;
+  }); // Set<bookId> | null（読み込み前）
+  // ⚡ 最初の画面（本と話す・読んできた本から）が使う全メモを、メモのある本と同時に読み始める
+  //   （メモのある本が届いてから読むと 2 往復待っていた・2026-12-16）。
+  useEffect(() => { if (user?.id && isSupabaseConfigured) loadAllMemoRows(user.id).catch(() => {}); }, [user?.id]);
   useEffect(() => {
     if (!user || !isSupabaseConfigured) return undefined;
     let alive = true;
