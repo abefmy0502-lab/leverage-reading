@@ -1009,6 +1009,11 @@ export default function MyBookBrain({ onOpenBook, books = [], onAddAction, onBoo
   // current_challenge + hypothesis + ai_summary + roi_summary + ai_strategy)
   // を「いずれかが入っている本の数」ではなく「埋まっているフィールドの合計
   // 件数」で数える。AI が参照する knowledge の厚みを正しく示すため。
+  // ⚡ 過去の相談が届いて messages の数が変わっただけでは数え直さない（相談タブを開くたびに件数の問い合わせが
+  //   2 往復になっていた・2026-12-16）。数え直すのは、届いたあとに会話が増えたとき（気づきを残した・行動に追加など）。
+  const msgBaseRef = useRef(null);
+  if (historyLoaded && msgBaseRef.current == null) msgBaseRef.current = messages.length;
+  const statsMsgDelta = msgBaseRef.current == null ? 0 : Math.max(0, messages.length - msgBaseRef.current);
   useEffect(() => {
     if (!user || !isSupabaseConfigured) return undefined;
     let cancelled = false;
@@ -1082,7 +1087,7 @@ export default function MyBookBrain({ onOpenBook, books = [], onAddAction, onBoo
       cancelled = true;
     };
   // view が learning から戻った時に統計を再フェッチしたい → view を deps に
-  }, [user, view, messages.length, statsTick]);
+  }, [user, view, statsMsgDelta, statsTick]);
 
   // Strict auto-scroll: only when a true append happens *from a non-zero
   // baseline*. The `prev > 0` guard is the second line of defence — even

@@ -479,7 +479,7 @@ textarea[aria-invalid="true"]:not(.no-focus-ring):focus {
 @keyframes lvg-tab-content-in {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(4px);
   }
   to {
     opacity: 1;
@@ -490,7 +490,8 @@ textarea[aria-invalid="true"]:not(.no-focus-ring):focus {
   /* fill は backwards（delay 0 なので見た目は both と同一）。both だと終了後も
      transform: translateY(0) が残留して含有ブロックを作り続け、内側の
      .sub-tabs { position: sticky } が永久に効かなくなる。 */
-  animation: lvg-tab-content-in var(--duration-base) var(--ease-out) backwards;
+  /* 2026-12-16 オーナー「挙動から立ち上げまで遅い」: タブの切り替えは速く（iOS のタブは待たせない）。0.3 秒 → 0.2 秒 */
+  animation: lvg-tab-content-in var(--duration-fast) var(--ease-out) backwards;
 }
 
 /* 本棚タブ専用フェード: フィルタ/ソートバーが position:sticky のため、
@@ -505,7 +506,7 @@ textarea[aria-invalid="true"]:not(.no-focus-ring):focus {
 }
 .lvg-page.tab-fade-in,
 .tab-fade-in {
-  animation: lvg-fade-in var(--duration-base) var(--ease-out) both;
+  animation: lvg-fade-in var(--duration-fast) var(--ease-out) both;
 }
 
 /* ---- Checkbox pop ------------------------------------------------------- */

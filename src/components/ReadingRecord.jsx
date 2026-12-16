@@ -33,6 +33,7 @@ import { loadRecallLocal } from '../lib/recallLocal';
 import { buildFieldRecord } from '../lib/bookFields';
 import { BookFieldsRecord } from './BookFields';
 import KnowledgeMapCard from './KnowledgeMapCard';
+import { loadAllMemoRows } from '../hooks/useAllMemoRows';
 import ReadingTimeCard from './ReadingTimeCard';
 import { useReadingSessions } from '../hooks/useReadingSessions';
 import { hasReadingTime } from '../lib/readingStats';
@@ -608,6 +609,8 @@ export default function ReadingRecord({
   useEffect(() => {
     track(EVENTS.RECORD_OPENED);
   }, []);
+  // ⚡ 知識の地図が使うメモの一覧を、件数と同時に読み始める（地図が出てから読むと 2 往復待っていた・2026-12-16）。
+  useEffect(() => { if (user?.id) loadAllMemoRows(user.id).catch(() => {}); }, [user?.id]);
 
   useEffect(() => {
     if (!isSupabaseConfigured || !user?.id) { setMemoStats({ total: 0, createdDates: [], recalled: 0, mastered: 0, byBook: {}, recallSupported: false }); return; }

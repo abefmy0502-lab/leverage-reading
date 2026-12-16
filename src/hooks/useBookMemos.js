@@ -81,6 +81,25 @@ async function removePhoto(path) {
   }
 }
 
+// ⚡ 開きそうな本（読書中・最近さわった本）のメモを、1 回の問い合わせでまとめて控えに入れる（2026-12-16）。
+//   本の詳細を開いた瞬間にメモが出る（裏で読み直すのは今までどおり）。控えがある本は読まない。
+export async function prefetchBookMemos(cache, userId, bookIds, { limit = 8 } = {}) {
+  if (!cache?.seedMemos || !userId || !isSupabaseConfigured) return 0;
+  const ids = [...new Set(bookIds || [])].filter((id) => UUID_RE.test(String(id || '')) && !cache.getMemos(id)).slice(0, limit);
+  if (ids.length === 0) return 0;
+  const { data, error } = await supabase
+    .from('book_memos')
+    .select('*')
+    .eq('user_id', userId)
+    .in('book_id', ids)
+    .order('created_at', { ascending: true });
+  if (error) return 0;
+  const byBook = new Map(ids.map((id) => [id, []]));
+  for (const row of data || []) byBook.get(row.book_id)?.push(transformMemo(row));
+  byBook.forEach((rows, id) => cache.seedMemos(id, rows));
+  return ids.length;
+}
+
 // Legacy export — direct fetch without cache. Prefer the cache via
 // useAppDataCache().fetchPhotoUrl in new code.
 export async function getMemoPhotoUrl(path) {

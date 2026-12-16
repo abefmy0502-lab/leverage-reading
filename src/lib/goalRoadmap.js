@@ -562,9 +562,32 @@ export function localRoadmaps(userId) {
   return readLocal(userId);
 }
 
+// ⚡ 同じ時に何か所からも読む（ホームの 4 か所・相談・AI 選書）ので、1 回の問い合わせに相乗りし、10 秒は読み直さない
+//   （2026-12-16 オーナー「挙動から立ち上げまで遅い」・ホームに戻るたびに 4 回読んでいた）。書いたら捨てる。
+let roadmapsInflight = null; // { id, promise }
+let roadmapsRecent = null; // { id, at, value }
+const ROADMAPS_FRESH_MS = 10 * 1000;
+function forgetRoadmapsRead() { roadmapsInflight = null; roadmapsRecent = null; }
+
 // { y1: record, y3: record, y5: record }（record＝{ goalText, goalAt, qa, summary, roadmap, plan, updatedAt }）
 export async function loadRoadmaps() {
   const id = await uid();
+  if (id && roadmapsRecent && roadmapsRecent.id === id && Date.now() - roadmapsRecent.at < ROADMAPS_FRESH_MS) {
+    return roadmapsRecent.value;
+  }
+  if (id && roadmapsInflight && roadmapsInflight.id === id) return roadmapsInflight.promise;
+  const promise = loadRoadmapsNow(id);
+  if (id) roadmapsInflight = { id, promise };
+  try {
+    const value = await promise;
+    if (id && roadmapsInflight?.promise === promise) roadmapsRecent = { id, at: Date.now(), value };
+    return value;
+  } finally {
+    if (roadmapsInflight?.promise === promise) roadmapsInflight = null;
+  }
+}
+
+async function loadRoadmapsNow(id) {
   const local = readLocal(id);
   if (!id) return local;
   try {
@@ -585,6 +608,7 @@ export async function loadRoadmaps() {
 }
 
 export async function saveRoadmap(horizon, record) {
+  forgetRoadmapsRead();
   const id = await uid();
   const rec = { ...record, updatedAt: new Date().toISOString() };
   const map = { ...readLocal(id), [horizon]: rec };
@@ -606,6 +630,7 @@ export async function saveRoadmap(horizon, record) {
 }
 
 export async function deleteRoadmap(horizon) {
+  forgetRoadmapsRead();
   const id = await uid();
   const map = { ...readLocal(id) };
   delete map[horizon];

@@ -258,7 +258,7 @@ import {
   Timer,
   FileText,
 } from 'lucide-react';
-import { useBookMemos } from './hooks/useBookMemos';
+import { useBookMemos, prefetchBookMemos } from './hooks/useBookMemos';
 import { useBookInfo } from './hooks/useBookInfo';
 import { fmtTarget } from './lib/readTarget';
 import { isShortPhrase } from './lib/shortPhrase';
@@ -642,6 +642,15 @@ const LIBRARY_LIST_CSS = `
 `;
 // 控えたスクロールの位置へ、箱がその高さまで伸びるのを待って合わせる（最大 60 フレーム≈1 秒・2026-11-21）。
 //   待っている間に自分で動かしたら、合わせるのをやめる。片付けの関数を返す（useEffect の戻り値に）。
+// 3 行で切った文が続くときだけ、最後の行を薄める（本の詳細の「この本から得たいこと」）。
+// 決まった関数なので、React は付けたときと外したときだけ呼ぶ（前は描き直すたびに高さを測って、詳細を開く・シートの開け閉めで毎回レイアウトを強いていた・2026-12-16）。
+function fadeLastLineIfClamped(el) {
+  if (!el) return;
+  const more = el.scrollHeight > el.clientHeight + 1;
+  const mask = more ? 'linear-gradient(to bottom, #000 calc(100% - 1.6em), transparent)' : '';
+  el.style.maskImage = mask; el.style.webkitMaskImage = mask;
+}
+
 function restoreScrollWhenReady(getEl, target) {
   let raf = 0;
   let tries = 0;
@@ -975,6 +984,34 @@ function AuthedApp() {
       if (id != null) { if (ric) window.cancelIdleCallback?.(id); else window.clearTimeout(id); }
     };
   }, []);
+  // ⚡ 開きそうな本（読書中・最近さわった本）のメモを先に読んでおく（2026-12-16 オーナー「挙動から立ち上げまで遅い」）。
+  //   最初の画面を描いて手が空いてから 1 回だけ（1 回の問い合わせ・控えがある本は読まない）。本の詳細を開いた瞬間にメモが出る。
+  const memoPrefetchDoneRef = useRef(false);
+  useEffect(() => {
+    if (memoPrefetchDoneRef.current || booksLoading || !user?.id || !rawBooks?.length || typeof window === 'undefined') return undefined;
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) return undefined;
+    let timer = null;
+    let idle = null;
+    const run = () => {
+      memoPrefetchDoneRef.current = true;
+      const reading = rawBooks.filter((b) => b.status === 'reading' && !b.archivedAt).map((b) => b.id);
+      const recent = rawBooks.filter((b) => !b.archivedAt).slice(0, 8).map((b) => b.id); // 一覧は更新の新しい順
+      prefetchBookMemos(appCache, user.id, [...reading, ...recent]).catch(() => {});
+    };
+    const schedule = () => {
+      timer = window.setTimeout(() => {
+        const ric = window.requestIdleCallback;
+        idle = ric ? ric(run, { timeout: 2000 }) : window.setTimeout(run, 1);
+      }, 800);
+    };
+    if (isAppReady()) schedule();
+    else window.addEventListener(APP_READY_EVENT, schedule, { once: true });
+    return () => {
+      window.removeEventListener(APP_READY_EVENT, schedule);
+      if (timer) window.clearTimeout(timer);
+      if (idle != null) { if (window.requestIdleCallback) window.cancelIdleCallback?.(idle); else window.clearTimeout(idle); }
+    };
+  }, [booksLoading, user?.id, rawBooks, appCache]);
   // 🏠✍️ ホームの「メモ」で開くクイックメモの対象本（詳細画面に移らずホームの上に重ねる）。
   const [homeMemoBook, setHomeMemoBook] = useState(null);
   // 🔗 ホームのメモを書くで保存したメモ（{ id, bookId, text, nonce }）。似たメモがほかの本にあれば、ホームに 1 行（2026-10-10）。
@@ -6105,12 +6142,9 @@ function AuthedApp() {
               {/* 自分で書いた文は明朝 18（読書計画の畳みと同じ組み）・文節で折り返す（-webkit-box の行の切りだと keep-all が効かず語の途中で割れたので、高さで 3 行に切る＝全文は押した先で） */}
               <span
                 // 3 行を超えるときだけ、最後の行を薄めて「続きがある」と分かるように（全文は押した先・2026-10-18 ui-critic）
-                ref={(el) => {
-                  if (!el) return;
-                  const more = el.scrollHeight > el.clientHeight + 1;
-                  const mask = more ? 'linear-gradient(to bottom, #000 calc(100% - 1.6em), transparent)' : '';
-                  el.style.maskImage = mask; el.style.webkitMaskImage = mask;
-                }}
+                // ⚡ 決まった関数（fadeLastLineIfClamped）＋文が変わったら作り直す key＝描き直しのたびに高さを測らない（2026-12-16）
+                key={current.investPurpose}
+                ref={fadeLastLineIfClamped}
                 style={{ display: 'block', maxHeight: 'calc(1.6em * 3)', overflow: 'hidden', marginTop: 'var(--space-1)', fontFamily: 'var(--font-read)', fontSize: 'var(--text-read)', lineHeight: 1.6, color: 'var(--text)', whiteSpace: 'pre-wrap', wordBreak: isShortPhrase(current.investPurpose) ? 'keep-all' : 'normal', overflowWrap: 'anywhere', lineBreak: 'strict', textWrap: 'pretty' }}>
                 {/* 短い文は文節で、長い文は流す（lib/shortPhrase.js） */}
                 {isShortPhrase(current.investPurpose) ? withPhraseBreaks(current.investPurpose.trim()) : current.investPurpose.trim()}

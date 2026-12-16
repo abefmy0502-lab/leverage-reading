@@ -83,6 +83,15 @@ export function AppDataCacheProvider({ children }) {
     invalidateKnowledgeCache();
   }, []);
 
+  // ⚡ 先読みで入れる（2026-12-16 オーナー「挙動から立ち上げまで遅い」）。まだ控えが無い本だけ。
+  //   ほかの画面に「メモが動いた」とは知らせない（数え直しの問い合わせを呼ばない・中身は同じ）。
+  const seedMemos = useCallback((bookId, memos) => {
+    if (!bookId || !Array.isArray(memos) || memoStoreRef.current.has(bookId)) return;
+    memoStoreRef.current.set(bookId, memos);
+    memoCountRef.current.set(bookId, memos.length);
+    notifyMemos(bookId, memos);
+  }, []);
+
   const patchMemos = useCallback((bookId, fn) => {
     if (!bookId) return;
     const current = memoStoreRef.current.get(bookId) || [];
@@ -273,6 +282,7 @@ export function AppDataCacheProvider({ children }) {
     () => ({
       getMemos,
       setMemos,
+      seedMemos,
       getMemoCountHint,
       setMemoCountHint,
       patchMemos,
@@ -290,6 +300,7 @@ export function AppDataCacheProvider({ children }) {
     [
       getMemos,
       setMemos,
+      seedMemos,
       getMemoCountHint,
       setMemoCountHint,
       patchMemos,
