@@ -3,12 +3,13 @@
 // （backdrop blur + sheet-up + ドラッグハンドル + safe-area）を踏襲し、
 // アプリ全体で再利用できるよう最小の API（title / onClose / children / footer）
 // に絞った。Esc / 右上の文字 / 背景タップ / 下スワイプ で閉じる（ハンドルは目印だけ）。
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { pushEscape } from '../lib/escapeStack';
 import { useFocusTrap } from '../hooks/useFocusTrap';
 import { useBlockEdgeSwipe } from '../hooks/useEdgeSwipeBack';
 import { closeDelayMs, DURATION_FAST_MS } from '../lib/motion';
 import { withPhraseBreaks } from './TightBubble';
+import { holdOverlay } from '../lib/overlayFlag';
 
 const backdrop = {
   position: 'fixed',
@@ -47,6 +48,8 @@ const sheetWrap = {
 // beforeClose: 閉じる前に確かめる（書きかけの変更があるときの「破棄しますか？」など）。false を返したら閉じない。
 //   前は閉じる動きのあとに確かめていたので、「編集を続ける」を選ぶとシートが見えないまま残り、押せなくなっていた（2026-11-20）。
 export default function BottomSheet({ title, eyebrow = '', onClose, beforeClose = null, children, footer, subheader = null, dismissLabel = '完了', dismissible = true, layer = null, dismissAccent = null }) {
+  // 重なっている間の印（下のタブを畳む動きを省く・lib/overlayFlag.js）。
+  useLayoutEffect(() => holdOverlay(), []);
   const onTop = layer === 'dialog';
   // 開いている間は左端スワイプで画面を戻さない（書きかけが確認なしに消えないように）
   useBlockEdgeSwipe(true);

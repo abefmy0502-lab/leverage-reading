@@ -1428,6 +1428,8 @@ body:has(.bottom-nav:not(.is-hidden)):not(.chat-scroll-down) .ai-input-area {
   border-top: 0;
   padding-top: 0;
 }
+/* シートが重なっている間は、タブを畳む・出す動きを省く（見えないのに毎コマ画面全体を組み直していた・lib/overlayFlag.js・2026-12-16）。 */
+body[data-overlay] .bottom-nav { transition: none; }
 .bottom-nav.is-hidden,
 body.keyboard-open .bottom-nav {
   max-height: 0 !important;

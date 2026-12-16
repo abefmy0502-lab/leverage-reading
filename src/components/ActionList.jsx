@@ -30,7 +30,7 @@ import SwipeableCard from './SwipeableCard';
 import { useToast } from './Toast';
 import { useLongPress } from '../hooks/useLongPress';
 import { MoreHorizontal, BookOpen, Trash2, Pencil, CheckCircle2, Circle, ListTodo, Plus, MessageCircle, ChevronDown, ChevronRight, X } from 'lucide-react';
-import { scrollBehavior, revealInScroller } from '../lib/motion';
+import { scrollBehavior, revealInScroller, DURATION_FAST_MS } from '../lib/motion';
 import { completeWithRollback } from '../lib/actionComplete';
 import { cmpStr } from '../lib/cmpStr';
 
@@ -126,13 +126,10 @@ const reducedMotion = () => {
 };
 // 高さを動かす時間（--duration-fast）。動きを減らす設定では 0。
 function fastMs() {
+  // 決まった値（tokens.css の --duration-fast と同じ・motion.test.js が確かめる）。行ごとに CSS の変数を読み直すと、
+  //   そのたびにスタイルを計算させていた（振り返りを開くたびに重かった・2026-12-16）。
   if (typeof window === 'undefined' || reducedMotion()) return 0;
-  try {
-    const v = getComputedStyle(document.documentElement).getPropertyValue('--duration-fast').trim();
-    const n = parseFloat(v);
-    if (Number.isFinite(n)) return /ms$/.test(v) ? n : n * 1000;
-  } catch { /* ignore */ }
-  return 200;
+  return DURATION_FAST_MS;
 }
 const HEIGHT_EASE = 'var(--duration-fast) var(--ease-out)';
 

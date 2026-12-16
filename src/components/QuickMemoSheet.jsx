@@ -4,7 +4,7 @@
 // ページ番号は直前のメモ＋1 を既定値として覚えておく（開かなくても保存される）。
 // 見た目は DESIGN.md のトークンのみ。
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useFocusTrap } from '../hooks/useFocusTrap';
 import { toMessage, toSaveMessage, OFFLINE_SAVE_MESSAGE } from '../lib/errors';
@@ -24,6 +24,7 @@ import { useBackLayer } from '../hooks/useHistoryBack';
 import { closeDelayMs } from '../lib/motion';
 import { pushEscape } from '../lib/escapeStack';
 import { isLargeText } from '../lib/largeText';
+import { holdOverlay } from '../lib/overlayFlag';
 
 // 文字の大きさの設定が大きいとき（ルートの文字 22px 以上・ShareSheet と同じ目安）。欄の中の例を 1 行に収まる短い文にする。
 //   答えは lib/largeText が覚えている（開くたびに計算し直させない・2026-12-16）。
@@ -177,6 +178,8 @@ export default function QuickMemoSheet({
   // 包む class（集中モードから開くと 'focus-dark-scope'＝暗い値のトークンで描く・2026-10-09）。display: contents なので並びは変えない。
   scopeClass = '',
 }) {
+  // 重なっている間の印（下のタブを畳む動きを省く・lib/overlayFlag.js）。
+  useLayoutEffect(() => holdOverlay(), []);
   ensureKeyframes();
   const [pageNumber, setPageNumber] = useState(defaultPageNumber !== '' ? String(defaultPageNumber) : '');
   const [text, setText] = useState('');

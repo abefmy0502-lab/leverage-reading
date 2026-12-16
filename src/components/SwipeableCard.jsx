@@ -9,6 +9,7 @@ import { useEffect, useRef } from 'react';
 import { useSwipeToDelete } from '../hooks/useSwipeToDelete';
 import { useHaptic } from '../hooks/useHaptic';
 import { Trash2 } from 'lucide-react';
+import { DURATION_FAST_MS } from '../lib/motion';
 
 const ACTION_WIDTH = 200;
 
@@ -16,13 +17,10 @@ const reducedMotion = () => {
   try { return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true; } catch { return false; }
 };
 const fastMs = () => {
-  if (reducedMotion()) return 0;
-  try {
-    const v = getComputedStyle(document.documentElement).getPropertyValue('--duration-fast').trim();
-    const n = parseFloat(v);
-    if (Number.isFinite(n)) return /ms$/.test(v) ? n : n * 1000;
-  } catch { /* ignore */ }
-  return 200;
+  // 決まった値（tokens.css の --duration-fast と同じ・motion.test.js が確かめる）。行ごとに CSS の変数を読み直すと、
+  //   そのたびにスタイルを計算させていた（振り返りを開くたびに重かった・2026-12-16）。
+  if (typeof window === 'undefined' || reducedMotion()) return 0;
+  return DURATION_FAST_MS;
 };
 
 // 一覧の 1 項目（兄弟が複数いる一番近い祖先の子）を探す。カードが li や div に包まれていても、
