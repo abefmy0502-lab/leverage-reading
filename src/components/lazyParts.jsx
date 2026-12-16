@@ -6,7 +6,7 @@
 //
 // さらに、ログイン済みの人（とネイティブアプリ）には、最初の描画が落ち着いたあと
 // 手が空いたときに先読みしておく（タブや本の詳細を開いた瞬間に待たせない）。
-import { lazy, memo, Suspense } from 'react';
+import { memo, Suspense } from 'react';
 import Spinner from './Spinner';
 import { BookMemoListFallback, SkeletonBlock } from './Skeleton';
 import { X } from 'lucide-react';
@@ -21,6 +21,8 @@ import PlanCompare from './PlanCompare';
 import { isAppStoreLive } from '../lib/appStore';
 import { isDemo } from '../lib/supabase';
 import { APP_READY_EVENT, isAppReady } from '../lib/appReady';
+import { lazySync, preloadPart } from '../lib/lazySync';
+import * as parts from './partLoaders';
 
 const loaders = {
   bookMemoList: () => import('./BookMemoList'),
@@ -42,8 +44,9 @@ const loaders = {
   libraryAvailability: () => import('./LibraryAvailability'),
 };
 
-function withSuspense(load, fallback) {
-  const Impl = lazy(load);
+function withSuspense(load, fallback, pick = null) {
+  // 読み込み済みなら待つ間の表示を描かずに本物を描く（lib/lazySync.js・2026-12-16）。
+  const Impl = lazySync(load, pick);
   function LazyPart(props) {
     return (
       <Suspense fallback={typeof fallback === 'function' ? fallback(props) : fallback}>
@@ -231,7 +234,7 @@ const saveBarFallback = (
     <button type="button" disabled aria-busy="true" style={btnPrimaryOff}>保存</button>
   </div>
 );
-const phase = (name, fallback = phaseFallback) => withSuspense(() => loaders.bookPhases().then((m) => ({ default: m[name] })), fallback);
+const phase = (name, fallback = phaseFallback) => withSuspense(loaders.bookPhases, fallback, name);
 export const WantPhase = phase('WantPhase');
 export const BeforePhase = phase('BeforePhase');
 export const ReadingPhase = phase('ReadingPhase');
@@ -240,7 +243,7 @@ export const EditSaveBar = phase('EditSaveBar', saveBarFallback);
 
 // 本の詳細の分野・フォルダの行、読書の時間の行、読了の問い（2026-11-29・起動の本体から外した）。
 //   ふつうは手が空いたときに先読みが済んでいるので、待つ形は出さない（null）。
-const named = (load, name, fallback = null) => withSuspense(() => load().then((m) => ({ default: m[name] })), fallback);
+const named = (load, name, fallback = null) => withSuspense(load, fallback, name);
 export const BookFieldLinks = named(loaders.bookFields, 'BookFieldLinks');
 export const BookFolderLinks = named(loaders.bookFields, 'BookFolderLinks');
 export const BookFieldsSheet = named(loaders.bookFields, 'BookFieldsSheet');
@@ -274,8 +277,8 @@ export function prefetchAppParts() {
   if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
   const queue = [
     loaders.actionList,
-    () => import('./MyBookBrain'),
-    () => import('./Review'),
+    parts.loadMyBookBrain,
+    parts.loadReview,
     loaders.bookMemoList,
     loaders.markdownSections,
     loaders.bookAbout,
@@ -289,15 +292,17 @@ export function prefetchAppParts() {
     loaders.libraryAvailability,
     // 押したら重ねて開く部品（待つ間は何も出さない＝null なので、読めていないと押しても
     // しばらく何も起きないように感じる・2026-09-29）。よく押す順に温めておく。
-    () => import('./HomeQuickMemo'),
-    () => import('./QuickMemoSheet'),
-    () => import('./AddBookModal'),
-    () => import('./ActionEditModal'),
-    () => import('./CoverFixModal'),
-    () => import('./ShareSheet'),
-    () => import('./AccountSettings'),
-    () => import('./TokenSheet'),
-    () => import('./Paywall'),
+    parts.loadHomeQuickMemo,
+    parts.loadQuickMemoSheet,
+    parts.loadAddBookModal,
+    parts.loadActionEditModal,
+    parts.loadCoverFixModal,
+    parts.loadShareSheet,
+    parts.loadAccountSettings,
+    parts.loadTokenSheet,
+    parts.loadPaywall,
+    parts.loadReadingRecord,
+    parts.loadBookAdvisor,
   ];
   // 指で触れている間・触れた直後は読まない（読み込んだ部品を組み立てる間は手がふさがり、押した形や
   // 次の画面が遅れて出ていた・2026-09-29）。触れてから 800ms たってから続きを読む。
@@ -308,7 +313,7 @@ export function prefetchAppParts() {
     if (wait > 0) { window.setTimeout(() => idle(next, 2000), wait); return; }
     const load = queue.shift();
     if (!load || navigator.onLine === false) return;
-    load().catch(() => { /* 先読みの失敗は無視（使うときにもう一度読む） */ }).finally(() => idle(next, 2000));
+    preloadPart(load).catch(() => { /* 先読みの失敗は無視（使うときにもう一度読む） */ }).finally(() => idle(next, 2000));
   };
   // 最初の画面ができてから（ホームの本を描いた＝appReady のあと 1.2 秒・さらに手が空いたとき）。
   //   前は load の 1.5 秒後に始めていて、本の読み込みが遅い端末ではホームが出る前に部品の組み立てが重なっていた（2026-12-16）。

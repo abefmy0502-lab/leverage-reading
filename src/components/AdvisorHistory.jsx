@@ -268,6 +268,7 @@ function RecommendationCard({ book, index = 0, isAdded, isChecking, onAdd }) {
             alt=""
             width="52"
             loading="lazy"
+            decoding="async"
             style={{ width: 52, height: 74, objectFit: 'cover', borderRadius: 4, flexShrink: 0, background: 'var(--fill)' }}
             onError={(e) => { e.currentTarget.style.display = 'none'; }}
           />

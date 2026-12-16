@@ -147,6 +147,35 @@ const rememberSession = (userId, patch) => {
   Object.assign(session, patch);
 };
 
+// ⚡ 過去の相談の先読み（起動して手が空いたとき・App.jsx・2026-12-16）。はじめて相談を開いたとき、読み込み中の
+//   1 段目の描画を飛ばして過去の相談の入った画面から描く（2 回目に開いたときと同じ速さにする）。開いたあとの読み直しは今までどおり。
+//   読んでから 3 分を過ぎた控えは使わない（ほかの端末で相談していたら古い）。
+let historyPrefetch = null; // { userId, at, rows | null, promise }
+const HISTORY_PREFETCH_TTL_MS = 3 * 60 * 1000;
+const fetchHistoryRows = (userId) => fetchAllRows(() => supabase
+  .from('chat_messages')
+  .select('*')
+  .eq('user_id', userId)
+  .order('created_at', { ascending: false })
+  .order('id', { ascending: false }), { maxPages: 3 });
+export function prefetchConsultHistory(userId) {
+  if (!userId || !isSupabaseConfigured) return;
+  if (sessionFor(userId)) return; // もう開いた（覚えている会話から出す）
+  if (historyPrefetch && historyPrefetch.userId === userId) return;
+  const entry = { userId, at: 0, rows: null, promise: null };
+  entry.promise = fetchHistoryRows(userId).then(({ data, error }) => {
+    if (!error) { entry.rows = data || []; entry.at = Date.now(); }
+  }).catch(() => {});
+  historyPrefetch = entry;
+}
+// 先読みが済んでいて新しければ、その行（新しい順）を 1 回だけ渡す。
+function takePrefetchedHistory(userId) {
+  const e = historyPrefetch;
+  if (!e || e.userId !== userId || !e.rows || Date.now() - e.at > HISTORY_PREFETCH_TTL_MS) return null;
+  historyPrefetch = null;
+  return e.rows;
+}
+
 // 相談の上の「あなたのメモ N 件」の数の端末の控え（利用者ごと・2026-11-20）。
 export const CONSULT_STATS_PREFIX = 'orime.consultStats.v1:';
 function readCachedMemoStats(userId) {
@@ -162,6 +191,59 @@ function writeCachedMemoStats(userId, stats) {
   if (!userId || !stats) return;
   try { localStorage.setItem(CONSULT_STATS_PREFIX + userId, JSON.stringify(stats)); } catch { /* ignore */ }
 }
+
+// 相談の上の「あなたのメモ N 件」の数を数える（相談を開いたとき・起動して手が空いたときの先読みで共通・2026-12-16）。
+//   メモの件数（カード式＋学び）は book_memos の全件を 1 回で数え、「この本のまとめ」の入っている本を 1 冊 1 件として足す。
+async function countConsultStats(userId) {
+  const [cardsRes, personalRes, booksFieldsRes] = await Promise.all([
+    supabase
+      .from('book_memos')
+      .select('id', { count: 'exact', head: true })
+      .eq('user_id', userId),
+    supabase
+      .from('book_memos')
+      .select('id', { count: 'exact', head: true })
+      .eq('user_id', userId)
+      .eq('source_type', 'personal'),
+    // 選書理由（book_reason）も根拠にできる情報に並ぶので数える（上部の件数と一覧の件数を揃える）。
+    // 列の無い古い DB では外して数え直す。
+    supabase
+      .from('books')
+      .select('leverage_memo, invest_purpose, current_challenge, hypothesis, book_reason, ai_summary, roi_summary, ai_strategy')
+      .eq('user_id', userId)
+      .then((r) => (r.error
+        ? supabase.from('books').select('leverage_memo, invest_purpose, current_challenge, hypothesis, ai_summary, roi_summary, ai_strategy').eq('user_id', userId)
+        : r)),
+  ]);
+  // 埋まっている (非 null + 空文字でない) フィールドだけ数える
+  const isFilled = (v) => typeof v === 'string' && v.trim().length > 0;
+  const summariesCount = (booksFieldsRes.data || []).reduce((sum, b) => {
+    let n = 0;
+    if (isFilled(b.leverage_memo)) n += 1;
+    if (isFilled(b.invest_purpose)) n += 1;
+    if (isFilled(b.current_challenge)) n += 1;
+    if (isFilled(b.hypothesis)) n += 1;
+    if (isFilled(b.book_reason)) n += 1;
+    if (isFilled(b.ai_summary)) n += 1;
+    if (isFilled(b.roi_summary)) n += 1;
+    if (isFilled(b.ai_strategy)) n += 1;
+    return sum + n;
+  }, 0);
+  if (cardsRes.error || personalRes.error) return { error: true };
+  const stats = {
+    cards: Math.max(0, (cardsRes.count || 0) - (personalRes.count || 0)),
+    personal: personalRes.count || 0,
+    summaries: summariesCount,
+    summaryBooks: booksFieldsRes.error ? 0 : (booksFieldsRes.data || []).filter(hasSummaryMemo).length,
+  };
+  return { stats };
+}
+// ⚡ 起動して手が空いたときに数えて、端末に控える（この端末ではじめて相談を開いたときも「読み込み中」を挟まずに描く）。
+export function prefetchConsultStats(userId) {
+  if (!userId || !isSupabaseConfigured || readCachedMemoStats(userId)) return;
+  countConsultStats(userId).then((r) => { if (r && r.stats) writeCachedMemoStats(userId, r.stats); }).catch(() => {});
+}
+
 
 // AI tab の .ai-page-body (flex 1, overflow hidden) の中にぴったり
 // 収める flex column。chat 時は内側 .chat-scroll + .ai-input-area で
@@ -600,13 +682,17 @@ export default function MyBookBrain({ onOpenBook, books = [], onAddAction, onBoo
   useEffect(() => { if (freeUsedUp && user?.id) loadAllMemoRows(user.id); }, [freeUsedUp, user?.id]);
   // 同じアプリの起動中に戻ってきたら、前の会話と相談相手をそのまま出す（上の session）。
   const resumed = useRef(sessionFor(user?.id)).current;
+  // 覚えている会話が無い（この起動ではじめて開いた）ときは、先読みした過去の相談から描く（読み込み中の段を飛ばす）。
+  const prefetchedRef = useRef(undefined);
+  if (prefetchedRef.current === undefined) prefetchedRef.current = resumed ? null : takePrefetchedHistory(user?.id);
+  const prefetchedHist = prefetchedRef.current ? prefetchedRef.current.slice().reverse().map(transformMessage) : null;
   const [messages, setMessages] = useState(() => (resumed
     ? resumed.messages
       // 保存を待っている相談の吹き出し（sending-q-・2026-11-27）も戻さない（保存できていれば履歴から読み直す・二重に出さない）。
       .filter((m) => !m.streaming && !/^(streaming|bg-wait|sending-q)-/.test(String(m.id)))
       // メモの答えを探している途中で離れたときは「もう一度」を出す（探す処理は画面と一緒に終わっている）
       .map((m) => (m.memoAnswer?.status === 'loading' ? { ...m, memoAnswer: { ...m.memoAnswer, status: 'error' } } : m))
-    : []));
+    : (prefetchedHist || [])));
   useEffect(() => { rememberSession(user?.id, { messages }); }, [messages, user?.id]);
   // 過去の相談の「この相談の続きを聞く」（2026-09-29）: 持ってきた前の相談を会話のいちばん上に出し、
   // 次の相談にだけ文脈として渡す（streamMyBookBrain の prior）。{ id, question, answer, at, used }
@@ -754,7 +840,7 @@ export default function MyBookBrain({ onOpenBook, books = [], onAddAction, onBoo
   // プロンプトを再表示しない。
   const [promptDismissed, setPromptDismissed] = useState(false);
   // 戻ってきたときは覚えていた会話をすぐ出す（読み直しは裏で行い、出ている会話は消さない）。
-  const [historyLoaded, setHistoryLoaded] = useState(() => !!resumed);
+  const [historyLoaded, setHistoryLoaded] = useState(() => !!resumed || !!prefetchedHist);
   // この起動ではじめて開いた（新しい会話から始まる＝過去の相談は境界より前で、会話には出ない）。
   const freshStart = !resumed;
   const [historyError, setHistoryError] = useState(false);
@@ -848,7 +934,7 @@ export default function MyBookBrain({ onOpenBook, books = [], onAddAction, onBoo
   const blurTimerRef = useRef(0);
   // 入力欄の高さは composerPlaceholder を決めたあと（return の直前）で合わせる。
 
-  const historyLatestRef = useRef(null);
+  const historyLatestRef = useRef(prefetchedHist && prefetchedHist.length ? prefetchedHist[prefetchedHist.length - 1].createdAt : null);
   const fetchHistory = useCallback(async () => {
     if (!user || !isSupabaseConfigured) {
       setHistoryLoaded(true);
@@ -859,12 +945,7 @@ export default function MyBookBrain({ onOpenBook, books = [], onAddAction, onBoo
     let data = null;
     let error = null;
     try {
-      ({ data, error } = await fetchAllRows(() => supabase
-        .from('chat_messages')
-        .select('*')
-        .eq('user_id', user.id)
-        .order('created_at', { ascending: false })
-        .order('id', { ascending: false }), { maxPages: 3 }));
+      ({ data, error } = await fetchHistoryRows(user.id));
     } catch (e) {
       error = e;
     }
@@ -1036,55 +1117,17 @@ export default function MyBookBrain({ onOpenBook, books = [], onAddAction, onBoo
       // 1 冊 1 件として足す（ホーム・初日クイックスタート・記録と同じ数え方＝「メモ N 件」を画面をまたいで
       // 同じ数にする・2026-09-29）。
       // （source_type が空の古いメモも数える。neq('source_type', 'personal') だと空の行が落ちていた）
-      const [cardsRes, personalRes, booksFieldsRes] = await Promise.all([
-        supabase
-          .from('book_memos')
-          .select('id', { count: 'exact', head: true })
-          .eq('user_id', user.id),
-        supabase
-          .from('book_memos')
-          .select('id', { count: 'exact', head: true })
-          .eq('user_id', user.id)
-          .eq('source_type', 'personal'),
-        // 選書理由（book_reason）も根拠にできる情報に並ぶので数える（上部の件数と一覧の件数を揃える）。
-        // 列の無い古い DB では外して数え直す。
-        supabase
-          .from('books')
-          .select('leverage_memo, invest_purpose, current_challenge, hypothesis, book_reason, ai_summary, roi_summary, ai_strategy')
-          .eq('user_id', user.id)
-          .then((r) => (r.error
-            ? supabase.from('books').select('leverage_memo, invest_purpose, current_challenge, hypothesis, ai_summary, roi_summary, ai_strategy').eq('user_id', user.id)
-            : r)),
-      ]);
+      const res = await countConsultStats(user.id);
       // 読み直しが重なって古い方になっても、まだ 1 度も数え終わっていなければ使う（前は相談の履歴が届いたところで
       //   数え直しになり、件数と相談例が 2 往復ぶん遅れて出ていた・2026-11-20）。
       if (cancelled && memoStatsLoadedRef.current) return;
-      // 埋まっている (非 null + 空文字でない) フィールドだけ数える
-      const isFilled = (v) => typeof v === 'string' && v.trim().length > 0;
-      const summariesCount = (booksFieldsRes.data || []).reduce((sum, b) => {
-        let n = 0;
-        if (isFilled(b.leverage_memo)) n += 1;
-        if (isFilled(b.invest_purpose)) n += 1;
-        if (isFilled(b.current_challenge)) n += 1;
-        if (isFilled(b.hypothesis)) n += 1;
-        if (isFilled(b.book_reason)) n += 1;
-        if (isFilled(b.ai_summary)) n += 1;
-        if (isFilled(b.roi_summary)) n += 1;
-        if (isFilled(b.ai_strategy)) n += 1;
-        return sum + n;
-      }, 0);
-      if (cardsRes.error || personalRes.error) {
+      if (res.error) {
         // 控えで描けているなら、読み直しの失敗で「数えられませんでした」にしない。
         if (!readCachedMemoStats(user.id)) setMemoStatsFailed(true);
         return;
       }
       setMemoStatsFailed(false);
-      const nextStats = {
-        cards: Math.max(0, (cardsRes.count || 0) - (personalRes.count || 0)),
-        personal: personalRes.count || 0,
-        summaries: summariesCount,
-        summaryBooks: booksFieldsRes.error ? 0 : (booksFieldsRes.data || []).filter(hasSummaryMemo).length,
-      };
+      const nextStats = res.stats;
       setMemoStats(nextStats);
       rememberSession(user?.id, { memoStats: nextStats });
       writeCachedMemoStats(user.id, nextStats);

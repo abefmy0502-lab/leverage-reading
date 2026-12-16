@@ -99,7 +99,7 @@ function RecCover({ title, cover }) {
   const [failed, setFailed] = useState(false);
   if (cover && !failed) {
     return (
-      <img src={cover} alt="" width="52" loading="lazy" onError={() => setFailed(true)}
+      <img src={cover} alt="" width="52" loading="lazy" decoding="async" onError={() => setFailed(true)}
         style={{ width: 52, height: 74, objectFit: 'cover', borderRadius: 'var(--radius-cover)', flexShrink: 0, background: 'var(--fill)' }} />
     );
   }

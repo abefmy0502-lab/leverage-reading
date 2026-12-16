@@ -9,7 +9,7 @@ export default function MiniCover({ title = '', cover = '', width = 72, height, 
     width, ...(height ? { height } : { aspectRatio: '2 / 3' }), borderRadius: 'var(--radius-cover)', objectFit: 'cover', flexShrink: 0, display: 'block',
     border: '1px solid var(--separator)',
   };
-  if (cover) return <img src={cover} alt="" style={box} loading="lazy" />;
+  if (cover) return <img src={cover} alt="" style={box} loading="lazy" decoding="async" />;
   const [a, b] = paletteFor(title);
   // 1 文節が表紙の幅（左右 8 の空きを引く・13 の字）に入らないときは、文節で守らずに折り返す。
   //   keep-all のまま overflow-wrap で割ると小さい「ャ」が行頭に来るので、ふつうの折り返し＋strict にする。

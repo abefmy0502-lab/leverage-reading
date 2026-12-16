@@ -1,4 +1,6 @@
 import { useState, useEffect, useCallback, useMemo, useRef, lazy, Suspense, memo } from "react";
+import { lazySync, preloadPart } from './lib/lazySync';
+import * as parts from './components/partLoaders';
 import { useAuth } from './hooks/useAuth';
 import { useBooks } from './hooks/useBooks';
 // ⚡ ai.js（AI の呼び出し一式）と streamClaude は使うときに読む（起動のときに読まない・2026-11-29）。
@@ -22,8 +24,8 @@ import { displayTitle } from './lib/bookTitle';
 import { STATUSES, getSt } from './lib/status';
 import { onTabListKeyDown, tabIndexFor } from './lib/tabKeys';
 import { isStrictMatch } from './lib/bookMatch';
-const BookAdvisor = lazy(() => import('./components/BookAdvisor'));
-const QuickMemoSheet = lazy(() => import('./components/QuickMemoSheet'));
+const BookAdvisor = lazySync(parts.loadBookAdvisor);
+const QuickMemoSheet = lazySync(parts.loadQuickMemoSheet);
 const PromptMakerSheet = lazy(() => import('./components/PromptMakerSheet'));
 // すべての本を開いた最初の描画で出す冊数（残りは手が空いたときに足す）。
 const LIBRARY_FIRST = 12;
@@ -37,7 +39,7 @@ import MemoFab, { FAB_CLEARANCE } from './components/MemoFab';
 const BACK_LABEL_SIZE = 'min(var(--text-body), var(--text-bar-max))';
 const JUST_DONE_CLEARANCE = `calc(${FAB_CLEARANCE} + var(--space-16))`;
 import { frequentMemoTags } from './lib/memoTags';
-const HomeQuickMemo = lazy(() => import('./components/HomeQuickMemo'));
+const HomeQuickMemo = lazySync(parts.loadHomeQuickMemo);
 // ⏱ 集中モード（読書の時間・2026-10-09）。使うときに読む。
 const FocusStartSheet = lazy(() => import('./components/FocusStartSheet'));
 const ReadTargetSheet = lazy(() => import('./components/ReadTargetSheet'));
@@ -112,20 +114,20 @@ const bookshelfIconBtn = {
   width: 'var(--tap-min)', height: 'var(--tap-min)', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center',
   background: 'none', border: 'none', borderRadius: '50%', color: 'var(--text-2)', cursor: 'pointer', padding: 0, fontFamily: 'inherit',
 };
-const HelpModal = lazy(() => import('./components/HelpModal'));
-const Review = lazy(() => import('./components/Review'));
-const MyBookBrain = lazy(() => import('./components/MyBookBrain'));
+const HelpModal = lazySync(parts.loadHelpModal);
+const Review = lazySync(parts.loadReview);
+const MyBookBrain = lazySync(parts.loadMyBookBrain);
 import { useAdvisorSessions } from './hooks/useAdvisorSessions';
 import { useFavoriteAuthors } from './hooks/useFavoriteAuthors';
 import { splitAuthorNames } from './lib/favoriteAuthors';
 import { OVERLAP_OPEN_EVENT } from './lib/overlap';
-const ActionEditModal = lazy(() => import('./components/ActionEditModal'));
+const ActionEditModal = lazySync(parts.loadActionEditModal);
 const GoalScreen = lazy(() => import('./components/GoalScreen'));
 // 📊 記録サブタブ（読了/メモ/行動の累計・月別推移・成果/定着のつながり・タグ分布）。
 // 開いた時だけロードする。
-const ReadingRecord = lazy(() => import('./components/ReadingRecord'));
+const ReadingRecord = lazySync(parts.loadReadingRecord);
 import BottomSheet from './components/BottomSheet';
-const AddBookModal = lazy(() => import('./components/AddBookModal'));
+const AddBookModal = lazySync(parts.loadAddBookModal);
 const ShelfScanSheet = lazy(() => import('./components/ShelfScanSheet'));
 const ProfileScreen = lazy(() => import('./components/ProfileScreen'));
 import { useBookCover } from './hooks/useBookCover';
@@ -145,9 +147,9 @@ import { useProfile, saveProfileShared } from './hooks/useProfile';
 import UserAvatar from './components/UserAvatar';
 import { onShelfByTitle } from './lib/ownedTitle';
 import { saveStrategyHistory, popStrategyHistory, hasStrategyHistory, clearStrategyHistory } from './lib/strategyHistory';
-const CoverFixModal = lazy(() => import('./components/CoverFixModal'));
+const CoverFixModal = lazySync(parts.loadCoverFixModal);
 // 📤 一文をシェア（この本の一文を 1 枚の画像に・SPEC §2-1）
-const ShareSheet = lazy(() => import('./components/ShareSheet'));
+const ShareSheet = lazySync(parts.loadShareSheet);
 import { hasFinishedThisMonth, yearChoiceAllowed, pickShareSubject } from './lib/shareSubject';
 import { checkSharePhoto, canUseNativePhoto, pickNativePhoto, photoPickErrorText, nativePhotoDeniedMessage, photoFailAction, PHOTO_FAIL_TOAST_MS } from './lib/sharePhotoPick';
 import { appNow } from './lib/appNow';
@@ -161,7 +163,7 @@ const SctPage = lazy(() => import('./legal/SctPage'));
 import { supabase as supabaseClient, isDemo, demoScenario } from './lib/supabase';
 import { track, trackAppOpen, EVENTS, readyMsBucket } from './lib/analytics';
 import ShareSourceSheet from './components/ShareSourceSheet';
-const AccountSettings = lazy(() => import('./components/AccountSettings'));
+const AccountSettings = lazySync(parts.loadAccountSettings);
 const FollowSheet = lazy(() => import('./components/FollowSheet'));
 const AuthorSheet = lazy(() => import('./components/AuthorSheet'));
 const OverlapSheet = lazy(() => import('./components/OverlapSheet'));
@@ -194,7 +196,7 @@ import { useEdgeSwipeBack, isBackBlocked, useBackBlocked } from './hooks/useEdge
 import { useHistoryBack, useBackLayer, useBackLayerCount, topBackLayer } from './hooks/useHistoryBack';
 import { useKeyboardOpen } from './hooks/useKeyboardOpen';
 import { useSubscription } from './hooks/useSubscription';
-const Paywall = lazy(() => import('./components/Paywall'));
+const Paywall = lazySync(parts.loadPaywall);
 const PlanTokensOut = lazy(() => import('./components/PlanTokensOut'));
 import { useToast } from './components/Toast';
 import { useConfirm } from './components/ConfirmDialog';
@@ -208,7 +210,7 @@ import { ensureAiConsent } from './lib/aiConsent';
 import { periodKeyFor, fetchUsedMjpy, fetchLotBalance, remainingTokens, allowanceFor as allowanceForPlan, nextMonthAllowanceFor, isFreeFirstMonth, runCostLine, TOKEN_COSTS } from './lib/tokens';
 import { FREE_OCR_PER_MONTH, freeOcrPeriodKey, fetchFreeOcrUsed, freeOcrRemaining } from './lib/freeOcr';
 // 🪙➕ トークンを追加（買い足し）のシート
-const TokenSheet = lazy(() => import('./components/TokenSheet'));
+const TokenSheet = lazySync(parts.loadTokenSheet);
 import { PaywallContext, usePaywall } from './state/PaywallContext';
 import { todayLocal, tomorrowLocal, fmtDateJa, isScheduledLater } from './lib/dates';
 import { completedActionMessage } from './lib/actionMessages';
@@ -226,6 +228,7 @@ import { consultCanLeave } from './lib/consultBack';
 import { actionGist, actionResultQuestion, firstConsultQuestion as firstConsultFromMemos, memoConsultQuestion } from './lib/consultHelpers';
 import { appPurposeTextFor, purposeConsultQuestion } from './lib/appPurpose';
 import { peekAllMemoRows, loadAllMemoRows } from './hooks/useAllMemoRows';
+import { MEMO_COUNT_CACHE_PREFIX } from './components/HomeFirstStep';
 import { takeOnboardPathDone, GROWTH_GOAL } from './lib/firstDay';
 import { withPhraseBreaks } from './components/TightBubble';
 import { isLargeText } from './lib/largeText';
@@ -996,8 +999,8 @@ function AuthedApp() {
   useEffect(() => {
     if (typeof window === 'undefined') return undefined;
     const warm = () => {
-      import('./components/HelpModal').catch(() => {});
-      import('./components/AccountSettings').catch(() => {});
+      preloadPart(parts.loadHelpModal).catch(() => {});
+      preloadPart(parts.loadAccountSettings).catch(() => {});
     };
     const ric = window.requestIdleCallback;
     let id = null;
@@ -1030,6 +1033,12 @@ function AuthedApp() {
       prefetchBookMemos(appCache, user.id, [...reading, ...recent]).catch(() => {});
       // 日本語の並べ方の辞書も、手が空いているうちに作っておく（すべての本を開いた瞬間に作らない）。
       cmpJa('', '');
+      // 💬 相談をはじめて開いたときに 1 段で描けるよう、過去の相談とメモの一覧も先に読む（2026-12-16）。
+      //   メモの一覧（本文つき）は、メモが 1,000 件までの人だけ（多い人に毎回の起動で大きく読ませない）。
+      preloadPart(parts.loadMyBookBrain).then((m) => { m.prefetchConsultHistory?.(user.id); m.prefetchConsultStats?.(user.id); }).catch(() => {});
+      let memoCount = null;
+      try { const v = localStorage.getItem(MEMO_COUNT_CACHE_PREFIX + user.id); memoCount = v == null || v === '' ? null : Number(v); } catch { /* ignore */ }
+      if (Number.isFinite(memoCount) && memoCount > 0 && memoCount <= 1000) loadAllMemoRows(user.id).catch(() => {});
     };
     const schedule = () => {
       timer = window.setTimeout(() => {
@@ -1051,8 +1060,8 @@ function AuthedApp() {
     if (typeof navigator !== 'undefined' && navigator.onLine === false) return undefined;
     const ric = window.requestIdleCallback;
     const go = () => {
-      import('./components/Review').then((m) => m.prefetchReviewMemos?.(user.id)).catch(() => {});
-      import('./components/ReadingRecord').then((m) => m.prefetchRecordStats?.(user.id)).catch(() => {});
+      preloadPart(parts.loadReview).then((m) => m.prefetchReviewMemos?.(user.id)).catch(() => {});
+      preloadPart(parts.loadReadingRecord).then((m) => m.prefetchRecordStats?.(user.id)).catch(() => {});
     };
     const id = ric ? ric(go, { timeout: 1500 }) : window.setTimeout(go, 300);
     return () => { if (ric) window.cancelIdleCallback?.(id); else window.clearTimeout(id); };
