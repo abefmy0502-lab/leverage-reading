@@ -20,6 +20,7 @@
 
 // よくある困りごと（相談の形・LP の相談の流れ（LpFlow）と同じ「部下が報告をくれなくて困っています」など）
 import { ANSWER_TOKENS } from './tokenAmounts';
+import { cmpStr } from './cmpStr';
 
 export const WORRY_EXAMPLES = [
   '部下が報告をくれなくて困っています',
@@ -375,7 +376,7 @@ export function buildConsultExamples({ books = [], memoBookIds = null, lastConsu
   const list = Array.isArray(books) ? books : [];
   const withChallenge = list
     .filter((b) => oneLine(b.currentChallenge))
-    .sort((a, b) => String(b.updatedAt || b.updated_at || '').localeCompare(String(a.updatedAt || a.updated_at || '')));
+    .sort((a, b) => cmpStr(b.updatedAt || b.updated_at, a.updatedAt || a.updated_at));
   if (withChallenge[0]) push(challengeQuestion(withChallenge[0].currentChallenge), 'challenge');
 
   // メモのある本＝カード式のメモがある本、または「この本のまとめ」が入っている本（メモ＝カード式＋まとめ式）。
@@ -389,7 +390,7 @@ export function buildConsultExamples({ books = [], memoBookIds = null, lastConsu
 
   // メモが少ない間: えらんだ（本棚に入れた）よく読まれている本の困りごとを 2 番目に。
   if (Number.isFinite(memoCount) && memoCount < FEW_MEMOS) {
-    const byRecent = [...list].sort((a, b) => String(b.updatedAt || b.updated_at || '').localeCompare(String(a.updatedAt || a.updated_at || '')));
+    const byRecent = [...list].sort((a, b) => cmpStr(b.updatedAt || b.updated_at, a.updatedAt || a.updated_at));
     const worry = byRecent.filter(hasMemo).map(worryForBook).find(Boolean) || byRecent.map(worryForBook).find(Boolean);
     if (worry && !out.some((e) => e.text === worry)) {
       out.splice(Math.min(1, out.length), 0, { text: worry, kind: 'worry' });
@@ -427,7 +428,7 @@ export function buildConsultExamples({ books = [], memoBookIds = null, lastConsu
 export function unreadExample(books) {
   const tsundoku = (Array.isArray(books) ? books : [])
     .filter((b) => b && !b.archivedAt && b.status === 'before' && String(b.title || '').trim())
-    .sort((a, b) => String(b.updatedAt || b.updated_at || '').localeCompare(String(a.updatedAt || a.updated_at || '')));
+    .sort((a, b) => cmpStr(b.updatedAt || b.updated_at, a.updatedAt || a.updated_at));
   return tsundoku[0] ? `積読の『${shortTitle(tsundoku[0].title)}』は、今の悩みにどう効く？` : '';
 }
 // 前の名前（lib/unreadBooks.js が同じ名前で出している）。今は書名を入れる関数そのもの。

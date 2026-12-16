@@ -4,6 +4,8 @@
 //   hits: 検索で見つかった本（Map<id, { rank }>）。あるときは見つかった順（並び替えより言葉が合う本を先に）。
 
 // 「積読・読書中」（手元にあって、読み終えていない本）をまとめて絞る印（記録の分野の切り替えから開いたとき・2026-11-26）。
+import { cmpStr } from './cmpStr';
+
 export const STATUS_ACTIVE = 'active';
 export const ACTIVE_STATUS_LABEL = '積読・読書中';
 // 🗄 アーカイブ（2026-11-26）: アーカイブした本は、ふだんの一覧（すべて・各状態）には出さず、この印のときだけ並べる。
@@ -38,11 +40,11 @@ export function sortLibraryBooks(list, sortBy = 'updated') {
     sorted.sort((a, b) => titleKey(a).localeCompare(titleKey(b), 'ja'));
   } else if (sortBy === 'rating') {
     // 評価の高い順（未評価＝0 は最後）・同じ評価は更新の新しい順
-    sorted.sort((a, b) => (b.rating || 0) - (a.rating || 0) || updated(b).localeCompare(updated(a)));
+    sorted.sort((a, b) => (b.rating || 0) - (a.rating || 0) || cmpStr(updated(b), updated(a)));
   } else if (sortBy === 'created') {
-    sorted.sort((a, b) => created(b).localeCompare(created(a)));
+    sorted.sort((a, b) => cmpStr(created(b), created(a)));
   } else {
-    sorted.sort((a, b) => updated(b).localeCompare(updated(a)));
+    sorted.sort((a, b) => cmpStr(updated(b), updated(a)));
   }
   return sorted;
 }

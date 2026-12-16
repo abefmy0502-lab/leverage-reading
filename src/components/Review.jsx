@@ -41,6 +41,7 @@ import { track, EVENTS } from '../lib/analytics';
 // 一文をシェアのシート（メモの「…」から・押したときだけ読む）。
 const ShareSheet = lazy(() => import('./ShareSheet'));
 import { useConfirm } from './ConfirmDialog';
+import { cmpStr } from '../lib/cmpStr';
 
 // 見た目は DESIGN.md のトークンのみ（2026-09-26・SPEC §4 でメモのサブタブを整理）。
 const wrap = { padding: 'var(--space-3) var(--space-4) var(--space-8)', display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' };
@@ -777,7 +778,7 @@ export default function Review({ books = [], onOpenBook, onAddAction, onAddNote,
   const allNotes = useMemo(() => {
     const withLocal = (n) => applyLocalRecall(n, localRecall[n.id]);
     const merged = [...memos.map(withLocal), ...buildSyntheticNotes(books).map(withLocal)];
-    merged.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+    merged.sort((a, b) => cmpStr(b.createdAt, a.createdAt));
     return merged;
   }, [memos, books, localRecall]);
 
@@ -931,7 +932,7 @@ export default function Review({ books = [], onOpenBook, onAddAction, onAddNote,
       if (!groups.has(k)) groups.set(k, []);
       groups.get(k).push(m);
     });
-    return Array.from(groups.entries()).sort(([a], [b]) => b.localeCompare(a));
+    return Array.from(groups.entries()).sort(([a], [b]) => cmpStr(b, a));
   }, [allNotes]);
   // 直近 12 か月（今月から数えて）と、それより前の年ごとのまとまり。
   const { recentMonths, olderYears } = useMemo(() => {
@@ -941,7 +942,7 @@ export default function Review({ books = [], onOpenBook, onAddAction, onAddNote,
     const recent = memosByMonth.filter(([k]) => k >= cutKey);
     const byYear = new Map();
     memosByMonth.filter(([k]) => k < cutKey).forEach((e) => { const y = e[0].slice(0, 4); if (!byYear.has(y)) byYear.set(y, []); byYear.get(y).push(e); });
-    return { recentMonths: recent, olderYears: [...byYear.entries()].sort(([a], [b]) => b.localeCompare(a)) };
+    return { recentMonths: recent, olderYears: [...byYear.entries()].sort(([a], [b]) => cmpStr(b, a)) };
   }, [memosByMonth]);
 
   // Flip the random-memo card and swap its content at the back-facing midpoint.

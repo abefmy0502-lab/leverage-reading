@@ -100,6 +100,7 @@ import { consultPartner, partnerFromScope, bookForRef, shelfBookForTitle, withVo
 import { fetchAllRows } from '../lib/fetchAllRows';
 import { nestQuotes } from '../lib/nestQuotes';
 import { revealInScroller } from '../lib/motion';
+import { cmpStr } from '../lib/cmpStr';
 
 // 相談を送るときのオフラインの文（上の行に「オフラインです。」が出ているので、次にすることだけ・2026-10-10）。
 const OFFLINE_SEND_MESSAGE = 'オフラインです。つながってから、もう一度送ってください。';
@@ -881,7 +882,7 @@ export default function MyBookBrain({ onOpenBook, books = [], onAddAction, onBoo
       const rest = prev.filter((m) => !ids.has(m.id));
       const all = [...merged, ...rest];
       // メモが答える相談（画面の上だけのやりとり）があるときは、時刻の順に並べ直す（読み直した履歴の後ろに回さない）。
-      return rest.some(isLocalMsg) ? all.sort((x, y) => String(x.createdAt || '').localeCompare(String(y.createdAt || ''))) : all;
+      return rest.some(isLocalMsg) ? all.sort((x, y) => cmpStr(x.createdAt, y.createdAt)) : all;
     });
     setHistoryLoaded(true);
   }, [user]);

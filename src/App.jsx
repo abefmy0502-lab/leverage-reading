@@ -270,6 +270,7 @@ import { LibrarySearchResults, ConsultSearchLink, LibrarySearchHitSkeleton } fro
 import { consultQuestionFor, highlightSegments } from './lib/librarySearch';
 // 重い画面の切り替え（すべての本を開く）は後回しにできる更新にして、押した形を先に描く（lib/pressFeedback.js と組）。
 import { startTransition } from 'react';
+import { cmpStr } from './lib/cmpStr';
 
 
 
@@ -8133,7 +8134,7 @@ function AuthedApp() {
           const ra = rank[a.status] ?? 4;
           const rb = rank[b.status] ?? 4;
           if (ra !== rb) return ra - rb;
-          return String(b.updated_at || '').localeCompare(String(a.updated_at || ''));
+          return cmpStr(b.updated_at, a.updated_at);
         });
         // 相談の答えから来たら、その答えの根拠になった本を先に「この答えの根拠」としてまとめる（2026-09-30）。
         const evidenceIds = addActionSheet.evidenceIds || [];
@@ -8272,7 +8273,7 @@ function AuthedApp() {
                 const ra = rank[a.status] ?? 4;
                 const rb = rank[b.status] ?? 4;
                 if (ra !== rb) return ra - rb;
-                return String(b.updated_at || '').localeCompare(String(a.updated_at || ''));
+                return cmpStr(b.updated_at, a.updated_at);
               })
               .map((b) => (
                 <button
@@ -9009,7 +9010,9 @@ function PaywallGate() {
   // 判定が確定するまで（課金 or 管理者）は読み込み表示（ホームの形のスケルトン）。
   //   Web だけ（管理者でなければアプリへの案内の画面になるので、確かめてから出す）。iPhone のアプリは待たずに開く
   //   （前は契約の確認 → RevenueCat → 本の読み込みの順に待っていて、起動が遅かった・2026-11-20）。
-  if (!isNative && !planKnown) {
+  // お試しモードの &native=1 は iPhone のアプリと同じく待たない（起動の速さを iPhone の流れで測る・開発中だけ）。
+  const opensLikeApp = isNative || (import.meta.env.DEV && typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('native') === '1');
+  if (!opensLikeApp && !planKnown) {
     return (
       <Shell>
         <HomeLoadingSkeleton />

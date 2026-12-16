@@ -15,7 +15,7 @@ import { supabase, isSupabaseConfigured } from './supabase';
 import {
   AI_TOKEN_JPY, FREE_TOKENS, FREE_FIRST_MONTH_TOKENS, TRIAL_TOKENS, PAID_TOKENS,
   ANSWER_TOKENS, CONSULT_ANSWERS_NOTE, answersOf, answerCountLabel, remainingAnswersLabel, isFreeFirstMonth, freeTokensFor, nextJstMonthStart, FREE_FIRST_MONTHS,
-  ADVISOR_TOKENS,
+  ADVISOR_TOKENS, groupDigits,
 } from './tokenAmounts';
 
 export {
@@ -160,7 +160,8 @@ export function monthDayLabelJa(time) {
 //   残りが分からない（管理者・読めない）ときは空（出さない）。
 export function runCostLine({ plan, remaining, purchased = 0, cost }) {
   if (remaining == null || !Number.isFinite(Number(remaining))) return '';
-  const fmt = (n) => (Number(n) || 0).toLocaleString('ja-JP');
+  // 整数は桁区切りを自前で（toLocaleString は数の書き方の辞書を読むので、起動の描画で重かった・2026-12-16）。
+  const fmt = (n) => { const v = Number(n) || 0; return Number.isInteger(v) ? groupDigits(v) : v.toLocaleString('ja-JP'); };
   const extra = Number(purchased) > 0 ? ` ＋追加 ${fmt(purchased)}` : '';
   const left = `${plan === 'trial' ? '無料期間' : '今月'}の残り ${fmt(remaining)}${extra} トークン`;
   return cost ? `1 回 約 ${fmt(cost)} トークン・${left}` : left;

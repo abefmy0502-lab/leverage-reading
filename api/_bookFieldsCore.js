@@ -30,6 +30,14 @@
 
 // 文字をそろえる（全角半角・大文字小文字）。src/lib/memoLinks.js の normalizeLinkText と同じ（サーバーでも使うので写した）。
 const normalizeLinkText = (text) => String(text ?? '').normalize('NFKC').toLowerCase();
+// 決まった一覧の言葉（分野の名前・手がかりの言葉）は、そろえた形を 1 回だけ作って使い回す
+// （前は仕分けのたびに数百語を正規化し直していた＝起動の間に 2,000 回・2026-12-16）。
+const fixedNorm = new Map();
+const normWord = (w) => {
+  let v = fixedNorm.get(w);
+  if (v === undefined) { v = normalizeLinkText(w); fixedNorm.set(w, v); }
+  return v;
+};
 
 // 大分類 → 分野。
 //   name : 画面に出す名前（book_tags の tag_name にそのまま入る＝あとから変えると付いている分野とずれる・変えるときは
@@ -233,8 +241,17 @@ export function renameOldFields(tags, features = null) {
   return withFields(keep, fields);
 }
 const normTag = (tag) => normalizeLinkText(String(tag || '').trim().replace(/^[#＃]/u, '')).replace(/\s+/gu, '');
-const ALIAS_BY_NORM = new Map(Object.entries(TAG_ALIASES).map(([k, v]) => [normTag(k), v]));
-const OLD_BY_NORM = new Map(Object.entries(OLD_FIELD_RENAMES).map(([k, v]) => [normTag(k), v]));
+// 決まった一覧のタグの形（使うときに 1 回だけ作る）。
+const fixedTagNorm = new Map();
+const normFixedTag = (w) => {
+  let v = fixedTagNorm.get(w);
+  if (v === undefined) { v = normTag(w); fixedTagNorm.set(w, v); }
+  return v;
+};
+let aliasByNorm = null;
+let oldByNorm = null;
+function aliasMap() { if (!aliasByNorm) aliasByNorm = new Map(Object.entries(TAG_ALIASES).map(([k, v]) => [normFixedTag(k), v])); return aliasByNorm; }
+function oldMap() { if (!oldByNorm) oldByNorm = new Map(Object.entries(OLD_FIELD_RENAMES).map(([k, v]) => [normFixedTag(k), v])); return oldByNorm; }
 const linkCache = new Map();
 
 /**
@@ -247,13 +264,13 @@ export function fieldsForTag(tag) {
   const n = normTag(tag);
   if (!n || n.startsWith('@')) return [];
   if (linkCache.has(n)) return linkCache.get(n);
-  let out = ALL_FIELDS.filter((f) => normTag(f.name) === n).map((f) => f.name);
-  if (!out.length && OLD_BY_NORM.has(n)) out = [OLD_BY_NORM.get(n)];
-  if (!out.length && ALIAS_BY_NORM.has(n)) out = [...ALIAS_BY_NORM.get(n)];
-  if (!out.length) out = ALL_FIELDS.filter((f) => f.words.some((w) => normTag(w) === n)).map((f) => f.name);
+  let out = ALL_FIELDS.filter((f) => normFixedTag(f.name) === n).map((f) => f.name);
+  if (!out.length && oldMap().has(n)) out = [oldMap().get(n)];
+  if (!out.length && aliasMap().has(n)) out = [...aliasMap().get(n)];
+  if (!out.length) out = ALL_FIELDS.filter((f) => f.words.some((w) => normFixedTag(w) === n)).map((f) => f.name);
   if (!out.length) {
     out = ALL_FIELDS.filter((f) => f.words.some((w) => {
-      const nw = normTag(w);
+      const nw = normFixedTag(w);
       return [...nw].length >= 2 && !/^[a-z0-9]+$/.test(nw) && n.includes(nw);
     })).map((f) => f.name);
   }
@@ -330,7 +347,7 @@ function featureParts({ title = '', subtitle = '', description = '', toc = [] } 
 let shadowsCache = null;
 const shadows = () => shadowsCache || (shadowsCache = buildShadows());
 const buildShadows = () => {
-  const all = ALL_FIELDS.flatMap((f) => [f.name, ...f.words].map((w) => ({ f: f.name, w: normalizeLinkText(w) })));
+  const all = ALL_FIELDS.flatMap((f) => [f.name, ...f.words].map((w) => ({ f: f.name, w: normWord(w) })));
   const m = new Map();
   for (const a of all) {
     const longer = all.filter((b) => b.f !== a.f && b.w.length > a.w.length && b.w.includes(a.w) && !/^[a-z0-9%]+$/.test(a.w)).map((b) => b.w);
@@ -347,7 +364,7 @@ export function scoreBookFields(features = {}) {
     let s = 0;
     const words = [f.name, ...f.words];
     for (const w of words) {
-      const nw = normalizeLinkText(w);
+      const nw = normWord(w);
       const strength = [...nw].length >= 3 ? 1 : 0.6;
       const shadow = shadows().get(`${f.name}|${nw}`);
       for (const [k, raw] of Object.entries(parts)) {
@@ -382,7 +399,7 @@ const SELF_HELP_FIELDS = ['思考法・問題解決', '心理学・行動経済�
 
 function countAny(text, words) {
   let n = 0;
-  for (const w of words) if (countWord(text, normalizeLinkText(w))) n += 1;
+  for (const w of words) if (countWord(text, normWord(w))) n += 1;
   return n;
 }
 

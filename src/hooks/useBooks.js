@@ -10,6 +10,7 @@ import { writeLocalBrief, readLocalBrief } from '../lib/bookBrief';
 import { captureBookReadingSessions, restoreBookReadingSessions } from '../lib/readingSessions';
 import { planTaxonomyChange } from '../lib/bookFieldsAuto';
 import { toHalfWidthAlnum } from '../lib/halfWidth';
+import { cmpStr } from '../lib/cmpStr';
 
 // 数字の幅しか違わないなら、データベースの表記のまま（そうでなければ半角にして保存）。
 export function keepDbSpelling(value, dbValue) {
@@ -87,7 +88,7 @@ const transformBook = (book) => ({
   tags: (book.book_tags || []).map((t) => t.tag_name),
   collections: (book.book_collections || []).map((c) => c.collection_name),
   actions: [...(book.actions || [])]
-    .sort((a, b) => (a.created_at || '').localeCompare(b.created_at || ''))
+    .sort((a, b) => cmpStr(a.created_at, b.created_at))
     .map(transformAction),
   startDate: book.start_date,
   doneDate: book.done_date,

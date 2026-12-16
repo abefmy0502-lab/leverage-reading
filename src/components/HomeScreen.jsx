@@ -54,6 +54,7 @@ import { SkeletonBlock } from './Skeleton';
 import ErrorMessage from './ErrorMessage';
 import { useToast } from './Toast';
 import { btnPrimary, btnGhost, btnLink, btnLinkQuiet, btnTonal, card } from '../styles/ui';
+import { cmpStr } from '../lib/cmpStr';
 
 // DESIGN §5「行の中の小さい副ボタン」（ui.js の btnRow・高さ 44・文字 15・600）。折り返した行では幅いっぱいに伸びる。
 const btnRow = btnTonal;
@@ -177,8 +178,8 @@ function phraseChunks(title) {
   ));
 }
 
-const byUpdated = (a, b) => (b.updated_at || '').localeCompare(a.updated_at || '');
-const byDone = (a, b) => (b.doneDate || '').localeCompare(a.doneDate || '') || byUpdated(a, b);
+const byUpdated = (a, b) => cmpStr(b.updated_at, a.updated_at);
+const byDone = (a, b) => cmpStr(b.doneDate, a.doneDate) || byUpdated(a, b);
 
 function ReadingNow({ books: allBooks, onOpenBook, onWriteMemo, onStartReading, onAddBook, onSeeAllReading, onCoverRetry, onRead }) {
   // 🗄 アーカイブした本は出さない（読書中・積読から外したい本・2026-11-26）
@@ -689,9 +690,9 @@ export default function HomeScreen({
     const same = momentId ? reading.find((b) => b.id === momentId) : null;
     if (same) return same;
     const rows = Array.isArray(homeSessions) ? homeSessions : [];
-    const last = [...rows].sort((a, b) => String(b.started_at || '').localeCompare(String(a.started_at || ''))).find((r) => reading.some((b) => b.id === r.book_id));
+    const last = [...rows].sort((a, b) => cmpStr(b.started_at, a.started_at)).find((r) => reading.some((b) => b.id === r.book_id));
     if (last) return reading.find((b) => b.id === last.book_id);
-    return [...reading].sort((a, b) => String(b.updated_at || b.updatedAt || '').localeCompare(String(a.updated_at || a.updatedAt || '')))[0];
+    return [...reading].sort((a, b) => cmpStr(b.updated_at || b.updatedAt, a.updated_at || a.updatedAt))[0];
   }, [homeSessions, books, moment]);
   // はじめの一歩のカードの形（2026-11-27 模擬 7 回目「読み始めた直後に『前回読んだところで』と聞かれる」「何か月も同じ 2 行」）。
   //   'word' ＝この 14 日に集中モードで読んだ＝「前回読んだところで、覚えている 1 語は？」（主はメモ）

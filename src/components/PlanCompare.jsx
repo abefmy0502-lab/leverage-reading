@@ -2,7 +2,7 @@
 //   決まった文だけで、データを待たない＝部品を読む間の形（lazyParts.jsx の PaywallFallback）でも本物をそのまま描く（高さが跳ねない・ui-critic）。
 import { withPhraseBreaks } from './TightBubble';
 import { groupTitle, card } from '../styles/ui';
-import { FREE_TOKENS, FREE_FIRST_MONTH_TOKENS, PAID_TOKENS, CONSULT_ANSWERS_NOTE, FREE_OCR_PER_MONTH, answerCountLabel } from '../lib/tokenAmounts';
+import { FREE_TOKENS, FREE_FIRST_MONTH_TOKENS, PAID_TOKENS, CONSULT_ANSWERS_NOTE, FREE_OCR_PER_MONTH, answerCountLabel, groupDigits } from '../lib/tokenAmounts';
 import { TOKEN_COSTS } from '../lib/tokens';
 import { trialFirstPhrase } from '../lib/trialNudge';
 import { noBreak } from '../lib/foundingOffer';
@@ -21,7 +21,7 @@ const PLAN_COMPARE = [
   // 払うのは「AI の答えの回数」（会話で行動まで届く量）なので回数を主に、トークンは脇（2026-10-21 ui-critic・GLOSSARY「量の目安は AI の答え 約 N 回」）。
   // 機能名は語の途中で折り返さない（「写真から書き起こし」が割れないよう、名前ごとに nowrap で並べる）。
   // 量の数え方は「AI の答え 約 N 回」だけ（GLOSSARY・2026-10-21 に「相談 約 30 件」を足したが、数え方が 2 つになるのでやめた）。
-  { name: 'プラン', amount: `AI の答え ${answerCountLabel(PAID_TOKENS)}`, scope: `毎月 ${PAID_TOKENS.toLocaleString()} トークン`, lead: '無料プランの AI に加えて：', items: ['読書計画シート', 'メモの凝縮・まとめ', '写真から書き起こし（毎月 10 回を超えても）'] },
+  { name: 'プラン', amount: `AI の答え ${answerCountLabel(PAID_TOKENS)}`, scope: `毎月 ${groupDigits(PAID_TOKENS)} トークン`, lead: '無料プランの AI に加えて：', items: ['読書計画シート', 'メモの凝縮・まとめ', '写真から書き起こし（毎月 10 回を超えても）'] },
   // 払う人が見たい「プランの量」を先に（無料プランの量が先に見えて、プランの量が下の欄で切れていた・2026-11-28 ui-critic）。
   { name: '無料プラン（ずっと無料）', amount: `AI の答え ${answerCountLabel(FREE_TOKENS)}`, amountNote: `（はじめの 2 か月は${noBreak(answerCountLabel(FREE_FIRST_MONTH_TOKENS))}）`, lead: 'AI：', items: ['相談', 'AI 選書', 'この本で学べること', `写真から書き起こし（毎月 ${FREE_OCR_PER_MONTH} 回）`], more: ['メモ', '記録', '振り返り', '写真で共有'] },
 ];

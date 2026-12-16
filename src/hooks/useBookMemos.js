@@ -5,6 +5,7 @@ import { useAppDataCache } from '../state/AppDataCache';
 import { validateImageFile, ALLOWED_IMAGE_EXT } from '../lib/limits';
 import { track, EVENTS } from '../lib/analytics';
 import { toMessage, isSchemaError, OFFLINE_MESSAGE } from '../lib/errors';
+import { cmpStr } from '../lib/cmpStr';
 
 const BUCKET = 'book-memo-photos';
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -124,10 +125,10 @@ function applySort(list, sortBy) {
       if (ap && !bp) return -1;
       if (!ap && bp) return 1;
       if (ap && bp && a.pageNumber !== b.pageNumber) return a.pageNumber - b.pageNumber;
-      return (a.createdAt || '').localeCompare(b.createdAt || '');
+      return cmpStr(a.createdAt, b.createdAt);
     });
   } else {
-    arr.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+    arr.sort((a, b) => cmpStr(b.createdAt, a.createdAt));
   }
   return arr;
 }

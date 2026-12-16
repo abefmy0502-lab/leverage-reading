@@ -20,6 +20,7 @@ import { isLargeText } from '../lib/largeText';
 import PlanCompare from './PlanCompare';
 import { isAppStoreLive } from '../lib/appStore';
 import { isDemo } from '../lib/supabase';
+import { APP_READY_EVENT, isAppReady } from '../lib/appReady';
 
 const loaders = {
   bookMemoList: () => import('./BookMemoList'),
@@ -309,8 +310,20 @@ export function prefetchAppParts() {
     if (!load || navigator.onLine === false) return;
     load().catch(() => { /* 先読みの失敗は無視（使うときにもう一度読む） */ }).finally(() => idle(next, 2000));
   };
-  // 最初の描画が落ち着いてから（load のあと・さらに手が空いたとき）。
-  const start = () => window.setTimeout(() => idle(next, 3000), 1500);
-  if (document.readyState === 'complete') start();
-  else window.addEventListener('load', start, { once: true });
+  // 最初の画面ができてから（ホームの本を描いた＝appReady のあと 1.2 秒・さらに手が空いたとき）。
+  //   前は load の 1.5 秒後に始めていて、本の読み込みが遅い端末ではホームが出る前に部品の組み立てが重なっていた（2026-12-16）。
+  //   最初の画面の知らせが来ないとき（ログインの画面など）は load の 4 秒後。
+  let started = false;
+  const begin = () => {
+    if (started) return;
+    started = true;
+    window.setTimeout(() => idle(next, 3000), 1200);
+  };
+  const afterLoad = () => {
+    if (isAppReady()) { begin(); return; }
+    window.addEventListener(APP_READY_EVENT, begin, { once: true });
+    window.setTimeout(begin, 4000);
+  };
+  if (document.readyState === 'complete') afterLoad();
+  else window.addEventListener('load', afterLoad, { once: true });
 }

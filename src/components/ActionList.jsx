@@ -32,6 +32,7 @@ import { useLongPress } from '../hooks/useLongPress';
 import { MoreHorizontal, BookOpen, Trash2, Pencil, CheckCircle2, Circle, ListTodo, Plus, MessageCircle, ChevronDown, ChevronRight, X } from 'lucide-react';
 import { scrollBehavior, revealInScroller } from '../lib/motion';
 import { completeWithRollback } from '../lib/actionComplete';
+import { cmpStr } from '../lib/cmpStr';
 
 // 余白は辺ごとに書く（padding の一括指定と paddingBottom を混ぜると、描き直しで下の余白が戻らないことがある・2026-09-30）。
 const wrap = { paddingTop: 'var(--space-3)', paddingLeft: 'var(--space-4)', paddingRight: 'var(--space-4)', display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' };
@@ -106,10 +107,10 @@ const PRIORITY_RANK = { high: 0, medium: 1, low: 2 };
 const byDeadline = (a, b) => {
   const ad = a.deadline || '9999-99-99';
   const bd = b.deadline || '9999-99-99';
-  if (ad !== bd) return ad.localeCompare(bd);
+  if (ad !== bd) return cmpStr(ad, bd);
   const pr = (PRIORITY_RANK[a.priority || 'medium'] ?? 1) - (PRIORITY_RANK[b.priority || 'medium'] ?? 1);
   if (pr !== 0) return pr;
-  return (a.created_at || '').localeCompare(b.created_at || '');
+  return cmpStr(a.created_at, b.created_at);
 };
 
 
@@ -697,7 +698,7 @@ export default function ActionList({ books, onOpenGoals = null, onToggleAction, 
     return () => { clearTimeout(t1); clearTimeout(t2); };
   }, [focusAction, open]);
   const done = useMemo(
-    () => allActions.filter((a) => a.done).sort((a, b) => (b.completedAt || b.created_at || '').localeCompare(a.completedAt || a.created_at || '')),
+    () => allActions.filter((a) => a.done).sort((a, b) => cmpStr(b.completedAt || b.created_at, a.completedAt || a.created_at)),
     [allActions],
   );
   // 各グループの行: 未完了の行動 ＋ 完了にした直後でその場に残している行（同じ並び順で元の位置に）。
