@@ -71,6 +71,13 @@ export function hideSplashWhenReady({ isReady, readyEvent, maxWaitMs = SPLASH_MA
     // 描いたものが画面に出てから（2 コマ待つ）
     raf(() => raf(async () => {
       try {
+        // ⚡ 部品のファイルを読み込まずに、ページの最初から使える呼び出し口で閉じる（前は閉じる直前に
+        //   @capacitor/splash-screen のファイルを読み込んでいて、その分だけ起動画面が長く出ていた・2026-12-16）。
+        const cap = typeof window !== 'undefined' ? window.Capacitor : null;
+        if (cap && typeof cap.nativePromise === 'function') {
+          await cap.nativePromise('SplashScreen', 'hide', { fadeOutDuration: 150 });
+          return;
+        }
         const { SplashScreen } = await import('@capacitor/splash-screen');
         await SplashScreen.hide({ fadeOutDuration: 150 });
       } catch {
