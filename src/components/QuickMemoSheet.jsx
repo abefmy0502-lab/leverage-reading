@@ -23,11 +23,11 @@ import { useBlockEdgeSwipe } from '../hooks/useEdgeSwipeBack';
 import { useBackLayer } from '../hooks/useHistoryBack';
 import { closeDelayMs } from '../lib/motion';
 import { pushEscape } from '../lib/escapeStack';
+import { isLargeText } from '../lib/largeText';
 
 // 文字の大きさの設定が大きいとき（ルートの文字 22px 以上・ShareSheet と同じ目安）。欄の中の例を 1 行に収まる短い文にする。
-const rootTextLarge = () => {
-  try { return parseFloat(getComputedStyle(document.documentElement).fontSize) >= 22; } catch { return false; }
-};
+//   答えは lib/largeText が覚えている（開くたびに計算し直させない・2026-12-16）。
+const rootTextLarge = () => isLargeText();
 
 const KEYFRAMES_ID = '__leverage-sheet-keyframes';
 function ensureKeyframes() {
@@ -295,10 +295,12 @@ export default function QuickMemoSheet({
       const offset = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
       sheetRef.current.style.transform = offset > 60 ? `translateY(-${offset}px)` : '';
     };
-    apply();
+    // はじめの 1 回は描いた後のコマで（開いた瞬間に画面の高さを読むと、組み立てを強いていた・2026-12-16）。
+    const raf = window.requestAnimationFrame ? window.requestAnimationFrame(apply) : null;
     vv.addEventListener('resize', apply);
     vv.addEventListener('scroll', apply);
     return () => {
+      if (raf != null) window.cancelAnimationFrame?.(raf);
       vv.removeEventListener('resize', apply);
       vv.removeEventListener('scroll', apply);
     };

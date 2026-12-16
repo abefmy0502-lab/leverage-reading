@@ -1,7 +1,7 @@
 // 🔗 本と本がつながる（2026-10-01）: 保存した・開いたメモに、ほかの本で似たことを書いたメモを探す。
 // 自分のメモを全部読むのは使い始めたとき（enabled）の 1 回だけ（hooks/useAllMemoRows.js・検索と共通）。
 // 似ているかの決め方は lib/memoLinks.js（AI も通信も使わない・トークンを使わない）。
-import { useCallback, useMemo } from 'react';
+import { useCallback, useEffect, useMemo } from 'react';
 import { useAuth } from './useAuth';
 import { useAllMemoRows } from './useAllMemoRows';
 // 一節の印（語の端まで広げる・半分を超えたらいちばん長い印だけ）は lib/memoLinks.js の linkSegments。
@@ -11,12 +11,21 @@ import { linkIndexFor, findLinkedMemos, linkSegments } from '../lib/memoLinks';
 export function useMemoLinkFinder({ books, enabled = true }) {
   const { user } = useAuth();
   const { rows, status } = useAllMemoRows({ userId: user?.id, books, active: enabled && !!user?.id });
-  const index = useMemo(() => (enabled && status === 'ready' ? linkIndexFor(rows) : null), [enabled, status, rows]);
+  // ⚡ 索引は描くときに作らない（シートを開いた瞬間に作って重かった・2026-12-16）。読み終えたら手が空いたときに作り、
+  //   それより先に探されたらそのときに作る（linkIndexFor は同じ一覧なら作り直さない）。
+  const ready = enabled && status === 'ready' && !!rows;
+  useEffect(() => {
+    if (!ready || typeof window === 'undefined') return undefined;
+    const ric = window.requestIdleCallback;
+    const id = ric ? ric(() => linkIndexFor(rows), { timeout: 2000 }) : window.setTimeout(() => linkIndexFor(rows), 200);
+    return () => { if (ric) window.cancelIdleCallback?.(id); else window.clearTimeout(id); };
+  }, [ready, rows]);
   const bookById = useMemo(() => new Map((books || []).map((b) => [String(b.id), b])), [books]);
-  // 同じメモを描き直すたびに探し直さない（索引が変わったら覚え直す）。
-  const memo = useMemo(() => new Map(), [index, bookById]); // eslint-disable-line react-hooks/exhaustive-deps
+  // 同じメモを描き直すたびに探し直さない（一覧が変わったら覚え直す）。
+  const memo = useMemo(() => new Map(), [ready, rows, bookById]); // eslint-disable-line react-hooks/exhaustive-deps
   const find = useCallback(({ text, bookId, memoId = null } = {}) => {
-    if (!index || !text) return [];
+    if (!ready || !text) return [];
+    const index = linkIndexFor(rows);
     const key = `${bookId}|${memoId}|${text}`;
     if (memo.has(key)) return memo.get(key);
     const out = findLinkedMemos(index, { text, bookId, memoId })
@@ -40,6 +49,6 @@ export function useMemoLinkFinder({ books, enabled = true }) {
       .filter(Boolean);
     memo.set(key, out);
     return out;
-  }, [index, bookById, memo]);
-  return { find, ready: !!index };
+  }, [ready, rows, bookById, memo]);
+  return { find, ready };
 }

@@ -51,6 +51,9 @@ const fabStyle = {
 };
 
 // scrollRef: 本の詳細のスクロールする枠（この中の畳む見出し・入力欄を見る）。
+// 浮かぶ「メモを書く」の実際の高さ（--fab-live-h）を最後に書いた値と、置かれている数。
+const fabLive = { h: 0, mounted: 0, clearTimer: null };
+
 export default function MemoFab({ scrollRef, onClick }) {
   const [hidden, setHidden] = useState(false);
   const shownRef = useRef(null);
@@ -96,14 +99,26 @@ export default function MemoFab({ scrollRef, onClick }) {
     const el = btnRef.current;
     const rootStyle = typeof document !== 'undefined' ? document.documentElement.style : null;
     if (!el || !rootStyle) return undefined;
+    // ⚡ 値が同じなら書かない・すぐ置き直されるなら消さない・はじめの測りは ResizeObserver の最初の知らせで
+    //   （画面全体の変数の書き換えと、描く前の組み立てを減らす・下のタブと同じ・2026-12-16）。
+    fabLive.mounted += 1;
+    if (fabLive.clearTimer) { clearTimeout(fabLive.clearTimer); fabLive.clearTimer = null; }
     const put = () => {
       const h = Math.ceil(el.getBoundingClientRect().height);
-      if (h > 0) rootStyle.setProperty(LIVE_H, `${h}px`);
+      if (h > 0 && h !== fabLive.h) { fabLive.h = h; rootStyle.setProperty(LIVE_H, `${h}px`); }
     };
-    put();
     let ro = null;
-    if (typeof ResizeObserver === 'function') { ro = new ResizeObserver(put); ro.observe(el); }
-    return () => { if (ro) ro.disconnect(); rootStyle.removeProperty(LIVE_H); };
+    if (typeof ResizeObserver === 'function') { ro = new ResizeObserver(put); ro.observe(el); } else put();
+    return () => {
+      if (ro) ro.disconnect();
+      fabLive.mounted -= 1;
+      fabLive.clearTimer = setTimeout(() => {
+        fabLive.clearTimer = null;
+        if (fabLive.mounted > 0) return;
+        fabLive.h = 0;
+        rootStyle.removeProperty(LIVE_H);
+      }, 0);
+    };
   }, [hidden]);
 
   if (hidden) return null;

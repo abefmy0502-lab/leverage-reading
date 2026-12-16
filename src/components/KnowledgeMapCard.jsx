@@ -101,7 +101,19 @@ const LOADING_RING = ringPositions(7);
 export default function KnowledgeMapCard({ books = [], likely = false, onWriteMemo = null, onOpenBook = null, onConsultBooks = null }) {
   const { user } = useAuth();
   const { rows, status, retry } = useAllMemoRows({ userId: user?.id || null, books, active: !!user?.id });
-  const map = useMemo(() => (status === 'ready' && rows ? buildKnowledgeMap({ rows, books }) : null), [status, rows, books]);
+  // ⚡ 地図は記録のずっと下にあるので、画面に近づくまで作らない（表紙の点の組み立てと描画が、記録を開いた瞬間の
+  //   いちばん重い所だった・2026-12-16）。それまでは読み込み中と同じ骨組み（同じ高さ）で場所を取っておく。
+  const [near, setNear] = useState(() => typeof IntersectionObserver === 'undefined');
+  const nearRef = useRef(null);
+  useEffect(() => {
+    if (near) return undefined;
+    const el = nearRef.current;
+    if (!el) return undefined;
+    const io = new IntersectionObserver((entries) => { if (entries.some((e) => e.isIntersecting)) { setNear(true); io.disconnect(); } }, { rootMargin: '600px 0px' });
+    io.observe(el);
+    return () => io.disconnect();
+  });
+  const map = useMemo(() => (near && status === 'ready' && rows ? buildKnowledgeMap({ rows, books }) : null), [near, status, rows, books]);
   // 選んでいるもの: { kind: 'pair', key } ＝2 冊の重なり／{ kind: 'book', id } ＝1 冊／null＝はじめ（いちばん強い重なり）
   const [focus, setFocus] = useState(null);
   const [replay, setReplay] = useState(null); // 育った順に見ている間の、出ている本の数
@@ -131,7 +143,8 @@ export default function KnowledgeMapCard({ books = [], likely = false, onWriteMe
   }, [replay, order.length]);
 
   if (!map) {
-    if (!likely) return null;
+    // 近づいたかを見るための目印（高さ 0）。地図が出そうにないときも、近づいたら作って確かめる。
+    if (!likely) return near ? null : <div ref={nearRef} aria-hidden="true" />;
     // 読めなかったときは黙って消さず、一部だけ失敗の 1 行（DESIGN §5・2026-12-01 ui-critic）
     if (status === 'error') {
       return (
@@ -142,7 +155,7 @@ export default function KnowledgeMapCard({ books = [], likely = false, onWriteMe
     return (
       // 本物と同じ組み立て（題の行 → 夜空に表紙の形の点 → 下の 1 行 → 凡例 → 2 冊の重なり）で待つ。
       //   夜空は塗りつぶさず本物と同じ地のまま（重い塊にしない）・高さも本物と同じ（読み終えて下が押し下げられない・2026-12-01 ui-critic）。
-      <div data-knowledge-map-loading="" role="status" aria-label="知識の地図を読み込み中" style={{ ...card, padding: 'var(--space-4)' }}>
+      <div ref={nearRef} className={near ? undefined : 'skeleton-still'} data-knowledge-map-loading="" role="status" aria-label="知識の地図を読み込み中" style={{ ...card, padding: 'var(--space-4)' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', minHeight: 'var(--tap-min)' }}>
           <SkeletonBlock width="30%" height="var(--text-body)" radius="var(--radius)" />
           <SkeletonBlock width={96} height="var(--text-sub)" radius="var(--radius)" />

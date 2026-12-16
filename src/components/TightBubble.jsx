@@ -339,6 +339,33 @@ function flushFits() {
   for (const j of revert) j.el.style.width = '';
 }
 
+// 吹き出しの親の幅を見る 1 つの見張り（ResizeObserver）。同じ知らせの吹き出しを 1 回の片づけ（flushFits）でまとめて詰める。
+//   はじめて見る親は、見張りの最初の知らせ（描いたあと・画面に出る前）で詰める。もう見ている親なら、その場で積む。
+const parentJobs = new Map(); // 親の要素 → Set<job>
+let bubbleRO = null;
+function watchBubble(job) {
+  const parent = job.el.parentElement;
+  if (typeof ResizeObserver !== 'function' || !parent) { scheduleFit(job); return () => {}; }
+  if (!bubbleRO) {
+    bubbleRO = new ResizeObserver((entries) => {
+      for (const e of entries) parentJobs.get(e.target)?.forEach((j) => scheduleFit(j));
+    });
+  }
+  let set = parentJobs.get(parent);
+  if (!set) {
+    set = new Set([job]);
+    parentJobs.set(parent, set);
+    bubbleRO.observe(parent); // 最初の知らせで詰める
+  } else {
+    set.add(job);
+    scheduleFit(job);
+  }
+  return () => {
+    set.delete(job);
+    if (!set.size && parentJobs.get(parent) === set) { parentJobs.delete(parent); bubbleRO.unobserve(parent); }
+  };
+}
+
 export default function TightBubble({ text, className, style, children, ...rest }) {
   const ref = useRef(null);
 
@@ -346,18 +373,12 @@ export default function TightBubble({ text, className, style, children, ...rest 
     const el = ref.current;
     if (!el || typeof window === 'undefined') return undefined;
     const job = { el, lastAvail: -1 };
-    const fit = () => scheduleFit(job);
-    fit();
-    // Web フォントが後から効くと文字の幅が変わるので、読み込み後にもう一度。
-    let alive = true;
-    if (document.fonts?.ready) document.fonts.ready.then(() => { if (alive) { job.lastAvail = -1; fit(); } }, () => {});
-    // 使える幅（親の幅）が変わったときだけ測り直す（吹き出し自身の幅の変化では測らない）。
-    let ro = null;
-    if (typeof ResizeObserver === 'function' && el.parentElement) {
-      ro = new ResizeObserver(() => fit());
-      ro.observe(el.parentElement);
-    }
-    return () => { alive = false; fitQueue.delete(job); if (ro) ro.disconnect(); };
+    // 使える幅（親の幅）が変わったときだけ測り直す（吹き出し自身の幅の変化では測らない）。はじめの 1 回も
+    //   その知らせ（描いたあと・画面に出る前）で合わせる＝開いた瞬間に組み立てを強いない（共有の見張り・2026-12-16）。
+    const unwatch = watchBubble(job);
+    // 文字の読み込みは待たない: アプリは端末の書体だけで自前の書体を読み込まない。document.fonts.ready は読むだけで
+    //   画面全体のスタイルと組み立てを強いていた（相談を開くたびに重かった・2026-12-16）。書体が変わって親の幅が変われば上の見張りが測り直す。
+    return () => { fitQueue.delete(job); unwatch(); };
   }, [text]);
 
   return (

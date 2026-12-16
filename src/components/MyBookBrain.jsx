@@ -812,8 +812,13 @@ export default function MyBookBrain({ onOpenBook, books = [], onAddAction, onBoo
     const el = chatScrollRef.current;
     const sp = spacerRef.current;
     if (!el || !sp) return;
+    // 空けていないときは読まずに外すだけ（開いた瞬間に高さを読むと、画面全体の組み立てを強いていた・2026-12-16）。
+    if (!reserveRef.current) {
+      if (sp.style.height && sp.style.height !== '0px') sp.style.height = '0px';
+      return;
+    }
     const cur = sp.offsetHeight;
-    const target = reserveRef.current ? alignTarget(el) : null;
+    const target = alignTarget(el);
     let need = 0;
     if (target) {
       const gap = parseFloat(getComputedStyle(el).getPropertyValue('--space-4')) || 16;

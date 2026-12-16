@@ -443,6 +443,8 @@ textarea[aria-invalid="true"]:not(.no-focus-ring):focus {
 
 /* Skeleton primitives sized like real book-card pieces. */
 /* 表紙は本物（MiniCover・.book-cover-image-wrap）と同じ 44×62・角丸 4。 */
+/* 画面の外で後回しにしている区画の骨組みは光らせない（光る動きは描き直しを続けるので、見えない所では止める・2026-12-16）。 */
+.skeleton-still .skeleton { animation: none; }
 .skeleton-cover  { width: 44px; height: 62px; border-radius: var(--radius-cover); flex-shrink: 0; }
 .skeleton-line   { height: 12px; border-radius: var(--radius-full); }
 .skeleton-line-lg { height: 16px; border-radius: var(--radius-full); }

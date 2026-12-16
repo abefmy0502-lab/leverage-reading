@@ -3,10 +3,28 @@
 // （見出しとシェブロンの間に押し込まれて「…」だけが残り、読めない・2026-10-11 点検）。
 export const LARGE_TEXT_ROOT_PX = 22;
 
+// ⚡ 答えは覚えておき、画面の大きさが変わったとき・アプリに戻ったとき（文字の大きさの設定を変えて戻ったとき）に
+//   読み直す（描くたびに getComputedStyle で計算し直させていた＝メモのシートを開くたびに重かった・2026-12-16）。
+let cached = null;
+let watching = false;
+function watch() {
+  if (watching || typeof window === 'undefined') return;
+  watching = true;
+  const reset = () => { cached = null; };
+  try {
+    window.addEventListener('resize', reset, { passive: true });
+    window.addEventListener('orientationchange', reset, { passive: true });
+    document.addEventListener('visibilitychange', reset);
+  } catch { /* ignore */ }
+}
+
 export function isLargeText() {
+  if (cached != null) return cached;
   try {
     if (typeof document === 'undefined') return false;
-    return parseFloat(getComputedStyle(document.documentElement).fontSize) >= LARGE_TEXT_ROOT_PX;
+    watch();
+    cached = parseFloat(getComputedStyle(document.documentElement).fontSize) >= LARGE_TEXT_ROOT_PX;
+    return cached;
   } catch {
     return false;
   }

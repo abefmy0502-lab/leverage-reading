@@ -507,6 +507,8 @@ const emptyBook = () => ({
 
 
 /* ========== Bottom Nav ========== */
+// 下のタブの実際の高さ（--tabbar-live-h）を最後に書いた値と、置かれている数（画面ごとに作り直されるので）。
+const tabbarLive = { h: 0, mounted: 0, clearTimer: null };
 function BottomNav({ tab, setTab, hidden = false }) {
   // 3 タブ。flex-shrink: 0 の通常の flex child として配置し、
   // hidden=true (= キーボード開) のときは .is-hidden クラスで畳む。
@@ -524,15 +526,28 @@ function BottomNav({ tab, setTab, hidden = false }) {
     const el = navRef.current;
     const rootStyle = typeof document !== 'undefined' ? document.documentElement.style : null;
     if (!el || !rootStyle) return undefined;
+    // ⚡ 画面を替えるたびにこの部品は作り直される（本の詳細・すべての本・ホームで別々に置いている）。
+    //   値が同じなら書かない・すぐ作り直されるなら消さない（画面全体の変数を書き換えると、ページ全体のスタイルを
+    //   計算し直させていた）。はじめの測りも ResizeObserver の最初の知らせに任せる（描く前に組み立てを強いない）・2026-12-16。
+    tabbarLive.mounted += 1;
+    if (tabbarLive.clearTimer) { clearTimeout(tabbarLive.clearTimer); tabbarLive.clearTimer = null; }
     const put = () => {
       const pad = parseFloat(getComputedStyle(el).paddingBottom) || 0;
       const h = Math.ceil(el.getBoundingClientRect().height - pad);
-      if (h > 0) rootStyle.setProperty('--tabbar-live-h', `${h}px`);
+      if (h > 0 && h !== tabbarLive.h) { tabbarLive.h = h; rootStyle.setProperty('--tabbar-live-h', `${h}px`); }
     };
-    put();
     let ro = null;
-    if (typeof ResizeObserver === 'function') { ro = new ResizeObserver(put); ro.observe(el); }
-    return () => { if (ro) ro.disconnect(); rootStyle.removeProperty('--tabbar-live-h'); };
+    if (typeof ResizeObserver === 'function') { ro = new ResizeObserver(put); ro.observe(el); } else put();
+    return () => {
+      if (ro) ro.disconnect();
+      tabbarLive.mounted -= 1;
+      tabbarLive.clearTimer = setTimeout(() => {
+        tabbarLive.clearTimer = null;
+        if (tabbarLive.mounted > 0) return;
+        tabbarLive.h = 0;
+        rootStyle.removeProperty('--tabbar-live-h');
+      }, 0);
+    };
   }, []);
   return (
     <nav
@@ -728,9 +743,13 @@ function PushedTopBar({ scrollRef, children }) {
       const v = el.scrollTop > 0;
       setScrolled((p) => (p === v ? p : v));
     };
-    onScroll();
+    // はじめの確かめは描いた後のコマで（開いた瞬間に読むと、画面全体の組み立てを先に強いていた・2026-12-16）。
+    const raf = typeof requestAnimationFrame === 'function' ? requestAnimationFrame(onScroll) : (onScroll(), null);
     el.addEventListener('scroll', onScroll, { passive: true });
-    return () => el.removeEventListener('scroll', onScroll);
+    return () => {
+      if (raf != null) cancelAnimationFrame(raf);
+      el.removeEventListener('scroll', onScroll);
+    };
   }, [scrollRef]);
   return (
     <div
@@ -5001,14 +5020,18 @@ function AuthedApp() {
   const [pageScrolled, setPageScrolled] = useState(false);
   useEffect(() => {
     const el = listScrollRef.current;
-    setPageScrolled(!!el && el.scrollTop > 0);
-    if (!el) return undefined;
+    if (!el) { setPageScrolled(false); return undefined; }
     const onPageScroll = () => {
       const v = el.scrollTop > 0;
       setPageScrolled((p) => (p === v ? p : v));
     };
+    // はじめの確かめは描いた後のコマで（タブを替えた瞬間に読むと、画面全体の組み立てを先に強いていた・2026-12-16）。
+    const raf = typeof requestAnimationFrame === 'function' ? requestAnimationFrame(onPageScroll) : (onPageScroll(), null);
     el.addEventListener('scroll', onPageScroll, { passive: true });
-    return () => el.removeEventListener('scroll', onPageScroll);
+    return () => {
+      if (raf != null) cancelAnimationFrame(raf);
+      el.removeEventListener('scroll', onPageScroll);
+    };
   }, [tab, view, shelfMode]);
 
   // 🔎 検索の言葉で見つかった本（書名・著者・タグ＋メモ・この本のまとめ・読書準備の言葉）。

@@ -19,7 +19,7 @@
 // ⚠️ src では正規表現の後読み（lookbehind）を使わない。
 
 // よくある困りごと（相談の形・LP の相談の流れ（LpFlow）と同じ「部下が報告をくれなくて困っています」など）
-import { ANSWER_TOKENS } from './tokenAmounts';
+import { ANSWER_TOKENS, groupDigits } from './tokenAmounts';
 import { cmpStr } from './cmpStr';
 
 export const WORRY_EXAMPLES = [
@@ -31,7 +31,8 @@ export const WORRY_EXAMPLES = [
 const oneLine = (s) => String(s || '').replace(/\s+/g, ' ').trim();
 
 // 🪙 トークンの数は 3 桁ごとに区切る（「1,000」・画面の数字はすべてこれで）。
-export const fmtTokens = (n) => (Number(n) || 0).toLocaleString('ja-JP');
+// 整数は桁区切りを自前で（toLocaleString は数の書き方の辞書を読むので、相談を開くたびに重かった・2026-12-16）。
+export const fmtTokens = (n) => { const v = Number(n) || 0; return Number.isInteger(v) ? groupDigits(v) : v.toLocaleString('ja-JP'); };
 // 残りのトークンで相談できるおよその回数（相談 1 回 約 perConsult トークン）。
 // 残りが 1 回分に満たなくても、残りがあれば最後の 1 回は始められる（サーバーの「最後の 1 回」）ので 1 回。
 export function consultsLeft(tokens, perConsult = 10) {

@@ -5,7 +5,7 @@
 // 空の入力欄の文字が下で切れていた＝高さ 44 のまま）。文字の大きさの変化は、入力欄と同じ大きさの見えない 1 文字の
 // 大きさの変化（ResizeObserver）で知る（入力欄の高さは手で決めているので、入力欄そのものを見ても変わらない）。
 
-import { useCallback, useEffect, useLayoutEffect } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef } from 'react';
 import { composerHeight } from '../lib/composerView';
 
 // ⚡ 測るのは見えない写し（mirror）で（2026-11-20 オーナー「相談で文字を入力する際に画面がガクガクする」）。
@@ -21,12 +21,25 @@ const MIRROR_PROPS = [
 // 伸びる入力欄（autoGrowTextarea）は、どの欄も 1 つの写しを使い回す（欄ごとに作ると、シートを開くたびに
 //   見えない写しが画面の外に残り続けていた・2026-11-27）。相談の入力欄（useComposerHeight）は自分の写しを持ち、外すときに消す。
 let sharedMirror = null;
+// ⚡ 写しは「中だけで完結する箱」（contain: strict）に入れる。body に直接置くと、写しを足す・書き換えるたびに
+//   ページ全体の組み立てに響いていた（相談を開くたびに重かった・2026-12-16）。
+function mirrorHost() {
+  let h = document.getElementById('orime-mirror-host');
+  if (!h || !h.isConnected) {
+    h = document.createElement('div');
+    h.id = 'orime-mirror-host';
+    h.setAttribute('aria-hidden', 'true');
+    h.style.cssText = 'position:absolute;left:-10000px;top:0;width:4000px;height:0;overflow:hidden;visibility:hidden;pointer-events:none;contain:strict;';
+    document.body.appendChild(h);
+  }
+  return h;
+}
 function makeMirror() {
   const m = document.createElement('textarea');
   m.setAttribute('aria-hidden', 'true');
   m.setAttribute('tabindex', '-1');
   m.readOnly = true;
-  document.body.appendChild(m);
+  mirrorHost().appendChild(m);
   return m;
 }
 export function measureWithMirror(el, { shared = false } = {}) {
@@ -41,7 +54,7 @@ export function measureWithMirror(el, { shared = false } = {}) {
   m.style.position = 'absolute';
   m.style.visibility = 'hidden';
   m.style.pointerEvents = 'none';
-  m.style.left = '-10000px';
+  m.style.left = '0';
   m.style.top = '0';
   m.style.overflow = 'hidden';
   m.style.minHeight = '0';
@@ -88,7 +101,16 @@ export function useComposerHeight(ref, value, active = true, placeholder = '', o
     if (pin && box) box.scrollTop = box.scrollHeight;
   }, [ref, scrollRef]);
 
-  useLayoutEffect(() => { fit(); }, [value, fit, active, placeholder]);
+  // はじめの 1 回は下の ResizeObserver の最初の知らせ（描いたあと・画面に出る前）で合わせる
+  //   （開いた瞬間に写しで測ると、画面全体の組み立てを強いていた・2026-12-16）。打った・案内が変わったときはすぐ。
+  const firstRef = useRef(true);
+  useLayoutEffect(() => {
+    if (firstRef.current) {
+      firstRef.current = false;
+      if (typeof ResizeObserver !== 'undefined' && ref.current?.parentNode) return;
+    }
+    fit();
+  }, [value, fit, active, placeholder]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     const el = ref.current;
