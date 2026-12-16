@@ -1022,6 +1022,15 @@ function AuthedApp() {
       if (idle != null) { if (window.requestIdleCallback) window.cancelIdleCallback?.(idle); else window.clearTimeout(idle); }
     };
   }, [booksLoading, user?.id, rawBooks, appCache]);
+  // ⚡ 振り返りを開いたら、メモのタブの一覧を手が空いてから先に読み始める（押してから読むと 1 往復待っていた・2026-12-16）。
+  useEffect(() => {
+    if (tab !== 'review' || !user?.id || typeof window === 'undefined') return undefined;
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) return undefined;
+    const ric = window.requestIdleCallback;
+    const go = () => { import('./components/Review').then((m) => m.prefetchReviewMemos?.(user.id)).catch(() => {}); };
+    const id = ric ? ric(go, { timeout: 1500 }) : window.setTimeout(go, 300);
+    return () => { if (ric) window.cancelIdleCallback?.(id); else window.clearTimeout(id); };
+  }, [tab, user?.id]);
   // 🏠✍️ ホームの「メモ」で開くクイックメモの対象本（詳細画面に移らずホームの上に重ねる）。
   const [homeMemoBook, setHomeMemoBook] = useState(null);
   // 🔗 ホームのメモを書くで保存したメモ（{ id, bookId, text, nonce }）。似たメモがほかの本にあれば、ホームに 1 行（2026-10-10）。

@@ -486,6 +486,44 @@ let appliedSearchNonce = null;
 //   骨組みのまま待たせていた。控えがあればすぐ描き、裏で読み直して差し替える。
 let reviewMemoCache = { userId: null, memos: null };
 
+// ⚡ メモの一覧を読む（ページングで全件・最大 1 万件）。振り返りを開いたら手が空いてから先に読み始め（prefetchReviewMemos）、
+//   メモのタブを開いたときはその読み込みに相乗りする（前はメモのタブを押してから読み始めていた・2026-12-16）。
+let reviewInflight = null; // { userId, promise }
+async function loadReviewRows(userId) {
+  const PAGE = 1000;
+  let rows = [];
+  for (let page = 0; page < 10; page += 1) {
+    // eslint-disable-next-line no-await-in-loop
+    const { data, error } = await supabase
+      .from('book_memos')
+      .select('*')
+      .eq('user_id', userId)
+      .order('created_at', { ascending: false })
+      // created_at は一意でない（一括インポート等でタイ）ため、ページ境界の重複・欠落を防ぐ第2ソートキーを付ける。
+      .order('id', { ascending: false })
+      .range(page * PAGE, page * PAGE + PAGE - 1);
+    if (error) return { rows: null, error };
+    rows = rows.concat(data || []);
+    if (!data || data.length < PAGE) break;
+  }
+  return { rows, error: null };
+}
+function loadReviewRowsShared(userId) {
+  if (reviewInflight && reviewInflight.userId === userId) return reviewInflight.promise;
+  const promise = loadReviewRows(userId).finally(() => { if (reviewInflight?.promise === promise) reviewInflight = null; });
+  reviewInflight = { userId, promise };
+  return promise;
+}
+export function prefetchReviewMemos(userId) {
+  if (!userId || !isSupabaseConfigured) return;
+  if (reviewMemoCache.userId === userId && reviewMemoCache.memos) return; // 控えがあれば開いたときに裏で読み直す
+  loadReviewRowsShared(userId).then((r) => {
+    if (!r.error && r.rows && !(reviewMemoCache.userId === userId && reviewMemoCache.memos)) {
+      reviewMemoCache = { userId, memos: r.rows.map(transformRow) };
+    }
+  }).catch(() => {});
+}
+
 export default function Review({ books = [], onOpenBook, onAddAction, onAddNote, onGoToShelf, onQuickstart = null, onAskConsult, searchPreset = null }) {
   const { user } = useAuth();
   const resumedReview = useRef(reviewSessionFor(user?.id)).current;
@@ -570,26 +608,9 @@ export default function Review({ books = [], onOpenBook, onAddAction, onAddNote,
     // PTR のリング/✓演出が消えて画面がチラつく（onRefresh の promise も宙に浮く）。
     if (!opts.silent) setLoading(true);
     // Supabase 既定の max-rows (1000) を超えるヘビーユーザーでも古いメモが
-    // タイムライン/検索/想起から黙って消えないよう range ページングで全件取得。
-    // 上限 10 ページ (1万件) は安全弁。
-    const PAGE = 1000;
-    let rows = [];
-    let error = null;
-    for (let page = 0; page < 10; page += 1) {
-      // eslint-disable-next-line no-await-in-loop
-      const { data, error: e } = await supabase
-        .from('book_memos')
-        .select('*')
-        .eq('user_id', user.id)
-        .order('created_at', { ascending: false })
-        // created_at は一意でない（一括インポート等でタイ）ため、ページ境界の
-        // 重複・欠落を防ぐ第2ソートキーを付ける。
-        .order('id', { ascending: false })
-        .range(page * PAGE, page * PAGE + PAGE - 1);
-      if (e) { error = e; break; }
-      rows = rows.concat(data || []);
-      if (!data || data.length < PAGE) break;
-    }
+    // タイムライン/検索/想起から黙って消えないよう range ページングで全件取得（loadReviewRows）。
+    // 開いたときだけ、先読み（prefetchReviewMemos）が走っていれば相乗りする（引っ張って更新・元に戻すは読み直す）。
+    const { rows, error } = await (opts.join ? loadReviewRowsShared(user.id) : loadReviewRows(user.id));
     if (gen !== fetchGenRef.current) return; // stale fetch — 後着の旧応答は捨てる
     if (error) {
       console.error('review memos fetch error:', error);
@@ -604,7 +625,7 @@ export default function Review({ books = [], onOpenBook, onAddAction, onAddNote,
 
   useEffect(() => {
     // 控えで描けているときは、読み直しの間も骨組みに戻さない（silent）。
-    fetchMemos({ silent: !!(user && reviewMemoCache.userId === user.id && reviewMemoCache.memos) });
+    fetchMemos({ silent: !!(user && reviewMemoCache.userId === user.id && reviewMemoCache.memos), join: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user]);
   // 一覧が変わったら（読み直し・削除・思い出しの記録）控えも合わせる。
