@@ -560,6 +560,40 @@ export function buildSeed(scenario) {
     db.reading_sessions = [];
   }
 
+  // 📚 &big=N: 本やメモが多い人（本 約 N 冊・メモ 約 N×8 件・相談 約 N/2 件・2026-12-16「挙動から立ち上げまで遅い」）。
+  //   すべての本・検索・振り返り・相談のメモ選びが本の数とメモの数で重くならないかを測る。既定は本 600 冊。
+  const bigParam = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('big') : null;
+  if (bigParam) {
+    const target = Math.min(3000, Math.max(50, Number(bigParam) > 1 ? Number(bigParam) : 600));
+    const baseBooks = db.books.slice();
+    const baseMemos = db.book_memos.filter((m) => m.book_id);
+    const statuses = ['done', 'done', 'done', 'before', 'want', 'done', 'before', 'done'];
+    for (let k = 0; db.books.length < target; k += 1) {
+      const src = baseBooks[k % baseBooks.length];
+      const id = `00000000-0000-4000-9000-${String(k).padStart(12, '0')}`;
+      const days = 40 + (k % 900);
+      db.books.push({
+        ...src, id, title: `${src.title}（${Math.floor(k / baseBooks.length) + 2}）`,
+        status: statuses[k % statuses.length], rating: k % 6, archived_at: null,
+        start_date: dateOnly(days + 10), done_date: dateOnly(days), current_page: null,
+        created_at: iso(days + 12), updated_at: iso(days),
+      });
+      db.book_tags.push({ id: `${id}-t-big`, book_id: id, user_id: DEMO_USER_ID, tag_name: ['思考法・問題解決', '経営・組織', 'キャリア・働き方', '習慣・自己管理'][k % 4] });
+      for (let j = 0; j < 8 && baseMemos.length; j += 1) {
+        const m = baseMemos[(k * 8 + j) % baseMemos.length];
+        db.book_memos.push({
+          ...m, id: `00000000-0000-4000-9001-${String(k * 8 + j).padStart(12, '0')}`, book_id: id,
+          text: `${m.text}（${k}-${j}）`, page_number: 10 + j * 7,
+          created_at: iso(days - j), updated_at: iso(days - j), last_recalled_at: null, recall_count: 0,
+        });
+      }
+    }
+    for (let k = 0; k < target / 2; k += 1) {
+      db.chat_messages.push({ id: `00000000-0000-4000-9002-${String(k * 2).padStart(12, '0')}`, user_id: DEMO_USER_ID, role: 'user', content: `会議の進め方について相談 ${k}`, refs: [], created_at: iso(10 + k, 9) });
+      db.chat_messages.push({ id: `00000000-0000-4000-9002-${String(k * 2 + 1).padStart(12, '0')}`, user_id: DEMO_USER_ID, role: 'assistant', content: `【結論】\n最初に決めることを 1 つ言葉にする（${k}）。`, refs: [], created_at: iso(10 + k, 8) });
+    }
+  }
+
   return db;
 }
 

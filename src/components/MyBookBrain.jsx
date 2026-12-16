@@ -685,7 +685,10 @@ export default function MyBookBrain({ onOpenBook, books = [], onAddAction, onBoo
   // 覚えている会話が無い（この起動ではじめて開いた）ときは、先読みした過去の相談から描く（読み込み中の段を飛ばす）。
   const prefetchedRef = useRef(undefined);
   if (prefetchedRef.current === undefined) prefetchedRef.current = resumed ? null : takePrefetchedHistory(user?.id);
-  const prefetchedHist = prefetchedRef.current ? prefetchedRef.current.slice().reverse().map(transformMessage) : null;
+  // 変換は最初の 1 回だけ（描き直すたびに全件を変換し直さない）
+  const prefetchedHistRef = useRef(undefined);
+  if (prefetchedHistRef.current === undefined) prefetchedHistRef.current = prefetchedRef.current ? prefetchedRef.current.slice().reverse().map(transformMessage) : null;
+  const prefetchedHist = prefetchedHistRef.current;
   const [messages, setMessages] = useState(() => (resumed
     ? resumed.messages
       // 保存を待っている相談の吹き出し（sending-q-・2026-11-27）も戻さない（保存できていれば履歴から読み直す・二重に出さない）。
@@ -830,6 +833,9 @@ export default function MyBookBrain({ onOpenBook, books = [], onAddAction, onBoo
   // 永続化して mount/unmount を跨いでも保持。
   const [clearedAt, setClearedAt] = useState(() => {
     if (resumed && resumed.clearedAt !== undefined) return resumed.clearedAt;
+    // ⚡ 先読みした過去の相談から描くときは、境界（読み込んだ履歴の最新）を最初の描画から付ける（下の useLayoutEffect と
+    //   同じ決め方）。付けないと、境界を決めるまでの最初の 1 回に過去の相談を全部描いていた（600 件で約 0.4 秒・2026-12-16）。
+    if (prefetchedHist) return prefetchedHist.length ? prefetchedHist[prefetchedHist.length - 1].createdAt : '1970-01-01T00:00:00.000Z';
     try {
       if (typeof localStorage === 'undefined') return null;
       return localStorage.getItem('brain-cleared-at') || null;

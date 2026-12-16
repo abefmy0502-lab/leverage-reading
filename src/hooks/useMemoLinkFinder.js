@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo } from 'react';
 import { useAuth } from './useAuth';
 import { useAllMemoRows } from './useAllMemoRows';
 // 一節の印（語の端まで広げる・半分を超えたらいちばん長い印だけ）は lib/memoLinks.js の linkSegments。
-import { linkIndexFor, findLinkedMemos, linkSegments } from '../lib/memoLinks';
+import { linkIndexFor, prepareLinkIndex, findLinkedMemos, linkSegments } from '../lib/memoLinks';
 
 // 返り値: find({ text, bookId, memoId }) → [{ book, hit, score }]（LibrarySearchHit にそのまま渡せる形）/ ready
 export function useMemoLinkFinder({ books, enabled = true }) {
@@ -16,8 +16,9 @@ export function useMemoLinkFinder({ books, enabled = true }) {
   const ready = enabled && status === 'ready' && !!rows;
   useEffect(() => {
     if (!ready || typeof window === 'undefined') return undefined;
+    // 区切って作る（メモが多くても打つのを止めない・lib/memoLinks.js の prepareLinkIndex）
     const ric = window.requestIdleCallback;
-    const id = ric ? ric(() => linkIndexFor(rows), { timeout: 2000 }) : window.setTimeout(() => linkIndexFor(rows), 200);
+    const id = ric ? ric(() => { prepareLinkIndex(rows); }, { timeout: 2000 }) : window.setTimeout(() => { prepareLinkIndex(rows); }, 200);
     return () => { if (ric) window.cancelIdleCallback?.(id); else window.clearTimeout(id); };
   }, [ready, rows]);
   const bookById = useMemo(() => new Map((books || []).map((b) => [String(b.id), b])), [books]);

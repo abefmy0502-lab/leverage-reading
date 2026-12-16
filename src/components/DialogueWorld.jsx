@@ -7,14 +7,14 @@
 //   ここではトークンを使わない（話し相手を選ぶ・下書きを入れる・重ねるまで）。送るのは本人。
 import { SkeletonBlock } from './Skeleton';
 import { appNow } from '../lib/appNow';
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { BookCopy, ChevronRight, UserRound } from 'lucide-react';
 import MiniCover from './MiniCover';
 import { withPhraseBreaks } from './TightBubble';
 import { isLargeText } from '../lib/largeText';
 import { useAllMemoRows } from '../hooks/useAllMemoRows';
 import { btnLink, card as cardBox, groupTitle, scrollFade } from '../styles/ui';
-import { talkBooks, talkAuthors, rediscoverCard, shortBookTitle } from '../lib/dialogueWorld';
+import { talkBooks, talkAuthors, peekRediscoverCard, rediscoverCardAsync, shortBookTitle } from '../lib/dialogueWorld';
 import { localFavoriteAuthors } from '../lib/favoriteAuthors';
 import { openOverlap } from '../lib/overlap';
 import { track } from '../lib/analytics';
@@ -30,22 +30,9 @@ const ghost = { color: 'transparent', boxDecorationBreak: 'clone', WebkitBoxDeco
 const quoteStyle = (large) => ({ margin: 'var(--space-2) 0 0', padding: '0 0 0 var(--space-3)', borderLeft: '2px solid var(--separator)', fontFamily: 'var(--font-read)', fontSize: large ? 'var(--text-body)' : 'var(--text-read)', lineHeight: 1.6, color: 'var(--text)', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', wordBreak: 'keep-all', lineBreak: 'strict', overflowWrap: 'anywhere' });
 const meta = { margin: 0, fontSize: 'var(--text-meta)', color: 'var(--text-2)', lineHeight: 1.5, wordBreak: 'keep-all', overflowWrap: 'anywhere' };
 
-export default function DialogueWorld({ books = [], memoBookIds = null, userId = null, onPickBooks, onPickSeveral, onDraft }) {
-  const list = useMemo(() => talkBooks(books, memoBookIds), [books, memoBookIds]);
-  const largeText = isLargeText();
-  const authors = useMemo(() => talkAuthors(books, memoBookIds, localFavoriteAuthors(userId)), [books, memoBookIds, userId]);
-  const { rows, status } = useAllMemoRows({ userId, books, active: list.length > 0 });
-  const card = useMemo(() => (rows ? rediscoverCard({ rows, books, now: appNow().getTime() }) : null), [rows, books]);
-
-  if (!list.length) return null;
-  // メモを読み終えるまでは、表紙の列と同じ形の骨組み（あとから区画ごと差し込まれて画面が動かないように・2026-12-01 ui-critic）。
-  if (status === 'loading') {
-    return (
-      <div aria-busy="true" aria-hidden="true" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)', marginTop: 'var(--space-6)' }}>
-        {/* 「読んできた本から」のカードの場所も先に取る（読み終えて上に差し込まれ、下の一覧が押し下がっていた・2026-12-02 ui-critic）。
-            メモのある本が 2 冊以上のときだけ（カードが出る見込みのあるとき）。 */}
-        {list.length >= 2 && (
-          // 本物と同じ組み（見出し・題・引用 2 行・リンクの行）に同じ字を透明にして骨組みの地を敷く＝文字を大きくしても高さが合う（2026-12-02 ui-critic）
+// 「読んできた本から」のカードの骨組み（本物と同じ組み・同じ字を透明に・読み込み中と、カードを手が空いたときに作る間）。
+function RediscoverSkeleton({ largeText }) {
+  return (
           <div style={sectionGap}>
             <h3 style={{ ...groupTitle, margin: 0 }}><span className="skeleton" style={ghost}>読んできた本から</span></h3>
             <div style={{ ...cardBox, padding: 'var(--space-3) var(--space-4) var(--space-1)' }}>
@@ -54,7 +41,38 @@ export default function DialogueWorld({ books = [], memoBookIds = null, userId =
               <div style={{ minHeight: 'var(--tap-min)', display: 'flex', alignItems: 'center' }}><SkeletonBlock width="45%" height="var(--text-sub)" /></div>
             </div>
           </div>
-        )}
+  );
+}
+
+export default function DialogueWorld({ books = [], memoBookIds = null, userId = null, onPickBooks, onPickSeveral, onDraft }) {
+  const list = useMemo(() => talkBooks(books, memoBookIds), [books, memoBookIds]);
+  const largeText = isLargeText();
+  const authors = useMemo(() => talkAuthors(books, memoBookIds, localFavoriteAuthors(userId)), [books, memoBookIds, userId]);
+  const { rows, status } = useAllMemoRows({ userId, books, active: list.length > 0 });
+  // ⚡ カードの計算（全メモの似たメモ探し）は手が空いたときに（メモが何千件あると相談を開く操作を止めていた・2026-12-16）。
+  //   同じメモの一覧・本棚・日の答えは覚えているので、2 回目からはその場で出す。undefined＝作っている間（骨組み）。
+  const [card, setCard] = useState(() => (rows ? peekRediscoverCard({ rows, books, now: appNow().getTime() }) : null));
+  useEffect(() => {
+    if (!rows) { setCard(null); return undefined; }
+    const now = appNow().getTime();
+    const hit = peekRediscoverCard({ rows, books, now });
+    if (hit !== undefined) { setCard(hit); return undefined; }
+    setCard(undefined);
+    let alive = true;
+    const ric = typeof window !== 'undefined' ? window.requestIdleCallback : null;
+    const run = () => { rediscoverCardAsync({ rows, books, now }).then((c) => { if (alive) setCard(c); }, () => { if (alive) setCard(null); }); };
+    const id = ric ? ric(run, { timeout: 600 }) : setTimeout(run, 30);
+    return () => { alive = false; if (ric) window.cancelIdleCallback?.(id); else clearTimeout(id); };
+  }, [rows, books]);
+
+  if (!list.length) return null;
+  // メモを読み終えるまでは、表紙の列と同じ形の骨組み（あとから区画ごと差し込まれて画面が動かないように・2026-12-01 ui-critic）。
+  if (status === 'loading') {
+    return (
+      <div aria-busy="true" aria-hidden="true" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)', marginTop: 'var(--space-6)' }}>
+        {/* 「読んできた本から」のカードの場所も先に取る（読み終えて上に差し込まれ、下の一覧が押し下がっていた・2026-12-02 ui-critic）。
+            メモのある本が 2 冊以上のときだけ（カードが出る見込みのあるとき）。 */}
+        {list.length >= 2 && <RediscoverSkeleton largeText={largeText} />}
         {/* 本物と同じ組み（表紙は角丸 4・縦横 2/3・書名・「2 冊を選んで…」・著者と話す）で場所を取る＝読み終えても下が動かない（2026-12-02 ui-critic） */}
         <div style={sectionGap}>
         <h3 style={{ ...groupTitle, margin: 0 }}><span className="skeleton" style={ghost}>本と話す</span></h3>
@@ -113,6 +131,7 @@ export default function DialogueWorld({ books = [], memoBookIds = null, userId =
 
   return (
     <div data-dialogue-world="" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)', marginTop: 'var(--space-6)' }}>
+      {card === undefined && list.length >= 2 && <RediscoverSkeleton largeText={largeText} />}
       {card && (
         <section aria-labelledby="dw-rediscover-h" style={sectionGap}>
           <h3 id="dw-rediscover-h" style={{ ...groupTitle, margin: 0 }}>読んできた本から</h3>

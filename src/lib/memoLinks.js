@@ -123,8 +123,63 @@ function cosine(a, b) {
   return s;
 }
 
+// ⚡ 区切って作る（2026-12-16）: メモが何千件あると、索引を一度に作る間（数百 ms）打っても反応しなかった。
+//   SLICE 件ずつ作り、合間に手を空ける（requestIdleCallback）。中身は buildLinkIndex と同じ。
+const SLICE = 200;
+const yieldIdle = () => new Promise((resolve) => {
+  if (typeof window !== 'undefined' && typeof window.requestIdleCallback === 'function') window.requestIdleCallback(() => resolve(), { timeout: 200 });
+  else setTimeout(resolve, 0);
+});
+export async function buildLinkIndexSliced(memos = []) {
+  const list = Array.isArray(memos) ? memos : [];
+  const docs = [];
+  for (let i = 0; i < list.length; i += 1) {
+    const m = list[i];
+    const bookId = m?.book_id ?? m?.bookId ?? null;
+    const text = String(m?.text || '');
+    if (!(bookId == null || [...text.replace(/\s+/gu, '')].length < MIN_LINK_CHARS)) docs.push({ memo: m, bookId, counts: bigramCounts(text) });
+    // eslint-disable-next-line no-await-in-loop
+    if ((i + 1) % SLICE === 0) await yieldIdle();
+  }
+  const n = docs.length;
+  const df = new Map();
+  for (const d of docs) for (const g of d.counts.keys()) df.set(g, (df.get(g) || 0) + 1);
+  const idf = idfOf(df, n, null);
+  const postings = new Map();
+  for (let i = 0; i < docs.length; i += 1) {
+    const d = docs[i];
+    d.vec = weigh(d.counts, idf);
+    for (const [g, w] of d.vec) {
+      if (!postings.has(g)) postings.set(g, []);
+      postings.get(g).push([i, w]);
+    }
+    // eslint-disable-next-line no-await-in-loop
+    if ((i + 1) % SLICE === 0) await yieldIdle();
+  }
+  return { docs, df, postings, n };
+}
+
 // 同じ memos の配列から作った索引は覚えておく（開くたび・保存するたびに作り直さない）。
 const indexCache = new WeakMap();
+const indexPending = new WeakMap();
+// 区切って作って覚える（作っている途中に linkIndexFor が呼ばれたら、そのときはその場で作る）。
+export function prepareLinkIndex(memos) {
+  if (!Array.isArray(memos)) return Promise.resolve(buildLinkIndex([]));
+  const hit = indexCache.get(memos);
+  if (hit) return Promise.resolve(hit);
+  let p = indexPending.get(memos);
+  if (!p) {
+    p = buildLinkIndexSliced(memos).then((idx) => {
+      indexPending.delete(memos);
+      const now = indexCache.get(memos);
+      if (now) return now;
+      indexCache.set(memos, idx);
+      return idx;
+    });
+    indexPending.set(memos, p);
+  }
+  return p;
+}
 export function linkIndexFor(memos) {
   if (!Array.isArray(memos)) return buildLinkIndex([]);
   let idx = indexCache.get(memos);

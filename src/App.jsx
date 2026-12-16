@@ -29,6 +29,7 @@ const QuickMemoSheet = lazySync(parts.loadQuickMemoSheet);
 const PromptMakerSheet = lazy(() => import('./components/PromptMakerSheet'));
 // すべての本を開いた最初の描画で出す冊数（残りは手が空いたときに足す）。
 const LIBRARY_FIRST = 12;
+const LIBRARY_STEP = 48; // 2026-12-16: すべての本は 48 冊ずつ足す（App.jsx の libraryRenderCount）
 const PastBooksQuickstart = lazy(() => import('./components/PastBooksQuickstart'));
 const ImportSheet = lazy(() => import('./components/ImportSheet'));
 const WhatsNewSheet = lazy(() => import('./components/WhatsNewSheet'));
@@ -984,14 +985,11 @@ function AuthedApp() {
   const libraryFromBookRef = useRef(null); // { id, shelfMode, libraryFrom, tagFilter }
   // ⚡ すべての本を開いた最初の 1 枚は、上の LIBRARY_FIRST 冊だけ描く。残りは手が空いたときに足す
   // （冊数が多いと開くまでに間が空いていた・2026-09-29）。ホームに戻ったらまた最初から。
-  const [libraryRenderAll, setLibraryRenderAll] = useState(false);
-  useEffect(() => {
-    if (!(tab === 'books' && shelfMode === 'library')) { setLibraryRenderAll(false); return undefined; }
-    if (libraryRenderAll || typeof window === 'undefined') return undefined;
-    const ric = window.requestIdleCallback;
-    const id = ric ? ric(() => setLibraryRenderAll(true), { timeout: 400 }) : window.setTimeout(() => setLibraryRenderAll(true), 60);
-    return () => { if (ric) window.cancelIdleCallback?.(id); else window.clearTimeout(id); };
-  }, [tab, shelfMode, libraryRenderAll]);
+  //   ⚡ 2026-12-16: 残りも一度に全部は描かない（本が数百冊あると、全部を描く間 画面が止まっていた）。手が空いたら
+  //   LIBRARY_STEP 冊ずつ、画面の下から約 2 画面ぶん先までを描く（スクロールで近づいたら続き・下の librarySentinel）。
+  //   本の詳細から戻ったときは同じ冊数のまま（位置の戻しが効く）。ホームに戻ったらまた最初から。
+  const [libraryRenderCount, setLibraryRenderCount] = useState(LIBRARY_FIRST);
+  const librarySentinelRef = useRef(null);
   // ⚡ ヘッダーの「？」「⚙️」で開く画面は、最初の画面を描き終えて手が空いたときに読み込んでおく
   // （押してから読み込むと、初回だけシートが出るまで間が空いていた・2026-09-29）。1 回だけ。
   //   最初の画面（ホームの本）を描き終えてから始める（2026-11-29）。前は描く前の手が空いたとき＝本の一覧を
@@ -5062,6 +5060,28 @@ function AuthedApp() {
     () => filterLibraryBooks(books, { statusFilter, folderFilter, minRating, tagFilter, hits: libraryHits, sortBy }),
     [books, statusFilter, libraryHits, sortBy, minRating, tagFilter, folderFilter],
   );
+  const libraryHasMore = filtered.length > libraryRenderCount;
+  useEffect(() => {
+    if (!(tab === 'books' && shelfMode === 'library')) { setLibraryRenderCount(LIBRARY_FIRST); return undefined; }
+    if (typeof window === 'undefined') return undefined;
+    const el = librarySentinelRef.current;
+    if (!el) return undefined; // もう全部描いた
+    const ric = window.requestIdleCallback;
+    let idle = null;
+    const grow = () => {
+      if (idle != null) return;
+      idle = ric ? ric(() => { idle = null; setLibraryRenderCount((n) => n + LIBRARY_STEP); }, { timeout: 300 })
+        : window.setTimeout(() => { idle = null; setLibraryRenderCount((n) => n + LIBRARY_STEP); }, 30);
+    };
+    if (typeof IntersectionObserver === 'undefined') { grow(); return () => { if (idle != null) { if (ric) window.cancelIdleCallback?.(idle); else window.clearTimeout(idle); } }; }
+    // 見張りは描くたびに付け直す（付け直した最初の知らせで「まだ近い」なら続けて足す）
+    const io = new IntersectionObserver((entries) => { if (entries.some((e) => e.isIntersecting)) grow(); }, { root: listScrollRef.current || null, rootMargin: '0px 0px 1600px 0px' });
+    io.observe(el);
+    return () => {
+      io.disconnect();
+      if (idle != null) { if (ric) window.cancelIdleCallback?.(idle); else window.clearTimeout(idle); }
+    };
+  }, [tab, shelfMode, libraryRenderCount, libraryHasMore]);
   // 🔎 検索で見つかった部分の印（本ごと・2026-10-11）。検索語が無いときは作らない。描くたびに作り直すと
   // 行（memo の SwipeableBookCard）が毎回描き直されるので、検索の結果が変わったときだけ作る。
   const libraryHighlights = useMemo(() => {
@@ -7712,7 +7732,7 @@ function AuthedApp() {
               ) : effectiveBookshelfView === 'grid' ? (() => {
                 // 🗄 本棚の形（2026-11-23 オーナー「自分の本棚も本当の本棚仕様にしてほしい」）: 表紙だけを棚に立てる。
                 //   「すべて」は状態ごとの棚（読書中 → 読了 → 積読 → 読みたい・並びは選んだ並び順のまま）。状態で絞ったら 1 つの棚。
-                const shown = libraryRenderAll ? filtered : filtered.slice(0, LIBRARY_FIRST);
+                const shown = filtered.slice(0, libraryRenderCount);
                 const renderShelfBook = (b) => (
                   <BookCoverCard
                     book={b}
@@ -7741,7 +7761,7 @@ function AuthedApp() {
                 //   行の枠・角丸は BookCards の行が持つので、この一覧の中だけ外す（LIBRARY_LIST_CSS）。
                 <div className="library-list" style={{ display: "flex", flexDirection: "column", background: 'var(--surface)', border: '1px solid var(--separator)', borderRadius: 'var(--radius)', overflow: 'hidden' }}>
                   <style>{LIBRARY_LIST_CSS}</style>
-                  {(libraryRenderAll ? filtered : filtered.slice(0, LIBRARY_FIRST)).map((b, i) => (
+                  {filtered.slice(0, libraryRenderCount).map((b, i) => (
                     <SwipeableBookCard
                       key={b.id}
                       book={b}
@@ -7756,6 +7776,8 @@ function AuthedApp() {
                   ))}
                 </div>
               )}
+              {/* ⚡ まだ描いていない本があるときの見張り（近づいたら続きを描く・上の libraryRenderCount） */}
+              {!(libraryQuery && libraryHits) && filtered.length > libraryRenderCount && <div ref={librarySentinelRef} aria-hidden="true" style={{ height: 1 }} />}
               {/* 📊 統計（成果ファネル＋累計/月別読了）は本棚から撤去し、振り返りの
                   「記録」サブタブ（ReadingRecord）へ移管（2026-07-17 オーナー裁定）。
                   本棚は本だけの静かな棚に。 */}

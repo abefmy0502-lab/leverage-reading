@@ -164,3 +164,15 @@ describe('linkIndexFor: 1,000 件を超えても速い', () => {
     expect(t2 - t1).toBeLessThan(50);
   });
 });
+
+describe('buildLinkIndexSliced', () => {
+  it('区切って作っても、一度に作った索引と同じ', async () => {
+    const { buildLinkIndex, buildLinkIndexSliced } = await import('./memoLinks');
+    const memos = Array.from({ length: 450 }, (_, i) => ({ id: `m${i}`, book_id: `b${i % 7}`, text: `会議の進め方を変えると、チームの動きが変わる ${i % 13} 回目の気づき` }));
+    const a = buildLinkIndex(memos);
+    const b = await buildLinkIndexSliced(memos);
+    expect(b.n).toBe(a.n);
+    expect([...b.df.entries()]).toEqual([...a.df.entries()]);
+    expect(b.docs.map((d) => [...d.vec.entries()])).toEqual(a.docs.map((d) => [...d.vec.entries()]));
+  });
+});

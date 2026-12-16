@@ -161,14 +161,36 @@ export function partnerFromRefs(refs, books, body = '') {
 // 「すべての本」のときに並べる表紙: メモのある本（memoBookIds・無ければ全部）を、表紙のある本 → 新しい順で最大 4 冊。
 //   メモのある本が 1〜3 冊しか無いときは、本棚のほかの本で 4 つまで埋める（名前は「あなたの本棚」なのに表紙 1 枚の
 //   アイコン＝その本 1 冊に見える、を避ける・2026-10-04 ui-critic）。メモのある本が 0 冊なら表紙なし（今までどおり）。
+// ⚡ 本が多い人でも軽く（2026-12-16）: 全部を並べ替えず、上から max 冊だけを 1 回なめて選ぶ（日付は ISO の文字の大小で比べる）。
+//   同じ本棚・同じメモのある本なら答えを覚える（相談の吹き出しごとに呼ばれていた＝本 600 冊で開くたびに 0.3 秒）。
+const shelfMemo = new WeakMap(); // books → Map(key → 結果)
+function topBooks(list, max) {
+  const when = (b) => String(b.updated_at || b.created_at || '');
+  const before = (a, b) => (Number(!!b.cover) - Number(!!a.cover)) || (when(a) > when(b) ? -1 : when(a) < when(b) ? 1 : 0);
+  const top = [];
+  for (const b of list) {
+    let i = top.length;
+    while (i > 0 && before(b, top[i - 1]) < 0) i -= 1;
+    if (i < max) { top.splice(i, 0, b); if (top.length > max) top.pop(); }
+  }
+  return top;
+}
 export function shelfBooks(books, memoBookIds = null, max = GROUP_TILES) {
   const ids = memoBookIds instanceof Set ? memoBookIds : Array.isArray(memoBookIds) ? new Set(memoBookIds) : null;
-  const all = (Array.isArray(books) ? books : []).filter((b) => b && b.id && String(b.title || '').trim());
-  const when = (b) => String(b.updated_at || b.created_at || '');
-  const order = (list) => [...list].sort((a, b) => (Number(!!b.cover) - Number(!!a.cover)) || when(b).localeCompare(when(a)));
-  const withMemo = order(all.filter((b) => !ids || ids.has(b.id)));
-  const fill = ids && withMemo.length > 0 && withMemo.length < max ? order(all.filter((b) => !ids.has(b.id))) : [];
-  return [...withMemo, ...fill].slice(0, max).map(pick);
+  const src = Array.isArray(books) ? books : [];
+  const cacheKey = memoBookIds instanceof Set || Array.isArray(memoBookIds) ? memoBookIds : null;
+  let byBooks = shelfMemo.get(src);
+  const hit = byBooks?.get(cacheKey)?.get(max);
+  if (hit) return hit;
+  const all = src.filter((b) => b && b.id && String(b.title || '').trim());
+  const withMemo = topBooks(all.filter((b) => !ids || ids.has(b.id)), max);
+  const fill = ids && withMemo.length > 0 && withMemo.length < max ? topBooks(all.filter((b) => !ids.has(b.id)), max) : [];
+  const out = [...withMemo, ...fill].slice(0, max).map(pick);
+  if (!byBooks) { byBooks = new Map(); shelfMemo.set(src, byBooks); }
+  if (byBooks.size > 8) byBooks.clear();
+  if (!byBooks.has(cacheKey)) byBooks.set(cacheKey, new Map());
+  byBooks.get(cacheKey).set(max, out);
+  return out;
 }
 
 // 相談相手（scopeIds: [] = すべての本 / [id] = 1 冊 / [id, …] = 選んだ数冊）から。

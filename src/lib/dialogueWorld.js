@@ -3,7 +3,7 @@
 //   （再会・つながり・前の自分）を置く。ここは端末の中だけで決める（AI もトークンも使わない）。
 //   答えるのは今までの相談（材料は本人のメモと読書準備・根拠を見る・本の語り口は「AI」と明示）。
 import { splitAuthorNames, authorKey } from './favoriteAuthors';
-import { buildLinkIndex, findLinkedMemos } from './memoLinks';
+import { buildLinkIndex, buildLinkIndexSliced, findLinkedMemos } from './memoLinks';
 import { coreTitleOf } from '../../api/_bookRank.js';
 
 const DAY = 86400000;
@@ -155,8 +155,43 @@ export function agoLabel(days) {
  *   past    … 前のあなた（3 か月以上前）と今のあなた（30 日以内）が同じことを考えている → 重ねて考える
  * 日ごとに 1 つ（kinds の順で、出せるもののうち日で回す）。
  */
+// ⚡ 同じメモの一覧・同じ本棚・同じ日なら答えを覚える（相談を開くたびに全メモの索引を作り直していた＝メモ 5,000 件で
+//   開くたびに約 0.2 秒・2026-12-16）。索引はメモの一覧ごとに 1 回だけ作る。
+const indexByRows = new WeakMap(); // rows → { memos, index }
+let lastCard = null; // { rows, books, seed, out }
 export function rediscoverCard({ rows, books, now = Date.now() }) {
+  const seedKey = daySeed(now);
+  if (lastCard && lastCard.rows === rows && lastCard.books === books && lastCard.seed === seedKey) return lastCard.out;
+  const out = buildRediscoverCard({ rows, books, now });
+  if (Array.isArray(rows)) lastCard = { rows, books, seed: seedKey, out };
+  return out;
+}
+// 区切って作る（索引を作る間も画面を止めない・DialogueWorld が手が空いたときに呼ぶ）。
+export async function rediscoverCardAsync({ rows, books, now = Date.now() }) {
+  const entry = memosAndIndex(rows);
+  if (!entry.index && entry.memos.length >= 3) entry.index = await buildLinkIndexSliced(entry.memos);
+  return rediscoverCard({ rows, books, now });
+}
+// 覚えている答えがあれば返す（無ければ undefined＝まだ作っていない）。メモが少なければその場で作る（手が空くのを待たない）。
+export function peekRediscoverCard({ rows, books, now = Date.now() }) {
+  const seedKey = daySeed(now);
+  if (lastCard && lastCard.rows === rows && lastCard.books === books && lastCard.seed === seedKey) return lastCard.out;
+  if (!Array.isArray(rows) || rows.length <= 400) return rediscoverCard({ rows, books, now });
+  return undefined;
+}
+function memosAndIndex(rows) {
+  if (Array.isArray(rows)) {
+    const hit = indexByRows.get(rows);
+    if (hit) return hit;
+  }
   const memos = bookMemos(rows);
+  const entry = { memos, index: null };
+  if (Array.isArray(rows)) indexByRows.set(rows, entry);
+  return entry;
+}
+function buildRediscoverCard({ rows, books, now }) {
+  const cached = memosAndIndex(rows);
+  const memos = cached.memos;
   if (memos.length < 3) return null;
   const byId = new Map((books || []).map((b) => [String(b.id), b]));
   const seed = daySeed(now);
@@ -184,7 +219,8 @@ export function rediscoverCard({ rows, books, now = Date.now() }) {
 
   // link / past（似ている度合い・端末の中）
   const recent = memos.filter((m) => ageDays(m, now) <= 30).slice(0, 30);
-  const index = buildLinkIndex(memos);
+  if (!cached.index) cached.index = buildLinkIndex(memos);
+  const index = cached.index;
   let linkCard = null;
   let pastCard = null;
   for (const m of recent) {
