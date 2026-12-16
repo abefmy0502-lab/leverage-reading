@@ -224,9 +224,10 @@ export function WantPhase({ form, setForm, onSave, saving = false, onSearchOpen,
                   aria-label="表紙を外す"
                   // 本を追加の画面で赤い「削除」だと本そのものを消すように読めた。フォームから表紙を外すだけ
                   // （保存するまで本は変わらない）なので、ふつうの文字ボタン（DESIGN §5・--accent）で「外す」（2026-10-04）。
-                  style={{ ...btnText, minHeight: 44, padding: '0 var(--space-2)', fontSize: 'var(--text-sub)', color: 'var(--accent)' }}
+                  // 「外す」だけでは何を外すか分からなかった（2026-12-16 使用感の点検）→「表紙を外す」（表紙の幅 60 に 2 行で）。
+                  style={{ ...btnText, minHeight: 44, width: COVER_W, padding: '0', fontSize: 'var(--text-meta)', lineHeight: 1.4, textAlign: 'center', wordBreak: 'keep-all', color: 'var(--accent)' }}
                 >
-                  外す
+                  表紙を<wbr />外す
                 </button>
               )}
             </>

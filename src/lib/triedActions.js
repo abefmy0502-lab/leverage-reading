@@ -7,7 +7,8 @@ const tsOf = (a) => {
   return Number.isFinite(t) ? t : 0;
 };
 
-export const TRIED_SHOWN = 5;
+// 記録の一覧は 3 件まで（2026-12-16 使用感の点検: 5 件だと記録の 1 画面を占め、読書の時間・知識の地図・分野が下へ押し出された）。
+export const TRIED_SHOWN = 3;
 
 export function triedActions(allActions = []) {
   return (Array.isArray(allActions) ? allActions : [])
