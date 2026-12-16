@@ -154,7 +154,16 @@ export function useBookFieldsAuto({
     if (!isOnlineNow()) { offlineSkipped.current = true; return undefined; } // つながったら 1 回だけ（下の 'online'）
     ranFor.current = userId;
     let alive = true;
-    (async () => {
+    // ⚡ 起動して最初の画面を描き終え、手が空いてから（本の一覧が届いた瞬間に分野の仕分けを走らせると、最初の描画と
+    //   取り合っていた・2026-12-16 オーナー「挙動から立ち上げまで遅い」）
+    let idleId = null;
+    const ric = typeof window !== 'undefined' ? window.requestIdleCallback : null;
+    const startTimer = setTimeout(() => {
+      if (!alive) return;
+      idleId = ric ? ric(() => { run(); }, { timeout: 3000 }) : setTimeout(() => { run(); }, 1);
+    }, 1200);
+    const run = async () => {
+      if (!alive) return;
       // アカウントの印を先に写す（本人が選んだ本を下の手順で変えない）
       applyAccountMarks(userId, live.current.accountMarks, live.current.books);
       // 0. 前の版の分野の名前を新しい名前に（本人が選んだ分野も同じ置きかえ・分野でないタグは触らない）
@@ -216,8 +225,12 @@ export function useBookFieldsAuto({
         .filter((b) => b.id !== live.current.skipBookId && canRefine(userId, st, refined, b, fieldsOf(b).length > 0))
         .sort((a, b) => fieldsOf(a).length - fieldsOf(b).length);
       if (cands.length) refineSoon(cands.slice(0, REFINE_PER_LAUNCH));
-    })();
-    return () => { alive = false; ranFor.current = null; };
+    };
+    return () => {
+      alive = false; ranFor.current = null;
+      clearTimeout(startTimer);
+      if (idleId != null) { if (ric) window.cancelIdleCallback?.(idleId); else clearTimeout(idleId); }
+    };
   }, [userId, loading, books.length > 0, onlineTick]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // 📶 つながったら、つながっていない間に飛ばした分を 1 回だけやり直す（飛ばしていなければ何もしない）。

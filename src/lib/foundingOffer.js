@@ -19,7 +19,9 @@
 
 // 創業メンバー価格の金額（年額プランの 1 年目・税込）。LP・Web 版の文言はここから作る（金額の真実は App Store）。
 export const FOUNDING_PRICE_YEN = 9800;
-export const FOUNDING_PRICE_TEXT = `¥${FOUNDING_PRICE_YEN.toLocaleString('ja-JP')}`;
+// 3 桁ごとのカンマは手で（toLocaleString('ja-JP') は起動のたびに日本語の数の書き方の辞書を読み込んでいた＝起動の待ち・2026-12-16）
+const groupDigits = (n) => String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+export const FOUNDING_PRICE_TEXT = `¥${groupDigits(FOUNDING_PRICE_YEN)}`;
 export const FOUNDING_DEFAULT_PRICE_LABEL = `1 年目 ${FOUNDING_PRICE_TEXT}`;
 export const FOUNDING_NAME = '創業メンバー価格';
 // 開発中のプレビューで env の終わる日が無いときに使う日（公開 11 月中旬＋30 日の目安）。

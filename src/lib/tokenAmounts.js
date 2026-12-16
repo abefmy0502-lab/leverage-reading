@@ -27,6 +27,10 @@ export function answersOf(tokens) {
   return Math.max(1, Math.floor(t / ANSWER_TOKENS));
 }
 // 「約」を付けて言うときは、細かな 1 の位を見せない（20 回からは 5 の、100 回からは 10 の単位に切り捨て・「約 43 回」→「約 40 回」・2026-11-28 提出前の点検）。
+// 3 桁ごとのカンマ（toLocaleString('ja-JP') と同じ結果・起動中の最初の描画で日本語の数の辞書を読み込ませない・2026-12-16）
+export function groupDigits(n) {
+  return String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+}
 export function roughCount(n) {
   const v = Math.max(0, Math.floor(Number(n) || 0));
   if (v < 20) return v;
@@ -35,7 +39,7 @@ export function roughCount(n) {
 }
 // 「約 3 回」「約 80 回」。
 export function answerCountLabel(tokens) {
-  return `約 ${roughCount(answersOf(tokens)).toLocaleString('ja-JP')} 回`;
+  return `約 ${groupDigits(roughCount(answersOf(tokens)))} 回`;
 }
 // 🔍 AI 選書（聞き取り＋推薦）1 回の目安（tokens.js の TOKEN_COSTS.advisor と同じ・2026-11-25）。
 export const ADVISOR_TOKENS = 20;
@@ -50,7 +54,7 @@ export function canStartAdvisor(tokens) {
 export function remainingAdvisorLabel(tokens) {
   const t = Math.max(0, Math.floor(Number(tokens) || 0));
   const n = t < ADVISOR_MIN_TOKENS ? 0 : Math.max(1, Math.floor(t / ADVISOR_TOKENS));
-  return `約 ${n.toLocaleString('ja-JP')} 回`;
+  return `約 ${groupDigits(n)} 回`;
 }
 // 🔍 無料プランで本を探す前に、相談の答えがどれだけ減るかを見せる（2026-11-26 オーナー判断「今のまま・探す前に見せる」＝
 //   AI 選書と相談は同じ毎月のトークンを使う）。{ before: '約 10 回', after: '約 3 回' }。残りが分からなければ null。
@@ -64,7 +68,7 @@ export function advisorConsultImpact(tokens) {
 export function remainingAnswersLabel(tokens) {
   const t = Math.max(0, Math.floor(Number(tokens) || 0));
   const n = t <= 0 ? 0 : Math.max(1, Math.floor(t / ANSWER_TOKENS));
-  return `約 ${roughCount(n).toLocaleString('ja-JP')} 回`;
+  return `約 ${groupDigits(roughCount(n))} 回`;
 }
 
 // 🪙 無料プランの画面（相談の上の行・初日クイックスタートのできあがり）では「AI の答え 約 N 回」だけを見せ、

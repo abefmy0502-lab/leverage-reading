@@ -326,7 +326,10 @@ function featureParts({ title = '', subtitle = '', description = '', toc = [] } 
 }
 
 // 別の分野の長い言葉の一部として出た語は数えない（「行動経済学」の「経済」・「恋愛小説」の「恋愛」・「デザイン思考」の「デザイン」）。
-const SHADOWS = (() => {
+// ⚡ 使うときに 1 回だけ作る（アプリの起動のたびに全部の言葉の組み合わせを作っていた・2026-12-16）。
+let shadowsCache = null;
+const shadows = () => shadowsCache || (shadowsCache = buildShadows());
+const buildShadows = () => {
   const all = ALL_FIELDS.flatMap((f) => [f.name, ...f.words].map((w) => ({ f: f.name, w: normalizeLinkText(w) })));
   const m = new Map();
   for (const a of all) {
@@ -334,7 +337,7 @@ const SHADOWS = (() => {
     if (longer.length) m.set(`${a.f}|${a.w}`, [...new Set(longer)].sort((x, y) => y.length - x.length));
   }
   return m;
-})();
+};
 
 /** 分野ごとの点（テスト・確かめ用）。 */
 export function scoreBookFields(features = {}) {
@@ -346,7 +349,7 @@ export function scoreBookFields(features = {}) {
     for (const w of words) {
       const nw = normalizeLinkText(w);
       const strength = [...nw].length >= 3 ? 1 : 0.6;
-      const shadow = SHADOWS.get(`${f.name}|${nw}`);
+      const shadow = shadows().get(`${f.name}|${nw}`);
       for (const [k, raw] of Object.entries(parts)) {
         const text = shadow ? shadow.reduce((t, lw) => t.split(lw).join(' '), raw) : raw;
         const c = countWord(text, nw);
