@@ -289,8 +289,21 @@ describe('用途ごとに会社とモデルを選ぶ（失敗したら Claude �
   let cost;
   beforeAll(async () => { cost = await import('./_aiCost.js'); });
   // 読書計画シートは 2026-10-01 から Gemini が既定。ここでは OpenAI の経路を確かめるため env で OpenAI に向ける。
-  beforeEach(() => { process.env.OPENAI_API_KEY = 'sk-test'; process.env.GEMINI_API_KEY = 'g-test'; process.env.AI_ROUTE_SETUP_SHEET = 'openai:gpt-5-mini'; });
-  afterEach(() => { delete process.env.OPENAI_API_KEY; delete process.env.GEMINI_API_KEY; delete process.env.AI_ROUTE_SETUP_SHEET; });
+  // gpt-5-mini は 2026-12-11 に提供が終わる（_aiRouting.js の RETIRES_AT）。ここでは OpenAI の経路そのものを確かめるので、
+  //   このテストの間だけ終わりの日を先に延ばす（延ばさないと、終わったあとは後継の Gemini へ切り替わって落ちていた・2026-12-16）。
+  //   終わったあとの切り替えは api/_aiRouting.test.js が確かめる。
+  let routing;
+  let retiresAt;
+  beforeAll(async () => { routing = await import('./_aiRouting.js'); });
+  beforeEach(() => {
+    retiresAt = routing.RETIRES_AT['gpt-5-mini'];
+    routing.RETIRES_AT['gpt-5-mini'] = '2999-01-01T00:00:00Z';
+    process.env.OPENAI_API_KEY = 'sk-test'; process.env.GEMINI_API_KEY = 'g-test'; process.env.AI_ROUTE_SETUP_SHEET = 'openai:gpt-5-mini';
+  });
+  afterEach(() => {
+    routing.RETIRES_AT['gpt-5-mini'] = retiresAt;
+    delete process.env.OPENAI_API_KEY; delete process.env.GEMINI_API_KEY; delete process.env.AI_ROUTE_SETUP_SHEET;
+  });
 
   const openAiSse = (text) => [
     { model: 'gpt-5-mini-2025-08-07', choices: [{ delta: { content: text } }] },
