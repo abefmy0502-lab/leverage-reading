@@ -50,9 +50,13 @@ export function attachKeyboardWatch(onChange, { doc = document, win = window, th
   const computeVv = () => {
     const vv = win.visualViewport;
     if (!vv) return;
-    const heightDiff = win.innerHeight - vv.height;
-    const shrunk = heightDiff > threshold || vv.height < win.innerHeight * 0.85;
-    const next = shrunk && (nativeSeen ? nativeOpen : fieldStillFocused());
+    // 先にカーソルの有無を見る（入力欄に居なければ高さを読まない＝起動のたびに組み立てを強いていた・2026-12-16）。
+    const typing = nativeSeen ? nativeOpen : fieldStillFocused();
+    let next = false;
+    if (typing) {
+      const heightDiff = win.innerHeight - vv.height;
+      next = heightDiff > threshold || vv.height < win.innerHeight * 0.85;
+    }
     if (next !== vvOpen) { vvOpen = next; apply(); }
   };
 

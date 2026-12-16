@@ -574,6 +574,71 @@ function TriedCard({ books, onOpenBook, onShowActions, onConsult = null }) {
 
 // 開いている間のメモの数の控え（ログイン中の人ごと）。
 let recordStatsCache = { userId: null, stats: null };
+// 記録のメモの数を数える（記録を開いたとき・振り返りを開いて手が空いたときの先読みで共通・読み込みは相乗り・2026-12-16）。
+// 戻り値: { stats } か { failed: true }。
+let recordStatsInflight = null; // { userId, promise }
+function loadRecordStats(userId) {
+  if (recordStatsInflight && recordStatsInflight.userId === userId) return recordStatsInflight.promise;
+  const promise = (async () => {
+    // lean な列だけをページングで取得。recall 列が無い DB（マイグレーション未適用）
+    // では基本列だけで再取得し、定着セクションは隠す。
+    const PAGE = 1000;
+    const fetchPages = async (cols) => {
+      let rows = [];
+      for (let page = 0; page < 10; page += 1) {
+        // eslint-disable-next-line no-await-in-loop
+        const { data, error } = await supabase
+          .from('book_memos')
+          .select(cols)
+          .eq('user_id', userId)
+          .order('created_at', { ascending: false })
+          .order('id', { ascending: false })
+          .range(page * PAGE, page * PAGE + PAGE - 1);
+        if (error) return { rows: null, error };
+        rows = rows.concat(data || []);
+        if (!data || data.length < PAGE) break;
+      }
+      return { rows, error: null };
+    };
+    let recallSupported = true;
+    let { rows, error } = await fetchPages('id, created_at, book_id, tags, recall_count, last_recalled_at');
+    if (!rows) {
+      // schema エラー（recall 列未適用）のときだけ「定着セクション非対応」として
+      // 基本列で再取得。ネットワーク等の一時エラーを schema 未適用と混同しない。
+      if (isSchemaError(error)) {
+        recallSupported = false;
+        ({ rows, error } = await fetchPages('id, created_at, book_id, tags'));
+      }
+    }
+    if (!rows) return { failed: true };
+    let recalled = 0;
+    let mastered = 0;
+    const createdDates = [];
+    const byBook = {};
+    // 思い出しカードの記録のうち DB に書けなかった分（端末に残したもの・lib/recallLocal.js）も数える。
+    const localRecall = loadRecallLocal();
+    for (const r of rows) {
+      if (r.created_at) createdDates.push(r.created_at);
+      const rec = applyLocalRecall({ lastRecalledAt: r.last_recalled_at ?? null, recallCount: r.recall_count || 0 }, localRecall[r.id]);
+      if (rec.lastRecalledAt) recalled += 1;
+      if ((rec.recallCount || 0) > 0) mastered += 1;
+      if (r.book_id) byBook[r.book_id] = (byBook[r.book_id] || 0) + 1;
+    }
+    const stats = { total: rows.length, createdDates, recalled, mastered, byBook, recallSupported };
+    recordStatsCache = { userId, stats };
+    return { stats };
+  })().catch(() => ({ failed: true })).finally(() => { recordStatsInflight = null; });
+  recordStatsInflight = { userId, promise };
+  return promise;
+}
+
+// 振り返りを開いたら、記録の数を先に数えておく（はじめて記録を押したときに 1 往復待たせない）。控えがあれば何もしない。
+export function prefetchRecordStats(userId) {
+  if (!userId || !isSupabaseConfigured) return;
+  if (recordStatsCache.userId === userId && recordStatsCache.stats) return;
+  loadRecordStats(userId);
+}
+
 
 export default function ReadingRecord({
   books,
@@ -615,62 +680,17 @@ export default function ReadingRecord({
   useEffect(() => {
     if (!isSupabaseConfigured || !user?.id) { setMemoStats({ total: 0, createdDates: [], recalled: 0, mastered: 0, byBook: {}, recallSupported: false }); return; }
     let active = true;
-    (async () => {
-      // lean な列だけをページングで取得。recall 列が無い DB（マイグレーション未適用）
-      // では基本列だけで再取得し、定着セクションは隠す。
-      const PAGE = 1000;
-      const fetchPages = async (cols) => {
-        let rows = [];
-        for (let page = 0; page < 10; page += 1) {
-          // eslint-disable-next-line no-await-in-loop
-          const { data, error } = await supabase
-            .from('book_memos')
-            .select(cols)
-            .eq('user_id', user.id)
-            .order('created_at', { ascending: false })
-            .order('id', { ascending: false })
-            .range(page * PAGE, page * PAGE + PAGE - 1);
-          if (error) return { rows: null, error };
-          rows = rows.concat(data || []);
-          if (!data || data.length < PAGE) break;
-        }
-        return { rows, error: null };
-      };
-      let recallSupported = true;
-      let { rows, error } = await fetchPages('id, created_at, book_id, tags, recall_count, last_recalled_at');
-      if (!rows) {
-        // schema エラー（recall 列未適用）のときだけ「定着セクション非対応」として
-        // 基本列で再取得。ネットワーク等の一時エラーを schema 未適用と混同しない。
-        if (isSchemaError(error)) {
-          recallSupported = false;
-          ({ rows, error } = await fetchPages('id, created_at, book_id, tags'));
-        }
-      }
+    loadRecordStats(user.id).then((res) => {
       if (!active) return;
-      if (!rows) {
+      if (res.failed) {
         // 取得失敗（通信断など）。0 件と偽装すると「メモが消えた」ように見えるため、
         // failed を立ててメモ由来のセクションは出さず、控えめな注記だけ出す。
         // 前に数えた結果で描けているなら、それを残す（読み直しの失敗で記録を消さない）。
         setMemoStats((cur) => (cur && !cur.failed ? cur : { total: 0, createdDates: [], recalled: 0, mastered: 0, byBook: {}, recallSupported: false, failed: true }));
         return;
       }
-      let recalled = 0;
-      let mastered = 0;
-      const createdDates = [];
-      const byBook = {};
-      // 思い出しカードの記録のうち DB に書けなかった分（端末に残したもの・lib/recallLocal.js）も数える。
-      const localRecall = loadRecallLocal();
-      for (const r of rows) {
-        if (r.created_at) createdDates.push(r.created_at);
-        const rec = applyLocalRecall({ lastRecalledAt: r.last_recalled_at ?? null, recallCount: r.recall_count || 0 }, localRecall[r.id]);
-        if (rec.lastRecalledAt) recalled += 1;
-        if ((rec.recallCount || 0) > 0) mastered += 1;
-        if (r.book_id) byBook[r.book_id] = (byBook[r.book_id] || 0) + 1;
-      }
-      const stats = { total: rows.length, createdDates, recalled, mastered, byBook, recallSupported };
-      recordStatsCache = { userId: user.id, stats };
-      setMemoStats(stats);
-    })();
+      setMemoStats(res.stats);
+    });
     return () => { active = false; };
   }, [user?.id]);
 
