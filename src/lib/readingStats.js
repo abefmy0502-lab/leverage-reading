@@ -10,6 +10,7 @@
 
 import { secondsWithin, fmtDuration, MIN_SESSION_SEC } from './readingTime';
 import { isBookField } from './bookFields';
+import { cmpJa } from './cmpStr';
 
 export const STATS_WEEKS = 12;
 export const TAG_TOP = 6;
@@ -131,7 +132,7 @@ export function bookTotals(rows, books, period = 'all', now = Date.now()) {
   return [...byId.entries()]
     .filter(([id, sec]) => bookById.has(id) && sec >= MIN_SESSION_SEC)
     .map(([id, seconds]) => ({ book: bookById.get(id), seconds }))
-    .sort((a, b) => b.seconds - a.seconds || String(a.book.title || '').localeCompare(String(b.book.title || ''), 'ja'));
+    .sort((a, b) => b.seconds - a.seconds || cmpJa(a.book.title, b.book.title));
 }
 
 // 本の分野（2026-10-11・lib/bookFields.js）。分野でない前の版のタグは数えない。
@@ -191,7 +192,7 @@ export function allottedFieldMinutes(rows, books, period = 'all', now = Date.now
 export function tagTotals(rows, books, period = 'all', now = Date.now(), { top = TAG_TOP } = {}) {
   const { byTag, untagged, totalSeconds, totalMinutes } = allottedFieldMinutes(rows, books, period, now);
   // 並びは見せる分で（丸めたあとの数と並びが食い違わない）・同じなら秒・名前。
-  const sorted = [...byTag.values()].sort((x, y) => y.minutes - x.minutes || y.seconds - x.seconds || x.tag.localeCompare(y.tag, 'ja'));
+  const sorted = [...byTag.values()].sort((x, y) => y.minutes - x.minutes || y.seconds - x.seconds || cmpJa(x.tag, y.tag));
   // 上位のあとに残る分類が 1 つだけなら「ほか（1 分類）」にまとめず、そのまま 7 行目に出す（2026-10-10 ui-critic）。
   const cut = sorted.length === top + 1 ? top + 1 : top;
   const items = sorted.slice(0, cut).filter((x) => x.minutes > 0);

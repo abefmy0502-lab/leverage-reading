@@ -270,7 +270,7 @@ import { LibrarySearchResults, ConsultSearchLink, LibrarySearchHitSkeleton } fro
 import { consultQuestionFor, highlightSegments } from './lib/librarySearch';
 // 重い画面の切り替え（すべての本を開く）は後回しにできる更新にして、押した形を先に描く（lib/pressFeedback.js と組）。
 import { startTransition } from 'react';
-import { cmpStr } from './lib/cmpStr';
+import { cmpStr, cmpJa } from './lib/cmpStr';
 
 
 
@@ -758,6 +758,7 @@ function PushedTopBar({ scrollRef, children }) {
 const OPEN_SETTINGS_EVENT = 'orime:open-settings';
 
 const SOCIAL_LINK_KEY = 'orime.socialLink.v1';
+const NO_FOLDERS = [];
 
 function AuthedApp() {
   const { signOut, user } = useAuth();
@@ -1008,6 +1009,8 @@ function AuthedApp() {
       const reading = rawBooks.filter((b) => b.status === 'reading' && !b.archivedAt).map((b) => b.id);
       const recent = rawBooks.filter((b) => !b.archivedAt).slice(0, 8).map((b) => b.id); // 一覧は更新の新しい順
       prefetchBookMemos(appCache, user.id, [...reading, ...recent]).catch(() => {});
+      // 日本語の並べ方の辞書も、手が空いているうちに作っておく（すべての本を開いた瞬間に作らない）。
+      cmpJa('', '');
     };
     const schedule = () => {
       timer = window.setTimeout(() => {
@@ -5279,7 +5282,10 @@ function AuthedApp() {
     </>
   );
   // フォルダ（コレクション）一覧 — 本に付いた collection 名の集合（冊数つき・名前順）。
-  const allFolders = useMemo(() => folderCounts(books), [books]);
+  // ⚡ フォルダの一覧（名前の日本語順）は使う画面（すべての本・編集・フォルダのシート）を開くまで作らない
+  //   （日本語の並べ方の辞書を作るのが起動のホームで重かった・2026-12-16）。
+  const needFolders = shelfMode === 'library' || view === 'edit' || !!folderPickerBook;
+  const allFolders = useMemo(() => (needFolders ? folderCounts(books) : NO_FOLDERS), [books, needFolders]);
   // 並べるフォルダ: ほかの絞り込み（状態・分野・評価・検索）が効いているときは 0 冊のフォルダを出さない。
   //   1 つも残らなければ行ごと出さない（見出し「フォルダ」だけが残っていた・2026-11-18 ui-critic）。
   const visibleFolders = allFolders.filter((f) => folderFilter === f.name || (folderChipCounts.get(f.name) || 0) > 0 || !(statusFilter !== 'all' || tagFilter.length > 0 || minRating > 0 || !!libraryHits));
@@ -5305,8 +5311,9 @@ function AuthedApp() {
   const folderNames = useMemo(() => allFolders.map((f) => f.name), [allFolders]);
   // フォルダが空になって消えたら、選択中フィルタを「すべて」に戻す（迷子防止）。
   useEffect(() => {
+    if (!needFolders) return;
     if (folderFilter && !folderNames.includes(folderFilter)) setFolderFilter(null);
-  }, [folderFilter, folderNames]);
+  }, [folderFilter, folderNames, needFolders]);
 
   // 🔄 PWA 更新の「安全状態」判定。本棚のリスト画面 + 本棚タブ + どのモーダルも
   // 開いていない時のみ true。ここが true の時だけ UpdateBanner が表示される。

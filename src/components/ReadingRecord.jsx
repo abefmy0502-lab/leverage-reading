@@ -42,6 +42,7 @@ import { useAllActions } from '../hooks/useAllActions';
 import { triedActions, TRIED_SHOWN } from '../lib/triedActions';
 import { stripInlineMd } from '../lib/text';
 import { btnLink } from '../styles/ui';
+import { cmpJa } from '../lib/cmpStr';
 
 /* ---------- 日付ユーティリティ（ローカル基準・UTC ずれ防止） ---------- */
 
@@ -147,11 +148,11 @@ function buildBookStats(books, now = new Date()) {
     if (author) authorCounts.set(author, (authorCounts.get(author) || 0) + 1);
   }
   const topTags = [...tagCounts.entries()]
-    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'ja'))
+    .sort((a, b) => b[1] - a[1] || cmpJa(a[0], b[0]))
     .slice(0, 6);
   const topAuthors = [...authorCounts.entries()]
     .filter(([, n]) => n >= 2) // 1冊だけの著者を羅列しない（傾向として意味が出てから）
-    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'ja'))
+    .sort((a, b) => b[1] - a[1] || cmpJa(a[0], b[0]))
     .slice(0, 5);
   bestThisYear.sort((a, b) => b.rating - a.rating || String(b.doneDate).localeCompare(String(a.doneDate)));
   return {

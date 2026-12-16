@@ -4,7 +4,7 @@
 //   hits: 検索で見つかった本（Map<id, { rank }>）。あるときは見つかった順（並び替えより言葉が合う本を先に）。
 
 // 「積読・読書中」（手元にあって、読み終えていない本）をまとめて絞る印（記録の分野の切り替えから開いたとき・2026-11-26）。
-import { cmpStr } from './cmpStr';
+import { cmpStr, cmpJa } from './cmpStr';
 
 export const STATUS_ACTIVE = 'active';
 export const ACTIVE_STATUS_LABEL = '積読・読書中';
@@ -37,7 +37,7 @@ export function sortLibraryBooks(list, sortBy = 'updated') {
     //   （2026-10-11 判断）。漢字の書名を読みで並べるには本ごとの読み（フリガナ）が要るが、books に読みの列が無い。
     //   読みが取れるのは本の検索で楽天から選んだ本だけ（titleKana）で、手で入れた本・取り込んだ本・今までの本には無い。
     //   新しい列・保存・取り込み・前からある本の読みの取り直しが要り、読みのある本と無い本が混ざると並びがかえって乱れるので見送った。
-    sorted.sort((a, b) => titleKey(a).localeCompare(titleKey(b), 'ja'));
+    sorted.sort((a, b) => cmpJa(titleKey(a), titleKey(b)));
   } else if (sortBy === 'rating') {
     // 評価の高い順（未評価＝0 は最後）・同じ評価は更新の新しい順
     sorted.sort((a, b) => (b.rating || 0) - (a.rating || 0) || cmpStr(updated(b), updated(a)));
@@ -62,5 +62,5 @@ export function folderCounts(books) {
     const n = (c || '').trim();
     if (n) counts.set(n, (counts.get(n) || 0) + 1);
   }));
-  return [...counts.entries()].sort((a, b) => a[0].localeCompare(b[0], 'ja')).map(([name, count]) => ({ name, count }));
+  return [...counts.entries()].sort((a, b) => cmpJa(a[0], b[0])).map(([name, count]) => ({ name, count }));
 }

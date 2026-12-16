@@ -58,6 +58,7 @@ import { btnPrimary as uiBtnPrimary, btnPrimaryOff as uiBtnPrimaryOff, btnGhost 
 import { useLongPress } from '../hooks/useLongPress';
 import { fetchAllRows } from '../lib/fetchAllRows';
 import { fmtDateJa } from '../lib/dates';
+import { cmpJa } from '../lib/cmpStr';
 
 // 一覧の本文は、読書計画シートなど Markdown で書かれたものも記号を見せずに出す（「## 🎯 …」「- …」）。
 function plainPreview(text) {
@@ -451,7 +452,7 @@ export default function KnowledgeManager({ onChanged, onBooksMutated, onWriteMem
       if (sortBy === 'title') {
         const ta2 = (a.book?.title || '').toLowerCase();
         const tb = (b.book?.title || '').toLowerCase();
-        return ta2.localeCompare(tb, 'ja');
+        return cmpJa(ta2, tb);
       }
       return (b.created_at || '').localeCompare(a.created_at || '');
     });

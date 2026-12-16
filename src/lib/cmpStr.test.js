@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { cmpStr } from './cmpStr';
+import { cmpStr, cmpJa } from './cmpStr';
 
 describe('cmpStr', () => {
   it('ISO の日付を localeCompare と同じ順に並べる', () => {
@@ -10,5 +10,12 @@ describe('cmpStr', () => {
     expect(cmpStr(null, '2026')).toBe(-1);
     expect(cmpStr('a', 'a')).toBe(0);
     expect(cmpStr(undefined, '')).toBe(0);
+  });
+});
+
+describe('cmpJa', () => {
+  it("localeCompare(…, 'ja') と同じ順", () => {
+    const xs = ['会社の課題図書', 'あとで読む', 'Kindle', '漢字', 'カタカナ', 'ひらがな', '', '2026年'];
+    expect([...xs].sort(cmpJa)).toEqual([...xs].sort((a, b) => a.localeCompare(b, 'ja')));
   });
 });
