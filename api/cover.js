@@ -15,6 +15,7 @@
 // 出力: { cover, isbn, candidates }（cover が '' なら未発見）。認証なし・公開書誌の読み取り専用。
 //   verify=1 のときは加えて { verified: true|false|null, match }（判定は _bookVerify.js・2026-09-30）。
 
+import { fetchAppStoreVersion } from './_appStoreVersion.js';
 import { handleProfileRequest } from './_profilePage.js';
 import { applyCors } from './_cors.js';
 import { findStrongMatch, strongTitleMatch, authorMatches } from './_bookVerify.js';
@@ -709,6 +710,15 @@ export default async function handler(req, res) {
   if (req.query?.health) {
     const data = await coverHealth();
     res.setHeader('Cache-Control', 'public, max-age=60, s-maxage=300');
+    return res.status(200).json(data);
+  }
+
+  // 📱 App Store で配信中の版: /api/cover?appversion=1 → { version, trackId, url }（iPhone のアプリが新しい版を知らせる・
+  //    api/_appStoreVersion.js・2026-12-17）。まだ配信されていない・読めないときは 204（知らせない）。
+  if (req.query?.appversion !== undefined) {
+    const data = await fetchAppStoreVersion();
+    if (!data) { res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=300'); return res.status(204).end(); }
+    res.setHeader('Cache-Control', 'public, max-age=600, s-maxage=3600');
     return res.status(200).json(data);
   }
 

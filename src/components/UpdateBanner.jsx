@@ -22,6 +22,8 @@ import { createPortal } from 'react-dom';
 import { applyUpdate } from '../lib/swUpdate';
 import { fetchUpcomingReleases, markReleaseSeen } from '../lib/whatsNew';
 import { isNative } from '../lib/iap';
+import { checkStoreUpdate, dismissStoreUpdate, openStoreForUpdate, storeUpdateDemoOn } from '../lib/storeUpdate';
+import { APP_READY_EVENT } from '../lib/appReady';
 import { btnLink } from '../styles/ui';
 import { withPhraseBreaks } from './TightBubble';
 
@@ -39,6 +41,20 @@ let _upcomingRequested = false;
 let _dismissed = false;
 const _listeners = new Set();
 function notifyListeners() { _listeners.forEach((fn) => { try { fn(); } catch { /* ignore */ } }); }
+
+// 📱 iPhone のアプリ: App Store に新しい版があるとき（lib/storeUpdate.js・2026-12-17）。{ version, url, trackId } か null。
+//   起動して最初の画面ができてから 3 秒後に 1 回・アプリに戻ってきたときも（6 時間に 1 回まで）確かめる。
+let _store = null;
+function runStoreCheck() {
+  checkStoreUpdate().then((found) => {
+    if (found && (!_store || _store.version !== found.version)) { _store = found; notifyListeners(); }
+  }).catch(() => { /* 確かめられなければ出さない */ });
+}
+if (typeof window !== 'undefined' && (isNative || storeUpdateDemoOn())) {
+  const start = () => setTimeout(runStoreCheck, 3000);
+  window.addEventListener(APP_READY_EVENT, start, { once: true });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') runStoreCheck(); });
+}
 
 function loadUpcoming() {
   if (_upcomingRequested) return;
@@ -141,6 +157,28 @@ export default function UpdateBanner({ safe = false }) {
     const t = setTimeout(() => setApplying(false), 15000);
     return () => clearTimeout(t);
   }, [applying]);
+
+  // 📱 iPhone のアプリ: App Store の新しい版（同じカード・「アップデート」で App Store のこのアプリのページへ）。
+  if (_store && (isNative || storeUpdateDemoOn())) {
+    if (!safe || inputFocused || typeof document === 'undefined') return null;
+    const store = _store;
+    const later = () => { dismissStoreUpdate(store.version); _store = null; notifyListeners(); };
+    return createPortal(
+      <>
+        <style>{`@keyframes lvg-update-in { from { transform: translateY(var(--space-4)); opacity: 0; } to { transform: translateY(0); opacity: 1; } }`}</style>
+        <div style={overlayStyle} data-toast-above="">
+          <span style={{ flex: '1 1 10em', minWidth: 0, padding: 'var(--space-3) 0', fontSize: 'var(--text-sub)', lineHeight: 1.5, color: 'var(--text)', wordBreak: 'keep-all', overflowWrap: 'anywhere' }}>
+            <span style={{ display: 'block' }} role="status" aria-live="polite">{withPhraseBreaks('アプリの新しい版があります')}</span>
+          </span>
+          <div style={{ display: 'flex', flexShrink: 0, marginLeft: 'auto' }}>
+            <button type="button" style={dismissBtnStyle} onClick={later}>あとで</button>
+            <button type="button" style={applyBtnStyle} onClick={() => { openStoreForUpdate(store); }} aria-label={`アップデート（App Store を開く・${store.version}）`}>アップデート</button>
+          </div>
+        </div>
+      </>,
+      document.body,
+    );
+  }
 
   // ネイティブ(App Store アプリ)では更新はストア経由＝SW 非登録でこの event は
   // そもそも発火しないが、多層防御として明示的にも封じる（誤案内防止）。
