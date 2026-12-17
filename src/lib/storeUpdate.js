@@ -78,8 +78,9 @@ export async function openStoreForUpdate(store) {
   if (isNative && id) {
     try {
       const { AppLauncher } = await import('@capacitor/app-launcher');
-      await AppLauncher.openUrl({ url: `itms-apps://apps.apple.com/app/id${id}` });
-      return true;
+      const r = await AppLauncher.openUrl({ url: `itms-apps://apps.apple.com/app/id${id}` });
+      // 開けなかった（completed: false）ときは、下の App Store のページ（Safari）へ。設定の「プランを管理」と同じ開き方。
+      if (r?.completed !== false) return true;
     } catch { /* 下へ */ }
   }
   try { window.open(store?.url || `https://apps.apple.com/jp/app/id${id}`, '_blank', 'noopener'); return true; } catch { return false; }

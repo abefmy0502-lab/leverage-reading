@@ -17,13 +17,14 @@
 //     network-first で読み、アプリに入っている版より新しいものがあるときだけ出す。押すと版ごとの
 //     どこの・何が・これまで → これから・影響・意図 のシート（下に「更新する」）。読めなければ今までどおり。
 
-import { lazy, Suspense, useEffect, useReducer, useState } from 'react';
+import { lazy, Suspense, useEffect, useReducer, useRef, useState } from 'react';
+import { useConfirm } from './ConfirmDialog';
 import { createPortal } from 'react-dom';
 import { applyUpdate } from '../lib/swUpdate';
 import { fetchUpcomingReleases, markReleaseSeen } from '../lib/whatsNew';
 import { isNative } from '../lib/iap';
 import { checkStoreUpdate, dismissStoreUpdate, openStoreForUpdate, storeUpdateDemoOn } from '../lib/storeUpdate';
-import { APP_READY_EVENT } from '../lib/appReady';
+import { APP_READY_EVENT, isAppReady } from '../lib/appReady';
 import { btnLink } from '../styles/ui';
 import { withPhraseBreaks } from './TightBubble';
 
@@ -52,7 +53,8 @@ function runStoreCheck() {
 }
 if (typeof window !== 'undefined' && (isNative || storeUpdateDemoOn())) {
   const start = () => setTimeout(runStoreCheck, 3000);
-  window.addEventListener(APP_READY_EVENT, start, { once: true });
+  // 合図を聞き逃さない（この部品が読まれる前に最初の画面ができていたら、すぐ数え始める）。
+  if (isAppReady()) start(); else window.addEventListener(APP_READY_EVENT, start, { once: true });
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') runStoreCheck(); });
 }
 
@@ -146,6 +148,28 @@ export default function UpdateBanner({ safe = false }) {
   const updateAvailable = _updateAvailable;
 
   const inputFocused = useInputFocused();
+  // 📱 iPhone のアプリ: App Store の新しい版は、画面の真ん中の確かめるダイアログで（2026-12-17 オーナー「表示は画面の真ん中・わかりやすく」）。
+  //   主ボタン「アップデートする」で App Store のこのアプリのページ・「あとで」はその版だけ出さない・外を押して閉じたら
+  //   この起動の間だけ出さない（次に開いたらまた出す）。ホームの一覧で、ほかのシート・入力中でないときに 1 回。
+  const confirm = useConfirm();
+  const storeShownRef = useRef('');
+  const store = (isNative || storeUpdateDemoOn()) ? _store : null;
+  useEffect(() => {
+    if (!store || !safe || inputFocused || storeShownRef.current === store.version) return;
+    storeShownRef.current = store.version;
+    (async () => {
+      const ok = await confirm({
+        title: 'アプリの新しい版があります',
+        message: `App Store でアップデートすると、新しい機能が使えます。（${store.version}）`,
+        confirmLabel: 'アップデートする',
+        cancelLabel: 'あとで',
+        dismissValue: null,
+      });
+      if (ok === true) { openStoreForUpdate(store); return; }
+      if (ok === false) dismissStoreUpdate(store.version);
+      _store = null; notifyListeners();
+    })();
+  }, [store, safe, inputFocused, confirm]);
   const [notesOpen, setNotesOpen] = useState(false);
   const [applying, setApplying] = useState(false);
   const upcoming = _upcoming;
@@ -157,28 +181,6 @@ export default function UpdateBanner({ safe = false }) {
     const t = setTimeout(() => setApplying(false), 15000);
     return () => clearTimeout(t);
   }, [applying]);
-
-  // 📱 iPhone のアプリ: App Store の新しい版（同じカード・「アップデート」で App Store のこのアプリのページへ）。
-  if (_store && (isNative || storeUpdateDemoOn())) {
-    if (!safe || inputFocused || typeof document === 'undefined') return null;
-    const store = _store;
-    const later = () => { dismissStoreUpdate(store.version); _store = null; notifyListeners(); };
-    return createPortal(
-      <>
-        <style>{`@keyframes lvg-update-in { from { transform: translateY(var(--space-4)); opacity: 0; } to { transform: translateY(0); opacity: 1; } }`}</style>
-        <div style={overlayStyle} data-toast-above="">
-          <span style={{ flex: '1 1 10em', minWidth: 0, padding: 'var(--space-3) 0', fontSize: 'var(--text-sub)', lineHeight: 1.5, color: 'var(--text)', wordBreak: 'keep-all', overflowWrap: 'anywhere' }}>
-            <span style={{ display: 'block' }} role="status" aria-live="polite">{withPhraseBreaks('アプリの新しい版があります')}</span>
-          </span>
-          <div style={{ display: 'flex', flexShrink: 0, marginLeft: 'auto' }}>
-            <button type="button" style={dismissBtnStyle} onClick={later}>あとで</button>
-            <button type="button" style={applyBtnStyle} onClick={() => { openStoreForUpdate(store); }} aria-label={`アップデート（App Store を開く・${store.version}）`}>アップデート</button>
-          </div>
-        </div>
-      </>,
-      document.body,
-    );
-  }
 
   // ネイティブ(App Store アプリ)では更新はストア経由＝SW 非登録でこの event は
   // そもそも発火しないが、多層防御として明示的にも封じる（誤案内防止）。
