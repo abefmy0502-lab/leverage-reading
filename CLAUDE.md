@@ -409,7 +409,7 @@ update feedback
 - **文字の大きさ・折り返し**（2026-10-04）: 文字の横のアイコンは em で大きさを決める（DESIGN §5）。押し込まれた画面の上の行の「‹ 戻り先」と「写真で共有」は `--text-bar-max` で止めて 1 行（`BACK_LABEL_SIZE`）。書名は文節で折り返し、7 字以上の文節に収まらないときだけカタカナ↔漢字・英数字↔日本語・「・」の後で割る（`TightBubble.jsx` の `scriptBreakPieces`・「アウトプット／大全」）。本の詳細の見出しは文字が大きいと表紙の下に書名。すべての本の表紙の一覧は文字が大きいと 2 列。全画面のメモの入力のタグは本の編集と同じ `Chip size="select"`。`withPhraseBreaks` は文節の中の半角の空きを U+00A0 に（`glueInnerSpaces`）。`EmptyState` / `ErrorMessage` / `ConfirmDialog` / `BottomSheet` の題も文節で折り返す（`auto-phrase` は iOS で効かない）。確かめるダイアログはボタンの文字が 7 字以上なら縦に積む。シートは題が 9 字ぶんの幅も取れないとき「キャンセル」「完了」を題の上の行へ（`wrap-reverse`）。運営ダッシュボードの色はトークンだけ（状態は `--success`/`--warning`/`--error` と各 `-soft`・絵文字は lucide か文字）。お試しモードに `?demo=alldone`・`?demo=recurring`・`&cb=wait|timeout|slow`・`?crash=1`（開発中だけ ErrorBoundary）・`&offline=1`（書き込みも失敗）・お試しモードに `&purpose=1`（得たいことあり・シートなしの積読）・`&load=bookmemos`（本の詳細の読み込み中）・`&load=allmemos`（知識の地図の読み込み中）
 - **IME 変換中の Enter** は `e.nativeEvent.isComposing` で必ず保護する（誤送信防止）
 - **iOS Safari ズーム対策**で `input` / `textarea` / `select` は `font-size: 16px 以上` を維持（共通スタイル `inp` / `ta` を使えば自動）
-- **削除操作は楽観的 UI + Undo パターン**: 即 DB DELETE → スナップショットから 5 秒以内なら restore-on-undo（タイマーベースの遅延削除は禁止 — タブ閉じで取り戻せなくなる）
+- **削除操作は楽観的 UI + Undo パターン**: 即 DB DELETE → スナップショットから「元に戻す」が出ている間（既定 8 秒＝`Toast.jsx` の `UNDO_TOAST_MS`・2026-12-17 オーナー承認で 5 秒から）なら restore-on-undo（タイマーベースの遅延削除は禁止 — タブ閉じで取り戻せなくなる）
 - **楽観的 UI の rollback** を必ず実装する（ステータス変更・更新系は失敗時に previous 値で setState）
 - **セーフエリア対応**: ヘッダー / フローティング要素は `env(safe-area-inset-*)` で iPhone のノッチ・ホームインジケータに被らないよう配慮
 - **キャッシュ整合性**: `useBookMemos` の mutation は `AppDataCache` の `subscribeMemos` 経由で全インスタンスへ自動反映。新規データソースを追加するときは同様の subscribe パターンを検討

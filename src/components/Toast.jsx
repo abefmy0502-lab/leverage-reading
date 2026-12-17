@@ -3,6 +3,9 @@ import { Check, Trash2, Undo2, AlertTriangle, Info, X } from 'lucide-react';
 import { withPhraseBreaks } from './TightBubble';
 import { TOAST_SIZE } from '../styles/ui';
 
+// 「元に戻す」つきの知らせの既定の長さ（2026-12-17 オーナー承認で 5 → 8 秒）。
+export const UNDO_TOAST_MS = 8000;
+
 const ToastContext = createContext({
   show: () => '',
   success: () => '',
@@ -362,7 +365,8 @@ export function ToastProvider({ children }) {
           : type === 'success'
           ? 1150 // ✓ HUD は一瞬で消える
           : type === 'undo'
-          ? 5000
+          // 「元に戻す」は 8 秒（読んで考えている間に消えて戻せなかった・2026-12-17 オーナー承認・前は 5 秒）
+          ? UNDO_TOAST_MS
           : type === 'error'
           ? 5000
           : 3500;
@@ -438,7 +442,7 @@ export function ToastProvider({ children }) {
     info: (message, opts = {}) => show({ ...opts, type: 'info', message }),
     // destructive: 削除の取り消しならゴミ箱の印。省くと文面（「削除」「消しました」）から決める。
     // success: 完了の取り消し（「行動を完了しました」）なら ✓ の印（2026-09-30）。
-    undo: ({ message, quote, onUndo, onExpire, duration = 5000, destructive, success }) =>
+    undo: ({ message, quote, onUndo, onExpire, duration = UNDO_TOAST_MS, destructive, success }) =>
       show({
         type: 'undo',
         message,

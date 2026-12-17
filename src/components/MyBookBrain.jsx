@@ -2988,6 +2988,13 @@ export default function MyBookBrain({ onOpenBook, books = [], onAddAction, onBoo
                     );
                   })}
                 </div>
+                {/* 🕒 過去の相談の文字の入口（右上の時計の印だけでは見つけにくかった・2026-12-17 オーナー承認）。相談があるときだけ。 */}
+                {scopedKind.kind === 'all' && !firstDayDraft && historyGroups.length > 0 && (
+                  <button type="button" onClick={() => setView('history')} style={{ ...uiBtnLinkQuiet, display: 'inline-flex', alignItems: 'center', gap: 'var(--space-1)', marginTop: 'var(--space-2)', marginLeft: 'calc(-1 * var(--space-1))' }}>
+                    {`過去の相談（${historyGroups.length}）`}
+                    <ChevronRight size="1.1em" aria-hidden="true" />
+                  </button>
+                )}
                 {scopedKind.kind === 'all' && !firstDayDraft && (
                   <DialogueWorld
                     books={books}

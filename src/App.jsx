@@ -4976,7 +4976,6 @@ function AuthedApp() {
         undoToastId = toast.undo({
           message: '行動を削除しました。',
           destructive: true,
-          duration: 6000,
           // 同じ本の直列チェーンに乗せて、消した位置に戻す（行は新しく作り直す＝id は付け直し）。
           onUndo: () => enqueueBookMutation(bookId, async (e2) => {
             if (deleteFailed) return;
@@ -7223,7 +7222,10 @@ function AuthedApp() {
                 if (started) setFocusStartBook({ ...b, status: 'reading', planMinutes: 15 });
               }}
               onStartReading={(b) => { startReadingFromHome(b); }}
-              onOpenLibrary={() => startTransition(() => setShelfMode('library'))}
+              // ホームの「すべての本」から開いたら、前に絞ったまま（フォルダ・アーカイブ・分野・評価・状態）にしない
+              //   （ホームは「すべての本 11 冊」なのに中が 3 冊で、本が消えたように見えた・2026-12-17 オーナー承認）。
+              //   並び順・表紙⇄リストは覚えたまま。
+              onOpenLibrary={() => startTransition(() => { setSearch(''); clearAllFilters(); setShelfMode('library'); })}
               onSeeAllReading={() => { setStatusFilter('reading'); setShelfMode('library'); }}
               onCoverRetry={triggerCoverAutoRetry}
               // 月末・12 月の控えめな 1 行「◯月の読書を、1 枚の画像に」→ 写真で共有の「今月」／「今年」（カメラは開かない・2026-10-08）。
