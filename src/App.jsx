@@ -7526,7 +7526,12 @@ function AuthedApp() {
                     return (
                       <ShelfChip
                         key={s.key}
-                        onClick={() => setStatusFilter(active && s.key !== 'all' ? 'all' : s.key)}
+                        // 「すべて」のときにもう一度押したら、フォルダ・分野・評価の絞り込みも外す（2026-12-17 操作テスト:
+                        //   フォルダで絞ったまま「すべて」を押しても何も変わらず、全部に戻せなかった）。
+                        onClick={() => {
+                          if (s.key === 'all' && active) { if (folderFilter || minRating > 0 || tagFilter.length) { haptic.light(); clearAllFilters(); } return; }
+                          setStatusFilter(active && s.key !== 'all' ? 'all' : s.key);
+                        }}
                         active={active}
                       >
                         {s.label}{s.key !== 'all' && <span style={{ color: 'var(--text-2)', fontWeight: 400 }}>{s.count}</span>}

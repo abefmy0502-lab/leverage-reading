@@ -446,7 +446,7 @@ function LearningInline({ onSaved, onDirtyChange, initialTags = null, initialDra
       ]);
       if (error) throw error;
       invalidateKnowledgeCache(); // 直後の相談でこの学びを使えるように
-      toast.success('学びを記録しました。');
+      toast.success('学びを記録しました。次の相談から使います。');
       dirtyCbRef.current?.(false);
       onSaved?.();
     } catch (e) {

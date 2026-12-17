@@ -4,6 +4,7 @@
 // ページ番号は直前のメモ＋1 を既定値として覚えておく（開かなくても保存される）。
 // 見た目は DESIGN.md のトークンのみ。
 
+import { useOnline } from '../hooks/useOnline';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useFocusTrap } from '../hooks/useFocusTrap';
@@ -210,6 +211,7 @@ export default function QuickMemoSheet({
   }, [defaultPageNumber]);
   const [busy, setBusy] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
+  const online = useOnline();
   // 閉じアニメーション中（入りが滑らかなのに出だけ瞬間消滅、の非対称を解消）。
   const [closing, setClosing] = useState(false);
   // 閉じはじめの 0.45 秒は、透明な幕で 2 回目の指を受け止める（保存を素早く 2 回押すと、2 回目が下のタブや別のメモに
@@ -564,6 +566,13 @@ export default function QuickMemoSheet({
             <div className="photo-lead" style={{ display: 'grid', gridTemplateColumns: '1fr', rowGap: 'var(--space-2)' }}>
               <PhotoToTextButton style={{ ...btnGhost, width: '100%', gap: 'var(--space-2)' }} onText={onPhotoText} />
             </div>
+          )}
+          {/* 📶 つながっていない間は、書く前に 1 行（保存を押すまで分からず、書いた分を失う心配があった・2026-12-17 操作テスト）。
+              保存を押したときの理由（errorMsg）が出ている間は重ねない。 */}
+          {!online && !errorMsg && (
+            <p role="status" style={{ margin: '0 0 var(--space-2)', fontSize: 'var(--text-meta)', color: 'var(--text-2)', lineHeight: 1.5, wordBreak: 'keep-all', overflowWrap: 'anywhere' }}>
+              {withPhraseBreaks('オフラインです。書いておけば、つながってから保存できます。')}
+            </p>
           )}
           <div>
             {prompt && (
