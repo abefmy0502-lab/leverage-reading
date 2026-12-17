@@ -88,7 +88,7 @@ const EDIT_ERROR = '「完了」で戻って紙・夜を選ぶか、もう一度
 
 export default function ShareEditor({
   getOpts, drawKey, ready, format, ground, canPan, photo, view, onView,
-  items = [], hidden = [], onToggleItem, phrase, onPhrase, onClose, onRestore = null, startWithPhrase = false,
+  items = [], hidden = [], onToggleItem, phrase, onPhrase, onClose, onRestore = null, startWithPhrase = false, onPhraseFocused = null,
 }) {
   useBlockEdgeSwipe(true);
   const trapRef = useFocusTrap(true);
@@ -434,7 +434,7 @@ export default function ShareEditor({
   useEffect(() => {
     if (!focusPhraseSoon || !phrase) return undefined;
     // 開く動きと、中の最初のボタンへ移すフォーカス（useFocusTrap）のあとで
-    const t = setTimeout(() => { try { inputRef.current?.focus({ preventScroll: true }); } catch { /* ignore */ } setFocusPhraseSoon(false); }, 120);
+    const t = setTimeout(() => { try { inputRef.current?.focus({ preventScroll: true }); } catch { /* ignore */ } setFocusPhraseSoon(false); onPhraseFocused?.(); }, 120);
     return () => clearTimeout(t);
   }, [focusPhraseSoon, phrase]);
   // キーボードで言葉を動かす（矢印＝1%・Shift＝5%）・大きさ（＋／−）。

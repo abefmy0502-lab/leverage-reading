@@ -35,6 +35,7 @@
 //   from            … 計測用の入口の名前（home / review / consult / detail / done / focus / memo / menu）
 //   onClose
 
+import { primeKeyboard } from '../lib/primeKeyboard';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ImagePlus, TextQuote, CalendarDays, CalendarRange, ChevronDown, ChevronRight, Check, SlidersHorizontal, Camera, Type } from 'lucide-react';
 import BottomSheet from './BottomSheet';
@@ -76,6 +77,8 @@ import { shareImage, saveImage } from '../lib/shareImage';
 import { storeLinkFor } from '../lib/appStore';
 import { shareCampaign } from '../lib/storeCampaign';
 import { btnPrimary, btnPrimaryOff, btnLink, btnLinkQuiet } from '../styles/ui';
+// 指で使う端末か（キーボードを先に開くのはこのときだけ・パソコンでは要らない）。
+const coarsePointer = () => { try { return window.matchMedia('(pointer: coarse)').matches; } catch { return false; } };
 
 // 「どの本？」の行の左右をふわっと消す（選んだ本へ送られて開いたとき、左端に前のチップの切れ端が残っていた・2026-10-11）。
 //   左は 8 まで透明・16 で不透明（送っていないときの最初のチップは左の余白 16 から始まるので消えない）。
@@ -767,8 +770,13 @@ export default function ShareSheet({
     haptic.light();
     editorSnapRef.current = { view, phrase, savedHidden: [...savedHidden], phraseHidesQuote };
     setEditorPhraseStart(withPhrase === true);
+    // 言葉の欄から開くときは、押した瞬間にキーボードを開いておく（iPhone は後から focus してもキーボードを出さない）。
+    keyboardReleaseRef.current?.();
+    keyboardReleaseRef.current = withPhrase === true && coarsePointer() ? primeKeyboard() : null;
     setEditorOpen(true);
   };
+  const keyboardReleaseRef = useRef(null);
+  useEffect(() => () => { keyboardReleaseRef.current?.(); }, []);
   const restoreFromEditor = () => {
     const o = editorSnapRef.current;
     if (o) {
@@ -1218,6 +1226,7 @@ export default function ShareSheet({
           phrase={phrase}
           onPhrase={setPhrase}
           startWithPhrase={editorPhraseStart}
+          onPhraseFocused={() => { keyboardReleaseRef.current?.(); keyboardReleaseRef.current = null; }}
           onRestore={restoreFromEditor}
           onClose={() => {
             // 中身の無い言葉は捨てる（入れかけでやめた）。

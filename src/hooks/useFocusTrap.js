@@ -99,6 +99,8 @@ export function useFocusTrap(active = true) {
     const raf = requestAnimationFrame(() => {
       const active = document.activeElement;
       if (active && active !== document.body && container.contains(active)) return;
+      // 押した瞬間にキーボードを開いておく仮の欄（lib/primeKeyboard.js）にいる間は動かさない（中の欄がそのあと受け取る・2026-12-17）。
+      if (active && active.hasAttribute && active.hasAttribute('data-keyboard-primer')) return;
       if (!container.hasAttribute('tabindex')) container.setAttribute('tabindex', '-1');
       // コンテナの輪は出さない（中の部品に移れば、部品のほうの輪が出る）。
       if (!container.style.outline) container.style.outline = 'none';
