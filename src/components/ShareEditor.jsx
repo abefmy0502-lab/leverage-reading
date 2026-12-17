@@ -422,13 +422,21 @@ export default function ShareEditor({
   const setPhraseField = (patch) => onPhrase({ ...(phrase || newPhrase('')), ...patch });
   // 共有のシートの「言葉を入れる」から開いたときは、言葉の欄から始める（無ければ足して欄へ・あれば欄へ・2026-12-17）。
   //   開いたあとの 1 回だけ（画像を描き終える前でも欄は出せる）。
+  //   欄にカーソルを入れるのは、欄が描かれてから（効果の中の flushSync では描き終わらず、カーソルが入らなかった）。
   const phraseStartedRef = useRef(false);
+  const [focusPhraseSoon, setFocusPhraseSoon] = useState(false);
   useEffect(() => {
     if (!startWithPhrase || phraseStartedRef.current) return;
     phraseStartedRef.current = true;
-    if (!phrase) { addPhrase(); return; }
-    try { inputRef.current?.focus(); } catch { /* ignore */ }
+    if (!phrase) onPhrase(newPhrase(''));
+    setFocusPhraseSoon(true);
   }, [startWithPhrase]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!focusPhraseSoon || !phrase) return undefined;
+    // 開く動きと、中の最初のボタンへ移すフォーカス（useFocusTrap）のあとで
+    const t = setTimeout(() => { try { inputRef.current?.focus({ preventScroll: true }); } catch { /* ignore */ } setFocusPhraseSoon(false); }, 120);
+    return () => clearTimeout(t);
+  }, [focusPhraseSoon, phrase]);
   // キーボードで言葉を動かす（矢印＝1%・Shift＝5%）・大きさ（＋／−）。
   const onBoxKey = (e) => {
     if (!phrase) return;

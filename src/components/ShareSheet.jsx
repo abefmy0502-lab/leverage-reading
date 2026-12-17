@@ -1111,7 +1111,8 @@ export default function ShareSheet({
                 style={{ ...btnLink, alignItems: 'center', gap: 'var(--space-2)', color: status === 'ready' ? 'var(--accent)' : 'var(--text-3)', opacity: 1, cursor: status === 'ready' ? 'pointer' : 'default', display: 'inline-flex' }}
               >
                 <Type size="1.1em" aria-hidden="true" />
-                {phrase ? '言葉を直す' : '言葉を入れる'}
+                {/* 上の「画像に入れる一文」（メモから選ぶ）と見分けるため「自分の」を付ける（2026-12-17 ui-critic） */}
+                {phrase ? '自分の言葉を直す' : '自分の言葉を入れる'}
               </button>
             )}
             {/* 「編集」を出さない（画像を作れなかった）ときは左に寄せる（右に浮いて左が大きく空いた・2026-11-18 ui-critic）。 */}

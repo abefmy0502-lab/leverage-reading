@@ -143,6 +143,8 @@ const detailRowLabel = { flexShrink: 0, minWidth: 'max(var(--space-16), 4em)', w
 const detailTapExtra = 'calc((var(--space-8) - var(--tap-min)) / 2)'; // 押せる範囲 44 と見た目 32 の差の半分（負）
 // 「変更」の文字の右端を右の余白 16 にそろえる（押せる幅 44 は左へ伸ばす・2026-11-09 ui-critic）
 const detailActionBtn = { ...btnLink, fontSize: 'var(--text-meta)', minWidth: 'var(--tap-min)', justifyContent: 'flex-end', padding: 0, flexShrink: 0, alignSelf: 'flex-start' };
+// 「変更」は控えめな色（本の詳細の見出しで、状態を変える「読了にする」だけをアクセントに＝同じ重さに並ばない・2026-12-17 ui-critic）。
+const detailChangeBtn = { ...detailActionBtn, color: 'var(--text-2)' };
 
 function DetailRow({ label, ariaLabel, action = null, children, ...rest }) {
   // 文字が大きいとき（ルート 22px 以上）は、見出しと「変更」を 1 行目、値（チップ）を 2 行目の全幅に
@@ -182,7 +184,7 @@ export function BookFieldLinks({ fields = [], onPick, onEdit = null }) {
       label="分野"
       ariaLabel="分野"
       action={onEdit && (
-        <button type="button" onClick={onEdit} aria-label="分野を変更" style={detailActionBtn}>
+        <button type="button" onClick={onEdit} aria-label="分野を変更" style={detailChangeBtn}>
           変更
         </button>
       )}
@@ -207,7 +209,7 @@ export function BookFolderLinks({ folders = [], onPick, onEdit }) {
       label="フォルダ"
       ariaLabel="フォルダ"
       action={onEdit && folders.length > 0 && (
-        <button type="button" onClick={onEdit} aria-label={`フォルダを変更（いま ${folders.join('、')}）`} style={detailActionBtn}>
+        <button type="button" onClick={onEdit} aria-label={`フォルダを変更（いま ${folders.join('、')}）`} style={detailChangeBtn}>
           変更
         </button>
       )}
