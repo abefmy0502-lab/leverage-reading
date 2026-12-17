@@ -3234,6 +3234,20 @@ export default function MyBookBrain({ onOpenBook, books = [], onAddAction, onBoo
               )}
             </div>
           )}
+          {/* 🪙 答えのいちばん下にも残りの数（2026-12-17 オーナー承認・操作テスト「答えが出ると上の行が画面の外へ流れ、残りを確かめるのに戻る」）。
+              上の行と同じ言葉・押すとトークンの使い方のシート。AI の答えを書き終えたときだけ（メモが答えた相談・使い切ったときは出さない）。 */}
+          {answerRowShown && answerReady && !lastIsMemoAnswer && tokensRemaining != null && tokensRemaining + (purchasedTokens || 0) > 0 && !(freeMode && poolOut) && (
+            <button
+              type="button"
+              onClick={() => setUsageOpen(true)}
+              aria-label={`トークンの使い方を開く（AI の答えは${plan === 'trial' ? '' : '今月'}あと${remainingAnswersLabel(tokensRemaining + (purchasedTokens || 0))}）`}
+              style={{ ...uiBtnLinkQuiet, display: 'inline-flex', alignItems: 'center', marginTop: 'var(--space-1)', marginLeft: `calc(${typeof ANSWER_COLUMN === 'number' ? `${ANSWER_COLUMN}px` : ANSWER_COLUMN} - var(--space-1))`, fontSize: 'var(--text-meta)', fontWeight: 400, color: tokensLow ? 'var(--warning)' : 'var(--text-3)' }}
+            >
+              {/* 頭の言葉を下の注意書き（「AI の答えには誤りが…」）と変える（並ぶと読み飛ばされた・2026-12-17 ui-critic） */}
+              {`${plan === 'trial' ? '無料期間' : '今月'}の残り　AI の答え ${remainingAnswersLabel(tokensRemaining + (purchasedTokens || 0))}`}
+              {tokenChevron}
+            </button>
+          )}
           {answerRowShown && optinAfterId && optinAfterId === visibleMessages[visibleMessages.length - 1]?.id && (
             <NotifyOptInCard where="action" primary={false} style={{ marginTop: 'var(--space-6)', marginLeft: ANSWER_COLUMN }} />
           )}

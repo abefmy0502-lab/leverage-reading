@@ -17,6 +17,7 @@
 // App.jsx の Modal の中に出す検索ダイアログ。
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useAutoSearch } from '../hooks/useAutoSearch';
 import { Search, X, Check, ChevronRight, SearchX } from 'lucide-react';
 import { toMessage } from '../lib/errors';
 import { searchBooksAdvanced, searchBooksOnServer, rankLocalResults } from '../lib/bookSearch';
@@ -182,7 +183,8 @@ export function useBookQuerySearch() {
 
 // 検索欄（虫めがね＋入力＋消すボタン）。Enter は変換中を除いて onSubmit。
 // 案内文（placeholder）は全体の ::placeholder（--text-3・4.5:1）のまま薄めない。
-export function BookSearchField({ id, value, onChange, onSubmit, inputRef, autoFocus = false }) {
+// inputProps: 打つのが止まったら探す（hooks/useAutoSearch.js の変換中の印）を入力欄に渡す。
+export function BookSearchField({ id, value, onChange, onSubmit, inputRef, autoFocus = false, inputProps = null }) {
   const [focused, setFocused] = useState(false);
   return (
     <div style={{ position: 'relative', fontSize: 'var(--text-body)' }}>
@@ -204,6 +206,7 @@ export function BookSearchField({ id, value, onChange, onSubmit, inputRef, autoF
         placeholder="書名・著者・ISBN"
         value={value}
         onChange={(e) => onChange(e.target.value)}
+        {...(inputProps || {})}
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}
         onKeyDown={(e) => {
@@ -248,7 +251,8 @@ export function BookSearchField({ id, value, onChange, onSubmit, inputRef, autoF
 
 // 検索ボタン（1 画面 1 つの主ボタン）。見た目は常に主ボタンのまま（DESIGN §7 の「相談する」と
 // 同じ作法）: 空欄で押したら検索欄へ戻し、検索中は「検索中…」にして二重に走らせない。
-export function SearchButton({ empty, searching, onSearch, onEmpty }) {
+// quiet: 候補が出ている間は枠線（主役は候補から 1 冊選ぶこと＝塗りは 1 画面 1 つ・2026-12-17 ui-critic・打つだけで探すようにしたので）。
+export function SearchButton({ empty, searching, onSearch, onEmpty, quiet = false }) {
   return (
     <button
       type="button"
@@ -258,7 +262,7 @@ export function SearchButton({ empty, searching, onSearch, onEmpty }) {
         else onSearch();
       }}
       aria-busy={searching || undefined}
-      style={{ ...btnPrimary, ...(searching ? { cursor: 'progress' } : {}) }}
+      style={{ ...(quiet ? btnGhost : btnPrimary), ...(searching ? { cursor: 'progress' } : {}) }}
     >
       {searching ? '検索中…' : '検索'}
     </button>
@@ -511,6 +515,8 @@ export default function BookSearchModal({ onSelect, onClose, initialQuery = '', 
     return () => clearTimeout(t);
   }, []);
   const search = useBookQuerySearch();
+  // 打つのが止まったら自動で探す（2026-12-17 オーナー承認）。
+  const autoSearch = useAutoSearch(query, { lastQuery: search.query, run: (q) => search.run(q) });
   const hasQuery = !!normalizeBookQuery(query);
 
   // 編集画面の書名などが入っていれば、開いた時点で検索する。
@@ -539,9 +545,11 @@ export default function BookSearchModal({ onSelect, onClose, initialQuery = '', 
           onSubmit={() => search.run(query)}
           inputRef={inputRef}
           autoFocus
+          inputProps={autoSearch.inputProps}
         />
         <SearchButton
           empty={!hasQuery}
+          quiet={search.status === 'results'}
           searching={search.status === 'searching'}
           onSearch={() => search.run(query)}
           onEmpty={() => inputRef.current?.focus()}

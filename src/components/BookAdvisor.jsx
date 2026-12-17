@@ -2240,7 +2240,9 @@ export default function BookAdvisor({ onAddBook, sessionApi, books, onSearchBook
               <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)', marginTop: 'var(--space-6)' }}>
                 {/* 決める段の前は 24（設定の段の中 16 より広く・DESIGN §1） */}
                 {/* 危機の言葉があるときは「合っている」を塗りの主ボタンにしない（本を急がせない） */}
-                <button type="button" onClick={confirmSummary} style={showCare ? uiBtnGhost : uiBtnPrimary}>合っている</button>
+                {/* 押すと本を探し始める（トークンを使う）ので、次に起きることも名前に（2026-12-17 オーナー承認・操作テスト
+                    「確かめるだけのつもりで押してしまう」）。 */}
+                <button type="button" onClick={confirmSummary} style={showCare ? uiBtnGhost : uiBtnPrimary}>合っている・本を探す</button>
                 <button type="button" onClick={startCorrect} style={uiBtnGhost}>少し違う（直す）</button>
               </div>
             )}

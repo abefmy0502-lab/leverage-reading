@@ -47,6 +47,7 @@ import { purchasePlan } from '../lib/iap';
 import { isNative, openManageSubscriptions, canRedeemOfferCode, presentOfferCodeSheet, invalidateCustomerInfo, waitForCodeSheetClosed } from '../lib/iap';
 import { REFERRAL_ON, REFERRAL_CODE, referralMessage, shareReferral, inviteMessage } from '../lib/referral';
 import { isAppStoreLive, storeLinkFor, APP_STORE_URL } from '../lib/appStore';
+import { readNotifyKinds, writeNotifyKinds, frequencyFor } from '../lib/notifyKinds';
 import { isLocalReminderCapable, getLocalReminderPermission, isLocalReminderOn, enableLocalReminder, disableLocalReminder, rescheduleLocalReminders } from '../lib/localReminder';
 import { usePaywall } from '../state/PaywallContext';
 import { planNameFor, planPeriodOf, trialRenewalLine, trialCancelNote, trialCancelByTime } from '../lib/trialNudge';
@@ -593,6 +594,8 @@ export default function AccountSettings({ onClose, onAfterDelete, onOpenImport, 
   // isStandalonePWA()=false になり「ホーム画面に追加」を誤って促してしまうため !isNative で封じる。
   const pushNeedsA2HS = !isDemo && !isNative && isPushConfigured() && isIOS() && !isStandalonePWA(); // iOS ブラウザタブ内
   const [pushOn, setPushOn] = useState(() => (isDemo ? demoPushOn : false));
+  // 受ける種類（思い出し・行動の期限）。端末ごとに覚え、購読の行の frequency にも書く（lib/notifyKinds.js・2026-12-17）。
+  const [notifyKinds, setNotifyKinds] = useState(() => readNotifyKinds());
   const [pushBusy, setPushBusy] = useState(false);
   const [pushDenied, setPushDenied] = useState(false);
 
@@ -622,47 +625,58 @@ export default function AccountSettings({ onClose, onAfterDelete, onOpenImport, 
 
   // オンにしたときの知らせは短く（いつ届くかはスイッチの行の説明に書いてある＝同じことを 2 回言わない・2026-09-30）。
   const PUSH_ON_MESSAGE = '通知をオンにしました';
-  const handleTogglePush = async () => {
+  // kind: 'recall' | 'deadline'（端末の中だけの思い出しの通知は 'recall' だけ）。
+  //   どちらもオフになったら購読をやめる。オンの間に種類を替えたら、同じ購読の行の frequency を書き直す。
+  const handleTogglePush = async (kind = 'recall') => {
     if (pushBusy) return;
+    const current = pushOn ? notifyKinds : { recall: false, deadline: false };
+    const next = localReminder ? { recall: !current.recall, deadline: false } : { ...current, [kind]: !current[kind] };
+    const anyOn = next.recall || next.deadline;
+    const label = kind === 'deadline' ? '行動の期限の通知' : '思い出しの通知';
     setPushBusy(true);
     try {
       if (isDemo) {
-        demoPushOn = !pushOn;
-        setPushOn(demoPushOn);
-        if (demoPushOn) toast.success(PUSH_ON_MESSAGE); else toast.info('通知をオフにしました。');
+        demoPushOn = anyOn;
+        setPushOn(anyOn);
+        if (anyOn) { setNotifyKinds(next); writeNotifyKinds(next); }
+        if (next[kind]) toast.success(`${label}をオンにしました`); else toast.info(`${label}をオフにしました。`);
         return;
       }
-      if (pushOn) {
-        // OFF にする — 購読解除 + DB 行削除。失敗しても静かに。
+      if (!anyOn) {
+        // どちらもオフ — 購読解除 + DB 行削除。失敗しても静かに。
         if (localReminder) await disableLocalReminder(); else if (isNative) await unsubscribeNativePush(); else await unsubscribeFromPush();
         setPushOn(false);
-        toast.info('通知をオフにしました。');
-      } else {
-        // ON にする — ここは必ずユーザージェスチャ内なので許可要求してよい。
-        const res = localReminder
-          ? await enableLocalReminder()
-          : isNative
-            ? await subscribeNativePush({ frequency: 'weekly' })
-            : await subscribeToPush({ frequency: 'weekly' });
-        if (res.ok) {
-          setPushOn(true);
-          // 端末の中の通知は、オンにしたその場で予定を置く（ホームを開き直すまで何も置かれなかった・2026-11-28 提出前の点検）
-          if (localReminder && user?.id) {
-            import('../hooks/useAllMemoRows').then(({ loadAllMemoRows }) => loadAllMemoRows(user.id)).then((r) => {
-              const memos = (r?.rows || []).filter((m) => m.book_id).map((m) => ({ id: m.id, bookId: m.book_id, text: m.text || '', createdAt: m.created_at, sourceType: m.source_type || null }));
-              return rescheduleLocalReminders({ memos, books: [] });
-            }).catch(() => {});
-          }
-          track(EVENTS.PUSH_ENABLED); // ON 成功時のみ（props なし・fire-and-forget）
-          toast.success(PUSH_ON_MESSAGE);
-        } else if (res.reason === 'denied') {
-          setPushDenied(true);
-          toast.error('通知が許可されていません。端末の設定からオンにできます。');
-        } else if (res.reason === 'unsupported') {
-          toast.error('この端末では通知をまだ使えません。');
-        } else {
-          toast.error('通知を設定できませんでした。少し時間をおいて、もう一度お試しください。');
+        toast.info(`${label}をオフにしました。`);
+        return;
+      }
+      // オンにする・種類を替える — ここは必ずユーザージェスチャ内なので許可要求してよい。
+      const frequency = frequencyFor(next);
+      const res = localReminder
+        ? await enableLocalReminder()
+        : isNative
+          ? await subscribeNativePush({ frequency })
+          : await subscribeToPush({ frequency });
+      if (res.ok) {
+        const wasOn = pushOn;
+        setPushOn(true);
+        setNotifyKinds(next);
+        writeNotifyKinds(next);
+        // 端末の中の通知は、オンにしたその場で予定を置く（ホームを開き直すまで何も置かれなかった・2026-11-28 提出前の点検）
+        if (localReminder && user?.id) {
+          import('../hooks/useAllMemoRows').then(({ loadAllMemoRows }) => loadAllMemoRows(user.id)).then((r) => {
+            const memos = (r?.rows || []).filter((m) => m.book_id).map((m) => ({ id: m.id, bookId: m.book_id, text: m.text || '', createdAt: m.created_at, sourceType: m.source_type || null }));
+            return rescheduleLocalReminders({ memos, books: [] });
+          }).catch(() => {});
         }
+        if (!wasOn) track(EVENTS.PUSH_ENABLED); // はじめてオンにしたときだけ（props なし・fire-and-forget）
+        if (next[kind]) toast.success(`${label}をオンにしました`); else toast.info(`${label}をオフにしました。`);
+      } else if (res.reason === 'denied') {
+        setPushDenied(true);
+        toast.error('通知が許可されていません。端末の設定からオンにできます。');
+      } else if (res.reason === 'unsupported') {
+        toast.error('この端末では通知をまだ使えません。');
+      } else {
+        toast.error('通知を設定できませんでした。少し時間をおいて、もう一度お試しください。');
       }
     } finally {
       setPushBusy(false);
@@ -1281,20 +1295,37 @@ export default function AccountSettings({ onClose, onAfterDelete, onOpenImport, 
           {/* ── 通知 ── 準備中（鍵が未設定）の間はグループごと出さない。 */}
           {pushConfigured && (
           <Group label="通知" ariaLabel="通知">
-            {/* 1 つのスイッチで 2 種類（思い出しの通知・行動の期限）をまとめてオン/オフする。 */}
+            {/* 2 つのスイッチ（2026-12-17 オーナー承認・前は 1 つで 2 種類をまとめてオン/オフ）。端末の中だけの思い出しの通知は 1 つ。 */}
             <SettingRow
-              title="思い出しと行動の通知"
-              desc="思い出し（週 1 回まで）と、行動の期限の朝"
-              extra={pushNote}
+              title="思い出しの通知"
+              desc="残したメモを、週 1 回まで"
+              extra={localReminder ? pushNote : null}
               control={canTogglePush ? (
                 <ToggleSwitch
-                  checked={pushOn}
+                  checked={pushOn && notifyKinds.recall}
                   busy={pushBusy}
-                  ariaLabel={localReminder ? '思い出しの通知' : '思い出しと行動の通知'}
-                  onChange={handleTogglePush}
+                  ariaLabel="思い出しの通知"
+                  onChange={() => handleTogglePush('recall')}
                 />
               ) : null}
             />
+            {!localReminder && (
+              <SettingRow
+                title="行動の期限の通知"
+                desc="期限の日の朝に"
+                // 上の行との区切り（ほかのグループの行と同じ 1px の線）
+                style={{ borderTop: '1px solid var(--separator)' }}
+                extra={pushNote}
+                control={canTogglePush ? (
+                  <ToggleSwitch
+                    checked={pushOn && notifyKinds.deadline}
+                    busy={pushBusy}
+                    ariaLabel="行動の期限の通知"
+                    onChange={() => handleTogglePush('deadline')}
+                  />
+                ) : null}
+              />
+            )}
           </Group>
           )}
 

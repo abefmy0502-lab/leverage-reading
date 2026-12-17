@@ -10,6 +10,7 @@
 //   'notfound'  : 0 件（手動入力へ）
 //   'error'     : 検索エラー（もう一度試す / 手動入力）
 
+import { useAutoSearch } from '../hooks/useAutoSearch';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ScanBarcode, Camera } from 'lucide-react';
 import { useFocusTrap } from '../hooks/useFocusTrap';
@@ -131,6 +132,8 @@ export default function AddBookModal({ onClose, onSelect, onManual, existingBook
   }, []);
 
   const runSearch = (q = query) => search.run(q);
+  // 打つのが止まったら自動で探す（2026-12-17 オーナー承認・操作テスト「打ち終えて待っても何も出ない」）。
+  const autoSearch = useAutoSearch(query, { lastQuery: search.query, run: (q) => search.run(q) });
   const openManual = () => onManual(manualSeedFromQuery(query), query);
 
   // 📷 バーコードで続けて入れる（BarcodeScanner.jsx）。閉じたら入れた冊数を 1 行で知らせる。
@@ -229,11 +232,13 @@ export default function AddBookModal({ onClose, onSelect, onManual, existingBook
             onChange={setQuery}
             onSubmit={() => runSearch()}
             inputRef={inputRef}
+            inputProps={autoSearch.inputProps}
           />
           {/* 「検索」は書いてから出す（空のうちから塗りの大きなボタンがあると、最初の画面の主役がずれた・2026-10-16 ui-critic）。
               キーボードの「検索」でも探せる。 */}
           {(hasQuery || isSearching) && <SearchButton
             empty={!hasQuery}
+            quiet={search.status === 'results'}
             searching={isSearching}
             onSearch={() => runSearch()}
             onEmpty={() => inputRef.current?.focus()}

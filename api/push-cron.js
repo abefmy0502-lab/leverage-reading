@@ -25,7 +25,7 @@
 //     （2026-10-10: 14 日 → 2 日。始めたばかりの人にも 3 日目ごろから最初の通知が届く。
 //      多くても週に 1 回のガードは変えない・アプリの思い出しカードの 14 日は変えない）
 //   - 思い出しの通知を押すと、そのメモの本を開いてそのメモまで送る（/?book=<本>&memo=<メモ>&push=recall・2026-10-10）。
-//   - frequency='off' の端末には、どちらも送らない。
+//   - frequency='off' の端末には、どちらも送らない。'recall_only' は思い出しだけ・'deadline_only' は期限だけ（src/lib/notifyKinds.js・2026-12-17）。
 //
 // ───────────────────────────────────────────────────────────────────
 // ★★★ 元帥がやる環境作業（このコードだけでは動かない）★★★
@@ -46,6 +46,7 @@
 //    クライアントビルド対象外。require('web-push') が未インストールでも
 //    `npm run build`（クライアント）には一切影響しない。
 
+import { kindsOf } from '../src/lib/notifyKinds.js';
 import { createClient } from '@supabase/supabase-js';
 import { timingSafeEqual as cryptoTimingSafeEqual, sign as cryptoSign } from 'node:crypto';
 import http2 from 'node:http2';
@@ -699,7 +700,7 @@ export default async function handler(req, res) {
   // 🎯 今日が期限の行動を、候補のユーザーの分だけまとめて読む。
   let deadlineByUser = new Map();
   if (deadlineGuardAvailable) {
-    const cands = subs.filter((sub) => routable(sub) && clockOf.get(sub.id).open
+    const cands = subs.filter((sub) => routable(sub) && clockOf.get(sub.id).open && kindsOf(sub.frequency).deadline
       && !deadlineAlreadySent(sub.last_deadline_sent_on, clockOf.get(sub.id).date));
     if (cands.length > 0) {
       const dates = cands.map((sub) => clockOf.get(sub.id).date).sort();
@@ -838,8 +839,10 @@ export default async function handler(req, res) {
   const processSub = async (sub) => {
     const out = { recall: 'skipped', deadline: 'skipped' };
     if (!routable(sub) || !clockOf.get(sub.id)?.open) return out;
+    // 端末ごとに選んだ種類だけ送る（設定の「思い出しの通知」「行動の期限の通知」・frequency に覚える・2026-12-17）。
+    const kinds = kindsOf(sub.frequency);
     try {
-      out.recall = await sendRecall(sub);
+      if (kinds.recall) out.recall = await sendRecall(sub);
     } catch (e) {
       console.warn('[push-cron] recall error (skipped):', e?.message);
     }
@@ -848,7 +851,7 @@ export default async function handler(req, res) {
       return out;
     }
     try {
-      out.deadline = await sendDeadline(sub);
+      if (kinds.deadline) out.deadline = await sendDeadline(sub);
     } catch (e) {
       console.warn('[push-cron] deadline error (skipped):', e?.message);
     }

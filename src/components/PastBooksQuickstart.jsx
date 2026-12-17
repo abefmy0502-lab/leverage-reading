@@ -12,6 +12,7 @@
 // 見た目は DESIGN.md に従う（2026-09-26 作り直し）: トークンだけ・主ボタンは各段階に 1 つ・
 // 説明の補足文は置かない（§0-6）・選択はアクセント色の丸いチェック（iOS の選択リストの作法）。
 
+import { useAutoSearch } from '../hooks/useAutoSearch';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { scrollBehavior } from '../lib/motion';
 import NotifyOptInCard from './NotifyOptInCard';
@@ -320,24 +321,31 @@ export default function PastBooksQuickstart({ books = [], initialBooks = null, i
   // 本棚にすでにある読書中・読了の本（本はあるがメモ 0 件の人向け）。未検索のときだけ出す。
   const shelfBooks = books.filter((b) => b.status === 'done' || b.status === 'reading').slice(0, 8);
 
+  // 新しい検索を始めたら、前の検索の答えは捨てる（打つのが止まるたびに自動で探すので、遅れて届いた古い結果で上書きしない・2026-12-17）。
+  const searchSeqRef = useRef(0);
   const runSearch = async (raw = query) => {
     const q = raw.trim();
-    if (!q || searching) return;
+    if (!q) return;
+    const seq = ++searchSeqRef.current;
     setSearching(true);
     setSearchError(false);
     setSearched(q);
     try {
       const r = await searchBooks(q);
+      if (seq !== searchSeqRef.current) return;
       if (!r.ok) setSearchError(true);
       // 本を追加の検索と同じく 20 冊まで（8 冊で切っていて、探している本が候補に出ないことがあった・2026-11-25 オーナー「候補の本が少ない」）。
       setResults(r.ok ? r.results.slice(0, 20) : []);
     } catch {
+      if (seq !== searchSeqRef.current) return;
       setSearchError(true);
       setResults([]);
     } finally {
-      setSearching(false);
+      if (seq === searchSeqRef.current) setSearching(false);
     }
   };
+  // 打つのが止まったら自動で探す（本を追加と同じ・2026-12-17 オーナー承認）。本を選んでいる段階だけ。
+  const autoSearch = useAutoSearch(query, { lastQuery: searched, run: (q) => runSearch(q), enabled: step === 'pick' });
 
   // 同じ本か（ISBN の一致、または書名の一致＝著者は両方あるときだけ比べる）。
   // 検索結果の本と「『X』を書名だけで追加」が同じ本として二重に入らないように（2026-09-27）。
@@ -499,6 +507,7 @@ export default function PastBooksQuickstart({ books = [], initialBooks = null, i
                     if (!v.trim()) { setResults(null); setSearched(''); setSearchError(false); }
                   }}
                   onKeyDown={(e) => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); runSearch(); } }}
+                  {...autoSearch.inputProps}
                   placeholder="書名や著者名"
                   aria-label="書名や著者名で探す"
                   maxLength={LIMITS.bookTitle}
@@ -696,7 +705,8 @@ export default function PastBooksQuickstart({ books = [], initialBooks = null, i
           <div style={{ ...footer, display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }} data-toast-above>
             <button type="button" style={current.memo.trim() ? btnPrimary : btnPrimaryOff}
               disabled={!current.memo.trim()} onClick={nextMemo}>
-              {idx < picked.length - 1 ? '次の本へ' : '相談相手をつくる'}
+              {/* 押すと一言が保存されることを名前に（2026-12-17 オーナー承認・操作テスト「保存の意味だと分かりにくい」） */}
+              {idx < picked.length - 1 ? '次の本へ' : '保存して相談相手をつくる'}
             </button>
             <button type="button" style={{ ...btnLink, width: '100%' }} onClick={skipMemo}>
               思い出せないので飛ばす

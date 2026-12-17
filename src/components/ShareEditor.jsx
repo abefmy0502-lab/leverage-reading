@@ -88,7 +88,7 @@ const EDIT_ERROR = '「完了」で戻って紙・夜を選ぶか、もう一度
 
 export default function ShareEditor({
   getOpts, drawKey, ready, format, ground, canPan, photo, view, onView,
-  items = [], hidden = [], onToggleItem, phrase, onPhrase, onClose, onRestore = null,
+  items = [], hidden = [], onToggleItem, phrase, onPhrase, onClose, onRestore = null, startWithPhrase = false,
 }) {
   useBlockEdgeSwipe(true);
   const trapRef = useFocusTrap(true);
@@ -420,6 +420,15 @@ export default function ShareEditor({
     haptic.light();
   };
   const setPhraseField = (patch) => onPhrase({ ...(phrase || newPhrase('')), ...patch });
+  // 共有のシートの「言葉を入れる」から開いたときは、言葉の欄から始める（無ければ足して欄へ・あれば欄へ・2026-12-17）。
+  //   開いたあとの 1 回だけ（画像を描き終える前でも欄は出せる）。
+  const phraseStartedRef = useRef(false);
+  useEffect(() => {
+    if (!startWithPhrase || phraseStartedRef.current) return;
+    phraseStartedRef.current = true;
+    if (!phrase) { addPhrase(); return; }
+    try { inputRef.current?.focus(); } catch { /* ignore */ }
+  }, [startWithPhrase]); // eslint-disable-line react-hooks/exhaustive-deps
   // キーボードで言葉を動かす（矢印＝1%・Shift＝5%）・大きさ（＋／−）。
   const onBoxKey = (e) => {
     if (!phrase) return;

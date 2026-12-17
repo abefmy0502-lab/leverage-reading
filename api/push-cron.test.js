@@ -260,6 +260,20 @@ describe('handler（Cron の 1 回の実行）', () => {
     expect(res.body.sent).toBe(1);
     expect(res.body.deadline_sent).toBe(1);
   });
+  it('思い出しだけ（recall_only）・期限だけ（deadline_only）を選んだ端末には、その種類だけ送る（2026-12-17）', async () => {
+    const memos = Array.from({ length: 4 }, (_, i) => ({ id: `m${i}`, user_id: U1, text: `メモ ${i}`, created_at: '2026-06-01T00:00:00Z' }));
+    db.subs = [webSub({ last_sent_at: null, frequency: 'recall_only' })];
+    db.actions = [action()];
+    db.memos = memos;
+    await mod.default(cronReq(), mockRes());
+    expect(sentPushes.map((p) => p.tag)).toEqual(['orime-recall']);
+    sentPushes.length = 0;
+    db.subs = [webSub({ last_sent_at: null, frequency: 'deadline_only' })];
+    db.actions = [action()];
+    db.memos = memos;
+    await mod.default(cronReq(), mockRes());
+    expect(sentPushes.map((p) => p.tag)).toEqual(['orime-action-deadline']);
+  });
   it('通知をオフ（frequency=off）にした端末には送らない', async () => {
     db.subs = [webSub({ frequency: 'off' })];
     db.actions = [action()];

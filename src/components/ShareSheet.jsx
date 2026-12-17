@@ -36,7 +36,7 @@
 //   onClose
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ImagePlus, TextQuote, CalendarDays, CalendarRange, ChevronDown, ChevronRight, Check, SlidersHorizontal, Camera } from 'lucide-react';
+import { ImagePlus, TextQuote, CalendarDays, CalendarRange, ChevronDown, ChevronRight, Check, SlidersHorizontal, Camera, Type } from 'lucide-react';
 import BottomSheet from './BottomSheet';
 import SegThumb from './SegThumb';
 import ErrorMessage from './ErrorMessage';
@@ -759,10 +759,14 @@ export default function ShareSheet({
   const getEditorOpts = useCallback(() => cardOpts(), [drawKey]); // eslint-disable-line react-hooks/exhaustive-deps
   // 編集を開いたときの状態（「キャンセル」で、端末に覚えた表示する項目まで含めて元に戻す＝一文を黙って隠したままにしない・2026-11-26 点検）
   const editorSnapRef = useRef(null);
-  const openEditor = () => {
+  // withPhrase: 「言葉を入れる」から開いたとき＝編集の画面を言葉の欄から始める（2026-12-17 オーナー承認・操作テスト
+  //   「言葉を入れる場所が編集の中だけで探した」）。
+  const [editorPhraseStart, setEditorPhraseStart] = useState(false);
+  const openEditor = (withPhrase = false) => {
     if (status !== 'ready') return;
     haptic.light();
     editorSnapRef.current = { view, phrase, savedHidden: [...savedHidden], phraseHidesQuote };
+    setEditorPhraseStart(withPhrase === true);
     setEditorOpen(true);
   };
   const restoreFromEditor = () => {
@@ -1090,13 +1094,26 @@ export default function ShareSheet({
             <button
               type="button"
               disabled={status !== 'ready'}
-              onClick={openEditor}
+              onClick={() => openEditor(false)}
               aria-hidden={status === 'error' || undefined}
               style={{ ...btnLink, alignItems: 'center', gap: 'var(--space-2)', color: status === 'ready' ? 'var(--accent)' : 'var(--text-3)', opacity: 1, cursor: status === 'ready' ? 'pointer' : 'default', display: status === 'error' ? 'none' : 'inline-flex' }}
             >
               <SlidersHorizontal size="1.1em" aria-hidden="true" />
               編集
             </button>
+            {/* ✍️ 言葉を入れる（「編集」の中だけだと見つからなかった・2026-12-17 オーナー承認）。押すと編集の画面を言葉の欄から開く。
+                もう言葉があるときは「言葉を直す」。 */}
+            {status !== 'error' && (
+              <button
+                type="button"
+                disabled={status !== 'ready'}
+                onClick={() => openEditor(true)}
+                style={{ ...btnLink, alignItems: 'center', gap: 'var(--space-2)', color: status === 'ready' ? 'var(--accent)' : 'var(--text-3)', opacity: 1, cursor: status === 'ready' ? 'pointer' : 'default', display: 'inline-flex' }}
+              >
+                <Type size="1.1em" aria-hidden="true" />
+                {phrase ? '言葉を直す' : '言葉を入れる'}
+              </button>
+            )}
             {/* 「編集」を出さない（画像を作れなかった）ときは左に寄せる（右に浮いて左が大きく空いた・2026-11-18 ui-critic）。 */}
             {(
             <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: 'var(--space-3)', rowGap: 'var(--space-1)', marginLeft: status === 'error' ? 'var(--space-1)' : 'auto' }}>
@@ -1199,6 +1216,7 @@ export default function ShareSheet({
           onToggleItem={toggleItem}
           phrase={phrase}
           onPhrase={setPhrase}
+          startWithPhrase={editorPhraseStart}
           onRestore={restoreFromEditor}
           onClose={() => {
             // 中身の無い言葉は捨てる（入れかけでやめた）。

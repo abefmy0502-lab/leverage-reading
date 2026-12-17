@@ -6087,6 +6087,11 @@ function AuthedApp() {
                 {/* 区切りの「·」は独立した項目にして、前後の空きを columnGap（8）で等しく（前は「·　」の全角の空きで右だけ広かった・2026-11-09） */}
                 {current.startDate && <><span aria-hidden="true">·</span><span style={{ whiteSpace: 'nowrap' }}>開始 {fmtDateJa(current.startDate)}</span></>}
                 {current.doneDate && <><span aria-hidden="true">·</span><span style={{ whiteSpace: 'nowrap' }}>読了 {fmtDateJa(current.doneDate)}</span></>}
+                {/* 📗 読書中の本は、状態の行の右に「読了にする」（2026-12-17 オーナー承認・操作テスト「いちばん下まで送らないと見つからない」）。
+                    いちばん下の「読了にする」も残す（読み終えて下まで見た人の道）。形はアーカイブの「戻す」と同じ文字ボタン。 */}
+                {current.status === 'reading' && !current.archivedAt && (
+                  <button type="button" onClick={() => { haptic.light(); advanceStatus(current, 'done', {}); }} style={{ ...btnLink, minHeight: 'var(--tap-min)', margin: 'calc((var(--tap-min) - 1.5em) / -2) 0 calc((var(--tap-min) - 1.5em) / -2) var(--space-1)', padding: '0 var(--space-1)', fontSize: 'inherit', whiteSpace: 'nowrap' }}>読了にする</button>
+                )}
                 {/* 🗄 アーカイブ中（2026-11-26・戻すのは「…」の「アーカイブから戻す」か、状態を変えたとき） */}
                 {current.archivedAt && <><span aria-hidden="true">·</span>
                   {/* 「アーカイブ中 戻す」は 1 つの塊（折り返すとき「戻す」だけ次の行に落ちない・2026-11-26 ui-critic） */}
