@@ -632,7 +632,7 @@ export default function AccountSettings({ onClose, onAfterDelete, onOpenImport, 
     const current = pushOn ? notifyKinds : { recall: false, deadline: false };
     const next = localReminder ? { recall: !current.recall, deadline: false } : { ...current, [kind]: !current[kind] };
     const anyOn = next.recall || next.deadline;
-    const label = kind === 'deadline' ? '行動の期限の通知' : '思い出しの通知';
+    const label = localReminder ? '思い出しと行動の通知' : kind === 'deadline' ? '行動の期限の通知' : '思い出しの通知';
     setPushBusy(true);
     try {
       if (isDemo) {
@@ -1296,15 +1296,16 @@ export default function AccountSettings({ onClose, onAfterDelete, onOpenImport, 
           {pushConfigured && (
           <Group label="通知" ariaLabel="通知">
             {/* 2 つのスイッチ（2026-12-17 オーナー承認・前は 1 つで 2 種類をまとめてオン/オフ）。端末の中だけの思い出しの通知は 1 つ。 */}
+            {/* 端末の中だけの通知（APNs を使わないビルド）は、思い出しと行動の期限を 1 つのスイッチで置く（lib/localReminder.js）。 */}
             <SettingRow
-              title="思い出しの通知"
-              desc="残したメモを、週 1 回まで"
+              title={localReminder ? '思い出しと行動の通知' : '思い出しの通知'}
+              desc={localReminder ? 'しばらく開かない日が続いたときと、行動の期限の朝に' : '残したメモを、週 1 回まで'}
               extra={localReminder ? pushNote : null}
               control={canTogglePush ? (
                 <ToggleSwitch
                   checked={pushOn && notifyKinds.recall}
                   busy={pushBusy}
-                  ariaLabel="思い出しの通知"
+                  ariaLabel={localReminder ? '思い出しと行動の通知' : '思い出しの通知'}
                   onChange={() => handleTogglePush('recall')}
                 />
               ) : null}

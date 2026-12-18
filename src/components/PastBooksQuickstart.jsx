@@ -366,6 +366,8 @@ export default function PastBooksQuickstart({ books = [], initialBooks = null, i
     }
     setPicked((arr) => [...arr, { book: b, memo: '' }]);
     // 次の 1 冊をすぐ打てるように、入力欄と前の検索結果を消す（よく読まれている本・本棚の本の一覧に戻る）。
+    searchSeqRef.current += 1; // 探している途中の答えが、消した一覧に戻ってこないように
+    setSearching(false);
     setQuery('');
     setResults(null);
     setSearched('');
@@ -504,7 +506,7 @@ export default function PastBooksQuickstart({ books = [], initialBooks = null, i
                     const v = e.target.value;
                     setQuery(v);
                     // 欄を空にしたら、前の検索結果を消して「よく読まれている本」に戻す（× で消したときと同じ・2026-11-27 点検）
-                    if (!v.trim()) { setResults(null); setSearched(''); setSearchError(false); }
+                    if (!v.trim()) { searchSeqRef.current += 1; setSearching(false); setResults(null); setSearched(''); setSearchError(false); }
                   }}
                   onKeyDown={(e) => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); runSearch(); } }}
                   {...autoSearch.inputProps}
@@ -520,7 +522,7 @@ export default function PastBooksQuickstart({ books = [], initialBooks = null, i
                   <button
                     type="button"
                     aria-label="入力を消す"
-                    onClick={() => { setQuery(''); setResults(null); setSearched(''); setSearchError(false); searchRef.current?.focus(); }}
+                    onClick={() => { searchSeqRef.current += 1; setSearching(false); setQuery(''); setResults(null); setSearched(''); setSearchError(false); searchRef.current?.focus(); }}
                     style={{ position: 'absolute', right: 0, top: 0, bottom: 0, width: 'var(--tap-min)', fontSize: 'inherit', display: 'grid', placeItems: 'center', border: 'none', background: 'transparent', color: 'var(--text-3)', cursor: 'pointer' }}
                   >
                     <X size="1em" aria-hidden="true" />

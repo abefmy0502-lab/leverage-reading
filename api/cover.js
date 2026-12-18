@@ -705,6 +705,10 @@ export default async function handler(req, res) {
     return res.status(429).json({ error: 'Too Many Requests', retry_after: rl.retryAfter });
   }
 
+  // 📚 近くの図書館にあるか（カーリル・api/_library.js・2026-12-01）: ?library=status|check・?libraries=<都道府県>
+  //    回数の枠を図書館の別の枠にした呼び出しは、ここで必ず図書館の処理で終える（ほかの用途に付け足して枠を上乗せさせない・2026-12-18 点検）。
+  if (await handleLibraryRequest(req, res)) return undefined;
+
   // 🩺 本番の診断: /api/cover?health=1 → 設定の有無（真偽だけ）と、決まった本 1 冊で各取得元が
   //    返した HTTP の番号・見つかったか。鍵・利用者の情報・内部の URL は出さない。5 分キャッシュ。
   if (req.query?.health) {
@@ -767,8 +771,6 @@ export default async function handler(req, res) {
     return res.status(200).json({ books: data.books });
   }
 
-  // 📚 近くの図書館にあるか（カーリル・api/_library.js・2026-12-01）: ?library=status|check・?libraries=<都道府県>
-  if (await handleLibraryRequest(req, res)) return undefined;
 
   const title = clean(req.query?.title);
   const author = clean(req.query?.author);

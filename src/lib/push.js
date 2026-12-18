@@ -11,6 +11,7 @@
 // ⚠️ VAPID 公開鍵は import.meta.env.VITE_VAPID_PUBLIC_KEY。
 //    未設定なら isPushSupported() が false を返し、UI 側は「準備中」表示に倒す。
 
+import { frequencyFor, readNotifyKinds } from './notifyKinds';
 import { supabase, isSupabaseConfigured } from './supabase';
 import { getServiceWorkerRegistration } from './swUpdate';
 
@@ -251,6 +252,7 @@ export async function ensurePushSubscription() {
       .eq('endpoint', endpoint)
       .maybeSingle();
     if (error || !existing) return; // 本人の行が無ければ何もしない
-    await upsertSubscription(sub);
+    // 選んだ通知の種類のまま書き直す（既定の 'weekly' で上書きして、オフにした種類が開くたびに戻っていた・2026-12-18 点検）。
+    await upsertSubscription(sub, { frequency: frequencyFor(readNotifyKinds()) });
   } catch { /* ignore */ }
 }

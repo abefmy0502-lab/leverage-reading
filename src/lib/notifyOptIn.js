@@ -9,6 +9,7 @@
 // スイッチは 1 つで、行動の期限の通知（期限の日の朝に 1 回）も同じスイッチで届く（2026-09-29 オーナー裁定）。
 // 案内の文（NotifyOptInCard）・設定の説明にも「行動は期限の日の朝に 1 回」を必ず書く。
 
+import { writeNotifyKinds } from './notifyKinds';
 import { isPushSupported, isPushConfigured, getPermission, subscribeToPush } from './push';
 import { isNativePushCapable, getNativePushPermission, subscribeNativePush } from './nativePush';
 import { isLocalReminderCapable, getLocalReminderPermission, enableLocalReminder } from './localReminder';
@@ -64,8 +65,10 @@ export async function canOfferNotify() {
 }
 
 // 通知をオンにする（必ずボタンを押した中で呼ぶ）。{ ok, reason }
+// 案内から入れたときは 2 つとも受ける（設定の 2 つのスイッチと端末の控えもそろえる・2026-12-18）。
 export async function enableNotify() {
   if (isDemo) return { ok: true };
+  writeNotifyKinds({ recall: true, deadline: true });
   if (isNativePushCapable) return subscribeNativePush({ frequency: 'weekly' });
   if (isLocalReminderCapable()) return enableLocalReminder();
   return subscribeToPush({ frequency: 'weekly' });

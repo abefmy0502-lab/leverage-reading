@@ -100,7 +100,10 @@ export function ConfirmProvider({ children }) {
 
   const confirm = useCallback((options) => {
     return new Promise((resolve) => {
-      setPending({
+      // 前のダイアログが答えを待っているまま次が来たら、前のは閉じた扱いで終える（待ちが残らない・2026-12-18 点検）。
+      setPending((prev) => {
+        if (prev) { try { prev.resolve(prev.dismissValue); } catch { /* ignore */ } }
+        return {
         options: {
           title: options.title || '確認',
           message: options.message || '',
@@ -113,6 +116,7 @@ export function ConfirmProvider({ children }) {
         // 閉じただけなら何もしないようにする（2026-09-29）。
         dismissValue: options.dismissValue === undefined ? false : options.dismissValue,
         resolve,
+        };
       });
     });
   }, []);

@@ -5067,7 +5067,8 @@ function AuthedApp() {
       io.disconnect();
       if (idle != null) { if (ric) window.cancelIdleCallback?.(idle); else window.clearTimeout(idle); }
     };
-  }, [tab, shelfMode, libraryRenderCount, libraryHasMore]);
+    // view・検索: 本の詳細から戻る・検索を消すと見張りの要素が作り直されるので、付け直す（古い要素を見張ったまま続きが出なかった・2026-12-18 点検）。
+  }, [tab, shelfMode, libraryRenderCount, libraryHasMore, view, !!(libraryQuery && libraryHits)]);
   // 🔎 検索で見つかった部分の印（本ごと・2026-10-11）。検索語が無いときは作らない。描くたびに作り直すと
   // 行（memo の SwipeableBookCard）が毎回描き直されるので、検索の結果が変わったときだけ作る。
   const libraryHighlights = useMemo(() => {
@@ -5390,10 +5391,12 @@ function AuthedApp() {
   // 🆕 更新したあと、はじめて開いたときに 1 回だけ「新しくなったこと」（2026-10-05・hooks/useWhatsNew.js）。
   // 新しい版の知らせと同じ「ホームが落ち着いたとき」に加えて、初日クイックスタート・取り込み・共有・運営・表紙の直しの間も出さない。
   // 新規の人（初回ガイドがまだ・本が 0 冊）には出さず、いまの版を見たことにする。
+  // 真ん中に出す知らせ（新しくなったこと・App Store の新しい版）を出してよいとき（2026-12-18 点検で 1 か所に）。
+  const calmForDialog = safeForUpdate && !focusRun && !focusStartBook && !booksLoading && !showQuickstart && !showImport && !shareSheet && !coverFixForBook;
   const whatsNew = useWhatsNew({
     ready: !booksLoading && !booksLoadError,
     isNewUser: () => !isOnboardingCompleted() || books.length === 0,
-    safe: safeForUpdate && !focusRun && !focusStartBook && !booksLoading && !showQuickstart && !showImport && !shareSheet && !coverFixForBook,
+    safe: calmForDialog,
   });
 
   // 📚 初日クイックスタート。初回ガイドはどの画面（一覧/詳細/編集）でも出るので、
@@ -8598,7 +8601,7 @@ function AuthedApp() {
       )}
 
 
-      <UpdateBanner safe={safeForUpdate && !whatsNew.open} />
+      <UpdateBanner safe={safeForUpdate && !whatsNew.open} storeSafe={calmForDialog && !whatsNew.open} />
 
       {whatsNew.open && (
         <Suspense fallback={null}>

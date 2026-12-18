@@ -138,7 +138,7 @@ const applyBtnStyle = { ...btnLink, whiteSpace: 'nowrap' };
 const notesBtnStyle = { ...btnLink, fontWeight: 400, padding: 0, justifyContent: 'flex-start', textAlign: 'left', wordBreak: 'keep-all', overflowWrap: 'anywhere' };
 const dismissBtnStyle = { ...btnLink, color: 'var(--text-2)', fontWeight: 400, whiteSpace: 'nowrap' };
 
-export default function UpdateBanner({ safe = false }) {
+export default function UpdateBanner({ safe = false, storeSafe = false }) {
   // module-level の更新検知フラグを React state に同期する。
   const [, force] = useReducer((x) => x + 1, 0);
   useEffect(() => {
@@ -155,7 +155,7 @@ export default function UpdateBanner({ safe = false }) {
   const storeShownRef = useRef('');
   const store = (isNative || storeUpdateDemoOn()) ? _store : null;
   useEffect(() => {
-    if (!store || !safe || inputFocused || storeShownRef.current === store.version) return;
+    if (!store || !storeSafe || inputFocused || storeShownRef.current === store.version) return;
     storeShownRef.current = store.version;
     (async () => {
       const ok = await confirm({
@@ -169,7 +169,7 @@ export default function UpdateBanner({ safe = false }) {
       if (ok === false) dismissStoreUpdate(store.version);
       _store = null; notifyListeners();
     })();
-  }, [store, safe, inputFocused, confirm]);
+  }, [store, storeSafe, inputFocused, confirm]);
   const [notesOpen, setNotesOpen] = useState(false);
   const [applying, setApplying] = useState(false);
   const upcoming = _upcoming;

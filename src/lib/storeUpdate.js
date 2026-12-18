@@ -67,8 +67,9 @@ export async function checkStoreUpdate({ now = Date.now(), force = false } = {})
   if (demo) return shouldShowStoreUpdate({ ...demo, dismissed: readDismissed() }) ? demo.store : null;
   if (!isNative) return null;
   if (!force && lastCheckAt && now - lastCheckAt < STORE_CHECK_INTERVAL_MS) return null;
-  lastCheckAt = now;
   const [installed, store] = await Promise.all([installedVersion(), storeVersion()]);
+  // 読めたときだけ覚える（起動のときにつながっていなくても、戻ってきたときにもう一度確かめる・2026-12-18 点検）。
+  if (store) lastCheckAt = now;
   return shouldShowStoreUpdate({ installed, store, dismissed: readDismissed() }) ? store : null;
 }
 
@@ -83,5 +84,8 @@ export async function openStoreForUpdate(store) {
       if (r?.completed !== false) return true;
     } catch { /* 下へ */ }
   }
-  try { window.open(store?.url || `https://apps.apple.com/jp/app/id${id}`, '_blank', 'noopener'); return true; } catch { return false; }
+  // 開く先は App Store のページだけ（サーバーで確かめた URL でも、念のためここでも確かめる・2026-12-18 点検）。
+  const safeUrl = typeof store?.url === 'string' && /^https:\/\/apps\.apple\.com\//.test(store.url) ? store.url : (id ? `https://apps.apple.com/jp/app/id${id}` : null);
+  if (!safeUrl) return false;
+  try { window.open(safeUrl, '_blank', 'noopener'); return true; } catch { return false; }
 }
