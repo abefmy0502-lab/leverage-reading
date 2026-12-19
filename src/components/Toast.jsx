@@ -300,8 +300,9 @@ function ToastHud({ toast }) {
         <Check size={28} strokeWidth={2.4} aria-hidden="true" />
       </span>
       {message && (
-        <span style={{ fontSize: 'var(--text-sub)', fontWeight: 600, textAlign: 'center', lineHeight: 'var(--leading-base)', whiteSpace: 'pre-line' }}>
-          {message}
+        <span style={{ fontSize: 'var(--text-sub)', fontWeight: 600, textAlign: 'center', lineHeight: 'var(--leading-base)', whiteSpace: 'pre-line', wordBreak: 'keep-all', overflowWrap: 'anywhere' }}>
+          {/* 文節の切れ目で折り返す（下のバーと同じ・「コピーし／ました。」と語の途中で割れていた・2026-12-19 ui-critic） */}
+          {tightenPunct(withPhraseBreaks(message))}
         </span>
       )}
     </div>

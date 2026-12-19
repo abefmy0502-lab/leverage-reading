@@ -74,6 +74,7 @@ props は数・真偽・32 字までの短い文字列だけ（本文・書名�
 | `return_moment` | ホームの また開いたときの 1 行（2026-11-26・3 日以上あけた日の「おかえりなさい」／はじめて 1 か月〜1 年） | `kind`: `back` / `anniv`、`action`: `shown` / `open` / `dismiss`、`to`（shown だけ・`read` / `compare` / `memo` / `book`）、`gap`（back の shown だけ・あけた日数）・`days`（anniv の shown だけ・30/90/180/365…） | `HomeScreen.jsx`・`hooks/useReturnMoment.js` |
 | `mcp_connect` | AI と連携（MCP）のシート（2026-11-07） | `action`: `open` / `create` / `revoke` | `McpConnectSheet.jsx` |
 | `prompt_maker` | AI への指示文のシート（2026-10-21） | `action`: `open` / `create` / `copy` / `open_chatgpt` / `open_claude`、`from`: `book` / `consult`、`books`（create だけ・9 まで）、`format`（create だけ） | `PromptMakerSheet.jsx` |
+| `memo_share_text` | 自分のメモを文のまま送った（共有シートで送ったときだけ・2026-12-19） | `scope`: `one`（メモの…）/ `book`（本の…のまとめて）、`count`・`total`（book だけ＝入れた件数・メモの件数） | `BookMemoList.jsx` / `App.jsx` |
 | `brain_reask` | 過去の相談（14 日より前）の「いまのメモで、もう一度相談する」を押した（2026-10-20） | なし | `MyBookBrain.jsx` |
 | `consult_find_books` | 行動に追加した相談の下の「この悩みに合う本を AI 選書で探す」を押した（2026-10-20） | なし | `MyBookBrain.jsx` |
 

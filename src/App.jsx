@@ -261,8 +261,13 @@ import {
   ScrollText,
   Timer,
   FileText,
+  Send,
 } from 'lucide-react';
-import { useBookMemos, prefetchBookMemos } from './hooks/useBookMemos';
+import { useBookMemos, prefetchBookMemos, transformMemo } from './hooks/useBookMemos';
+import { buildBookMemosShareText } from './lib/memoShareText';
+import { shareTextOut } from './lib/shareImage';
+import { campaignToken } from './lib/storeCampaign';
+import { SITE_URL } from './lib/legalLinks';
 import { useBookInfo } from './hooks/useBookInfo';
 import { fmtTarget } from './lib/readTarget';
 import { isShortPhrase } from './lib/shortPhrase';
@@ -3779,6 +3784,41 @@ function AuthedApp() {
     }
   };
 
+  // 📤 この本のメモをまとめて文で送る（本の詳細の「…」・2026-12-19 オーナー「自分のメモを共有時に送られるように」）。
+  //   本人が押したときだけ（上の「書名とお店のリンクを送る」は、今までどおりメモを入れない）。
+  //   開いている本のメモは控えにあるので、待たずに共有シートを開く（控えが無いときだけ読む）。
+  const shareBookMemos = async (book) => {
+    if (!book?.id) return;
+    let memos = appCache.getMemos(book.id);
+    if (!Array.isArray(memos)) {
+      try {
+        const { data, error } = await supabaseClient
+          .from('book_memos')
+          .select('id, book_id, page_number, text, created_at')
+          .eq('book_id', book.id);
+        if (error) throw error;
+        memos = (data || []).map(transformMemo);
+      } catch (e) {
+        toast.error(toMessage(e, 'メモを読み込めませんでした。'));
+        return;
+      }
+    }
+    const { text, included, total } = buildBookMemosShareText({
+      book,
+      memos,
+      link: storeLinkFor(campaignToken('share', 'memos')) || SITE_URL,
+    });
+    if (!text) {
+      toast.info('送れるメモがまだありません。');
+      return;
+    }
+    haptic.light();
+    const result = await shareTextOut(text, 'メモをまとめて送る');
+    if (result === 'shared') track('memo_share_text', { scope: 'book', count: included, total });
+    else if (result === 'copied') toast.info('この端末では送れないので、メモをコピーしました。');
+    else if (result === 'failed') toast.error('送れませんでした。メモの「…」の「コピー」から写してください。');
+  };
+
   // ===== AI (prompts in src/lib/prompts.js) =====
   // NOTE: don't pull a useMemo from `allTags` here — `allTags` is declared
   // later in this component's body, and the deps array is evaluated
@@ -6783,8 +6823,12 @@ function AuthedApp() {
                 : []),
               // 読みたい・積読は書名とお店のリンクの文を共有。読書中・読了の「写真で共有」は上の行のカメラ 1 つ
               //（同じ操作を 2 か所に出さない＝DESIGN §5・2026-10-30 ui-critic。前は「…」にもあり、選ぶシートを飛ばしていた）。
-              ...(isMemoPhase ? [] : [{ label: '書名とお店のリンクを送る', icon: <Share size="1.1em" aria-hidden="true" />, onClick: () => shareBook(current) }]),
+              ...(isMemoPhase ? [] : [{ label: '書名とお店のリンクを送る', icon: <Send size="1.1em" aria-hidden="true" />, onClick: () => shareBook(current) }]),
               // 🧾 AI への指示文（メモのある読書中・読了の本だけ・2026-10-21）。
+              // 📤 この本のメモをまとめて送る（メモのある読書中・読了の本・2026-12-19）。メモが 0 件と分かっている本には出さない。
+              ...(isMemoPhase && (appCache.getMemos(current.id)?.length ?? 1) > 0
+                ? [{ label: 'メモをまとめて送る', icon: <Send size="1.1em" aria-hidden="true" />, onClick: () => shareBookMemos(current) }]
+                : []),
               ...(isMemoPhase ? [{ label: 'AI への指示文をつくる', icon: <FileText size="1.1em" aria-hidden="true" />, onClick: () => setPromptMakerBookId(current.id) }] : []),
               // 以前の AI 解析は、保存済みのものがある本だけ（本の詳細の畳む見出しから移した・共有の下・ヘルプの上・2026-10-09）。
               ...(hasVisibleSections(current.aiAnalysis, { hideRelatedBooks: true })

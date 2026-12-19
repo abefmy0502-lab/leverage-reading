@@ -17,7 +17,7 @@ import BookMemoCard from './BookMemoCard';
 import BookMemoEditor from './BookMemoEditor';
 import MemoReadThrough from './MemoReadThrough';
 import { OverlayFallback } from './lazyParts';
-import { BookOpen, BookOpenText, PencilLine, Pencil, Copy, Share, Trash2, Sparkles, Target, ChevronDown, Check, Blend } from 'lucide-react';
+import { BookOpen, BookOpenText, PencilLine, Pencil, Copy, Share, Send, Trash2, Sparkles, Target, ChevronDown, Check, Blend } from 'lucide-react';
 import { btnGhost, btnGhostOff, btnLink, btnLinkQuiet } from '../styles/ui';
 import MemoLinks from './MemoLinks';
 import { openOverlap } from '../lib/overlap';
@@ -28,6 +28,11 @@ import { useTagSuggestions } from '../hooks/useTagSuggestions';
 import { track } from '../lib/analytics';
 import { requestOpenMemo } from '../lib/openMemo';
 import { isLargeText } from '../lib/largeText';
+import { buildMemoShareText } from '../lib/memoShareText';
+import { shareTextOut } from '../lib/shareImage';
+import { storeLinkFor } from '../lib/appStore';
+import { campaignToken } from '../lib/storeCampaign';
+import { SITE_URL } from '../lib/legalLinks';
 
 // メモの並び順（'page' | 'created_desc'）を端末に覚える（2026-11-26）。読めない・書けない端末では「ページ順」。
 const MEMO_SORT_KEY = 'orime.memoSort.v1';
@@ -470,6 +475,25 @@ export default function BookMemoList({ bookId, bookTitle, bookAuthor = '', summa
     } catch {
       toast.error('コピーできませんでした。');
     }
+  };
+
+  // 📤 このメモを文字で送る（LINE・メールなどへ・2026-12-19 オーナー「自分のメモを共有時に送られるように」）。
+  //   押した直後に共有シートを開く（await を挟まない＝iPhone の Safari で開かなくなるのを防ぐ）。
+  const handleSend = async (memo) => {
+    const text = buildMemoShareText({
+      memo,
+      book: { title: bookTitle, author: bookAuthor },
+      link: storeLinkFor(campaignToken('share', 'memo')) || SITE_URL,
+    });
+    if (!text) {
+      toast.error('送れる本文がありません。');
+      return;
+    }
+    haptic.light();
+    const result = await shareTextOut(text, 'このメモを送る');
+    if (result === 'shared') track('memo_share_text', { scope: 'one' });
+    else if (result === 'copied') toast.info('この端末では送れないので、メモをコピーしました。');
+    else if (result === 'failed') toast.error('送れませんでした。メモの「…」の「コピー」から写してください。');
   };
 
   // 🖼 この一文をシェア（一文カードのシートを、このメモを選んだ状態で開く）。本文が空のメモは
@@ -991,6 +1015,10 @@ export default function BookMemoList({ bookId, bookTitle, bookAuthor = '', summa
               : []),
             ...((memoMenu.memo?.text || '').trim()
               ? [{ label: 'この一文を写真で共有', icon: <Share size="1.1em" aria-hidden="true" />, onClick: () => handleShare(memoMenu.memo) }]
+              : []),
+            // 📤 文のまま送る（2026-12-19）。写真で共有のすぐ下。
+            ...((memoMenu.memo?.text || '').trim()
+              ? [{ label: 'このメモを送る', icon: <Send size="1.1em" aria-hidden="true" />, onClick: () => handleSend(memoMenu.memo) }]
               : []),
             { label: '削除', icon: <Trash2 size="1.1em" aria-hidden="true" />, destructive: true, onClick: () => handleDelete(memoMenu.memo) },
           ]}

@@ -139,3 +139,35 @@ export async function saveImage({ blob, filename, nav = typeof navigator !== 'un
   downloadBlob(blob, filename);
   return 'saved';
 }
+
+// 📤 文だけを端末の共有シートに渡す（自分のメモを送る・lib/memoShareText.js・2026-12-19）。
+//   iPhone のアプリは @capacitor/share（WebView の navigator.share より確か）・Web は navigator.share。
+//   どちらも無い・断られたときはコピーに切り替える。戻り値: 'shared' | 'copied' | 'cancelled' | 'failed'
+export async function shareTextOut(text, dialogTitle = 'メモを送る') {
+  const t = String(text || '');
+  if (!t.trim()) return 'failed';
+  if (isNative) {
+    try {
+      const { Share } = await import('@capacitor/share');
+      await Share.share({ text: t, dialogTitle });
+      return 'shared';
+    } catch (e) {
+      if (/cancel/i.test(String(e?.message || e))) return 'cancelled';
+      // 下のコピーへ
+    }
+  } else if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+    try {
+      await navigator.share({ text: t });
+      return 'shared';
+    } catch (e) {
+      if (e && e.name === 'AbortError') return 'cancelled';
+      // 下のコピーへ（タップから時間がたって断られたときなど）
+    }
+  }
+  try {
+    await navigator.clipboard.writeText(t);
+    return 'copied';
+  } catch {
+    return 'failed';
+  }
+}
